@@ -1,0 +1,271 @@
+/* KiwiTeach app theme, part 3 of 3 (see kiwiTheme.css): paper previews, reviewer workspace, exam tables. */
+
+/**
+ * Print / PDF paper must stay white in dark mode.
+ * Shell remaps .bg-white → surface; opt print hosts out.
+ */
+.kiwi-dashboard-shell .print-main-host {
+  background-color: var(--kiwi-bg) !important;
+}
+
+.kiwi-dashboard-shell .print-paper-light,
+.kiwi-dashboard-shell .printable-quiz-page,
+.kiwi-dashboard-shell #printable-paper-area .printable-quiz-page,
+.kiwi-dashboard-shell #printable-answer-sheet-area .printable-quiz-page {
+  color-scheme: light !important;
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border-color: #e4e4e7 !important;
+}
+
+.kiwi-dashboard-shell .print-paper-light .bg-white,
+.kiwi-dashboard-shell .print-paper-light .bg-white\/90,
+.kiwi-dashboard-shell .print-paper-light .bg-white\/92,
+.kiwi-dashboard-shell .print-paper-light .bg-white\/95,
+.kiwi-dashboard-shell .printable-quiz-page .bg-white,
+.kiwi-dashboard-shell .printable-quiz-page .bg-white\/90,
+.kiwi-dashboard-shell .printable-quiz-page .bg-white\/92,
+.kiwi-dashboard-shell .printable-quiz-page .bg-white\/95 {
+  background-color: #ffffff !important;
+}
+
+.kiwi-dashboard-shell .print-paper-light .text-black,
+.kiwi-dashboard-shell .print-paper-light .text-zinc-900,
+.kiwi-dashboard-shell .print-paper-light .text-zinc-800,
+.kiwi-dashboard-shell .print-paper-light .text-slate-900,
+.kiwi-dashboard-shell .print-paper-light .text-slate-800,
+.kiwi-dashboard-shell .printable-quiz-page .text-black,
+.kiwi-dashboard-shell .printable-quiz-page .text-zinc-900,
+.kiwi-dashboard-shell .printable-quiz-page .text-zinc-800,
+.kiwi-dashboard-shell .printable-quiz-page .text-slate-900,
+.kiwi-dashboard-shell .printable-quiz-page .text-slate-800 {
+  color: #000000 !important;
+}
+
+.kiwi-dashboard-shell .print-paper-light .text-zinc-700,
+.kiwi-dashboard-shell .print-paper-light .text-zinc-600,
+.kiwi-dashboard-shell .print-paper-light .text-slate-700,
+.kiwi-dashboard-shell .print-paper-light .text-slate-600,
+.kiwi-dashboard-shell .printable-quiz-page .text-zinc-700,
+.kiwi-dashboard-shell .printable-quiz-page .text-zinc-600,
+.kiwi-dashboard-shell .printable-quiz-page .text-slate-700,
+.kiwi-dashboard-shell .printable-quiz-page .text-slate-600 {
+  color: #3f3f46 !important;
+}
+
+.kiwi-dashboard-shell .print-paper-light .border-zinc-200,
+.kiwi-dashboard-shell .print-paper-light .border-slate-200,
+.kiwi-dashboard-shell .printable-quiz-page .border-zinc-200,
+.kiwi-dashboard-shell .printable-quiz-page .border-slate-200 {
+  border-color: #e4e4e7 !important;
+}
+
+/**
+ * Admin PDF / extract paper preview: stay white paper in dark and light themes.
+ * Dashboard remaps .bg-white / zinc text; pin this surface to print colors.
+ */
+.kiwi-dashboard-shell .qdb-pdf-light,
+.kiwi-dashboard-shell .qdb-pdf-dialog,
+.kiwi-dashboard-shell .qdb-pdf-sheet,
+.kiwi-dashboard-shell .qdb-pdf-print-sheet,
+.kiwi-dashboard-shell .qdb-pdf-desk {
+  color-scheme: light !important;
+}
+
+.kiwi-dashboard-shell .qdb-pdf-dialog {
+  background-color: #ffffff !important;
+  color: #18181b !important;
+  border-color: #e4e4e7 !important;
+}
+
+.kiwi-dashboard-shell .qdb-pdf-dialog .bg-zinc-50,
+.kiwi-dashboard-shell .qdb-pdf-dialog .qdb-pdf-no-print {
+  background-color: #fafafa !important;
+  color: #18181b !important;
+  border-color: #e4e4e7 !important;
+}
+
+.kiwi-dashboard-shell .qdb-pdf-scroll,
+.kiwi-dashboard-shell .qdb-pdf-desk {
+  background-color: #e4e4e7 !important;
+}
+
+.kiwi-dashboard-shell .qdb-pdf-sheet,
+.kiwi-dashboard-shell .qdb-pdf-print-sheet,
+.kiwi-dashboard-shell .qdb-pdf-sheet .bg-white,
+.kiwi-dashboard-shell .qdb-pdf-item {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+.kiwi-dashboard-shell .qdb-pdf-sheet .text-black,
+.kiwi-dashboard-shell .qdb-pdf-sheet .text-zinc-900,
+.kiwi-dashboard-shell .qdb-pdf-sheet .math-content,
+.kiwi-dashboard-shell .qdb-pdf-sheet .katex,
+.kiwi-dashboard-shell .qdb-pdf-sheet .katex-html {
+  color: #000000 !important;
+}
+
+.kiwi-dashboard-shell .qdb-pdf-dialog .text-zinc-900,
+.kiwi-dashboard-shell .qdb-pdf-dialog .text-zinc-800,
+.kiwi-dashboard-shell .qdb-pdf-dialog .text-zinc-700 {
+  color: #18181b !important;
+}
+
+.kiwi-dashboard-shell .qdb-pdf-dialog .text-zinc-500,
+.kiwi-dashboard-shell .qdb-pdf-dialog .text-zinc-600 {
+  color: #52525b !important;
+}
+
+.kiwi-dashboard-shell .qdb-pdf-item-selected {
+  background-color: #fffbeb !important;
+}
+
+.kiwi-dashboard-shell .qdb-pdf-sheet .bg-zinc-50 {
+  background-color: #fafafa !important;
+}
+
+/* ---------- Reviewer workspace dark adaptations ---------- */
+.dark .kiwi-review-shell {
+  background-color: var(--kiwi-bg) !important;
+  color: var(--kiwi-text);
+}
+
+.dark .kiwi-review-shell .bg-white,
+.dark .kiwi-review-shell .bg-zinc-50,
+.dark .kiwi-review-shell .bg-zinc-50\/80,
+.dark .kiwi-review-shell .bg-zinc-50\/60,
+.dark .kiwi-review-shell .bg-white\/80 {
+  background-color: var(--kiwi-surface) !important;
+}
+
+.dark .kiwi-review-shell .bg-zinc-100,
+.dark .kiwi-review-shell .bg-zinc-100\/80,
+.dark .kiwi-review-shell .hover\:bg-zinc-50:hover,
+.dark .kiwi-review-shell .hover\:bg-white\/80:hover {
+  background-color: var(--kiwi-surface-muted) !important;
+}
+
+.dark .kiwi-review-shell .bg-emerald-50,
+.dark .kiwi-review-shell .bg-emerald-50\/90,
+.dark .kiwi-review-shell .bg-amber-50,
+.dark .kiwi-review-shell .bg-amber-50\/80,
+.dark .kiwi-review-shell .bg-rose-50,
+.dark .kiwi-review-shell .bg-indigo-50 {
+  background-color: var(--kiwi-surface-muted) !important;
+}
+
+.dark .kiwi-review-shell .border-zinc-100,
+.dark .kiwi-review-shell .border-zinc-200,
+.dark .kiwi-review-shell .border-zinc-300,
+.dark .kiwi-review-shell .border-emerald-200,
+.dark .kiwi-review-shell .border-amber-100,
+.dark .kiwi-review-shell .border-rose-200,
+.dark .kiwi-review-shell .border-rose-300,
+.dark .kiwi-review-shell .border-indigo-200 {
+  border-color: var(--kiwi-border) !important;
+}
+
+.dark .kiwi-review-shell .text-zinc-900,
+.dark .kiwi-review-shell .text-zinc-800,
+.dark .kiwi-review-shell .text-zinc-700,
+.dark .kiwi-review-shell .text-zinc-600,
+.dark .kiwi-review-shell .text-emerald-950,
+.dark .kiwi-review-shell .text-emerald-900,
+.dark .kiwi-review-shell .text-emerald-800,
+.dark .kiwi-review-shell .text-emerald-700,
+.dark .kiwi-review-shell .text-amber-950,
+.dark .kiwi-review-shell .text-amber-900,
+.dark .kiwi-review-shell .text-amber-800,
+.dark .kiwi-review-shell .text-rose-900,
+.dark .kiwi-review-shell .text-rose-800,
+.dark .kiwi-review-shell .text-indigo-900,
+.dark .kiwi-review-shell .text-indigo-800,
+.dark .kiwi-review-shell .text-indigo-700 {
+  color: var(--kiwi-text) !important;
+}
+
+.dark .kiwi-review-shell .text-zinc-500,
+.dark .kiwi-review-shell .text-zinc-400,
+.dark .kiwi-review-shell .text-zinc-300 {
+  color: var(--kiwi-text-muted) !important;
+}
+
+.dark .kiwi-review-shell input,
+.dark .kiwi-review-shell textarea,
+.dark .kiwi-review-shell select {
+  background-color: var(--kiwi-input-bg) !important;
+  color: var(--kiwi-input-fg) !important;
+  border-color: var(--kiwi-input-border) !important;
+}
+
+.dark .kiwi-review-shell .text-amber-400,
+.dark .kiwi-review-shell .text-amber-300,
+.dark .kiwi-review-shell .hover\:text-amber-300:hover {
+  color: #fbbf24 !important;
+}
+
+.dark .kiwi-review-shell .bg-amber-400\/20 {
+  background-color: rgba(251, 191, 36, 0.2) !important;
+}
+
+.dark .kiwi-review-shell .hover\:bg-amber-400\/10:hover {
+  background-color: rgba(251, 191, 36, 0.1) !important;
+}
+
+/* Generated / exam tables: hairline rows only, no box or vertical rules */
+.math-content table.desc-exam-table,
+.math-content table.pyq-inline-table,
+.math-content table.match-exam-table,
+.printable-quiz-page table.desc-exam-table,
+.printable-quiz-page table.pyq-inline-table,
+.printable-quiz-page table.match-exam-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: none;
+  background: transparent;
+  margin: 0.12em 0 0.28em;
+}
+
+.math-content table.desc-exam-table th,
+.math-content table.desc-exam-table td,
+.math-content table.pyq-inline-table th,
+.math-content table.pyq-inline-table td,
+.math-content table.match-exam-table th,
+.math-content table.match-exam-table td,
+.printable-quiz-page table.desc-exam-table th,
+.printable-quiz-page table.desc-exam-table td,
+.printable-quiz-page table.pyq-inline-table th,
+.printable-quiz-page table.pyq-inline-table td,
+.printable-quiz-page table.match-exam-table th,
+.printable-quiz-page table.match-exam-table td {
+  border: none;
+  border-bottom: 0.35pt solid #e4e4e7;
+  background: transparent;
+  padding: 1px 10px 2px 0;
+  vertical-align: top;
+  text-align: left;
+}
+
+.math-content table.desc-exam-table th,
+.math-content table.pyq-inline-table th,
+.math-content table.match-exam-table th,
+.printable-quiz-page table.desc-exam-table th,
+.printable-quiz-page table.pyq-inline-table th,
+.printable-quiz-page table.match-exam-table th {
+  border-bottom: 0.7pt solid #888;
+  font-weight: 600;
+  padding-bottom: 3px;
+}
+
+.math-content table.desc-exam-table tr:last-child td,
+.math-content table.pyq-inline-table tr:last-child td,
+.printable-quiz-page table.desc-exam-table tr:last-child td,
+.printable-quiz-page table.pyq-inline-table tr:last-child td {
+  border-bottom: none;
+}
+
+.math-content table.match-exam-table tr:last-child td,
+.printable-quiz-page table.match-exam-table tr:last-child td {
+  border-bottom: 0.7pt solid #888;
+}

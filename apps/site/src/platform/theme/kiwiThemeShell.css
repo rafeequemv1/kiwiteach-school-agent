@@ -1,0 +1,263 @@
+/* KiwiTeach app theme, part 2 of 3 (see kiwiTheme.css): dashboard shell and admin console. */
+
+/* ---------- Dashboard shell: theme-aware page canvas ---------- */
+
+.kiwi-dashboard-shell {
+  background-color: var(--kiwi-bg) !important;
+  color: var(--kiwi-text);
+}
+
+.kiwi-dashboard-shell main {
+  background-color: var(--kiwi-bg);
+  color: var(--kiwi-text);
+}
+
+.kiwi-app-sidebar.kiwi-sidebar,
+.kiwi-dashboard-shell .kiwi-app-sidebar {
+  background: var(--kiwi-sidebar) !important;
+}
+
+/**
+ * Bridge: map frequent Tailwind light classes → theme tokens inside the shell.
+ * Prefer migrating components to kiwi-* classes; this keeps older screens dark-safe.
+ */
+.kiwi-dashboard-shell .bg-white {
+  background-color: var(--kiwi-surface) !important;
+}
+
+.kiwi-dashboard-shell .bg-slate-50,
+.kiwi-dashboard-shell .bg-zinc-50,
+.kiwi-dashboard-shell .bg-zinc-100,
+.kiwi-dashboard-shell .bg-slate-100 {
+  background-color: var(--kiwi-surface-muted) !important;
+}
+
+.kiwi-dashboard-shell .bg-slate-200,
+.kiwi-dashboard-shell .bg-zinc-200 {
+  background-color: var(--kiwi-bg-deep) !important;
+}
+
+/* Tailwind opacity modifiers (escaped /) */
+.kiwi-dashboard-shell .bg-slate-200\/90,
+.kiwi-dashboard-shell .bg-slate-50\/80,
+.kiwi-dashboard-shell .bg-slate-50\/90,
+.kiwi-dashboard-shell .bg-slate-50\/30,
+.kiwi-dashboard-shell .bg-zinc-50\/80,
+.kiwi-dashboard-shell .bg-zinc-50\/90,
+.kiwi-dashboard-shell .bg-zinc-50\/40,
+.kiwi-dashboard-shell .bg-zinc-100\/90,
+.kiwi-dashboard-shell .bg-pink-50,
+.kiwi-dashboard-shell .bg-indigo-50,
+.kiwi-dashboard-shell .bg-white\/70,
+.kiwi-dashboard-shell .bg-white\/80 {
+  background-color: var(--kiwi-surface-muted) !important;
+}
+
+.kiwi-dashboard-shell .text-slate-950,
+.kiwi-dashboard-shell .text-zinc-950,
+.kiwi-dashboard-shell .text-slate-900,
+.kiwi-dashboard-shell .text-zinc-900,
+.kiwi-dashboard-shell .text-slate-800,
+.kiwi-dashboard-shell .text-zinc-800 {
+  color: var(--kiwi-text) !important;
+}
+
+.kiwi-dashboard-shell .text-slate-700,
+.kiwi-dashboard-shell .text-zinc-700 {
+  color: var(--kiwi-text-secondary) !important;
+}
+
+.kiwi-dashboard-shell .text-slate-600,
+.kiwi-dashboard-shell .text-zinc-600,
+.kiwi-dashboard-shell .text-slate-500,
+.kiwi-dashboard-shell .text-zinc-500 {
+  color: var(--kiwi-text-muted) !important;
+}
+
+.kiwi-dashboard-shell .text-slate-400,
+.kiwi-dashboard-shell .text-zinc-400 {
+  color: var(--kiwi-text-faint) !important;
+}
+
+.kiwi-dashboard-shell .border-slate-200,
+.kiwi-dashboard-shell .border-zinc-200,
+.kiwi-dashboard-shell .border-slate-100,
+.kiwi-dashboard-shell .border-zinc-100,
+.kiwi-dashboard-shell .border-slate-200\/80,
+.kiwi-dashboard-shell .border-zinc-200\/80 {
+  border-color: var(--kiwi-border) !important;
+}
+
+.kiwi-dashboard-shell .hover\:bg-zinc-100:hover,
+.kiwi-dashboard-shell .hover\:bg-slate-100:hover,
+.kiwi-dashboard-shell .hover\:bg-slate-50:hover,
+.kiwi-dashboard-shell .hover\:bg-zinc-50:hover,
+.kiwi-dashboard-shell .hover\:bg-zinc-50\/80:hover,
+.kiwi-dashboard-shell .hover\:bg-neutral-100:hover,
+.kiwi-dashboard-shell .hover\:bg-neutral-200:hover,
+.kiwi-dashboard-shell .hover\:bg-amber-100:hover,
+.kiwi-dashboard-shell .hover\:bg-emerald-100:hover,
+.kiwi-dashboard-shell .hover\:bg-violet-100:hover {
+  background-color: var(--kiwi-hover) !important;
+}
+
+/* Pastel chips / kanban headers → dark-safe surfaces */
+.dark .kiwi-dashboard-shell .bg-amber-50,
+.dark .kiwi-dashboard-shell .bg-amber-50\/55,
+.dark .kiwi-dashboard-shell .bg-amber-100,
+.dark .kiwi-dashboard-shell .bg-amber-100\/65,
+.dark .kiwi-dashboard-shell .bg-emerald-50,
+.dark .kiwi-dashboard-shell .bg-emerald-50\/70,
+.dark .kiwi-dashboard-shell .bg-emerald-100,
+.dark .kiwi-dashboard-shell .bg-emerald-100\/80,
+.dark .kiwi-dashboard-shell .bg-sky-50,
+.dark .kiwi-dashboard-shell .bg-sky-50\/65,
+.dark .kiwi-dashboard-shell .bg-sky-50\/70,
+.dark .kiwi-dashboard-shell .bg-sky-100,
+.dark .kiwi-dashboard-shell .bg-sky-100\/70,
+.dark .kiwi-dashboard-shell .bg-violet-50,
+.dark .kiwi-dashboard-shell .bg-violet-50\/50,
+.dark .kiwi-dashboard-shell .bg-violet-100,
+.dark .kiwi-dashboard-shell .bg-violet-100\/55,
+.dark .kiwi-dashboard-shell .bg-stone-100,
+.dark .kiwi-dashboard-shell .bg-stone-100\/85,
+.dark .kiwi-dashboard-shell .bg-stone-200\/50,
+.dark .kiwi-dashboard-shell .bg-neutral-200,
+.dark .kiwi-dashboard-shell .bg-neutral-200\/70,
+.dark .kiwi-dashboard-shell .bg-white\/90 {
+  background-color: var(--kiwi-surface-muted) !important;
+}
+
+.dark .kiwi-dashboard-shell .text-amber-900,
+.dark .kiwi-dashboard-shell .text-amber-900\/75,
+.dark .kiwi-dashboard-shell .text-amber-900\/72,
+.dark .kiwi-dashboard-shell .text-emerald-900\/75,
+.dark .kiwi-dashboard-shell .text-emerald-800,
+.dark .kiwi-dashboard-shell .text-emerald-800\/85,
+.dark .kiwi-dashboard-shell .text-sky-900\/75,
+.dark .kiwi-dashboard-shell .text-sky-800\/85,
+.dark .kiwi-dashboard-shell .text-sky-700,
+.dark .kiwi-dashboard-shell .text-sky-600,
+.dark .kiwi-dashboard-shell .text-violet-900\/75,
+.dark .kiwi-dashboard-shell .text-violet-900\/68,
+.dark .kiwi-dashboard-shell .text-stone-600,
+.dark .kiwi-dashboard-shell .text-neutral-700,
+.dark .kiwi-dashboard-shell .text-neutral-600 {
+  color: var(--kiwi-text) !important;
+}
+
+.dark .kiwi-dashboard-shell .border-amber-200,
+.dark .kiwi-dashboard-shell .border-amber-200\/35,
+.dark .kiwi-dashboard-shell .border-emerald-200,
+.dark .kiwi-dashboard-shell .border-emerald-200\/45,
+.dark .kiwi-dashboard-shell .border-sky-200,
+.dark .kiwi-dashboard-shell .border-sky-200\/40,
+.dark .kiwi-dashboard-shell .border-violet-200,
+.dark .kiwi-dashboard-shell .border-violet-200\/35,
+.dark .kiwi-dashboard-shell .border-stone-200\/70,
+.dark .kiwi-dashboard-shell .border-neutral-200,
+.dark .kiwi-dashboard-shell .border-zinc-200\/90 {
+  border-color: var(--kiwi-border) !important;
+}
+
+/* Keep intentional black action buttons readable in both themes */
+.kiwi-dashboard-shell .bg-zinc-900,
+.kiwi-dashboard-shell .bg-slate-900,
+.kiwi-dashboard-shell .bg-neutral-900,
+.kiwi-dashboard-shell .bg-neutral-800,
+.kiwi-dashboard-shell .bg-black {
+  background-color: #18181b !important;
+  color: #fafafa !important;
+}
+
+.dark .kiwi-dashboard-shell .bg-zinc-900,
+.dark .kiwi-dashboard-shell .bg-slate-900,
+.dark .kiwi-dashboard-shell .bg-neutral-900,
+.dark .kiwi-dashboard-shell .bg-neutral-800,
+.dark .kiwi-dashboard-shell .bg-black {
+  background-color: #3f3f46 !important;
+  color: #fafafa !important;
+}
+
+/* ---------- Admin console: kill light gradients / wash ---------- */
+.kiwi-admin {
+  background-color: var(--kiwi-bg);
+  color: var(--kiwi-text);
+}
+
+.dark .kiwi-admin .bg-gradient-to-b,
+.dark .kiwi-admin [class*="from-zinc-50"],
+.dark .kiwi-admin [class*="to-white"] {
+  background-image: none !important;
+  background-color: var(--kiwi-surface) !important;
+}
+
+.dark .kiwi-admin .bg-zinc-50\/50,
+.dark .kiwi-admin .bg-zinc-50\/40,
+.dark .kiwi-admin .bg-zinc-50\/30 {
+  background-color: var(--kiwi-bg) !important;
+}
+
+.dark .kiwi-admin input,
+.dark .kiwi-admin select,
+.dark .kiwi-admin textarea {
+  background-color: var(--kiwi-input-bg) !important;
+  color: var(--kiwi-input-fg) !important;
+  border-color: var(--kiwi-input-border) !important;
+}
+
+.dark .kiwi-admin input::placeholder,
+.dark .kiwi-admin textarea::placeholder {
+  color: var(--kiwi-input-placeholder) !important;
+}
+
+.dark .kiwi-dashboard-shell .divide-zinc-100 > :not([hidden]) ~ :not([hidden]),
+.dark .kiwi-dashboard-shell .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+.dark .kiwi-dashboard-shell .divide-zinc-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--kiwi-border) !important;
+}
+
+.dark .kiwi-dashboard-shell .border-amber-200,
+.dark .kiwi-dashboard-shell .border-amber-200\/80,
+.dark .kiwi-dashboard-shell .bg-amber-50\/40,
+.dark .kiwi-dashboard-shell .bg-amber-50\/90,
+.dark .kiwi-dashboard-shell .from-amber-50,
+.dark .kiwi-dashboard-shell .to-orange-50,
+.dark .kiwi-dashboard-shell .from-violet-50,
+.dark .kiwi-dashboard-shell .to-indigo-50 {
+  border-color: var(--kiwi-border) !important;
+  background-color: var(--kiwi-surface-muted) !important;
+  background-image: none !important;
+}
+
+.dark .kiwi-dashboard-shell .bg-indigo-50,
+.dark .kiwi-dashboard-shell .bg-violet-50,
+.dark .kiwi-dashboard-shell .bg-emerald-50,
+.dark .kiwi-dashboard-shell .bg-pink-50 {
+  background-color: var(--kiwi-surface-muted) !important;
+}
+
+.dark .kiwi-dashboard-shell .bg-\[\#d9dbd5\],
+.dark .kiwi-dashboard-shell .bg-\[\#efeae2\],
+.dark .kiwi-dashboard-shell .bg-\[\#e5ddd5\],
+.dark .kiwi-dashboard-shell .bg-\[\#f0f2f5\],
+.dark .kiwi-dashboard-shell .bg-\[\#dcf8c6\],
+.dark .kiwi-dashboard-shell .bg-\[\#e9edef\],
+.dark .kiwi-dashboard-shell .bg-\[\#e7f7f1\] {
+  background-color: var(--kiwi-bg) !important;
+}
+
+.dark .kiwi-dashboard-shell .bg-\[\#075e54\],
+.dark .kiwi-dashboard-shell .bg-\[\#00a884\],
+.dark .kiwi-dashboard-shell .bg-\[\#128c7e\] {
+  background-color: color-mix(in srgb, #818cf8 55%, #212121) !important;
+}
+
+.dark .kiwi-dashboard-shell .border-pink-100,
+.dark .kiwi-dashboard-shell .border-indigo-200,
+.dark .kiwi-dashboard-shell .border-emerald-200,
+.dark .kiwi-dashboard-shell .border-violet-200,
+.dark .kiwi-dashboard-shell .border-\[\#e9edef\],
+.dark .kiwi-dashboard-shell .border-\[\#d1d7db\] {
+  border-color: var(--kiwi-border) !important;
+}

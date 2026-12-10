@@ -8,7 +8,10 @@
  * every Tailwind class regardless of specificity.
  */
 @import "./platform/theme/kiwiTheme.css" layer(utilities);
+@import "./platform/theme/kiwiThemeShell.css" layer(utilities);
+@import "./platform/theme/kiwiThemePaper.css" layer(utilities);
 @import "./kiwi-layout-overrides.css" layer(utilities);
+@import "./site-utilities.css" layer(utilities);
 
 @custom-variant dark (&:is(.dark *));
 
@@ -264,192 +267,11 @@
   }
 }
 
-/* App light/dark tokens + shell bridges: platform/theme/kiwiTheme.css */
+/* App light/dark tokens + shell bridges: platform/theme/kiwiTheme*.css */
 
 /* Wide-layout overrides live in kiwi-layout-overrides.css (imported after this file from index.tsx). */
 
-@layer utilities {
-  @keyframes school-agent-pixel-on {
-    0%,
-    100% {
-      opacity: 0.15;
-    }
-    50% {
-      opacity: 1;
-    }
-  }
-
-  @keyframes school-agent-shimmer-text {
-    0% {
-      background-position: 100% 0;
-    }
-    100% {
-      background-position: -100% 0;
-    }
-  }
-
-  .school-agent-shimmer-label {
-    background-image: linear-gradient(
-      90deg,
-      var(--kiwi-text-faint) 35%,
-      var(--kiwi-text-secondary) 50%,
-      var(--kiwi-text-faint) 65%
-    );
-    background-size: 200% 100%;
-    animation: school-agent-shimmer-text 1.4s linear infinite;
-  }
-
-  @keyframes school-agent-stream-in {
-    from {
-      opacity: 0;
-      filter: blur(6px);
-    }
-    to {
-      opacity: 1;
-      filter: blur(0);
-    }
-  }
-
-  @keyframes school-agent-fade-in {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-
-  @keyframes school-agent-fade-up {
-    from {
-      opacity: 0;
-      transform: translateY(4px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  .school-agent-stream-word {
-    display: inline;
-    will-change: filter, opacity;
-    animation: school-agent-stream-in 420ms cubic-bezier(0.22, 0.61, 0.25, 1) both;
-  }
-
-  .school-agent-stream-cursor {
-    animation: school-agent-fade-in 150ms ease-out both;
-  }
-
-  .school-agent-fade-in {
-    animation: school-agent-fade-in 350ms ease-out both;
-  }
-
-  .school-agent-fade-up {
-    animation: school-agent-fade-up 320ms cubic-bezier(0.23, 1, 0.32, 1) both;
-  }
-
-  @keyframes pop-in {
-    from {
-      opacity: 0;
-      transform: scale(0.96) translateY(4px);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1) translateY(0);
-    }
-  }
-
-  @keyframes eq-bounce {
-    0%,
-    100% {
-      transform: scaleY(0.45);
-    }
-    50% {
-      transform: scaleY(1);
-    }
-  }
-
-  @keyframes school-agent-composer-pop-in {
-    from {
-      opacity: 0;
-      transform: scale(0.96) translateY(4px);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1) translateY(0);
-    }
-  }
-
-  [data-promptbar] {
-    --ink: var(--kiwi-text);
-    --ink-2: var(--kiwi-text-secondary);
-    --ink-3: var(--kiwi-text-faint);
-    --surface: var(--kiwi-surface);
-    --line: var(--kiwi-border);
-    --line-strong: var(--kiwi-border-strong);
-    --pb-accent-ink: #4f46e5;
-    --pb-green: #16a34a;
-  }
-
-  .dark [data-promptbar] {
-    --pb-accent-ink: #a5b4fc;
-    --pb-green: #4ade80;
-  }
-
-  [data-promptbar] .text-green {
-    color: var(--pb-green);
-  }
-
-  [data-promptbar] .school-agent-composer {
-    box-shadow: none;
-    filter: none;
-  }
-
-  .school-agent-composer-menu {
-    animation: pop-in 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
-    transform-origin: bottom center;
-  }
-
-  .school-agent-composer-chip {
-    animation: pop-in 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
-  }
-
-  @keyframes school-agent-eq-bounce {
-    0%,
-    100% {
-      transform: scaleY(0.45);
-    }
-    50% {
-      transform: scaleY(1);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .school-agent-pixel-grid span {
-      animation: none !important;
-      opacity: 0.15 !important;
-    }
-    .school-agent-shimmer-label {
-      animation: none !important;
-      color: var(--kiwi-text-muted) !important;
-      background-image: none !important;
-    }
-    .school-agent-stream-word,
-    .school-agent-stream-cursor,
-    .school-agent-follow-up-chip,
-    .school-agent-composer-menu,
-    .school-agent-composer-chip,
-    .school-agent-fade-up,
-    .school-agent-fade-in,
-    [data-promptbar] [style*="pop-in"],
-    [data-promptbar] [style*="eq-bounce"] {
-      animation: none !important;
-      filter: none !important;
-      opacity: 1 !important;
-      transform: none !important;
-    }
-  }
-}
+/* The site's own utilities layer (keyframes, helper classes) lives in site-utilities.css. */
 
 @keyframes kt-caret {
   50% {
