@@ -99,7 +99,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
     );
 
     const card = (
-      <div role="alert" className="mx-4 max-w-md rounded-2xl border border-zinc-200 bg-white p-6 text-center shadow-sm">
+      <div role="alert" className="mx-4 max-w-md rounded-2xl border border-zinc-200 bg-white p-6 text-center shadow-xs">
         <h2 className="text-base font-bold text-zinc-900">{title}</h2>
         <p className="mt-2 text-sm text-zinc-600">{body}</p>
         {buttons}
@@ -109,7 +109,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
     if (variant === 'pane') {
       return <div className="flex min-h-0 flex-1 items-center justify-center bg-zinc-50 py-16">{card}</div>;
     }
-    return <div className="fixed inset-0 z-[300] flex items-center justify-center bg-zinc-50">{card}</div>;
+    return <div className="fixed inset-0 z-300 flex items-center justify-center bg-zinc-50">{card}</div>;
   }
 }
 

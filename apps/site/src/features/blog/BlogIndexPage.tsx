@@ -109,8 +109,8 @@ const BlogIndexPage: React.FC<BlogIndexPageProps> = ({ onBack, onSelectPost }) =
                     }}
                     className="group block h-full no-underline"
                   >
-                    <Card className="h-full overflow-hidden border-border/80 bg-white shadow-sm transition-shadow hover:shadow-md">
-                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
+                    <Card className="h-full overflow-hidden border-border/80 bg-white shadow-xs transition-shadow hover:shadow-md">
+                      <div className="relative aspect-16/10 w-full overflow-hidden bg-muted">
                         {post.cover_image_url ? (
                           <img
                             src={post.cover_image_url}
@@ -159,7 +159,7 @@ const BlogIndexPage: React.FC<BlogIndexPageProps> = ({ onBack, onSelectPost }) =
 
         <aside className="md:w-52 md:shrink-0">
           <div className="md:sticky md:top-24">
-            <Card className="border-border/80 shadow-sm">
+            <Card className="border-border/80 shadow-xs">
               <CardContent className="p-4 sm:p-5">
                 <p className="text-[13px] font-bold uppercase tracking-wide text-black">Table of contents</p>
                 <div className="mt-3 flex flex-wrap gap-1.5 md:flex-col md:gap-1">

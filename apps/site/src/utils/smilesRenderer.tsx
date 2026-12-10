@@ -66,7 +66,7 @@ const SmilesRenderer: React.FC<SmilesRendererProps> = ({
   if (!smiles) return null;
 
   return (
-    <div className="inline-block bg-white rounded-lg p-1 border border-slate-100 shadow-sm overflow-hidden" style={{ width, height }}>
+    <div className="inline-block bg-white rounded-lg p-1 border border-slate-100 shadow-xs overflow-hidden" style={{ width, height }}>
       <canvas ref={canvasRef} width={width} height={height} className="block mx-auto" />
     </div>
   );

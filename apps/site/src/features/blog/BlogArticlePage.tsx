@@ -314,7 +314,7 @@ const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug, onBack, onSelec
         <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-10">
           <div className="min-w-0 max-w-3xl flex-1">
             {post.cover_image_url && (
-              <Card className="mb-10 overflow-hidden border-border/80 shadow-sm">
+              <Card className="mb-10 overflow-hidden border-border/80 shadow-xs">
                 <CardContent className="p-0">
                   <img
                     src={post.cover_image_url}
@@ -365,7 +365,7 @@ const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug, onBack, onSelec
                 </h2>
                 <dl className="space-y-4">
                   {faqs.map((f, i) => (
-                    <Card key={`${i}-${f.question.slice(0, 24)}`} className="border-border/80 shadow-sm">
+                    <Card key={`${i}-${f.question.slice(0, 24)}`} className="border-border/80 shadow-xs">
                       <CardContent className="px-4 py-4">
                         <dt className="text-base font-semibold text-foreground">{f.question}</dt>
                         <dd className="mt-2 text-[1.05rem] leading-relaxed text-muted-foreground">{f.answer}</dd>
@@ -378,7 +378,7 @@ const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug, onBack, onSelec
           </div>
 
           <aside className="w-full shrink-0 lg:sticky lg:top-24 lg:w-[min(100%,16.5rem)]">
-            <div className="rounded-xl border border-border/80 bg-white p-4 shadow-sm sm:p-5">
+            <div className="rounded-xl border border-border/80 bg-white p-4 shadow-xs sm:p-5">
               <p className="text-[13px] font-bold uppercase tracking-wide text-black">Table of contents</p>
               <nav className="mt-3 max-h-[min(50vh,22rem)] space-y-0.5 overflow-y-auto pr-1 lg:max-h-[min(42vh,22rem)]" aria-label="Article sections">
                 {tocAllItems.length === 0 ? (

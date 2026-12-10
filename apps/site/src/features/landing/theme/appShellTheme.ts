@@ -19,7 +19,7 @@ export const appShellTheme = {
 
   button: {
     primary:
-      'bg-indigo-500 hover:bg-indigo-400 text-white font-semibold shadow-sm shadow-indigo-900/20',
+      'bg-indigo-500 hover:bg-indigo-400 text-white font-semibold shadow-xs shadow-indigo-900/20',
     primarySubtle:
       'bg-indigo-100 hover:bg-indigo-200 text-indigo-900 border border-indigo-200/80',
     outlineOnDark:

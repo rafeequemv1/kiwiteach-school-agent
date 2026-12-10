@@ -103,7 +103,7 @@ export const MockTestsList: React.FC<Props> = ({ dbSlug, onBack, onSelectTest })
                 return (
                   <div
                     key={test.id}
-                    className="flex flex-col rounded-2xl border border-border bg-card p-5 shadow-sm"
+                    className="flex flex-col rounded-2xl border border-border bg-card p-5 shadow-xs"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">

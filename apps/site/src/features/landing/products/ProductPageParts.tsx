@@ -159,7 +159,7 @@ export function ProductHero({
             ))}
           </ul>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <LandingCtaButton onClick={onPrimary} className="!px-7">
+            <LandingCtaButton onClick={onPrimary} className="px-7!">
               {primaryLabel}
               <ArrowRight className="h-4 w-4" aria-hidden />
             </LandingCtaButton>

@@ -29,7 +29,7 @@ function OmrPreview({ input }: { input: OmrInput }) {
   const n = Math.max(1, Math.min(180, Math.floor(input.questions) || 1));
   const rows = 15;
   return (
-    <div className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm" data-testid="omr-preview">
+    <div className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs" data-testid="omr-preview">
       <div className="mb-3 border-b-2 border-pink-600 pb-2">
         <p className="text-lg font-bold uppercase text-pink-600">{input.school.trim() || 'OMR Answer Sheet'}</p>
         <p className="text-sm text-zinc-600">{input.examTitle || 'Exam'} · {n} questions · A4, print at 100%</p>

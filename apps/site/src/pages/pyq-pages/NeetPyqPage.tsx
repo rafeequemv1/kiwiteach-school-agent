@@ -213,7 +213,7 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({ isLoggedIn, onLoginClick, sel
           <button
             type="button"
             onClick={() => setSession(null)}
-            className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-700 shadow-sm transition-colors hover:bg-zinc-50"
+            className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-700 shadow-xs transition-colors hover:bg-zinc-50"
           >
             <ArrowLeft className="size-3.5" aria-hidden />
             Back to PYQ years
@@ -241,7 +241,7 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({ isLoggedIn, onLoginClick, sel
         style={{ background: landingTheme.gradients.testPrepHero }}
       >
         <div className="pointer-events-none absolute inset-0 opacity-100" style={{ background: landingTheme.gradients.neetHeroWash }} />
-        <div className="absolute right-0 top-1/2 h-[32rem] w-[32rem] -translate-y-1/2 translate-x-1/3 rounded-full bg-cyan-400/20 blur-[110px]" />
+        <div className="absolute right-0 top-1/2 h-128 w-lg -translate-y-1/2 translate-x-1/3 rounded-full bg-cyan-400/20 blur-[110px]" />
         <div className="relative z-10 mx-auto max-w-5xl text-center">
           <Badge
             variant="outline"
@@ -254,13 +254,13 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({ isLoggedIn, onLoginClick, sel
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-white/75 md:text-lg">{pageSubtitle}</p>
           {!isLoggedIn ? (
-            <div className="mx-auto mt-8 max-w-md rounded-2xl border border-white/15 bg-white/10 p-4 text-left text-sm text-white/80 backdrop-blur">
+            <div className="mx-auto mt-8 max-w-md rounded-2xl border border-white/15 bg-white/10 p-4 text-left text-sm text-white/80 backdrop-blur-sm">
               <div className="flex gap-3">
                 <LockKeyhole className="mt-0.5 size-5 shrink-0 text-[#f2c44e]" aria-hidden />
                 <div>
                   <p className="font-semibold text-white">Sign in to attend a PYQ test.</p>
                   <p className="mt-1 text-white/65">Past papers are free for students with a KiwiTeach account.</p>
-                  <LandingCtaButton className="mt-4 !h-9 !px-5 !text-sm" onClick={onLoginClick}>
+                  <LandingCtaButton className="mt-4 h-9! px-5! text-sm!" onClick={onLoginClick}>
                     Sign in to start
                   </LandingCtaButton>
                 </div>
@@ -306,7 +306,7 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({ isLoggedIn, onLoginClick, sel
               return (
                 <li
                   key={year}
-                  className={`flex min-h-[11rem] flex-col rounded-2xl border bg-white p-5 shadow-sm ${
+                  className={`flex min-h-44 flex-col rounded-2xl border bg-white p-5 shadow-xs ${
                     comingSoon
                       ? 'border-border opacity-80'
                       : selectedYear === year

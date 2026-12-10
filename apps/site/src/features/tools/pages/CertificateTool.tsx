@@ -102,15 +102,15 @@ function Preview({ input }: { input: CertificateInput }) {
   const names = certificateNames(input.names);
   const colour = `rgb(${(COLOURS[input.colour] ?? COLOURS.indigo).join(',')})`;
   return (
-    <div className="rounded-xl border border-zinc-200 bg-white p-3 shadow-sm" data-testid="certificate-preview">
-      <div className="mx-auto aspect-[297/210] max-w-2xl border-[6px] p-1.5" style={{ borderColor: colour }}>
+    <div className="rounded-xl border border-zinc-200 bg-white p-3 shadow-xs" data-testid="certificate-preview">
+      <div className="mx-auto aspect-297/210 max-w-2xl border-[6px] p-1.5" style={{ borderColor: colour }}>
         <div className="flex h-full flex-col items-center justify-center border px-6 text-center" style={{ borderColor: colour }}>
           {input.school.trim() ? <p className="text-sm font-bold text-zinc-600">{input.school}</p> : null}
           <p className="mt-2 font-serif text-2xl font-bold sm:text-3xl" style={{ color: colour }}>
             {input.heading || 'Certificate'}
           </p>
           <p className="mt-3 text-sm text-zinc-600">This certificate is presented to</p>
-          <p className="mt-2 min-h-[2.5rem] font-serif text-2xl font-bold italic text-zinc-900 sm:text-3xl">{names[0] || '__________________'}</p>
+          <p className="mt-2 min-h-10 font-serif text-2xl font-bold italic text-zinc-900 sm:text-3xl">{names[0] || '__________________'}</p>
           <p className="mt-2 max-w-md text-sm text-zinc-600">{input.reason}</p>
           <div className="mt-6 flex w-full justify-around text-xs text-zinc-600">
             {[input.date.trim() ? `Date: ${input.date}` : 'Date', input.sign1, input.sign2].filter(Boolean).map((l) => (

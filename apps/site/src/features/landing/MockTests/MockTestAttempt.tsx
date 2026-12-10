@@ -81,9 +81,9 @@ function QuestionNavGrid({
             onClick={() => onJump(i)}
             className={[
               'relative flex h-9 min-w-0 items-center justify-center rounded-lg text-xs font-semibold transition',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
+              'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/40',
               current && !locked
-                ? 'bg-primary text-primary-foreground shadow-sm'
+                ? 'bg-primary text-primary-foreground shadow-xs'
                 : current && locked
                   ? 'bg-primary/40 text-primary-foreground ring-2 ring-primary/30'
                 : answered
@@ -292,7 +292,7 @@ export const MockTestAttempt: React.FC<Props> = ({
             <ArrowLeft className="h-4 w-4" aria-hidden />
             Back
           </button>
-          <div className="rounded-2xl border border-border bg-card p-8 text-center shadow-sm">
+          <div className="rounded-2xl border border-border bg-card p-8 text-center shadow-xs">
             <Lock className="mx-auto h-8 w-8 text-amber-700" aria-hidden />
             <h1 className="mt-4 font-heading text-2xl font-semibold">{test.title}</h1>
             <p className="mt-2 text-sm text-muted-foreground">Paid mocks will unlock soon.</p>
@@ -339,7 +339,7 @@ export const MockTestAttempt: React.FC<Props> = ({
     <section className="border-b border-border bg-background px-3 pb-28 pt-24 sm:px-4 md:px-6 md:pb-24 md:pt-24">
       <div className="mx-auto max-w-3xl">
         {/* Sticky attempt chrome */}
-        <div className="sticky top-14 z-30 -mx-3 mb-4 border-b border-border/80 bg-background/95 px-3 py-2.5 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:-mx-4 sm:px-4 md:static md:mx-0 md:mb-6 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
+        <div className="sticky top-14 z-30 -mx-3 mb-4 border-b border-border/80 bg-background/95 px-3 py-2.5 backdrop-blur-sm supports-backdrop-filter:bg-background/80 sm:-mx-4 sm:px-4 md:static md:mx-0 md:mb-6 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
@@ -440,7 +440,7 @@ export const MockTestAttempt: React.FC<Props> = ({
             ) : null}
           </div>
         ) : current ? (
-          <div className="mt-5 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5 md:mt-6 md:p-7">
+          <div className="mt-5 rounded-2xl border border-border bg-card p-4 shadow-xs sm:p-5 md:mt-6 md:p-7">
             {currentLocked ? (
               <div className="py-6 text-center">
                 <Lock className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden />
@@ -535,7 +535,7 @@ export const MockTestAttempt: React.FC<Props> = ({
 
         {/* Mobile bottom palette sheet */}
         {paletteOpen && questions.length > 0 ? (
-          <div className="fixed inset-0 z-[70] flex items-end bg-zinc-950/45 md:hidden">
+          <div className="fixed inset-0 z-70 flex items-end bg-zinc-950/45 md:hidden">
             <button
               type="button"
               className="absolute inset-0"
@@ -586,7 +586,7 @@ export const MockTestAttempt: React.FC<Props> = ({
         ) : null}
 
         {(gateOpen || (!isLoggedIn && index >= GUEST_PREVIEW_LIMIT)) && !isLoggedIn ? (
-          <div className="fixed inset-0 z-[70] flex items-end justify-center bg-zinc-950/45 p-4 sm:items-center">
+          <div className="fixed inset-0 z-70 flex items-end justify-center bg-zinc-950/45 p-4 sm:items-center">
             <div className="w-full max-w-md rounded-2xl border border-border bg-background p-6 shadow-xl">
               <h2 className="font-heading text-xl font-semibold">Sign up to continue</h2>
               <p className="mt-2 text-sm text-muted-foreground">

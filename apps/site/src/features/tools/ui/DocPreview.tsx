@@ -11,7 +11,7 @@ export function fitFont(text: string, cellPx: number, base: number): number {
 
 export function DocPreview({ doc }: { doc: ToolDoc }) {
   return (
-    <div className="rounded-xl border border-zinc-200 bg-white p-5 text-[13.5px] leading-relaxed text-zinc-900 shadow-sm [overflow-wrap:anywhere] sm:p-8" data-testid="doc-preview">
+    <div className="rounded-xl border border-zinc-200 bg-white p-5 text-[13.5px] leading-relaxed text-zinc-900 shadow-xs wrap-anywhere sm:p-8" data-testid="doc-preview">
       {doc.blocks.map((b, i) => {
         switch (b.t) {
           case 'title':

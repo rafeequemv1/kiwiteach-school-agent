@@ -609,7 +609,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
     >
       <section
         id="test-prep-hero"
-        className="relative border-b border-border bg-gradient-to-br from-muted/80 via-background to-amber-50/30 px-4 pb-16 pt-32 md:px-6 md:pb-24 md:pt-28"
+        className="relative border-b border-border bg-linear-to-br from-muted/80 via-background to-amber-50/30 px-4 pb-16 pt-32 md:px-6 md:pb-24 md:pt-28"
       >
         <div
           className="pointer-events-none absolute inset-0 opacity-[0.9]"
@@ -627,7 +627,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
           <div className="space-y-7">
             <Badge
               variant="outline"
-              className="h-auto max-w-full flex-wrap gap-1.5 rounded-full border-border/80 bg-background/90 px-3 py-2 text-[10px] font-semibold uppercase leading-snug tracking-wider text-muted-foreground shadow-sm sm:text-[11px]"
+              className="h-auto max-w-full flex-wrap gap-1.5 rounded-full border-border/80 bg-background/90 px-3 py-2 text-[10px] font-semibold uppercase leading-snug tracking-wider text-muted-foreground shadow-xs sm:text-[11px]"
             >
               <Sparkles className="size-3.5 shrink-0 text-emerald-600/90" aria-hidden />
               <span>NEET prep · schools &amp; coaching centres</span>
@@ -697,7 +697,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                       aria-label={`Hero image ${i + 1} of ${NEET_TEST_PREP_HERO_SLIDES.length}`}
                       aria-current={i === neetHeroSlideIdx ? 'true' : undefined}
                       onClick={() => setNeetHeroSlideIdx(i)}
-                      className="h-2 w-2 rounded-full transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      className="h-2 w-2 rounded-full transition-opacity focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                       style={{
                         backgroundColor:
                           i === neetHeroSlideIdx ? landingTheme.colors.navy : 'rgba(28,36,66,0.22)',
@@ -709,7 +709,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
               </CardContent>
             </Card>
             <div className="mt-3 max-w-full sm:max-w-md">
-              <div className="rounded-lg border border-border bg-card px-3 py-2.5 shadow-sm">
+              <div className="rounded-lg border border-border bg-card px-3 py-2.5 shadow-xs">
                 <AnimatePresence mode="wait">
                   {(() => {
                     const item = HERO_FLOATING_INSIGHTS[heroInsightIdx];
@@ -777,7 +777,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2 md:gap-8">
-            <Card className="border-border/80 text-center shadow-sm">
+            <Card className="border-border/80 text-center shadow-xs">
               <CardContent className="space-y-6 p-8 md:p-10">
                 <div className="mx-auto h-32 w-32 overflow-hidden rounded-full border border-border bg-muted">
                   <img
@@ -802,7 +802,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
               </CardContent>
             </Card>
 
-            <Card className="border-border/80 text-center shadow-sm">
+            <Card className="border-border/80 text-center shadow-xs">
               <CardContent className="space-y-6 p-8 md:p-10">
                 <div className="mx-auto h-32 w-32 overflow-hidden rounded-full border border-border bg-muted">
                   <img
@@ -860,7 +860,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
       variants={containerVariants}
       className="w-full min-h-screen bg-muted/30"
     >
-      <section className="border-b border-border bg-gradient-to-b from-muted/50 to-background px-4 pb-8 pt-32 md:px-6 md:pb-10 md:pt-28">
+      <section className="border-b border-border bg-linear-to-b from-muted/50 to-background px-4 pb-8 pt-32 md:px-6 md:pb-10 md:pt-28">
         <div className="mx-auto max-w-5xl text-center">
           <Badge
             variant="secondary"
@@ -895,7 +895,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
       <header className="fixed top-0 z-50 w-full border-b border-zinc-200/90 bg-white shadow-[0_1px_0_0_rgba(0,0,0,0.03)]">
         <nav
           aria-label="Primary navigation"
-          className="relative mx-auto flex min-h-[3.75rem] w-full max-w-7xl items-center justify-between gap-3 px-3 py-2 sm:px-4 md:px-6"
+          className="relative mx-auto flex min-h-15 w-full max-w-7xl items-center justify-between gap-3 px-3 py-2 sm:px-4 md:px-6"
         >
           <a
             href={pathForMarketingTab('home')}
@@ -904,7 +904,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
               e.preventDefault();
               pushMarketingRoute('home');
             }}
-            className="relative z-[1] flex min-w-0 shrink-0 cursor-pointer items-center gap-2 sm:gap-3 no-underline"
+            className="relative z-1 flex min-w-0 shrink-0 cursor-pointer items-center gap-2 sm:gap-3 no-underline"
           >
             <KiwiTeachLogoMark decorative className="h-9 w-9 sm:h-10 sm:w-10" />
             <span className="truncate text-lg font-semibold tracking-tight text-zinc-900 sm:text-xl">
@@ -1057,7 +1057,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
             </div>
           </div>
 
-          <div className="relative z-[1] flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="relative z-1 flex shrink-0 items-center gap-1.5 sm:gap-2">
             {!isLoggedIn ? (
               <>
                 <button
@@ -1069,7 +1069,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                 </button>
                 <LandingCtaButton
                   onClick={onSignUpClick}
-                  className="!h-10 !px-5 !text-xs sm:!h-11 sm:!px-6 sm:!text-sm"
+                  className="h-10! px-5! text-xs! sm:h-11! sm:px-6! sm:text-sm!"
                 >
                   Get started
                 </LandingCtaButton>
@@ -1077,7 +1077,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
             ) : (
               <LandingCtaButton
                 onClick={() => onDashboardClick?.()}
-                className="!h-9 gap-1 !px-3 !text-xs sm:!h-10 sm:gap-1.5 sm:!px-4 sm:!text-sm"
+                className="h-9! gap-1 px-3! text-xs! sm:h-10! sm:gap-1.5 sm:px-4! sm:text-sm!"
               >
                 <Layout className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden />
                 Dashboard
@@ -1085,7 +1085,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
             )}
             <button
               type="button"
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-900 shadow-sm transition-colors hover:bg-zinc-50 lg:hidden sm:h-11 sm:w-11"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-900 shadow-xs transition-colors hover:bg-zinc-50 lg:hidden sm:h-11 sm:w-11"
               aria-expanded={navDrawerOpen}
               aria-controls="landing-nav-drawer"
               aria-label={navDrawerOpen ? 'Close menu' : 'Open page menu'}
@@ -1108,7 +1108,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="fixed inset-0 z-[60] bg-zinc-900/35"
+              className="fixed inset-0 z-60 bg-zinc-900/35"
               onClick={() => setNavDrawerOpen(false)}
             />
             <motion.aside
@@ -1121,7 +1121,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 30, stiffness: 320 }}
-              className="fixed right-0 top-0 z-[61] flex h-full w-[min(22rem,calc(100vw-1rem))] max-w-md flex-col border-l border-zinc-200 bg-white shadow-2xl"
+              className="fixed right-0 top-0 z-61 flex h-full w-[min(22rem,calc(100vw-1rem))] max-w-md flex-col border-l border-zinc-200 bg-white shadow-2xl"
             >
               <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-4">
                 <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Menu</p>

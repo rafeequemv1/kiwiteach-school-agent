@@ -35,7 +35,7 @@ const PricingPage: React.FC<PricingPageProps> = ({ embedded = false, forceFallba
       <div
         className={`mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 ${embedded ? 'py-4 md:py-6' : 'py-12'}`}
       >
-        <div className="mx-auto max-w-3xl animate-pulse space-y-6 rounded-xl border border-border bg-card p-8 shadow-sm">
+        <div className="mx-auto max-w-3xl animate-pulse space-y-6 rounded-xl border border-border bg-card p-8 shadow-xs">
           <div className="mx-auto h-8 w-48 rounded-md bg-muted" />
           <div className="mx-auto h-4 w-full max-w-md rounded bg-muted" />
           <div className="grid gap-4 pt-6 md:grid-cols-3">

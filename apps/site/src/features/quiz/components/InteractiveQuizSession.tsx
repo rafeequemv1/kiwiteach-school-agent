@@ -667,7 +667,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
     return () => {
       clearBlurTimer();
       document.removeEventListener('visibilitychange', onVisibility);
-      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('blur-sm', onBlur);
       window.removeEventListener('focus', onFocus);
       window.removeEventListener('pagehide', onPageHide);
     };
@@ -977,7 +977,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
     return (
       <div
         className={`flex flex-col items-center justify-center p-6 font-sans ${
-          embedded ? 'absolute inset-0 z-20 rounded-xl bg-white/95' : 'fixed inset-0 z-[100] bg-slate-50'
+          embedded ? 'absolute inset-0 z-20 rounded-xl bg-white/95' : 'fixed inset-0 z-100 bg-slate-50'
         }`}
       >
         <div className="w-12 h-12 border-4 border-blue-100 border-t-blue-900 rounded-full animate-spin mb-4" />
@@ -1000,12 +1000,12 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
           className={`flex flex-col items-center justify-center p-4 font-sans overflow-y-auto ${
             embedded
               ? 'relative w-full max-w-md mx-auto min-h-[200px]'
-              : 'fixed inset-0 z-[100] bg-slate-50'
+              : 'fixed inset-0 z-100 bg-slate-50'
           }`}
         >
            <div
              className={`bg-white w-full overflow-hidden animate-fade-in border border-zinc-200/80 ${
-               embedded ? 'rounded-xl shadow-sm' : 'max-w-4xl rounded-md shadow-xl border-slate-200'
+               embedded ? 'rounded-xl shadow-xs' : 'max-w-4xl rounded-md shadow-xl border-slate-200'
              }`}
            >
               <div
@@ -1072,15 +1072,15 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
     <div
       className={
         embedded
-          ? 'relative z-10 mx-auto flex w-full max-w-2xl max-h-[min(72vh,640px)] min-h-[280px] flex-col overflow-hidden rounded-xl border border-zinc-200/90 bg-white font-sans shadow-sm'
-          : `fixed inset-0 z-[120] flex flex-col overflow-hidden bg-slate-100 font-sans ${
+          ? 'relative z-10 mx-auto flex w-full max-w-2xl max-h-[min(72vh,640px)] min-h-[280px] flex-col overflow-hidden rounded-xl border border-zinc-200/90 bg-white font-sans shadow-xs'
+          : `fixed inset-0 z-120 flex flex-col overflow-hidden bg-slate-100 font-sans ${
               enableIntegrityWarnings ? 'select-none' : ''
             }`
       }
       style={embedded ? undefined : { paddingTop: 'env(safe-area-inset-top)' }}
     >
         <header
-          className={`z-20 flex shrink-0 items-center justify-between border-b px-3 shadow-sm ${
+          className={`z-20 flex shrink-0 items-center justify-between border-b px-3 shadow-xs ${
             embedded ? 'h-11 gap-2 border-zinc-200/80 bg-white' : 'h-12 border-blue-950 bg-blue-950 text-white sm:h-14 sm:px-4 lg:px-5'
           }`}
         >
@@ -1116,7 +1116,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
                         : `flex items-center gap-1.5 border px-2.5 py-1 sm:gap-2 sm:px-3 ${
                             timeLeft < 300
                               ? 'animate-pulse border-red-200 bg-red-50 text-red-700'
-                              : 'border-white/30 bg-white text-blue-950 shadow-sm'
+                              : 'border-white/30 bg-white text-blue-950 shadow-xs'
                           }`
                     }
                 >
@@ -1188,7 +1188,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
                     key={idx}
                     type="button"
                     onClick={() => setCurrentQuestionIndex(idx)}
-                    className={`h-7 min-w-[1.75rem] rounded-md px-1.5 text-[10px] font-bold transition-colors ${
+                    className={`h-7 min-w-7 rounded-md px-1.5 text-[10px] font-bold transition-colors ${
                       on
                         ? 'bg-blue-900 text-white'
                         : status === 'answered'
@@ -1231,7 +1231,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
                       <button
                           type="button"
                           onClick={() => setQuestionMapOpen(true)}
-                          className="flex items-center gap-1.5 rounded-sm border border-blue-900 bg-white px-2.5 py-1.5 text-[8.5px] font-black uppercase tracking-widest text-blue-900 shadow-sm transition-all hover:bg-blue-50 lg:hidden"
+                          className="flex items-center gap-1.5 rounded-sm border border-blue-900 bg-white px-2.5 py-1.5 text-[8.5px] font-black uppercase tracking-widest text-blue-900 shadow-xs transition-all hover:bg-blue-50 lg:hidden"
                       >
                           <MapIcon size={18} aria-hidden />
                           Map
@@ -1247,12 +1247,12 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
                         <div
                           className={`relative w-full max-w-full min-w-0 ${
                             embedded
-                              ? 'rounded-lg border border-zinc-200 bg-white p-3 shadow-sm'
-                              : 'overflow-hidden rounded-md border border-slate-300 bg-white p-3 shadow-sm sm:p-4 lg:p-5'
+                              ? 'rounded-lg border border-zinc-200 bg-white p-3 shadow-xs'
+                              : 'overflow-hidden rounded-md border border-slate-300 bg-white p-3 shadow-xs sm:p-4 lg:p-5'
                           }`}
                         >
                             <div
-                              className={`overflow-x-auto max-w-full [overflow-wrap:anywhere] ${
+                              className={`overflow-x-auto max-w-full wrap-anywhere ${
                                 embedded ? 'mb-4 text-sm font-medium leading-relaxed text-zinc-800' : 'relative z-10 mb-4 border-b border-slate-200 pb-3 text-sm font-semibold leading-relaxed text-slate-900 sm:text-base'
                               }`}
                             >
@@ -1325,7 +1325,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
                                                   }`
                                                 : `gap-2.5 rounded-sm border p-2.5 sm:gap-3 sm:p-3 ${
                                                     isSelected
-                                                      ? 'border-blue-900 bg-blue-50 text-slate-950 shadow-sm'
+                                                      ? 'border-blue-900 bg-blue-50 text-slate-950 shadow-xs'
                                                       : 'border-slate-300 bg-white text-slate-700 hover:border-blue-500 hover:bg-blue-50/30'
                                                   }`
                                             }`}
@@ -1347,7 +1347,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
                                             </div>
                                             <input type="radio" name={`q-${currentQuestionIndex}`} checked={isSelected} onChange={() => handleOptionSelect(idx)} className="hidden" />
                                             <div
-                                              className={`min-w-0 flex-1 overflow-x-auto leading-[1.25] ${
+                                              className={`min-w-0 flex-1 overflow-x-auto leading-tight ${
                                                 embedded ? 'text-xs font-medium' : 'text-[13px] font-semibold sm:text-sm'
                                               }`}
                                             >
@@ -1390,7 +1390,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
                             <button
                                 type="button"
                                 onClick={handleMarkReviewNext}
-                                className={`flex flex-1 items-center justify-center gap-1 rounded-lg border border-violet-300 bg-white font-semibold uppercase tracking-wide text-violet-800 shadow-sm transition-all hover:bg-violet-50 sm:flex-none ${
+                                className={`flex flex-1 items-center justify-center gap-1 rounded-lg border border-violet-300 bg-white font-semibold uppercase tracking-wide text-violet-800 shadow-xs transition-all hover:bg-violet-50 sm:flex-none ${
                                   embedded ? 'px-2 py-1.5 text-[9px]' : 'rounded-sm px-3 py-2 text-[8.5px] font-black tracking-widest sm:px-4 sm:py-2.5 sm:text-[9px]'
                                 }`}
                             >
@@ -1412,10 +1412,10 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
                             <button
                                 type="button"
                                 onClick={handleSaveNext}
-                                className={`group flex w-full items-center justify-center gap-2 bg-blue-950 text-white transition-all hover:bg-blue-900 active:scale-95 sm:order-none sm:w-auto lg:ml-auto ${
+                                className={`group flex w-full items-center justify-center gap-2 bg-blue-950 text-white transition-all hover:bg-blue-900 active:scale-95 sm:order-0 sm:w-auto lg:ml-auto ${
                                   embedded
                                     ? 'rounded-lg px-4 py-2 text-[10px] font-semibold uppercase tracking-wide'
-                                    : 'rounded-sm px-5 py-2.5 text-[9px] font-black uppercase tracking-[0.15em] shadow-sm sm:px-6 sm:py-3 sm:text-[10px] sm:tracking-[0.18em]'
+                                    : 'rounded-sm px-5 py-2.5 text-[9px] font-black uppercase tracking-[0.15em] shadow-xs sm:px-6 sm:py-3 sm:text-[10px] sm:tracking-[0.18em]'
                                 }`}
                             >
                                 Save & Next{' '}
@@ -1427,7 +1427,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
                                 className={`order-2 flex w-full items-center justify-center gap-2 bg-emerald-700 text-white transition-all hover:bg-emerald-800 active:scale-95 ${
                                   embedded ? '' : 'lg:hidden'
                                 } ${
-                                  embedded ? 'rounded-lg py-2 text-[10px] font-semibold uppercase' : 'rounded-sm py-2.5 text-[9px] font-black uppercase tracking-[0.15em] shadow-sm'
+                                  embedded ? 'rounded-lg py-2 text-[10px] font-semibold uppercase' : 'rounded-sm py-2.5 text-[9px] font-black uppercase tracking-[0.15em] shadow-xs'
                                 }`}
                             >
                                 <CheckCheckIcon size={16} className="text-base" aria-hidden />
@@ -1455,7 +1455,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
                     <button
                         type="button"
                         onClick={handleSubmit}
-                        className="flex w-full items-center justify-center gap-2 rounded-sm bg-emerald-700 py-3 text-[9px] font-black uppercase tracking-[0.18em] text-white shadow-sm transition-all hover:bg-emerald-800 active:scale-95"
+                        className="flex w-full items-center justify-center gap-2 rounded-sm bg-emerald-700 py-3 text-[9px] font-black uppercase tracking-[0.18em] text-white shadow-xs transition-all hover:bg-emerald-800 active:scale-95"
                     >
                         <CheckCheckIcon size={18} className="text-lg" aria-hidden />
                         Submit Test
@@ -1469,14 +1469,14 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
                 <button
                     type="button"
                     aria-label="Close question map"
-                    className="fixed inset-0 z-[125] animate-fade-in bg-slate-900/50"
+                    className="fixed inset-0 z-125 animate-fade-in bg-slate-900/50"
                     onClick={() => setQuestionMapOpen(false)}
                 />
                 <div
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="exam-map-title"
-                    className="animate-slide-up fixed inset-x-0 bottom-0 z-[130] flex max-h-[85vh] flex-col rounded-t-md border border-slate-300 border-b-0 bg-white shadow-[0_-12px_48px_rgba(0,0,0,0.15)]"
+                    className="animate-slide-up fixed inset-x-0 bottom-0 z-130 flex max-h-[85vh] flex-col rounded-t-md border border-slate-300 border-b-0 bg-white shadow-[0_-12px_48px_rgba(0,0,0,0.15)]"
                     style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
                 >
                     <div className="flex justify-center pt-2 pb-1" aria-hidden>
@@ -1504,7 +1504,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
                         <button
                             type="button"
                             onClick={handleSubmit}
-                            className="flex w-full items-center justify-center gap-2 rounded-sm bg-emerald-700 py-3.5 text-[10px] font-black uppercase tracking-[0.2em] text-white shadow-sm active:scale-[0.99]"
+                            className="flex w-full items-center justify-center gap-2 rounded-sm bg-emerald-700 py-3.5 text-[10px] font-black uppercase tracking-[0.2em] text-white shadow-xs active:scale-[0.99]"
                         >
                             <CheckCheckIcon size={18} className="text-lg" aria-hidden />
                             Submit Test
@@ -1515,7 +1515,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
         )}
 
         {!embedded && enableIntegrityWarnings && fullscreenGateOpen && !isSubmitted && (
-          <div className="fixed inset-0 z-[145] flex items-center justify-center bg-slate-950/70 px-4">
+          <div className="fixed inset-0 z-145 flex items-center justify-center bg-slate-950/70 px-4">
             <div
               role="dialog"
               aria-modal="true"
@@ -1573,7 +1573,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
         )}
 
         {!embedded && enableIntegrityWarnings && integrityWarning && !isSubmitted && (
-          <div className="fixed inset-0 z-[150] flex items-center justify-center bg-slate-950/55 px-4">
+          <div className="fixed inset-0 z-150 flex items-center justify-center bg-slate-950/55 px-4">
             <div
               role="alertdialog"
               aria-modal="true"

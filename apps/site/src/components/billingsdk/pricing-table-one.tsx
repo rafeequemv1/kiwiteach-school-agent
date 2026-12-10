@@ -109,7 +109,7 @@ export function PricingTableOne({
       className={cn(
         "relative w-full overflow-hidden",
         isClassic
-          ? "bg-gradient-to-b from-zinc-50 via-white to-zinc-100 py-12 md:py-16 lg:py-20"
+          ? "bg-linear-to-b from-zinc-50 via-white to-zinc-100 py-12 md:py-16 lg:py-20"
           : "bg-white py-8 md:py-12",
         className,
       )}
@@ -170,7 +170,7 @@ export function PricingTableOne({
         >
           <div
             className={cn(
-              "inline-flex rounded-xl border border-zinc-200/80 bg-zinc-100/80 p-1 shadow-inner backdrop-blur-sm",
+              "inline-flex rounded-xl border border-zinc-200/80 bg-zinc-100/80 p-1 shadow-inner backdrop-blur-xs",
               isClassic && "mx-auto",
             )}
             role="group"
@@ -182,7 +182,7 @@ export function PricingTableOne({
               className={cn(
                 "rounded-lg px-4 py-2.5 text-sm font-semibold transition-all md:px-8",
                 billing === "monthly"
-                  ? "bg-white text-zinc-900 shadow-sm ring-1 ring-zinc-200/80"
+                  ? "bg-white text-zinc-900 shadow-xs ring-1 ring-zinc-200/80"
                   : "text-zinc-600 hover:text-zinc-900",
               )}
             >
@@ -194,7 +194,7 @@ export function PricingTableOne({
               className={cn(
                 "inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all md:px-8",
                 billing === "yearly"
-                  ? "bg-white text-zinc-900 shadow-sm ring-1 ring-zinc-200/80"
+                  ? "bg-white text-zinc-900 shadow-xs ring-1 ring-zinc-200/80"
                   : "text-zinc-600 hover:text-zinc-900",
               )}
             >
@@ -231,16 +231,16 @@ export function PricingTableOne({
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.35, delay: index * 0.08 }}
                 className={cn(
-                  "relative flex flex-col rounded-2xl border text-left shadow-sm transition-all duration-300",
+                  "relative flex flex-col rounded-2xl border text-left shadow-xs transition-all duration-300",
                   sizePad[size],
                   plan.highlight
-                    ? "border-indigo-200 bg-gradient-to-b from-white to-indigo-50/40 shadow-md shadow-indigo-500/10 ring-1 ring-indigo-500/20 md:-translate-y-1 md:shadow-lg"
+                    ? "border-indigo-200 bg-linear-to-b from-white to-indigo-50/40 shadow-md shadow-indigo-500/10 ring-1 ring-indigo-500/20 md:-translate-y-1 md:shadow-lg"
                     : "border-zinc-200/90 bg-white hover:border-zinc-300 hover:shadow-md",
                 )}
               >
                 {plan.highlight && (
                   <div className="absolute right-4 top-4">
-                    <span className="inline-flex items-center rounded-full bg-indigo-600 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm">
+                    <span className="inline-flex items-center rounded-full bg-indigo-600 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-xs">
                       {plan.badge || "Most popular"}
                     </span>
                   </div>
@@ -264,7 +264,7 @@ export function PricingTableOne({
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -8 }}
                     transition={{ duration: 0.2 }}
-                    className="min-h-[5.5rem]"
+                    className="min-h-22"
                   >
                     {billing === "yearly" ? (
                       <>
@@ -273,7 +273,7 @@ export function PricingTableOne({
                             "font-bold tracking-tight text-zinc-900",
                             sizePrice[size],
                             isClassic &&
-                              "bg-gradient-to-br from-zinc-900 to-zinc-600 bg-clip-text text-transparent",
+                              "bg-linear-to-br from-zinc-900 to-zinc-600 bg-clip-text text-transparent",
                           )}
                         >
                           {showCurrencyYearly && (
@@ -297,7 +297,7 @@ export function PricingTableOne({
                             "font-bold tracking-tight text-zinc-900",
                             sizePrice[size],
                             isClassic &&
-                              "bg-gradient-to-br from-zinc-900 to-zinc-600 bg-clip-text text-transparent",
+                              "bg-linear-to-br from-zinc-900 to-zinc-600 bg-clip-text text-transparent",
                           )}
                         >
                           {showCurrencyMonthly && (
@@ -319,7 +319,7 @@ export function PricingTableOne({
 
                 <div
                   className={cn(
-                    "my-6 h-px w-full bg-gradient-to-r from-transparent via-zinc-200 to-transparent",
+                    "my-6 h-px w-full bg-linear-to-r from-transparent via-zinc-200 to-transparent",
                     plan.highlight && "via-indigo-100",
                   )}
                 />
@@ -353,16 +353,16 @@ export function PricingTableOne({
                   onClick={() => onPlanSelect?.(plan.id)}
                   aria-label={`Select ${plan.title} plan`}
                   className={cn(
-                    "group relative mt-auto inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl px-4 py-3 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2",
+                    "group relative mt-auto inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl px-4 py-3 text-sm font-semibold transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2",
                     plan.highlight
                       ? "bg-indigo-600 text-white shadow-md hover:bg-indigo-700 active:scale-[0.98]"
-                      : "border border-zinc-200 bg-zinc-900 text-white shadow-sm hover:bg-zinc-800 active:scale-[0.98]",
+                      : "border border-zinc-200 bg-zinc-900 text-white shadow-xs hover:bg-zinc-800 active:scale-[0.98]",
                   )}
                 >
                   {plan.highlight && <Zap className="h-4 w-4" />}
                   {plan.buttonText}
                   {plan.highlight && isClassic && (
-                    <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+                    <span className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
                   )}
                 </button>
               </motion.article>

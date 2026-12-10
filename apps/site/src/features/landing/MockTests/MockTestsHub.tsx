@@ -74,7 +74,7 @@ export const MockTestsHub: React.FC<Props> = ({ onSelectDatabase }) => {
                 return (
                   <div
                     key={db.id}
-                    className="rounded-2xl border border-border bg-card p-6 opacity-80 shadow-sm"
+                    className="rounded-2xl border border-border bg-card p-6 opacity-80 shadow-xs"
                   >
                     <div className="mb-4 flex items-start justify-between gap-3">
                       <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-zinc-100 text-black">
@@ -103,7 +103,7 @@ export const MockTestsHub: React.FC<Props> = ({ onSelectDatabase }) => {
                     e.preventDefault();
                     onSelectDatabase(db.slug);
                   }}
-                  className="group block rounded-2xl border border-border bg-card p-6 shadow-sm no-underline transition hover:border-primary/40 hover:shadow-md"
+                  className="group block rounded-2xl border border-border bg-card p-6 shadow-xs no-underline transition hover:border-primary/40 hover:shadow-md"
                 >
                   <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
                     <Icon className="h-5 w-5" aria-hidden />

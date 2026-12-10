@@ -108,7 +108,7 @@ function KiwiScanHeroVisual() {
               <div className="flex gap-0.5">
                 {[1, 0, 2, 1].map((d, i) => (
                   <span key={i} className="flex h-4 w-2.5 items-end justify-center rounded-[2px] bg-zinc-100">
-                    <span className="mb-[1px] h-1 w-1 rounded-full bg-zinc-900" style={{ opacity: d === 0 ? 0.25 : 1 }} />
+                    <span className="mb-px h-1 w-1 rounded-full bg-zinc-900" style={{ opacity: d === 0 ? 0.25 : 1 }} />
                   </span>
                 ))}
               </div>
@@ -136,7 +136,7 @@ function KiwiScanHeroVisual() {
                           animate={{ boxShadow: ring === 'transparent' ? '0 0 0 0px transparent' : `0 0 0 2px ${ring}` }}
                           transition={{ duration: 0.25, delay: graded ? r * 0.04 : 0 }}
                         >
-                          {filled ? <span className="absolute inset-[1px] rounded-full bg-zinc-900" /> : opt}
+                          {filled ? <span className="absolute inset-px rounded-full bg-zinc-900" /> : opt}
                         </motion.span>
                       );
                     })}
@@ -149,7 +149,7 @@ function KiwiScanHeroVisual() {
           {/* lock frame */}
           <motion.div
             aria-hidden
-            className="pointer-events-none absolute inset-x-4 top-11 bottom-[5.75rem] rounded-lg"
+            className="pointer-events-none absolute inset-x-4 top-11 bottom-23 rounded-lg"
             animate={{ opacity: locked ? 1 : 0.35, scale: locked ? 1 : 1.04 }}
             transition={{ duration: 0.4 }}
             style={{ boxShadow: `inset 0 0 0 2px ${locked ? KIWISCAN_ACCENT : 'rgba(255,255,255,0.5)'}` }}

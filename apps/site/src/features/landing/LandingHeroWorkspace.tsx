@@ -145,7 +145,7 @@ export function LandingHeroWorkspace() {
       <div className="grid min-h-[515px] lg:grid-cols-[235px_1fr]">
         <aside className="hidden border-r border-[#e5ebe8] px-4 py-6 lg:block">
           <div className="mb-7 text-[15px] font-extrabold tracking-tight text-[#063F40]">KiwiTeach</div>
-          <div className="mb-3 flex items-center gap-2 rounded-xl border border-[#dfe7e3] bg-white px-2.5 py-2 text-[13px] font-semibold text-[#063F40] shadow-sm">
+          <div className="mb-3 flex items-center gap-2 rounded-xl border border-[#dfe7e3] bg-white px-2.5 py-2 text-[13px] font-semibold text-[#063F40] shadow-xs">
             <span className="grid size-6 place-items-center rounded-full bg-[#063F40] text-white">
               <Plus className="size-3" strokeWidth={2.6} />
             </span>
@@ -168,7 +168,7 @@ export function LandingHeroWorkspace() {
           </nav>
         </aside>
 
-        <div className="relative bg-gradient-to-b from-white to-[#fbfcfb] px-5 py-7 sm:px-8 lg:px-11">
+        <div className="relative bg-linear-to-b from-white to-[#fbfcfb] px-5 py-7 sm:px-8 lg:px-11">
           <div className="flex items-center justify-between">
             <div className="text-lg font-extrabold text-[#063F40]">Teacher workspace</div>
             <div className="rounded-full bg-[#eff8f1] px-2.5 py-1.5 text-[11px] font-medium text-[#007A73]">
@@ -193,7 +193,7 @@ export function LandingHeroWorkspace() {
                 >
                   {typed || <span className="text-[#8a9895]">Ask KiwiTeach anything…</span>}
                   {showCaret ? (
-                    <span className="ml-0.5 inline-block h-4 w-[7px] translate-y-[2px] bg-[#007A73] align-middle [animation:kt-caret_1s_steps(1)_infinite]" />
+                    <span className="ml-0.5 inline-block h-4 w-[7px] translate-y-[2px] bg-[#007A73] align-middle animate-[kt-caret_1s_steps(1)_infinite]" />
                   ) : null}
                 </p>
                 <span className="grid size-7 shrink-0 place-items-center rounded-lg text-[#8a9895]">

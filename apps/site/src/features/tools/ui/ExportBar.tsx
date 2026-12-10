@@ -39,7 +39,7 @@ export function ExportBar({ doc, csv, onPdf, hideWord }: Props) {
   const btn =
     'inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-semibold transition disabled:opacity-50';
   return (
-    <div className="sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2 bg-zinc-50/95 px-1 py-2 backdrop-blur" data-testid="export-bar">
+    <div className="sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2 bg-zinc-50/95 px-1 py-2 backdrop-blur-sm" data-testid="export-bar">
       <button
         type="button"
         disabled={busy}

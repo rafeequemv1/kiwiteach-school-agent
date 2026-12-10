@@ -28,7 +28,7 @@ function PresentationPreview() {
     <div className="relative h-full w-full">
       <div className="absolute inset-x-5 top-4 h-[64%] rounded-md border border-[#dbe5e1] bg-white/60" aria-hidden />
       <div className="absolute inset-x-3 top-2 h-[64%] rounded-md border border-[#dbe5e1] bg-white/85" aria-hidden />
-      <div className="absolute inset-x-1 top-0 flex h-[70%] flex-col gap-1.5 rounded-md border border-[#cfdcd7] bg-white p-2.5 shadow-sm">
+      <div className="absolute inset-x-1 top-0 flex h-[70%] flex-col gap-1.5 rounded-md border border-[#cfdcd7] bg-white p-2.5 shadow-xs">
         <div className="h-1.5 w-1/2 rounded-full" style={{ background: INK }} />
         <div className="mt-0.5 grid flex-1 grid-cols-[1fr_auto] gap-2">
           <div className="space-y-1">
@@ -92,7 +92,7 @@ function MindmapPreview() {
       {branches.map((b, i) => (
         <motion.span
           key={i}
-          className="absolute block h-[11px] w-[22px] rounded-full border border-[#cfdcd7] bg-white shadow-sm"
+          className="absolute block h-[11px] w-[22px] rounded-full border border-[#cfdcd7] bg-white shadow-xs"
           style={{ left: `${b.x}%`, top: `${(b.y / 56) * 100}%`, x: '-50%', y: '-50%' }}
           initial={{ scale: 0, opacity: 0 }}
           animate={{ scale: [0, 1, 1, 0], opacity: [0, 1, 1, 0] }}
@@ -111,7 +111,7 @@ function MindmapPreview() {
 
 function McqPreview() {
   return (
-    <div className="h-full w-full rounded-md border border-[#cfdcd7] bg-white p-2.5 shadow-sm">
+    <div className="h-full w-full rounded-md border border-[#cfdcd7] bg-white p-2.5 shadow-xs">
       <div className="h-1.5 w-2/3 rounded-full" style={{ background: INK }} />
       <div className="mt-2 space-y-1.5">
         {[0, 1, 2].map((row) => (
@@ -145,7 +145,7 @@ function McqPreview() {
 
 function DescriptivePreview() {
   return (
-    <div className="h-full w-full rounded-md border border-[#cfdcd7] bg-white p-2.5 shadow-sm">
+    <div className="h-full w-full rounded-md border border-[#cfdcd7] bg-white p-2.5 shadow-xs">
       <div className="flex items-center justify-between">
         <div className="h-1.5 w-1/2 rounded-full" style={{ background: INK }} />
         <span className="rounded-sm px-1 text-[6px] font-extrabold" style={{ background: MINT, color: INK }}>
@@ -181,7 +181,7 @@ function LessonPlanPreview() {
     { label: 'Recap', min: '5m', w: 0.3 },
   ];
   return (
-    <div className="h-full w-full rounded-md border border-[#cfdcd7] bg-white p-2.5 shadow-sm">
+    <div className="h-full w-full rounded-md border border-[#cfdcd7] bg-white p-2.5 shadow-xs">
       <div className="space-y-[6px]">
         {rows.map((r, i) => (
           <div key={r.label} className="grid grid-cols-[34px_1fr_16px] items-center gap-1.5 text-[6px] font-bold">
@@ -205,22 +205,22 @@ function LessonPlanPreview() {
 
 function FlashcardsPreview() {
   return (
-    <div className="relative h-full w-full [perspective:400px]">
-      <div className="absolute left-1/2 top-1/2 h-[46px] w-[74px] -translate-x-[42%] -translate-y-[42%] rotate-[6deg] rounded-md border border-[#dbe5e1] bg-white/70" aria-hidden />
-      <div className="absolute left-1/2 top-1/2 h-[46px] w-[74px] -translate-x-[46%] -translate-y-[46%] rotate-[3deg] rounded-md border border-[#dbe5e1] bg-white/85" aria-hidden />
+    <div className="relative h-full w-full perspective-[400px]">
+      <div className="absolute left-1/2 top-1/2 h-[46px] w-[74px] translate-x-[-42%] translate-y-[-42%] rotate-6 rounded-md border border-[#dbe5e1] bg-white/70" aria-hidden />
+      <div className="absolute left-1/2 top-1/2 h-[46px] w-[74px] translate-x-[-46%] translate-y-[-46%] rotate-3 rounded-md border border-[#dbe5e1] bg-white/85" aria-hidden />
       <motion.div
-        className="absolute left-1/2 top-1/2 h-[46px] w-[74px] rounded-md border border-[#cfdcd7] shadow-sm [transform-style:preserve-3d]"
+        className="absolute left-1/2 top-1/2 h-[46px] w-[74px] rounded-md border border-[#cfdcd7] shadow-xs transform-3d"
         style={{ x: '-50%', y: '-50%' }}
         animate={{ rotateY: [0, 0, 180, 180, 360] }}
         transition={{ duration: 4.2, repeat: Infinity, times: [0, 0.35, 0.5, 0.85, 1], ease: 'easeInOut' }}
       >
-        <div className="absolute inset-0 grid place-items-center rounded-md bg-white p-2 [backface-visibility:hidden]">
+        <div className="absolute inset-0 grid place-items-center rounded-md bg-white p-2 backface-hidden">
           <span className="text-[7px] font-extrabold" style={{ color: INK }}>
             Q · Ohm&apos;s law?
           </span>
         </div>
         <div
-          className="absolute inset-0 grid place-items-center rounded-md p-2 [backface-visibility:hidden] [transform:rotateY(180deg)]"
+          className="absolute inset-0 grid place-items-center rounded-md p-2 backface-hidden transform-[rotateY(180deg)]"
           style={{ background: INK }}
         >
           <span className="text-center text-[7px] font-bold leading-tight text-white">V = I × R</span>
@@ -234,7 +234,7 @@ function CalendarPreview() {
   const cells = Array.from({ length: 28 }, (_, i) => i + 1);
   const marked = new Set([4, 11, 18]);
   return (
-    <div className="h-full w-full rounded-md border border-[#cfdcd7] bg-white p-2 shadow-sm">
+    <div className="h-full w-full rounded-md border border-[#cfdcd7] bg-white p-2 shadow-xs">
       <div className="flex items-center justify-between px-0.5">
         <span className="text-[6px] font-extrabold" style={{ color: INK }}>
           October
@@ -391,7 +391,7 @@ export function LandingSkillsSection({ onPrimaryCta }: LandingSkillsSectionProps
                 >
                   <Preview />
                   <code
-                    className="absolute right-2 top-2 rounded-md px-1.5 py-0.5 font-mono text-[10.5px] font-bold shadow-sm"
+                    className="absolute right-2 top-2 rounded-md px-1.5 py-0.5 font-mono text-[10.5px] font-bold shadow-xs"
                     style={{ background: MINT, color: TEAL }}
                   >
                     {skill.mention}

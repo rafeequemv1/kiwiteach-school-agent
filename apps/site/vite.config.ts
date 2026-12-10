@@ -1,6 +1,7 @@
 import { readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
@@ -27,26 +28,27 @@ const input = Object.fromEntries(
   }),
 );
 
-function manualChunks(id: string): string | undefined {
-  const normalized = id.replace(/\\/g, '/');
-  if (!normalized.includes('/node_modules/')) return undefined;
-  if (normalized.includes('/node_modules/react/') || normalized.includes('/node_modules/react-dom/')) {
-    return 'vendor-react';
-  }
-  if (normalized.includes('/node_modules/katex/')) return 'vendor-math';
-  if (normalized.includes('/node_modules/motion/')) return 'vendor-motion';
-  if (normalized.includes('/node_modules/lucide-react/')) return 'vendor-icons';
-  return undefined;
-}
-
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
   resolve: { alias: { '@': path.resolve(root, 'src') } },
   // In development the API runs under `wrangler dev`.
   server: { port: 5191, proxy: { '/api': 'http://localhost:8787' } },
   build: {
     outDir: 'dist',
     chunkSizeWarningLimit: 1200,
-    rollupOptions: { input, output: { manualChunks } },
+    rolldownOptions: {
+      input,
+      output: {
+        // Libraries in their own long-cached chunks, as before the move to Vite 8.
+        codeSplitting: {
+          groups: [
+            { name: 'vendor-react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+            { name: 'vendor-math', test: /node_modules[\\/]katex[\\/]/ },
+            { name: 'vendor-motion', test: /node_modules[\\/](motion|framer-motion|motion-dom|motion-utils)[\\/]/ },
+            { name: 'vendor-icons', test: /node_modules[\\/]lucide-react[\\/]/ },
+          ],
+        },
+      },
+    },
   },
 });

@@ -90,7 +90,7 @@ export function ToolShell({ tool, form, output }: Props) {
           <h2 className="text-xl font-bold">More free teacher tools</h2>
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
             {related.map((r) => (
-              <Link key={r.slug} href={pathForTool(r.slug)} className="rounded-xl border border-zinc-200 bg-white p-4 hover:border-indigo-300 hover:shadow-sm">
+              <Link key={r.slug} href={pathForTool(r.slug)} className="rounded-xl border border-zinc-200 bg-white p-4 hover:border-indigo-300 hover:shadow-xs">
                 <span className="block font-semibold text-zinc-900">{r.name}</span>
                 <span className="mt-1 block text-sm text-zinc-600">{r.short}</span>
               </Link>

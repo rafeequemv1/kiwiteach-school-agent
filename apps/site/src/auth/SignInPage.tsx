@@ -131,9 +131,9 @@ const SignInPage: React.FC<{ initialMode: Mode }> = ({ initialMode }) => {
   const googleHref = `/api/auth/google/start${target === APP_PATH ? '' : `?return=${encodeURIComponent(target)}`}`;
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-teal-50/50 via-[#f5f6fb] to-indigo-50/40 p-4 font-sans">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-linear-to-br from-teal-50/50 via-[#f5f6fb] to-indigo-50/40 p-4 font-sans">
       <div className="mb-5 flex flex-col items-center gap-2.5 text-center">
-        <KiwiTeachLogoMark className="h-10 w-10 rounded-[11px] opacity-[0.92] shadow-sm ring-1 ring-black/[0.04]" decorative />
+        <KiwiTeachLogoMark className="h-10 w-10 rounded-[11px] opacity-[0.92] shadow-xs ring-1 ring-black/4" decorative />
         <p className="text-[13px] font-medium tracking-tight text-zinc-500">
           Welcome to <span className="text-zinc-800">KiwiTeach</span>
         </p>
@@ -148,13 +148,13 @@ const SignInPage: React.FC<{ initialMode: Mode }> = ({ initialMode }) => {
         <CardHeader
           className={cn(
             'space-y-1 border-b pb-3',
-            signup ? 'border-teal-200/50 bg-gradient-to-br from-teal-50/95 via-white to-indigo-50/40' : 'border-border/60',
+            signup ? 'border-teal-200/50 bg-linear-to-br from-teal-50/95 via-white to-indigo-50/40' : 'border-border/60',
           )}
         >
           <div className="flex items-start justify-between gap-2">
             <div>
               <CardTitle
-                className={cn('text-base', signup && 'bg-gradient-to-r from-teal-700 to-indigo-800 bg-clip-text text-transparent')}
+                className={cn('text-base', signup && 'bg-linear-to-r from-teal-700 to-indigo-800 bg-clip-text text-transparent')}
               >
                 {title}
               </CardTitle>
@@ -246,7 +246,7 @@ const SignInPage: React.FC<{ initialMode: Mode }> = ({ initialMode }) => {
                       className={cn(
                         'h-8 border-2 text-xs font-medium capitalize transition-all',
                         signupRole === role
-                          ? 'border-teal-500 bg-teal-50 text-teal-900 shadow-sm ring-1 ring-teal-400/40'
+                          ? 'border-teal-500 bg-teal-50 text-teal-900 shadow-xs ring-1 ring-teal-400/40'
                           : 'border-zinc-200 bg-white text-zinc-600 hover:border-teal-200 hover:bg-teal-50/50',
                       )}
                       onClick={() => setSignupRole(role)}
@@ -275,7 +275,7 @@ const SignInPage: React.FC<{ initialMode: Mode }> = ({ initialMode }) => {
             <Button
               type="submit"
               disabled={loading}
-              className="h-9 w-full border-0 text-sm font-medium text-white shadow-sm hover:opacity-95"
+              className="h-9 w-full border-0 text-sm font-medium text-white shadow-xs hover:opacity-95"
               style={signup ? { background: landingTheme.gradients.button } : { backgroundColor: landingTheme.colors.navy }}
             >
               {loading ? (
@@ -299,7 +299,7 @@ const SignInPage: React.FC<{ initialMode: Mode }> = ({ initialMode }) => {
                 </div>
                 <a
                   href={googleHref}
-                  className="flex h-9 w-full items-center justify-center rounded-md border border-zinc-200 bg-white text-sm font-medium text-zinc-800 shadow-sm transition-colors hover:bg-zinc-50"
+                  className="flex h-9 w-full items-center justify-center rounded-md border border-zinc-200 bg-white text-sm font-medium text-zinc-800 shadow-xs transition-colors hover:bg-zinc-50"
                 >
                   Continue with Google
                 </a>

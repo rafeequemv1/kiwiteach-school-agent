@@ -117,7 +117,7 @@ const LAYERS = [
 
 function PreviewSketch({ lines }: { lines: readonly string[] }) {
   return (
-    <div className="pointer-events-none absolute -bottom-8 -right-5 hidden h-[125px] w-[210px] -rotate-[4deg] rounded-[15px] border border-[#d6e4de] bg-[#f3f8f5] p-3.5 shadow-[0_20px_35px_rgba(0,0,0,0.08)] sm:block">
+    <div className="pointer-events-none absolute -bottom-8 -right-5 hidden h-[125px] w-[210px] rotate-[-4deg] rounded-[15px] border border-[#d6e4de] bg-[#f3f8f5] p-3.5 shadow-[0_20px_35px_rgba(0,0,0,0.08)] sm:block">
       <div className="mb-3 h-2 w-16 rounded-full bg-[#063F40]/80" />
       {lines.map((line, i) => (
         <div
@@ -229,7 +229,7 @@ export function LandingHomePage({ onPrimaryCta }: LandingHomePageProps) {
                 <button
                   type="button"
                   onClick={() => scrollToId('command-centre')}
-                  className="inline-flex h-12 items-center justify-center rounded-full border border-[#cbd9d5] bg-white px-8 text-base font-semibold text-[#063F40] transition-shadow hover:shadow-sm"
+                  className="inline-flex h-12 items-center justify-center rounded-full border border-[#cbd9d5] bg-white px-8 text-base font-semibold text-[#063F40] transition-shadow hover:shadow-xs"
                 >
                   Explore the intelligence
                 </button>
@@ -289,7 +289,7 @@ export function LandingHomePage({ onPrimaryCta }: LandingHomePageProps) {
               imageClassName="rounded-[22px] object-cover"
               showDots={false}
             />
-            <div className="mx-auto mt-5 min-h-[4.25rem] max-w-2xl md:min-h-[4.5rem]">
+            <div className="mx-auto mt-5 min-h-17 max-w-2xl md:min-h-18">
               <AnimatePresence initial={false} mode="wait">
                 <motion.p
                   key={commandSlideIdx}
@@ -323,7 +323,7 @@ export function LandingHomePage({ onPrimaryCta }: LandingHomePageProps) {
                   <img
                     src={slide.src}
                     alt=""
-                    className="aspect-[4/3] w-full rounded-[14px] object-cover"
+                    className="aspect-4/3 w-full rounded-[14px] object-cover"
                     width={320}
                     height={240}
                     loading="lazy"
@@ -364,7 +364,7 @@ export function LandingHomePage({ onPrimaryCta }: LandingHomePageProps) {
                 className="relative min-h-[310px] overflow-hidden rounded-3xl border border-[#dbe4e1] bg-white p-6 text-left shadow-[0_8px_30px_rgba(6,63,64,0.06)] transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-1.5 hover:shadow-[0_25px_60px_rgba(6,63,64,0.13)]"
               >
                 <span className="text-[11px] tracking-[0.12em] text-[#81908d]">{card.num}</span>
-                <h3 className="mt-12 max-w-[22rem] text-[1.65rem] font-bold leading-tight tracking-[-0.04em] text-[#063F40] sm:text-[1.75rem]">
+                <h3 className="mt-12 max-w-88 text-[1.65rem] font-bold leading-tight tracking-[-0.04em] text-[#063F40] sm:text-[1.75rem]">
                   {card.title}
                 </h3>
                 <p className="mt-2.5 max-w-[420px] leading-relaxed text-[#687674]">{card.body}</p>
@@ -402,7 +402,7 @@ export function LandingHomePage({ onPrimaryCta }: LandingHomePageProps) {
               <div className="absolute size-[310px] rounded-full border border-[#cfe0da]/30" />
               <div className="absolute size-[480px] rounded-full border border-[#cfe0da]/20 max-sm:size-[360px]" />
               <div
-                className="relative z-[1] grid size-[150px] place-items-center rounded-full text-center text-[15px] font-extrabold leading-tight text-white shadow-[0_25px_70px_rgba(6,63,64,0.35)]"
+                className="relative z-1 grid size-[150px] place-items-center rounded-full text-center text-[15px] font-extrabold leading-tight text-white shadow-[0_25px_70px_rgba(6,63,64,0.35)]"
                 style={{ background: INK }}
               >
                 KiwiTeach
@@ -411,7 +411,7 @@ export function LandingHomePage({ onPrimaryCta }: LandingHomePageProps) {
               {ORBIT_NODES.map((node, i) => (
                 <span
                   key={node.label}
-                  className={`absolute rounded-full border border-[#d7e3df] bg-white px-3.5 py-2.5 text-xs font-bold text-[#063F40] shadow-[0_10px_25px_rgba(6,63,64,0.08)] [animation:kt-orbit-float_5s_ease-in-out_infinite] ${node.className}`}
+                  className={`absolute rounded-full border border-[#d7e3df] bg-white px-3.5 py-2.5 text-xs font-bold text-[#063F40] shadow-[0_10px_25px_rgba(6,63,64,0.08)] animate-[kt-orbit-float_5s_ease-in-out_infinite] ${node.className}`}
                   style={{ animationDelay: `${i * 0.7}s` }}
                 >
                   {node.label}
@@ -463,7 +463,7 @@ export function LandingHomePage({ onPrimaryCta }: LandingHomePageProps) {
                   color: layer.tone === 'ink' ? '#fff' : INK,
                 }}
               >
-                <small className="text-[10px] font-extrabold tracking-[0.1em] opacity-80">{layer.step}</small>
+                <small className="text-[10px] font-extrabold tracking-widest opacity-80">{layer.step}</small>
                 <h3 className="mt-11 text-[1.75rem] font-bold tracking-[-0.04em]">{layer.title}</h3>
                 <p
                   className="mt-2.5 text-sm leading-relaxed"
@@ -510,7 +510,7 @@ export function LandingHomePage({ onPrimaryCta }: LandingHomePageProps) {
       <AnimatePresence>
         {openDemo ? (
           <motion.div
-            className="fixed inset-0 z-[60] flex items-center justify-center bg-[rgba(3,30,31,0.56)] p-4 backdrop-blur-[14px]"
+            className="fixed inset-0 z-60 flex items-center justify-center bg-[rgba(3,30,31,0.56)] p-4 backdrop-blur-[14px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

@@ -148,7 +148,7 @@ export function fourSlotUrls(map: unknown): Array<string | null> {
 /** Stem and choice image boxes used by QuestionPaperItem and the admin PDF preview. */
 export const PAPER_STEM_FIGURE_CLASS = 'max-h-40 w-full max-w-full object-contain mix-blend-multiply';
 export const PAPER_STEM_FIGURE_HD_CLASS = 'max-h-52 w-full max-w-full object-contain mix-blend-multiply';
-export const PAPER_STEM_FIGURE_BOARD_CLASS = 'max-h-[32rem] w-full max-w-full object-contain mix-blend-multiply';
+export const PAPER_STEM_FIGURE_BOARD_CLASS = 'max-h-128 w-full max-w-full object-contain mix-blend-multiply';
 export const PAPER_CHOICE_IMAGE_CLASS =
   'max-h-44 w-full max-w-full rounded border border-zinc-100 bg-white object-contain';
 

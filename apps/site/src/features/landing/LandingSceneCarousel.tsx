@@ -72,7 +72,7 @@ export function LandingSceneCarousel({
               aria-label={`Show scene ${i + 1} of ${slides.length}`}
               aria-current={i === active ? 'true' : undefined}
               onClick={() => onChange(i)}
-              className="h-2 w-2 rounded-full transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007A73]"
+              className="h-2 w-2 rounded-full transition-opacity focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007A73]"
               style={{
                 backgroundColor: i === active ? dotActive : dotIdle,
                 opacity: i === active ? 1 : 0.55,

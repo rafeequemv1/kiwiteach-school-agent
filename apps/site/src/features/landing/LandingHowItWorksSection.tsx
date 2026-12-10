@@ -61,7 +61,7 @@ const steps = [
 function StepImagePlaceholder({ stepNum, label }: { stepNum: string; label: string }) {
   return (
     <div
-      className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border bg-muted/30 px-6 text-center shadow-inner"
+      className="flex aspect-4/3 w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border bg-muted/30 px-6 text-center shadow-inner"
       role="img"
       aria-label={`Placeholder image for step ${stepNum}: ${label}`}
     >
@@ -85,12 +85,12 @@ function StepVisual({
 }) {
   if (imageSrc) {
     return (
-      <div className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs">
         <img
           src={imageSrc}
           alt={imageAlt}
           title={`KiwiTeach NEET prep — step ${stepNum}: ${label}`}
-          className="aspect-[4/3] w-full object-cover"
+          className="aspect-4/3 w-full object-cover"
           width={1280}
           height={960}
           sizes="(max-width: 768px) 100vw, min(640px, 50vw)"
@@ -133,7 +133,7 @@ export function LandingHowItWorksSection({ sectionId = 'how-it-works' }: { secti
 
         <div className="relative">
           <div
-            className="absolute bottom-0 left-[1.125rem] top-2 w-px bg-border md:left-1/2 md:-translate-x-1/2"
+            className="absolute bottom-0 left-4.5 top-2 w-px bg-border md:left-1/2 md:-translate-x-1/2"
             aria-hidden
           />
 
@@ -144,7 +144,7 @@ export function LandingHowItWorksSection({ sectionId = 'how-it-works' }: { secti
               return (
                 <li key={s.key} className="relative">
                   <span
-                    className="absolute left-[1.125rem] top-10 z-[1] size-3.5 -translate-x-1/2 rounded-full border-[3px] border-background shadow-sm md:left-1/2"
+                    className="absolute left-4.5 top-10 z-1 size-3.5 -translate-x-1/2 rounded-full border-[3px] border-background shadow-xs md:left-1/2"
                     style={{
                       backgroundColor: landingTheme.colors.accent,
                       boxShadow: `0 0 0 1px ${landingTheme.colors.accentWarm}66`,
@@ -164,7 +164,7 @@ export function LandingHowItWorksSection({ sectionId = 'how-it-works' }: { secti
 
                     <div className={`min-w-0 space-y-4 ${!isEven ? 'md:order-1' : ''}`}>
                       <div className="flex items-center gap-3">
-                        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-foreground text-background shadow-sm ring-2 ring-[#f2c44e]/30">
+                        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-foreground text-background shadow-xs ring-2 ring-[#f2c44e]/30">
                           <Icon className="size-5" strokeWidth={2} aria-hidden />
                         </div>
                         <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -183,7 +183,7 @@ export function LandingHowItWorksSection({ sectionId = 'how-it-works' }: { secti
           </ol>
         </div>
 
-        <Card className="mt-16 overflow-hidden border border-border/80 bg-card shadow-sm md:mt-20">
+        <Card className="mt-16 overflow-hidden border border-border/80 bg-card shadow-xs md:mt-20">
           <CardContent className="grid items-center gap-8 p-6 md:grid-cols-2 md:gap-10 md:p-10">
             <div>
               <Badge variant="outline" className="mb-4">
@@ -218,12 +218,12 @@ export function LandingHowItWorksSection({ sectionId = 'how-it-works' }: { secti
                 </li>
               </ul>
             </div>
-            <div className="overflow-hidden rounded-xl border border-border/80 bg-muted/20 shadow-sm">
+            <div className="overflow-hidden rounded-xl border border-border/80 bg-muted/20 shadow-xs">
               <img
                 src={LANDING_NEET_COMMAND_IMAGE}
                 alt={LANDING_NEET_COMMAND_ALT}
                 title="KiwiTeach NEET command centre for teachers"
-                className="aspect-[4/3] w-full object-cover md:aspect-auto md:min-h-[280px] md:max-h-[340px]"
+                className="aspect-4/3 w-full object-cover md:aspect-auto md:min-h-[280px] md:max-h-[340px]"
                 width={1280}
                 height={960}
                 sizes="(max-width: 768px) 100vw, min(640px, 50vw)"

@@ -1,6 +1,4 @@
 import './src/index.css';
-import './src/platform/theme/kiwiTheme.css';
-import './src/kiwi-layout-overrides.css';
 import React, { useEffect, useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import { HelmetProvider } from 'react-helmet-async';
@@ -17,13 +15,7 @@ const authMode = parseAuthPath(window.location.pathname);
  * Static SEO pages ship a tiny inline stylesheet for the no-JS view. Once React
  * mounts, those element selectors would leak into the real page, so drop them.
  */
-document.querySelectorAll<HTMLStyleElement>('head > style').forEach((style) => {
-  if (style.dataset.viteDevId) return;
-  const isFallback =
-    style.hasAttribute('data-seo-fallback') ||
-    (style.textContent?.includes('.cta { display: inline-flex;') && style.textContent.includes('max-width: 980px'));
-  if (isFallback) style.remove();
-});
+for (const style of document.querySelectorAll('head > style[data-seo-fallback]')) style.remove();
 
 function useSignedIn(): boolean {
   const [signedIn, setSignedIn] = useState(false);

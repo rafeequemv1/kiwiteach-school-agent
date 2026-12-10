@@ -9,7 +9,7 @@ import {
 export function QuestionFigureLightbox({ src, onClose, label }: { src: string; onClose: () => void; label?: string }) {
   return (
     <div
-      className="fixed inset-0 z-[220] flex items-center justify-center bg-black/55 p-4"
+      className="fixed inset-0 z-220 flex items-center justify-center bg-black/55 p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"

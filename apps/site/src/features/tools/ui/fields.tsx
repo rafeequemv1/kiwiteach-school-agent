@@ -3,7 +3,7 @@ import React from 'react';
 /** Small, consistent form controls for the free tools (16px inputs so phones do not zoom). */
 
 const inputCls =
-  'w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-[16px] text-zinc-900 shadow-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 sm:text-sm';
+  'w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-[16px] text-zinc-900 shadow-xs outline-hidden transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 sm:text-sm';
 
 export function Field({ id, label, hint, children }: { id: string; label: string; hint?: string; children: React.ReactNode }) {
   return (
