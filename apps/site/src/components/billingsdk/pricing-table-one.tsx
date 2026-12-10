@@ -154,12 +154,11 @@ export function PricingTableOne({
             isClassic ? 'md:items-center' : 'md:flex-row md:items-end',
           )}
         >
-          <div
+          <fieldset
             className={cn(
               'inline-flex rounded-xl border border-zinc-200/80 bg-zinc-100/80 p-1 shadow-inner backdrop-blur-xs',
               isClassic && 'mx-auto',
             )}
-            role="group"
             aria-label="Billing period"
           >
             <button
@@ -191,7 +190,7 @@ export function PricingTableOne({
                 </span>
               )}
             </button>
-          </div>
+          </fieldset>
         </div>
 
         <div className={cn('grid grid-cols-1 md:grid-cols-3', sizeGap[size], 'items-stretch')}>

@@ -50,7 +50,9 @@ export function optionImageUrlsAt(raw: unknown, index: number): string[] {
   Object.keys(map)
     .filter((key) => key.startsWith(prefix))
     .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
-    .forEach((key) => push(String(map[key] || '')));
+    .forEach((key) => {
+      push(String(map[key] || ''));
+    });
   return urls;
 }
 

@@ -106,7 +106,7 @@ function findNextTextLikeCommand(s: string, from: number): { index: number; cmd:
       if (k === -1) break;
       const after = k + cmd.length;
       // `\text` must not match the prefix of `\textbf` / `\textit` / …
-      if (after < s.length && /[A-Za-z]/.test(s[after]!)) {
+      if (after < s.length && /[A-Za-z]/.test(s[after])) {
         searchAt = k + 1;
         continue;
       }
@@ -131,7 +131,7 @@ function protectTextLikeSegments(s: string): { t: string; parts: string[] } {
     }
     out += s.slice(i, hit.index);
     let p = hit.index + hit.cmd.length;
-    while (p < s.length && /\s/.test(s[p]!)) p++;
+    while (p < s.length && /\s/.test(s[p])) p++;
     if (p < s.length && s[p] === '{') {
       const close = endOfBalancedGroup(s, p);
       if (close !== null) {
@@ -212,10 +212,10 @@ function convertBalancedParenSlashes(s: string): string {
       const endN = findBalancedParenEnd(s, i);
       if (endN != null) {
         let p = endN + 1;
-        while (p < s.length && /\s/.test(s[p]!)) p += 1;
+        while (p < s.length && /\s/.test(s[p])) p += 1;
         if (s[p] === '/') {
           p += 1;
-          while (p < s.length && /\s/.test(s[p]!)) p += 1;
+          while (p < s.length && /\s/.test(s[p])) p += 1;
           if (s[p] === '(') {
             const endD = findBalancedParenEnd(s, p);
             if (endD != null) {
@@ -249,7 +249,7 @@ function convertBalancedSqrtParens(s: string): string {
     }
     out += s.slice(i, k);
     let p = k + 5;
-    while (p < s.length && /\s/.test(s[p]!)) p += 1;
+    while (p < s.length && /\s/.test(s[p])) p += 1;
     if (p < s.length && s[p] === '(') {
       const end = findBalancedParenEnd(s, p);
       if (end != null) {
@@ -603,7 +603,9 @@ export function preprocessLatex(text: string): string {
   // A backslash directly before markdown bold (`\**Statement II:**`) is a separator, never LaTeX.
   processedText = processedText.replace(/\\+(?=\*\*)/g, '\n');
   // Control characters from broken imports break KaTeX ("Unexpected character") — drop them.
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: matching control characters is the point of this check
   if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(processedText)) {
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: strips control characters (keeps tab, LF, CR)
     processedText = processedText.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, ' ');
     // Inline math that held only a control char is now `$ $` — drop it so it cannot pair with the next `$`.
     processedText = processedText.replace(/(?<!\$)\$\s+\$(?!\$)/g, ' ');
@@ -663,10 +665,12 @@ export function preprocessLatex(text: string): string {
   // Matches _{1}^{2}H or ^{2}_{1}H patterns often used in physics/chemistry questions
   processedText = processedText.replace(
     /_\{([^{}]+)\}\^\{([^{}]+)\}([A-Za-z]+)/g,
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: a String.replace pattern producing `${}_{…}` LaTeX, not a template
     '${}_{$1}^{$2}\\mathrm{$3}$',
   );
   processedText = processedText.replace(
     /\^\{([^{}]+)\}_\{([^{}]+)\}([A-Za-z]+)/g,
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: a String.replace pattern producing `${}_{…}` LaTeX, not a template
     '${}_{$2}^{$1}\\mathrm{$3}$',
   );
 
@@ -919,7 +923,7 @@ function transformOutsideMath(text: string, transform: (prose: string) => string
   let out = '';
   let last = 0;
   let m: RegExpExecArray | null;
-  while ((m = mathRe.exec(src)) !== null) {
+  for (m = mathRe.exec(src); m !== null; m = mathRe.exec(src)) {
     out += transform(src.slice(last, m.index));
     out += m[0];
     last = m.index + m[0].length;
@@ -1207,7 +1211,7 @@ export const parsePseudoLatexAndMath = (text: string): string => {
   processedText = processedText.replace(leftoverCmdWithArgs, (m) => renderLeftover(m));
   processedText = processedText.replace(
     new RegExp(`([A-Za-z0-9)\\]]*)\\s*([\\^_])\\s*\\{(${balancedBraces})\\}`, 'g'),
-    (m, base: string, op: string, body: string) => renderLeftover(`${base}${op}{${body}}`),
+    (_m, base: string, op: string, body: string) => renderLeftover(`${base}${op}{${body}}`),
   );
 
   // 3. FALLBACK formatting for remaining text symbols (Outside of LaTeX blocks)
@@ -1517,7 +1521,7 @@ function sanitizeSafeHtmlTree(root: HTMLElement): void {
       return;
     }
     if (parent) {
-      const wrap = root.ownerDocument!.createElement('div');
+      const wrap = root.ownerDocument.createElement('div');
       wrap.className = 'table-scroll';
       parent.insertBefore(wrap, table);
       wrap.appendChild(table);

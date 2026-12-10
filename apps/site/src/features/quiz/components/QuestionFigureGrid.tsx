@@ -16,6 +16,7 @@ export function QuestionFigureLightbox({
   label?: string;
 }) {
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: click-outside-to-close is a pointer convenience; kept as in the original site
     <div
       className="fixed inset-0 z-220 flex items-center justify-center bg-black/55 p-4"
       onClick={onClose}
@@ -23,6 +24,7 @@ export function QuestionFigureLightbox({
       aria-modal="true"
       aria-label={label || 'Figure'}
     >
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: only stops the backdrop click from closing the dialog */}
       <img
         src={src}
         alt={label || 'Figure'}

@@ -251,7 +251,7 @@ const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug, onBack, onSelec
       { root: null, rootMargin: '-12% 0px -55% 0px', threshold: [0, 0.25, 0.5, 1] },
     );
 
-    elements.forEach((el) => observer.observe(el));
+    for (const el of elements) observer.observe(el);
     return () => observer.disconnect();
   }, [post, tocAllItems, toc.html]);
 

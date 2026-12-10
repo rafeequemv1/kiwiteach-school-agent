@@ -218,7 +218,7 @@ export const LandingSeoHelmet: React.FC<LandingSeoHelmetProps> = ({
         return null;
       case 'kiwiscan':
       case 'kiwitable': {
-        const product = PRODUCT_SEO[activeTab]!.pack;
+        const product = activeTab === 'kiwiscan' ? KIWISCAN_SEO : KIWITABLE_SEO;
         return {
           title: `${product.title} | ${SITE_NAME}`,
           description: product.description,

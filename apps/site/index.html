@@ -34,6 +34,7 @@
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-NHY9ZGJQDW"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
+      // biome-ignore lint/complexity/noArguments: gtag.js only recognises commands pushed as Arguments objects, not arrays
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
 
@@ -315,6 +316,7 @@
           break-after: page !important;
           page-break-inside: avoid !important;
           break-inside: avoid !important;
+          /* biome-ignore lint/suspicious/noDuplicateProperties: deliberate fallback for browsers without avoid-page */
           break-inside: avoid-page !important;
           box-shadow: none !important;
           border: none !important;

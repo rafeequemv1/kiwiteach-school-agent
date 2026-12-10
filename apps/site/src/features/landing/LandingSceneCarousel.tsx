@@ -38,9 +38,8 @@ export function LandingSceneCarousel({
 
   return (
     <div className={className}>
-      <div
+      <section
         className={`relative overflow-hidden ${minHeightClass}`}
-        role="region"
         aria-roledescription="carousel"
         aria-label={ariaLabel}
       >
@@ -63,7 +62,7 @@ export function LandingSceneCarousel({
           />
         </AnimatePresence>
         {children}
-      </div>
+      </section>
       {showDots && slides.length > 1 ? (
         <div className="mt-3 flex justify-center gap-2">
           {slides.map((item, i) => (

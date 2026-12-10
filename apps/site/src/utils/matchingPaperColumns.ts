@@ -95,7 +95,7 @@ function findAllColumnHeaderIndexes(
   const re = columnHeaderRe(prefix, label, 'gi');
   const out: number[] = [];
   let m: RegExpExecArray | null;
-  while ((m = re.exec(text)) !== null) out.push(m.index);
+  for (m = re.exec(text); m !== null; m = re.exec(text)) out.push(m.index);
   return out;
 }
 
@@ -453,7 +453,7 @@ function extractInterleavedListMatching(raw: string): ExtractedMatchingColumns |
   const colA: string[] = [];
   const colB: string[] = [];
   let m: RegExpExecArray | null;
-  while ((m = tokenRe.exec(body)) !== null) {
+  for (m = tokenRe.exec(body); m !== null; m = tokenRe.exec(body)) {
     const label = m[1].toUpperCase();
     const text = (m[2] || '').trim();
     const cell = text ? `${m[1]} ${text}` : m[1];
@@ -781,12 +781,12 @@ export function hydrateQuestionMatchingColumns<
   if (!looksMatching) return q;
   const resolved = resolveMatchingPaperColumns(q);
   if (!resolved) return q;
-  const hasCols = fromA?.length && fromB?.length;
   if (
-    hasCols &&
-    !matchingColumnsLookCorrupted(fromA!, fromB!, String(q.text || '')) &&
-    fromA!.length === resolved.colA.length &&
-    fromB!.length === resolved.colB.length
+    fromA?.length &&
+    fromB?.length &&
+    !matchingColumnsLookCorrupted(fromA, fromB, String(q.text || '')) &&
+    fromA.length === resolved.colA.length &&
+    fromB.length === resolved.colB.length
   ) {
     return q;
   }

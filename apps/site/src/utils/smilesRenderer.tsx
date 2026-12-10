@@ -3,15 +3,27 @@ import { useEffect, useRef } from 'react';
 
 /** smiles-drawer 2.0.1, served from this site; loaded the first time a molecule is drawn. */
 const SMILES_DRAWER_SRC = '/vendor/smiles-drawer-2.0.1.min.js';
-let smilesDrawer: Promise<any> | null = null;
-function loadSmilesDrawer(): Promise<any> {
+/** The part of smiles-drawer's global `SmiDrawer` class this file uses. */
+type SmiDrawerClass = new (
+  options: Record<string, number>,
+  reactionOptions: Record<string, never>,
+) => { draw(smiles: string, target: HTMLCanvasElement, theme: string): void };
+
+declare global {
+  interface Window {
+    SmiDrawer?: SmiDrawerClass;
+  }
+}
+
+let smilesDrawer: Promise<SmiDrawerClass> | null = null;
+function loadSmilesDrawer(): Promise<SmiDrawerClass> {
   smilesDrawer ??= new Promise((resolve, reject) => {
-    const existing = (window as any).SmiDrawer;
+    const existing = window.SmiDrawer;
     if (existing) return resolve(existing);
     const script = document.createElement('script');
     script.src = SMILES_DRAWER_SRC;
     script.onload = () =>
-      (window as any).SmiDrawer ? resolve((window as any).SmiDrawer) : reject(new Error('missing'));
+      window.SmiDrawer ? resolve(window.SmiDrawer) : reject(new Error('missing'));
     script.onerror = () => {
       smilesDrawer = null;
       reject(new Error('load failed'));

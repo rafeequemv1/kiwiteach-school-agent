@@ -194,7 +194,7 @@ export function DocPreview({ doc }: { doc: ToolDoc }) {
           }
           case 'break':
             return (
-              <div
+              <hr
                 key={i}
                 className="my-6 border-t-2 border-dashed border-zinc-300 text-center text-[11px] uppercase text-zinc-400"
                 aria-label="Page break"

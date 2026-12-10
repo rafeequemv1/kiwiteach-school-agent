@@ -562,12 +562,11 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
       );
     };
 
-    Object.keys(blockedEvents).forEach((type) => document.addEventListener(type, onBlockedEvent));
+    for (const type of Object.keys(blockedEvents)) document.addEventListener(type, onBlockedEvent);
     document.addEventListener('keydown', onKeyDown, true);
     return () => {
-      Object.keys(blockedEvents).forEach((type) =>
-        document.removeEventListener(type, onBlockedEvent),
-      );
+      for (const type of Object.keys(blockedEvents))
+        document.removeEventListener(type, onBlockedEvent);
       document.removeEventListener('keydown', onKeyDown, true);
     };
   }, [embedded, enableIntegrityWarnings, isSubmitted, triggerIntegrityWarning]);
@@ -1240,6 +1239,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
             className={`bg-slate-50 border-t border-slate-200 flex justify-center ${embedded ? 'p-3' : 'p-6'}`}
           >
             <button
+              type="button"
               onClick={onExit}
               className={`bg-blue-950 text-white rounded-lg font-black uppercase tracking-[0.2em] hover:bg-blue-900 transition-colors shadow-lg shadow-slate-900/10 text-xs ${
                 embedded ? 'px-6 py-2.5' : 'px-8 py-4 rounded-sm'
@@ -1511,26 +1511,26 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
                               className="border-b border-slate-200 last:border-slate-400"
                             >
                               <td className="py-1.5 pr-4 align-top">
-                                {columnA![index] && (
+                                {columnA[index] && (
                                   <div className="flex items-start gap-3">
-                                    {!matchingCellHasLeadingLabel(columnA![index]) && (
+                                    {!matchingCellHasLeadingLabel(columnA[index]) && (
                                       <span className="shrink-0 font-semibold text-slate-500">
                                         ({matchingColARowLabel(index, colALabelKind)})
                                       </span>
                                     )}
-                                    <span>{renderWithSmiles(parseQ(columnA![index]), 90)}</span>
+                                    <span>{renderWithSmiles(parseQ(columnA[index]), 90)}</span>
                                   </div>
                                 )}
                               </td>
                               <td className="py-1.5 pl-1 align-top">
-                                {columnB![index] && (
+                                {columnB[index] && (
                                   <div className="flex items-start gap-3">
-                                    {!matchingCellHasLeadingLabel(columnB![index]) && (
+                                    {!matchingCellHasLeadingLabel(columnB[index]) && (
                                       <span className="shrink-0 font-semibold text-slate-500">
                                         ({matchingColBRowLabel(index, colBLabelKind)})
                                       </span>
                                     )}
-                                    <span>{renderWithSmiles(parseQ(columnB![index]), 90)}</span>
+                                    <span>{renderWithSmiles(parseQ(columnB[index]), 90)}</span>
                                   </div>
                                 )}
                               </td>

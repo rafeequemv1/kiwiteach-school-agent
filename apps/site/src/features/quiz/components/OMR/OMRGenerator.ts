@@ -32,14 +32,11 @@ export const generateOMR = async ({
   });
 
   const THEME_COLOR = [233, 30, 99]; // Pink #E91E63
-  const BLACK = [0, 0, 0];
-  const WHITE = [255, 255, 255];
   const LIGHT_PINK = [252, 228, 236]; // #FCE4EC
 
   const setPink = () => doc.setTextColor(THEME_COLOR[0], THEME_COLOR[1], THEME_COLOR[2]);
   const setBlack = () => doc.setTextColor(0, 0, 0);
   const setDrawPink = () => doc.setDrawColor(THEME_COLOR[0], THEME_COLOR[1], THEME_COLOR[2]);
-  const setFillPink = () => doc.setFillColor(THEME_COLOR[0], THEME_COLOR[1], THEME_COLOR[2]);
 
   // --- Layout Constants ---
   const PAGE_WIDTH = 210;

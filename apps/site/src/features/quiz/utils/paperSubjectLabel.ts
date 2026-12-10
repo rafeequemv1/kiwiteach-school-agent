@@ -305,8 +305,9 @@ export function resolveSyllabusQuestionSection(
   chapters?: PaperChapterLike[],
 ): string {
   const key = syllabusChapterKey(question);
-  if (key && syllabusChapterSubjects?.has(key)) {
-    return syllabusChapterSubjects.get(key)!;
+  const syllabusSubject = key ? syllabusChapterSubjects?.get(key) : undefined;
+  if (syllabusSubject !== undefined) {
+    return syllabusSubject;
   }
   return resolvePaperQuestionSection(question, chapters);
 }

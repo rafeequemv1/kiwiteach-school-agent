@@ -443,9 +443,11 @@ export function buildSeatingChart(input: SeatingInput): ToolDoc {
   const w = 178 / cols;
   const title = input.title.trim() || 'Seating Plan';
   const list: string[][] = [];
-  cells.forEach((row, r) =>
-    row.forEach((n, c) => n && list.push([n, String(r + 1), String(c + 1)])),
-  );
+  cells.forEach((row, r) => {
+    row.forEach((n, c) => {
+      if (n) list.push([n, String(r + 1), String(c + 1)]);
+    });
+  });
   list.sort((a, b) => a[0].localeCompare(b[0]));
   const blocks: ToolBlock[] = [
     { t: 'title', text: title },

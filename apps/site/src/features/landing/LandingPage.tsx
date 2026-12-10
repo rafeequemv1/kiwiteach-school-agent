@@ -258,17 +258,6 @@ const LandingPage: React.FC<LandingPageProps> = ({
     },
   };
 
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        duration: 0.5,
-      },
-    },
-  };
-
   const renderPrivacy = () => (
     <motion.div
       key="privacy"
@@ -783,9 +772,8 @@ const LandingPage: React.FC<LandingPageProps> = ({
           <div className="relative">
             <Card className="overflow-hidden border border-border/80 bg-card p-3 shadow-md">
               <CardContent className="p-0">
-                <div
+                <section
                   className="relative min-h-[280px] overflow-hidden rounded-xl md:min-h-[420px]"
-                  role="region"
                   aria-roledescription="carousel"
                   aria-label="NEET prep in practice"
                 >
@@ -807,7 +795,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                       loading="eager"
                     />
                   </AnimatePresence>
-                </div>
+                </section>
                 <div className="mt-3 flex justify-center gap-2">
                   {NEET_TEST_PREP_HERO_SLIDES.map((_, i) => (
                     <button

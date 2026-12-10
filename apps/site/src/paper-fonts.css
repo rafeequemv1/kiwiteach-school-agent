@@ -25,6 +25,7 @@
 }
 
 /* Presentation SVG slides (HTML inside <foreignObject>) */
+/* biome-ignore lint/style/noDescendingSpecificity: different contexts (SVG slides vs paper); kept in source order so the cascade is unchanged */
 svg .math-content .katex {
   font-size: 1em;
 }

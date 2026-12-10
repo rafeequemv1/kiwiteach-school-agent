@@ -155,14 +155,17 @@
   border-color: var(--kiwi-border);
 }
 
+/* biome-ignore lint/style/noDescendingSpecificity: kept in source order; moving it would change which equal-specificity rules it overrides */
 .kiwi-text {
   color: var(--kiwi-text);
 }
 
+/* biome-ignore lint/style/noDescendingSpecificity: kept in source order; moving it would change which equal-specificity rules it overrides */
 .kiwi-text-muted {
   color: var(--kiwi-text-muted);
 }
 
+/* biome-ignore lint/style/noDescendingSpecificity: kept in source order; moving it would change which equal-specificity rules it overrides */
 .kiwi-text-faint {
   color: var(--kiwi-text-faint);
 }

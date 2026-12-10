@@ -27,7 +27,7 @@ export function pdfSafe(s: string): string {
     .replace(/≤/g, '<=')
     .replace(/≥/g, '>=')
     .replace(/₹/g, 'Rs.')
-    .replace(/[^\x09\x0A\x0D\x20-\x7E -ÿ]/g, '?');
+    .replace(/[^\t\n\r\x20-\x7E\u00A0-\u00FF]/g, '?');
 }
 
 function triggerDownload(blob: Blob, filename: string): void {
@@ -211,15 +211,15 @@ class Writer {
         this.pdf.setFont('helvetica', bold ? 'bold' : 'normal');
         this.pdf.setFontSize(size);
         this.pdf.setTextColor(20);
-        wrapped[i].forEach((line, k) =>
-          this.pdf.text(line, x + pad, this.y + pad + lineH * (k + 0.8)),
-        );
+        wrapped[i].forEach((line, k) => {
+          this.pdf.text(line, x + pad, this.y + pad + lineH * (k + 0.8));
+        });
         x += colW[i];
       }
       this.y += h;
     };
     if (hasHead) drawRow(head, true, true);
-    rows.forEach((r) => drawRow(r, false, false));
+    for (const r of rows) drawRow(r, false, false);
     this.y += 3;
   }
 
@@ -276,9 +276,9 @@ class Writer {
           this.pdf.setTextColor(20);
           const lh = fs * 0.42;
           const top = this.y + cellH / 2 - (lines.length * lh) / 2 + lh * 0.78;
-          lines.forEach((ln, i) =>
-            this.pdf.text(ln, x + cell / 2, top + i * lh, { align: 'center' }),
-          );
+          lines.forEach((ln, i) => {
+            this.pdf.text(ln, x + cell / 2, top + i * lh, { align: 'center' });
+          });
         }
       }
       this.y += cellH;
@@ -358,9 +358,9 @@ class Writer {
         }
         this.y = startY;
         this.text(b.text, { x: M + 8, width: CW - 8 - (b.marks ? 16 : 0), gap: 1 });
-        (b.options || []).forEach((o, k) =>
-          this.text(`(${OPTION_LETTERS[k]})  ${o}`, { x: M + 12, size: 10.5, gap: 0.6 }),
-        );
+        (b.options || []).forEach((o, k) => {
+          this.text(`(${OPTION_LETTERS[k]})  ${o}`, { x: M + 12, size: 10.5, gap: 0.6 });
+        });
         for (let i = 0; i < (b.lines || 0); i += 1) this.answerLine(M + 8);
         this.y += 2.5;
         break;
@@ -383,7 +383,7 @@ export async function buildPdf(doc: ToolDoc): Promise<Pdf> {
   const { jsPDF } = await import('jspdf');
   const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
   const w = new Writer(pdf);
-  doc.blocks.forEach((b) => w.block(b));
+  for (const b of doc.blocks) w.block(b);
   const pages = pdf.getNumberOfPages();
   for (let i = 1; i <= pages; i += 1) {
     pdf.setPage(i);
