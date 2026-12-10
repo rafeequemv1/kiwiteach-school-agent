@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+  // The public website owns /; this app lives under /app (see scripts/assemble-assets.mjs).
+  base: '/app/',
   plugins: [react(), tailwindcss()],
   // In development the API runs under `wrangler dev`; in production one Worker serves both.
   server: { proxy: { '/api': 'http://localhost:8787' } },

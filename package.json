@@ -11,9 +11,10 @@
     "format": "biome check --write .",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "build": "pnpm --filter @kiwiteach/web build",
+    "build": "pnpm --filter @kiwiteach/web --filter @kiwiteach/site build && node scripts/assemble-assets.mjs",
     "dev:api": "pnpm --filter @kiwiteach/api dev",
     "dev:web": "pnpm --filter @kiwiteach/web dev",
+    "dev:site": "pnpm --filter @kiwiteach/site dev",
     "db:migrate:local": "pnpm --filter @kiwiteach/api db:migrate:local"
   },
   "devDependencies": {

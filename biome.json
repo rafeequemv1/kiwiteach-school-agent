@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/*.gen.ts", "!**/worker-configuration.d.ts"]
+    "includes": ["**", "!**/*.gen.ts", "!**/worker-configuration.d.ts", "!apps/site"]
   },
   "formatter": {
     "indentStyle": "space",

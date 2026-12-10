@@ -5,8 +5,14 @@ import { existsSync, readFileSync } from 'node:fs';
 
 const MAX_LINES = 400;
 const SOURCE = /\.(ts|tsx|mjs|js|css)$/;
-// Generated files, and migrations, which are append-only history.
-const EXEMPT = [/\.gen\.ts$/, /worker-configuration\.d\.ts$/, /^packages\/db\/migrations\//];
+// Generated files; migrations, which are append-only history; and the public
+// site, imported as-is from the old app (docs/decisions/0004-public-site.md).
+const EXEMPT = [
+  /\.gen\.ts$/,
+  /worker-configuration\.d\.ts$/,
+  /^packages\/db\/migrations\//,
+  /^apps\/site\//,
+];
 
 const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], {
   encoding: 'utf8',

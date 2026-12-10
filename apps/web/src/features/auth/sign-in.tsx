@@ -1,4 +1,11 @@
-import { ApiCallError, GOOGLE_SIGN_IN_PATH, routes, SIGN_IN_CODE_LENGTH } from '@kiwiteach/shared';
+import {
+  APP_PATH,
+  ApiCallError,
+  GOOGLE_SIGN_IN_PATH,
+  routes,
+  SIGN_IN_CODE_LENGTH,
+  safeReturnPath,
+} from '@kiwiteach/shared';
 import { useQuery } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { errorMessage, type MessageKey, t } from '../../i18n';
@@ -24,6 +31,10 @@ function takeRedirectError(): string | null {
   const key = GOOGLE_ERRORS[code];
   return key ? t(key) : t('error.generic');
 }
+
+/** A page on the public site that sent the person here (`/app?return=/neet-pyq`). */
+const returnPath = safeReturnPath(new URL(window.location.href).searchParams.get('return'));
+const returnsToSite = !returnPath.startsWith(APP_PATH);
 
 function messageFor(err: unknown, fallback: MessageKey): string {
   return (err instanceof ApiCallError && errorMessage(err.code)) || t(fallback);
@@ -66,6 +77,7 @@ export function SignIn() {
     setError(null);
     try {
       await api(routes.emailVerify, { body: { email, code } });
+      if (returnsToSite) return window.location.assign(returnPath);
       await resetSession(); // Loads the signed-in user; this screen is then replaced.
     } catch (err) {
       setStep('code');
@@ -133,7 +145,11 @@ export function SignIn() {
         <div className="grid gap-4">
           <p className="text-center text-sm text-stone-600 dark:text-stone-400">{t('signIn.or')}</p>
           <a
-            href={GOOGLE_SIGN_IN_PATH}
+            href={
+              returnsToSite
+                ? `${GOOGLE_SIGN_IN_PATH}?return=${encodeURIComponent(returnPath)}`
+                : GOOGLE_SIGN_IN_PATH
+            }
             className="rounded-lg border border-stone-300 bg-white px-4 py-2.5 text-center font-medium text-stone-900 hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-kiwi-600 focus-visible:outline-offset-2 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:bg-stone-800"
           >
             {t('signIn.google')}

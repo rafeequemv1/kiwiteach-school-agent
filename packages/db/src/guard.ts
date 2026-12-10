@@ -19,6 +19,8 @@ import type {
  *   users p join memberships m on p.id = m.user_id (m pinned)   reads through a pinned row
  *
  * Writes to a table that has a school column must be pinned to the school.
+ * Shared exam content (past papers, mock tests) is public: anyone may read it
+ * and nobody may write it through the API.
  * Key columns can never be updated. Raw SQL statements, unknown tables and
  * the sign-in tables are refused outright. The rules are deliberately strict:
  * a query the guard cannot prove safe fails, loudly, in tests.
@@ -44,11 +46,14 @@ interface Rule {
   school?: readonly string[];
   user?: readonly string[];
   via?: readonly Via[];
+  /** Readable by everyone, writable by no one (shared exam content). */
+  public?: true;
   /** Columns that identify the owner; never updatable. */
   keys: readonly string[];
 }
 
 const SCHOOL_OWNED: Rule = { school: ['school_id'], keys: ['school_id'] };
+const PUBLIC_CONTENT: Rule = { public: true, keys: [] };
 
 const RULES: Readonly<Record<string, Rule>> = {
   users: {
@@ -67,6 +72,11 @@ const RULES: Readonly<Record<string, Rule>> = {
   ai_budgets: SCHOOL_OWNED,
   ai_spend: SCHOOL_OWNED,
   ai_usage: SCHOOL_OWNED,
+  pyq_questions_neet: PUBLIC_CONTENT,
+  b2c_mock_databases: PUBLIC_CONTENT,
+  b2c_mock_tests: PUBLIC_CONTENT,
+  b2c_mock_test_questions: PUBLIC_CONTENT,
+  b2c_mock_test_reports: { user: ['user_id'], keys: ['id', 'user_id', 'mock_test_id'] },
 };
 
 const QUERY_KINDS = new Set([
@@ -222,7 +232,11 @@ class Checker {
       return;
     }
     const sources = sourcesOf(query);
-    const pinned = new Set(sources.filter((s) => this.pinnedDirectly(s, sources.length, write)));
+    const shared = sources.find((s) => s.rule.public);
+    if (write && shared) throw new TenantGuardError(`"${shared.table}" is read-only.`);
+    const pinned = new Set(
+      sources.filter((s) => s.rule.public || this.pinnedDirectly(s, sources.length, write)),
+    );
     for (const source of sources) {
       if (pinned.has(source)) continue;
       if (!write && this.pinnedVia(source, sources, pinned)) continue;
@@ -250,6 +264,7 @@ class Checker {
     if (target === 'derived') throw new TenantGuardError('Unsupported insert target.');
     const rule = RULES[target.table];
     if (!rule) throw new TenantGuardError(`Table "${target.table}" is not reachable from the API.`);
+    if (rule.public) throw new TenantGuardError(`"${target.table}" is read-only.`);
     const columns = ((query.columns as AnyNode[] | undefined) ?? []).map((c) =>
       identifier(c.column),
     );

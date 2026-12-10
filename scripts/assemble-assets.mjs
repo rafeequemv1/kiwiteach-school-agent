@@ -1,0 +1,85 @@
+// Puts the built website and app together for the Worker's static assets:
+//
+//   dist/            the public website (apps/site/dist), served at /
+//   dist/app/        the signed-in app (apps/web/dist, built with base /app/)
+//   dist/_headers    security and cache headers for both (see below)
+import { cpSync, existsSync, rmSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const out = path.join(root, 'dist');
+const site = path.join(root, 'apps/site/dist');
+const web = path.join(root, 'apps/web/dist');
+for (const dir of [site, web]) {
+  if (!existsSync(path.join(dir, 'index.html'))) throw new Error(`${dir} is not built`);
+}
+
+rmSync(out, { recursive: true, force: true });
+cpSync(site, out, { recursive: true });
+cpSync(web, path.join(out, 'app'), { recursive: true });
+
+// The website keeps the policy it had on Vercel: it loads analytics, fonts,
+// icons and a chat widget from other hosts. The app allows only itself.
+const SITE_CSP = [
+  "default-src 'self'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "frame-ancestors 'self'",
+  "form-action 'self'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://piqo.app https://code.iconify.design https://unpkg.com https://cdnjs.cloudflare.com https://app.charla.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://esm.sh",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data: https:",
+  "connect-src 'self' data: https: wss:",
+  "frame-src 'self' https://app.charla.com",
+  "worker-src 'self' blob:",
+  "media-src 'self' blob: data: https:",
+  "manifest-src 'self'",
+  'upgrade-insecure-requests',
+].join('; ');
+
+const APP_CSP =
+  "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
+
+const rules = {
+  '/*': {
+    'Content-Security-Policy': SITE_CSP,
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'SAMEORIGIN',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+  },
+  '/app/*': {
+    '! Content-Security-Policy': '',
+    '! X-Frame-Options': '',
+    'Content-Security-Policy': APP_CSP,
+    'X-Frame-Options': 'DENY',
+  },
+  // Vite puts a content hash in these file names, so they never change.
+  '/assets/*': { 'Cache-Control': 'public, max-age=31536000, immutable' },
+  '/app/assets/*': { 'Cache-Control': 'public, max-age=31536000, immutable' },
+  '/landing/*': { 'Cache-Control': 'public, max-age=31536000, immutable' },
+  '/robots.txt': { 'Cache-Control': 'public, max-age=3600, s-maxage=86400' },
+  '/sitemap.xml': { 'Cache-Control': 'public, max-age=3600, s-maxage=86400' },
+  '/llms.txt': { 'Cache-Control': 'public, max-age=3600, s-maxage=86400' },
+  '/sw.js': { 'Cache-Control': 'public, max-age=0, must-revalidate' },
+  '/manifest.webmanifest': { 'Cache-Control': 'public, max-age=3600' },
+  '/og-default.png': { 'Cache-Control': 'public, max-age=86400, immutable' },
+  '/favicon.svg': { 'Cache-Control': 'public, max-age=86400, immutable' },
+  '/pwa-192.png': { 'Cache-Control': 'public, max-age=86400, immutable' },
+  '/pwa-512.png': { 'Cache-Control': 'public, max-age=86400, immutable' },
+  '/apple-touch-icon.png': { 'Cache-Control': 'public, max-age=86400, immutable' },
+};
+
+const text = Object.entries(rules)
+  .map(([route, headers]) =>
+    [
+      route,
+      ...Object.entries(headers).map(([k, v]) => (k.startsWith('!') ? `  ${k}` : `  ${k}: ${v}`)),
+    ].join('\n'),
+  )
+  .join('\n\n');
+writeFileSync(path.join(out, '_headers'), `${text}\n`);
+console.log(`assembled ${out}`);

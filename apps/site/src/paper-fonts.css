@@ -1,0 +1,33 @@
+@import "computer-modern/cmu-serif.css";
+@import "computer-modern/cmu-serif-extra.css";
+
+/*
+ * Question paper typography:
+ * - CMU Serif (cmr): body, stems, options
+ * - CMU Serif Extra (cmbx): bold headers, Q numbers, exam details
+ * - KaTeX (cmmi/cmsy): math in .math-content — loaded via katex.min.css
+ */
+.paper-cm-typography {
+  font-weight: 500;
+}
+
+.paper-cm-typography .font-black,
+.paper-cm-typography .font-bold,
+.paper-cm-typography b,
+.paper-cm-typography strong,
+.paper-cm-typography th {
+  font-family: "CMU Serif Extra", "CMU Serif", "Computer Modern Bold Extended", serif !important;
+  font-weight: 700 !important;
+}
+
+.paper-cm-typography .math-content .katex {
+  font-size: 1em;
+}
+
+/* Presentation SVG slides (HTML inside <foreignObject>) */
+svg .math-content .katex {
+  font-size: 1em;
+}
+svg .math-content .katex-display {
+  margin: 0.15em 0;
+}

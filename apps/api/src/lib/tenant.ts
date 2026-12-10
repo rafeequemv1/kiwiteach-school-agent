@@ -6,6 +6,16 @@ import { ApiError } from '../errors';
 
 type Ctx = Context<AppEnv>;
 
+/**
+ * Database access for a visitor who may not be signed in. The id matches no
+ * user (ids are UUIDs), so the tenant guard lets it read only the shared,
+ * public exam content.
+ */
+export function asVisitor<T>(c: Ctx, fn: (db: TenantDb) => Promise<T>): Promise<T> {
+  return fn(createDb(c.env.DB, { userId: VISITOR }));
+}
+const VISITOR = 'visitor';
+
 /** Database access as the signed-in user, outside any school. */
 export function asUser<T>(c: Ctx, fn: (db: TenantDb) => Promise<T>): Promise<T> {
   return fn(createDb(c.env.DB, { userId: c.var.user.id }));

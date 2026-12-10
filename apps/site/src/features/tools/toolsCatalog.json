@@ -1,0 +1,549 @@
+{
+  "hub": {
+    "route": "/tools",
+    "title": "Free tools for teachers: question papers, quizzes, rubrics and more | KiwiTeach",
+    "description": "Free teacher tools that work in your browser, no sign-up: question paper maker, MCQ quiz maker, rubric maker, report card comments, lesson plans, math worksheets and OMR sheets. Download PDF or Word.",
+    "h1": "Free tools for teachers",
+    "intro": "Make question papers, quizzes, rubrics, report card comments, lesson plans, worksheets and OMR sheets in minutes. Everything runs in your browser: no sign-up, nothing uploaded. Download as PDF or Word, or print."
+  },
+  "tools": [
+    {
+      "slug": "question-paper-generator",
+      "name": "Question Paper Maker",
+      "short": "Sections, marks blueprint and a print-ready paper.",
+      "title": "Free Question Paper Maker for Teachers (PDF & Word) | KiwiTeach",
+      "description": "Make a print-ready question paper in minutes: school header, general instructions, sections A-E, marks per question, internal choice and an automatic marks blueprint. Free, no sign-up.",
+      "keywords": "question paper generator, question paper maker, test paper maker, CBSE question paper format, exam paper template",
+      "h1": "Free Question Paper Maker",
+      "intro": "Set up your exam once: school header, time, maximum marks, sections and marks per question. KiwiTeach lays out a clean, numbered paper and a marks blueprint that adds up, ready to print or download as PDF or Word.",
+      "howTo": ["Fill in the school name, exam, class, subject, time and maximum marks.", "Set each section's question type, number of questions and marks; add internal choice if needed.", "Type or paste your questions (one per line) or leave blanks to write by hand, then download PDF or Word."],
+      "faq": [
+        ["How do I make a question paper quickly?", "Start from the default Class 10 blueprint (80 marks, sections A-E), change the sections to match your exam, paste your questions one per line and download. The blueprint checks that the marks add up to your maximum marks."],
+        ["Can I add internal choice like 'attempt any 3'?", "Yes. Set 'Attempt' for a section and the paper prints 'Attempt any 3 of 4', and the blueprint counts only the questions students must attempt."],
+        ["Can I type multiple choice options on one line?", "Yes. Write 'Question? (A) one (B) two (C) three (D) four' and the options are laid out underneath the question."],
+        ["Is it free and private?", "Yes. The paper is made in your browser and nothing is uploaded. Sign up only if you want KiwiTeach to pick questions from a question bank for you."]
+      ],
+      "related": ["multiple-choice-quiz-maker", "omr-sheet-generator", "rubric-generator"]
+    },
+    {
+      "slug": "multiple-choice-quiz-maker",
+      "name": "MCQ Quiz Maker",
+      "short": "Multiple choice quiz with answer key, or blank MCQ templates.",
+      "title": "Free MCQ Quiz Maker with Answer Key (PDF & Word) | KiwiTeach",
+      "description": "Create a multiple choice quiz with answer key in minutes. Paste questions, shuffle questions and options for different sets, set negative marking and download PDF or Word. Free MCQ templates too.",
+      "keywords": "multiple choice quiz maker, MCQ generator, multiple choice question template, quiz maker for teachers, multiple choice test maker",
+      "h1": "Free Multiple Choice Quiz Maker",
+      "intro": "Type or paste your questions, mark the right answers and get a clean quiz paper plus an answer key page. Shuffle questions and options to make different sets for each row, or print blank multiple choice question templates.",
+      "howTo": ["Edit the sample questions or paste your own (question, options A-D and 'Answer: B').", "Choose marks per question, negative marking and whether to shuffle questions or options.", "Download the quiz with its answer key as PDF or Word, or print it."],
+      "faq": [
+        ["What format should pasted questions be in?", "Number each question, put options on the next line(s) as A) B) C) D), and add a line 'Answer: B'. You can also mark the right option with a star, like *C) Mars."],
+        ["Does shuffling keep the answer key correct?", "Yes. When questions or options are shuffled, the answer key is rebuilt for the new order. Click 'New shuffle' to make another set."],
+        ["Can I print blank multiple choice question templates?", "Yes. Switch to 'Blank template', choose how many questions and options, and download a printable template."],
+        ["Can students take the quiz online?", "Sign up for KiwiTeach to turn the same questions into a timed online test with automatic marking and class reports."]
+      ],
+      "related": ["question-paper-generator", "omr-sheet-generator", "math-worksheet-generator"]
+    },
+    {
+      "slug": "rubric-generator",
+      "name": "Rubric Maker",
+      "short": "Ready-made criteria for essays, projects, presentations and more.",
+      "title": "Free Rubric Maker for Teachers: Editable Rubric Templates | KiwiTeach",
+      "description": "Make a grading rubric in a minute. Start from essay, presentation, project, lab report, group work, poster, maths or reading templates; edit criteria, levels and points; download PDF, Word or CSV.",
+      "keywords": "rubric generator, rubric maker, free rubric maker, grading rubric template, rubric for presentation, essay rubric",
+      "h1": "Free Rubric Maker",
+      "intro": "Pick the kind of task, choose 3, 4 or 5 levels and points, and edit the criteria. Every criterion comes with clear descriptors for each level, so you can grade fairly and students know what good work looks like.",
+      "howTo": ["Choose a template: essay, presentation, project, lab report, group work, poster, maths or reading.", "Set the number of levels, their names and maximum points; edit or add criteria and weights.", "Download the rubric as PDF, Word or CSV and share it with students before the task."],
+      "faq": [
+        ["What is a rubric?", "A rubric is a scoring guide that lists the criteria for a task and describes what work looks like at each level, from beginning to excellent. It makes grading consistent and shows students how to improve."],
+        ["How many levels should a rubric have?", "Four levels (Excellent, Proficient, Developing, Beginning) work well for most tasks. Use three for quick checks and five when you need finer grading."],
+        ["Can I weight some criteria more than others?", "Yes. Set a weight on any criterion; the total points update automatically."],
+        ["Can I edit the descriptors?", "Yes, every descriptor can be edited before you download."]
+      ],
+      "related": ["report-card-comments-generator", "lesson-plan-generator", "question-paper-generator"]
+    },
+    {
+      "slug": "report-card-comments-generator",
+      "name": "Report Card Comments",
+      "short": "Personal, varied comments for a whole class at once.",
+      "title": "Free Report Card Comment Generator for Teachers | KiwiTeach",
+      "description": "Write report card comments for your whole class in minutes. Choose strengths and areas to improve, paste your class list with levels and get varied, personal comments. Copy or download as Word, PDF or CSV.",
+      "keywords": "report card comments, report card comment generator, report comments for students, class comments, teacher comments examples",
+      "h1": "Free Report Card Comment Generator",
+      "intro": "Pick the subject, tone, strengths and next steps, then paste your class list with each student's level. You get a personal comment for every student, with alternatives to choose from, ready to copy into your report cards.",
+      "howTo": ["Choose the subject, tone and the strengths and areas to improve you want to mention.", "Paste your class list: one student per line, e.g. 'Riya, she, excellent'.", "Pick the version you like for each student, then copy or download as Word, PDF or CSV."],
+      "faq": [
+        ["How do I write a good report card comment?", "Start with how the student is doing overall, name one or two specific strengths, give one or two clear next steps and end on an encouraging note. The generator follows this structure for you."],
+        ["Can I write comments for the whole class at once?", "Yes. Paste one student per line with their pronoun and level (excellent, good, satisfactory or needs support)."],
+        ["Will every comment be the same?", "No. Openings, strengths and closing lines are varied for each student, and you get alternative versions to choose from."],
+        ["Is student data uploaded?", "No. Names stay in your browser; nothing is sent to a server."]
+      ],
+      "related": ["rubric-generator", "lesson-plan-generator", "multiple-choice-quiz-maker"]
+    },
+    {
+      "slug": "lesson-plan-generator",
+      "name": "Lesson Plan Maker",
+      "short": "5E, direct instruction or inquiry plans with timings.",
+      "title": "Free Lesson Plan Maker for Teachers (5E Template) | KiwiTeach",
+      "description": "Create a complete lesson plan in minutes: objectives, materials, timed lesson flow (5E, I do-we do-you do or inquiry), assessment, differentiation and homework. Free, download PDF or Word.",
+      "keywords": "lesson plan generator, lesson plan maker, 5E lesson plan template, lesson planner free, create a lesson plan",
+      "h1": "Free Lesson Plan Maker",
+      "intro": "Enter your topic, class and lesson length, choose a teaching model and KiwiTeach builds a timed lesson flow with teacher and student activities, plus objectives, assessment, differentiation and homework you can edit.",
+      "howTo": ["Enter subject, class, topic and lesson length.", "Choose a model: 5E, direct instruction (I do, we do, you do) or inquiry; edit the objectives and materials.", "Download the plan as PDF or Word, or print it for your planner."],
+      "faq": [
+        ["What is the 5E lesson plan model?", "5E stands for Engage, Explore, Explain, Elaborate and Evaluate. Students first get curious, then explore, then learn the explanation, apply it and finally check their understanding."],
+        ["How are the timings worked out?", "Each stage gets a share of the lesson that suits the model, rounded to whole minutes that add up exactly to your lesson length."],
+        ["Can I change the objectives?", "Yes. Suggested objectives are filled in from your topic; edit them or write your own, one per line."],
+        ["Can KiwiTeach write the full lesson content?", "Sign up to use the KiwiTeach assistant, which can draft explanations, examples, slides and a quiz for the same lesson."]
+      ],
+      "related": ["rubric-generator", "math-worksheet-generator", "question-paper-generator"]
+    },
+    {
+      "slug": "math-worksheet-generator",
+      "name": "Math Worksheet Generator",
+      "short": "Unlimited practice sheets with answer keys.",
+      "title": "Free Math Worksheet Generator with Answer Key | KiwiTeach",
+      "description": "Generate printable math worksheets for addition, subtraction, multiplication and division with answer keys. Choose number ranges and problem count; make a new set in one click. Free PDF and Word.",
+      "keywords": "math worksheet generator, worksheet generator, free worksheet maker, addition worksheets, multiplication worksheets, division worksheets",
+      "h1": "Free Math Worksheet Generator",
+      "intro": "Choose the operations, number range and how many problems, and get a neat practice sheet with an answer key on the next page. Click 'New set' for a fresh sheet with the same settings.",
+      "howTo": ["Pick addition, subtraction, multiplication and/or division.", "Set the number range, number of problems and columns.", "Download the worksheet with its answer key, or click 'New set' for more practice."],
+      "faq": [
+        ["Are division problems exact?", "Yes. Division problems always divide exactly, with no remainders and no division by zero."],
+        ["Can subtraction give negative answers?", "Only if you allow it. By default the larger number comes first."],
+        ["How do I make different sheets for each student?", "Click 'New set' to generate a different set of problems with the same settings."],
+        ["Is there an answer key?", "Yes, on its own page so you can print it separately."]
+      ],
+      "related": ["multiple-choice-quiz-maker", "question-paper-generator", "lesson-plan-generator"]
+    },
+    {
+      "slug": "omr-sheet-generator",
+      "name": "OMR Sheet Generator",
+      "short": "Printable NEET-style OMR answer sheets that KiwiScan can check.",
+      "title": "Free OMR Sheet Generator: NEET-Style Printable OMR PDF | KiwiTeach",
+      "description": "Download a printable OMR answer sheet in seconds: NEET-style 180-question layout, your school name and exam title, choose the number of questions. Check filled sheets with your phone using KiwiScan.",
+      "keywords": "OMR sheet generator, OMR sheet PDF, NEET OMR sheet, printable OMR sheet, OMR answer sheet",
+      "h1": "Free OMR Sheet Generator",
+      "intro": "Make a NEET-style OMR answer sheet with your school name and exam title, choose how many questions to use and download a print-ready PDF. Sheets are laid out for checking with the KiwiScan phone app.",
+      "howTo": ["Enter your school or coaching name and the exam title.", "Choose the number of questions (unused bubbles are greyed out).", "Download the PDF, print one per student, and check filled sheets with KiwiScan."],
+      "faq": [
+        ["What size should I print OMR sheets on?", "Print on A4 paper at 100% scale (not 'fit to page') so the bubbles line up for scanning."],
+        ["How many questions does the sheet support?", "Up to 180 questions in the NEET-style layout. Questions after your chosen number are greyed out."],
+        ["How do I check OMR sheets?", "Use the KiwiScan app to scan filled sheets with your phone camera and get scores and class reports."],
+        ["Is it free?", "Yes. Download as many OMR sheets as you need."]
+      ],
+      "related": ["question-paper-generator", "multiple-choice-quiz-maker", "math-worksheet-generator"]
+    },
+    {
+      "slug": "hundred-chart",
+      "name": "Hundred Chart & Number Chart Maker",
+      "short": "Printable 1-100, 1-120 or any range, with missing-number practice.",
+      "title": "Free Printable Hundred Chart (1-100) & Number Chart Maker | KiwiTeach",
+      "description": "Make a printable hundred chart, 1-120 chart or any number chart. Leave random, even or odd numbers blank for practice, with an answer key. Free PDF and Word download, no sign-up.",
+      "keywords": "100s chart, hundred chart, number chart, 1 to 100 chart, number chart 1-120, missing numbers worksheet, printable number chart",
+      "h1": "Free Hundred Chart & Number Chart Maker",
+      "intro": "Print a 1-100 hundred chart, a 1-120 chart or any number range. Turn it into a missing-numbers worksheet by blanking random, even or odd numbers, with the answer key on the next page.",
+      "howTo": [
+        "Pick a preset (1-100, 0-99, 1-120, 101-200) or type your own start, end and columns.",
+        "Choose which numbers to leave blank for practice, or keep the full chart.",
+        "Download the PDF or Word file, or print straight from the page."
+      ],
+      "faq": [
+        [
+          "What is a hundred chart used for?",
+          "A hundred chart helps children count, skip count, see patterns in tens and ones, and practise addition and subtraction by moving along rows and columns."
+        ],
+        [
+          "Can I make a 1-120 chart?",
+          "Yes. Click the 1-120 preset or set the end to 120. Any range of up to 400 numbers works."
+        ],
+        [
+          "Can I make a missing-numbers worksheet?",
+          "Yes. Choose random, even or odd blanks (or all blank) and tick \"Add answer key page\"."
+        ],
+        [
+          "Is it really free?",
+          "Yes. It runs in your browser with no sign-up and no watermark beyond a small footer."
+        ]
+      ],
+      "related": [
+        "multiplication-tables",
+        "place-value-chart",
+        "ten-frames"
+      ]
+    },
+    {
+      "slug": "multiplication-tables",
+      "name": "Multiplication Tables Chart & Practice",
+      "short": "Tables 1 to 20, a multiplication grid or practice sheets.",
+      "title": "Free Multiplication Tables 1 to 20 Chart & Worksheets (PDF) | KiwiTeach",
+      "description": "Print multiplication tables from 2 to 20, a square multiplication chart, or times tables practice worksheets with answer keys. Choose the tables and how far to multiply. Free PDF and Word.",
+      "keywords": "times tables, multiplication tables, tables 1 to 20, multiplication chart, times tables worksheet, pahade, multiplication table pdf",
+      "h1": "Free Multiplication Tables Chart & Worksheets",
+      "intro": "Make a tables chart (2 x 1 = 2 ...), a square multiplication grid, or a practice worksheet with a fresh set of questions every time. Choose any tables from 1 to 50 and multiply up to 20.",
+      "howTo": [
+        "Choose a tables chart, a multiplication grid or a practice worksheet.",
+        "Set which tables to include and how far to multiply (for example 2 to 20, up to x 10).",
+        "Download the PDF or Word file. For practice sheets, click \"New set\" for another version."
+      ],
+      "faq": [
+        [
+          "Can I print tables 1 to 20?",
+          "Yes. Set \"From table\" to 1 and \"To table\" to 20. Tables are printed four to a row."
+        ],
+        [
+          "Does the practice worksheet have answers?",
+          "Yes, on a separate answer key page you can print or leave out."
+        ],
+        [
+          "Can I make a 12 x 12 multiplication chart?",
+          "Yes. Choose \"Multiplication grid\" and set \"Multiply up to\" to 12. The grid goes up to 20 x 20."
+        ],
+        [
+          "Can each student get a different sheet?",
+          "Click \"New set of questions\" for a new random sheet with the same settings."
+        ]
+      ],
+      "related": [
+        "math-worksheet-generator",
+        "hundred-chart",
+        "bingo-card-generator"
+      ]
+    },
+    {
+      "slug": "place-value-chart",
+      "name": "Place Value Chart (Indian & International)",
+      "short": "Lakhs and crores or millions, with decimals.",
+      "title": "Free Place Value Chart: Indian & International System with Decimals | KiwiTeach",
+      "description": "Print a place value chart in the Indian system (ones to crores) or the international system (ones to millions), with tenths, hundredths and thousandths. Place your own numbers or leave rows blank.",
+      "keywords": "place value chart, indian place value chart, international place value chart, place value chart with decimals, lakhs and crores chart, place value chart pdf",
+      "h1": "Free Place Value Chart Maker",
+      "intro": "Make a place value chart in the Indian system (lakhs, crores) or the international system (thousands, millions), with up to three decimal places. Type numbers to see their digits placed, and add blank rows for practice.",
+      "howTo": [
+        "Choose the Indian or international system.",
+        "Set how many whole-number and decimal places you need.",
+        "Type numbers to place (one per line) and add blank rows, then download or print."
+      ],
+      "faq": [
+        [
+          "What is the difference between the Indian and international systems?",
+          "Both use ones, tens, hundreds and thousands. After that the Indian system uses ten thousands, lakhs, ten lakhs and crores, while the international system uses ten thousands, hundred thousands and millions."
+        ],
+        [
+          "Does it handle decimals?",
+          "Yes, up to thousandths. The decimal point sits between Ones and Tenths."
+        ],
+        [
+          "Do I have to type commas?",
+          "No. Commas and spaces are ignored, so 12,34,567 and 1,234,567 are both read as 1234567."
+        ]
+      ],
+      "related": [
+        "hundred-chart",
+        "math-worksheet-generator",
+        "multiplication-tables"
+      ]
+    },
+    {
+      "slug": "ten-frames",
+      "name": "Ten Frame Printables",
+      "short": "Blank ten frames and \"how many?\" counting sheets.",
+      "title": "Free Printable Ten Frames & Ten Frame Worksheets | KiwiTeach",
+      "description": "Print blank ten frames for counters or \"How many?\" ten frame worksheets with dots and an answer key. Choose how many frames per sheet. Free PDF and Word download.",
+      "keywords": "ten frame, ten frames printable, blank ten frame, ten frame worksheet, counting worksheet, kindergarten math",
+      "h1": "Free Ten Frame Printables",
+      "intro": "Ten frames help young learners see numbers to 10 and make 10. Print blank frames to use with counters, or a \"How many?\" worksheet with a different number of dots in each frame.",
+      "howTo": [
+        "Choose blank frames or a \"How many?\" worksheet.",
+        "Set how many frames you want.",
+        "Download or print. Click \"New set\" for different dot counts."
+      ],
+      "faq": [
+        [
+          "What is a ten frame?",
+          "A 2 x 5 grid that holds up to ten counters. It helps children see numbers as \"how many more to make 10\" and supports early addition."
+        ],
+        [
+          "Is there an answer key?",
+          "Yes. \"How many?\" worksheets add the answers on their own page."
+        ]
+      ],
+      "related": [
+        "hundred-chart",
+        "math-worksheet-generator",
+        "bingo-card-generator"
+      ]
+    },
+    {
+      "slug": "bingo-card-generator",
+      "name": "Bingo Card Generator",
+      "short": "Classroom bingo from any word or number list.",
+      "title": "Free Bingo Card Generator for Teachers (Printable PDF) | KiwiTeach",
+      "description": "Make printable bingo cards from your own words or numbers: vocabulary, maths facts, names or 1-90. Every card is shuffled differently, with an optional FREE space and caller sheet. Free PDF and Word.",
+      "keywords": "bingo card generator, bingo cards, printable bingo, vocabulary bingo, classroom bingo, bingo maker, number bingo 1-90",
+      "h1": "Free Bingo Card Generator",
+      "intro": "Paste a list of words, answers or numbers and get a set of shuffled bingo cards, two to a page, plus a caller sheet. Great for vocabulary revision, maths facts and quick end-of-lesson games.",
+      "howTo": [
+        "Type or paste your words or numbers, one per line, or use the 1-50, 1-75 or 1-90 buttons.",
+        "Choose the card size (5 x 5, 4 x 4 or 3 x 3) and how many cards.",
+        "Download the cards and caller sheet, then click \"Shuffle cards\" for a new set."
+      ],
+      "faq": [
+        [
+          "How many words do I need?",
+          "A 5 x 5 card with a FREE space needs 24 different items; without it, 25. A 4 x 4 card needs 16 and a 3 x 3 card needs 8 (9 without FREE)."
+        ],
+        [
+          "Are all the cards different?",
+          "Yes. Each card is shuffled separately, so cards differ from one another."
+        ],
+        [
+          "Can I use questions instead of answers?",
+          "Put the answers on the cards and read the questions aloud from your own list. The caller sheet lists the items on the cards."
+        ]
+      ],
+      "related": [
+        "multiple-choice-quiz-maker",
+        "multiplication-tables",
+        "classroom-timer"
+      ]
+    },
+    {
+      "slug": "classroom-timer",
+      "name": "Classroom Timer",
+      "short": "Full-screen countdown for the projector.",
+      "title": "Free Classroom Timer: Full-Screen Countdown for Teachers | KiwiTeach",
+      "description": "A free full-screen countdown timer for the classroom projector or smart board. One-click 1-30 minute presets, a progress bar, colour warning near the end and a sound when time is up.",
+      "keywords": "classroom timer, countdown timer, timer for classroom, 5 minute timer, 10 minute timer, online timer for teachers, exam timer",
+      "h1": "Free Classroom Timer",
+      "intro": "A big, clear countdown for group work, tests and transitions. Pick a preset or set your own time, add a label and go full screen on the projector. The timer turns amber near the end and plays a sound at zero.",
+      "howTo": [
+        "Pick a preset (1-30 minutes) or type minutes and seconds.",
+        "Add a label such as \"Group work\" or \"Silent reading\".",
+        "Press Start (or Space) and use Full screen on the projector."
+      ],
+      "faq": [
+        [
+          "Does it work offline?",
+          "Once the page has loaded the timer runs in your browser and does not need the internet."
+        ],
+        [
+          "Will it keep time if I switch tabs?",
+          "Yes. The timer works from the clock, so it stays accurate even if the tab is in the background."
+        ],
+        [
+          "Can I turn off the sound?",
+          "Yes. Untick \"Play a sound when time is up\"."
+        ]
+      ],
+      "related": [
+        "bingo-card-generator",
+        "lesson-plan-generator",
+        "question-paper-generator"
+      ]
+    },
+    {
+      "slug": "word-search-maker",
+      "name": "Word Search Maker",
+      "short": "Printable word search from your own word list.",
+      "title": "Free Word Search Maker: Printable Word Search Puzzles | KiwiTeach",
+      "description": "Make a printable word search from your own spelling or vocabulary list. Choose the grid size, add diagonal or backwards words and download a PDF or Word file with an answer key.",
+      "keywords": "word search maker, word search generator, printable word search, make a word search, vocabulary word search, spelling word search",
+      "h1": "Free Word Search Maker",
+      "intro": "Type your spelling words or topic vocabulary and get a ready-to-print word search with a word bank. Make it harder with diagonal and backwards words, and print the answer key on a separate page.",
+      "howTo": [
+        "Type one word per line (up to the grid size).",
+        "Pick a grid size and choose diagonal or backwards words for older students.",
+        "Press New puzzle for a different layout, then download the PDF or Word file."
+      ],
+      "faq": [
+        [
+          "Can I make several versions of the same puzzle?",
+          "Yes. Press New puzzle to place the same words in a new layout, so neighbours get different sheets."
+        ],
+        [
+          "What happens to spaces in my words?",
+          "Spaces, hyphens and punctuation are removed, so \"solar system\" is hidden as SOLARSYSTEM."
+        ],
+        [
+          "Is there an answer key?",
+          "Yes. Tick \"Add answer key page\" and the hidden words are shaded on a second page."
+        ]
+      ],
+      "related": [
+        "crossword-maker",
+        "flashcard-maker",
+        "bingo-card-generator"
+      ]
+    },
+    {
+      "slug": "crossword-maker",
+      "name": "Crossword Maker",
+      "short": "Printable crossword from words and clues.",
+      "title": "Free Crossword Maker: Make a Printable Crossword Puzzle | KiwiTeach",
+      "description": "Make a printable crossword puzzle from your own words and clues. The words are linked automatically, numbered, and listed under Across and Down, with an answer key. Download as PDF or Word.",
+      "keywords": "crossword maker, crossword puzzle maker, crossword generator, printable crossword, make a crossword, crossword for students",
+      "h1": "Free Crossword Maker",
+      "intro": "Type each word with its clue and the tool builds a linked crossword grid, numbers the squares and writes the Across and Down clue lists. Use it for vocabulary, science terms or revision.",
+      "howTo": [
+        "Type one entry per line as \"word - clue\".",
+        "Check the preview. Words that share no letters with the others are listed as not placed.",
+        "Download the PDF or Word file, with or without the answer key."
+      ],
+      "faq": [
+        [
+          "Why was one of my words not placed?",
+          "A word can only join the grid where it shares a letter with a word already placed. Add a word that links to it, or change the spelling of a related word."
+        ],
+        [
+          "How many words can I use?",
+          "Ten to twenty words work best on one A4 page."
+        ],
+        [
+          "Can I use phrases?",
+          "Yes, but spaces are removed, so \"food chain\" becomes FOODCHAIN. Say so in the clue if needed."
+        ]
+      ],
+      "related": [
+        "word-search-maker",
+        "flashcard-maker",
+        "multiple-choice-quiz-maker"
+      ]
+    },
+    {
+      "slug": "certificate-maker",
+      "name": "Certificate Maker",
+      "short": "Printable certificates for a whole class.",
+      "title": "Free Certificate Maker for Students: Printable Award Certificates | KiwiTeach",
+      "description": "Make printable certificates for students in seconds. Add your school name, award title and reason, paste a list of names and download one landscape A4 certificate per student as a PDF.",
+      "keywords": "certificate maker, certificate for students, certificate of appreciation, certificate of participation, award certificate, printable certificate, certificate of merit",
+      "h1": "Free Certificate Maker",
+      "intro": "Create certificates of merit, participation or appreciation for a whole class at once. Paste the names, write the reason and download a PDF with one landscape A4 certificate for each student.",
+      "howTo": [
+        "Type your school name and the heading, such as Certificate of Merit.",
+        "Paste the names, one per line, and write the reason.",
+        "Choose a colour and download the PDF. Each name gets its own page."
+      ],
+      "faq": [
+        [
+          "Can I print blank certificates to fill in by hand?",
+          "Yes. Clear the names box and the certificate prints with a blank line for the name."
+        ],
+        [
+          "How many certificates can I make at once?",
+          "As many as you paste in. Each name becomes one page in the same PDF."
+        ],
+        [
+          "Can I add signatures?",
+          "Each certificate has signature lines for the date and two signatories, such as the class teacher and principal."
+        ]
+      ],
+      "related": [
+        "name-tag-maker",
+        "report-card-comments-generator",
+        "classroom-timer"
+      ]
+    },
+    {
+      "slug": "name-tag-maker",
+      "name": "Name Tag Maker",
+      "short": "Printable name tags and desk name cards.",
+      "title": "Free Name Tag Maker: Printable Name Tags and Desk Cards | KiwiTeach",
+      "description": "Make printable name tags or large desk name cards for your class. Paste a list of names, add a class or school line and download a PDF or Word file ready to cut out.",
+      "keywords": "name tag maker, name tags for students, printable name tags, desk name cards, name plates for desk, name card template",
+      "h1": "Free Name Tag Maker",
+      "intro": "Paste your class list and print name tags (10 per A4 page) or large desk name cards (4 per page). Add a second line for the class, house or school name.",
+      "howTo": [
+        "Choose name tags or desk name cards.",
+        "Paste the names, one per line, and add an optional second line.",
+        "Download the PDF or Word file, print and cut along the borders."
+      ],
+      "faq": [
+        [
+          "What size are the name tags?",
+          "Name tags are about 89 by 50 mm, 10 to a page. Desk name cards are about 178 by 60 mm, 4 to a page."
+        ],
+        [
+          "Can I fold the desk cards so they stand up?",
+          "Print on thick paper and fold along the bottom edge of each card, or tape the card to the desk."
+        ],
+        [
+          "Is my class list saved?",
+          "Only in your own browser, so it is there next time on the same device. Nothing is uploaded."
+        ]
+      ],
+      "related": [
+        "seating-chart-maker",
+        "certificate-maker",
+        "bingo-card-generator"
+      ]
+    },
+    {
+      "slug": "seating-chart-maker",
+      "name": "Seating Chart Maker",
+      "short": "Classroom seating plan from your class list.",
+      "title": "Free Classroom Seating Chart Maker: Printable Seating Plan | KiwiTeach",
+      "description": "Make a printable classroom seating chart from your class list. Set the rows and desks, seat students as listed, alphabetically or at random, and download a PDF or Word seating plan.",
+      "keywords": "seating chart maker, classroom seating chart, seating plan generator, random seating chart, seating arrangement for classroom, class seating plan",
+      "h1": "Free Seating Chart Maker",
+      "intro": "Paste your class list, set the number of rows and desks, and get a printable seating plan with the board marked at the front. Shuffle for a random arrangement, and use the alphabetical \"find a student\" list for substitute teachers.",
+      "howTo": [
+        "Paste the student names, one per line.",
+        "Set rows of desks and desks per row to match your room.",
+        "Pick an order (as typed, alphabetical or random) and download the plan."
+      ],
+      "faq": [
+        [
+          "What if I have more students than desks?",
+          "Students who do not fit are listed below the chart so you can add desks or change the layout."
+        ],
+        [
+          "Can I make a new random arrangement?",
+          "Yes. Choose Random and press Shuffle again as many times as you like."
+        ],
+        [
+          "Where is the front of the class?",
+          "The top of the chart is the front, next to the board and teacher's desk."
+        ]
+      ],
+      "related": [
+        "name-tag-maker",
+        "classroom-timer",
+        "certificate-maker"
+      ]
+    },
+    {
+      "slug": "flashcard-maker",
+      "name": "Flashcard Maker",
+      "short": "Printable flashcards, front and back.",
+      "title": "Free Flashcard Maker: Printable Flashcards for Students | KiwiTeach",
+      "description": "Make printable flashcards from your own terms and answers. Eight cards per A4 page, with backs lined up for double-sided printing. Download as PDF or Word.",
+      "keywords": "flashcard maker, printable flashcards, make flashcards, flash card generator, vocabulary flashcards, revision cards",
+      "h1": "Free Flashcard Maker",
+      "intro": "Type a term and its answer on each line and print flashcards for vocabulary, formulas, dates or definitions. Fronts and backs print on separate pages, lined up so they match when printed double-sided.",
+      "howTo": [
+        "Type one card per line as \"front - back\".",
+        "Leave \"Line up backs for double-sided printing\" ticked if your printer prints both sides.",
+        "Download the PDF, print and cut along the borders."
+      ],
+      "faq": [
+        [
+          "How do I print them double-sided?",
+          "Print the PDF with \"flip on long edge\". The backs are mirrored so each answer lands behind its question."
+        ],
+        [
+          "My printer only prints one side. What do I do?",
+          "Untick double-sided, print the fronts and backs, then glue them back to back."
+        ],
+        [
+          "How many cards fit on a page?",
+          "Eight cards per A4 page, each about 89 by 60 mm."
+        ]
+      ],
+      "related": [
+        "word-search-maker",
+        "crossword-maker",
+        "multiple-choice-quiz-maker"
+      ]
+    }
+  ]
+}

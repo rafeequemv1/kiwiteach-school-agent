@@ -1,0 +1,112 @@
+[
+  {
+    "plan_key": "starter",
+    "title": "Starter",
+    "description": "For individual teachers getting started with AI test papers and a single class.",
+    "currency": "INR",
+    "pricing_model": "fixed",
+    "monthly_amount_paise": 0,
+    "yearly_amount_paise": 0,
+    "highlight": false,
+    "badge": null,
+    "button_text": "Start free",
+    "features": [
+      {
+        "icon": "check",
+        "name": "Core question bank access",
+        "iconColor": "text-green-500"
+      },
+      {
+        "icon": "check",
+        "name": "Limited test generations per month",
+        "iconColor": "text-orange-500"
+      },
+      {
+        "icon": "check",
+        "name": "Community support",
+        "iconColor": "text-teal-500"
+      },
+      {
+        "icon": "check",
+        "name": "Single teacher workspace",
+        "iconColor": "text-blue-500"
+      }
+    ],
+    "sort_order": 1
+  },
+  {
+    "plan_key": "pro",
+    "title": "Pro",
+    "description": "For institutes running online exams, student rosters, and scaled test series.",
+    "currency": "INR",
+    "pricing_model": "fixed",
+    "monthly_amount_paise": 199900,
+    "yearly_amount_paise": 1999900,
+    "highlight": true,
+    "badge": "Most popular",
+    "button_text": "Get Pro",
+    "features": [
+      {
+        "icon": "check",
+        "name": "Unlimited paper tests & scheduling",
+        "iconColor": "text-green-500"
+      },
+      {
+        "icon": "check",
+        "name": "Online exams & proctoring basics",
+        "iconColor": "text-orange-500"
+      },
+      {
+        "icon": "check",
+        "name": "Student profiles & classes",
+        "iconColor": "text-teal-500"
+      },
+      {
+        "icon": "check",
+        "name": "OMR & performance reports",
+        "iconColor": "text-blue-500"
+      },
+      {
+        "icon": "check",
+        "name": "Email support",
+        "iconColor": "text-zinc-500"
+      }
+    ],
+    "sort_order": 2
+  },
+  {
+    "plan_key": "enterprise",
+    "title": "Enterprise",
+    "description": "Custom rollout, SSO, dedicated support, and compliance for large chains.",
+    "currency": "INR",
+    "pricing_model": "custom",
+    "monthly_amount_paise": null,
+    "yearly_amount_paise": null,
+    "highlight": false,
+    "badge": null,
+    "button_text": "Talk to sales",
+    "features": [
+      {
+        "icon": "check",
+        "name": "Everything in Pro",
+        "iconColor": "text-green-500"
+      },
+      {
+        "icon": "check",
+        "name": "Custom integrations & SLAs",
+        "iconColor": "text-orange-500"
+      },
+      {
+        "icon": "check",
+        "name": "Onboarding & training",
+        "iconColor": "text-teal-500"
+      },
+      {
+        "icon": "check",
+        "name": "Dedicated success manager",
+        "iconColor": "text-blue-500"
+      }
+    ],
+    "sort_order": 3
+  }
+]

@@ -89,6 +89,17 @@ export const OkResponse = z.object({ ok: z.literal(true) });
 export const SignInMethodsResponse = z.object({ google: z.boolean() });
 
 /** Browser navigations, not API calls: they redirect. */
+/** The signed-in app; the public website owns every other path. */
+export const APP_PATH = '/app';
+
+/**
+ * Where to send someone after sign-in: a path on this site, or the app.
+ * Never another site, so a link cannot use our sign-in to redirect elsewhere.
+ */
+export function safeReturnPath(value: string | null | undefined): string {
+  if (!value?.startsWith('/') || value.startsWith('//') || value.includes('\\')) return APP_PATH;
+  return value.length > 512 ? APP_PATH : value;
+}
 export const GOOGLE_SIGN_IN_PATH = '/api/auth/google/start';
 export const GOOGLE_CALLBACK_PATH = '/api/auth/google/callback';
 

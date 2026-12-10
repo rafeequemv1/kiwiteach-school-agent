@@ -1,0 +1,11 @@
+# https://www.kiwiteach.com
+User-agent: *
+Allow: /
+
+# Public marketing URLs resolve via Vercel rewrites. Keep private app/API
+# surfaces out of search results while allowing all public pages.
+Disallow: /api/
+Disallow: /dashboard/
+
+Sitemap: https://www.kiwiteach.com/sitemap.xml
+LLMs: https://www.kiwiteach.com/llms.txt

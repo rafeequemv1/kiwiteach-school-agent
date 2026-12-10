@@ -195,3 +195,89 @@ describe('auth database', () => {
     expect(rows).toHaveLength(1);
   });
 });
+
+describe('tenant guard: shared exam content and mock reports', () => {
+  const testId = crypto.randomUUID();
+
+  beforeAll(async () => {
+    const now = new Date().toISOString();
+    const dbId = crypto.randomUUID();
+    await env.DB.batch([
+      env.DB.prepare(
+        `insert into b2c_mock_databases (id, slug, name, sort_order, is_active, created_at, updated_at)
+         values (?, ?, 'NEET', 1, 1, ?, ?)`,
+      ).bind(dbId, `neet-${dbId}`, now, now),
+      env.DB.prepare(
+        `insert into b2c_mock_tests (id, slug, database_id, title, duration_minutes, question_count,
+           marks_correct, marks_wrong, marks_unattempted, access_tier, is_published, sort_order,
+           created_at, updated_at)
+         values (?, ?, ?, 'Mock', 180, 0, 4, -1, 0, 'free', 1, 1, ?, ?)`,
+      ).bind(testId, `mock-${testId}`, dbId, now, now),
+    ]);
+  });
+
+  it('lets anyone read shared content without a pin', async () => {
+    const row = await user(s.users.outsider)
+      .query.selectFrom('b2c_mock_tests')
+      .select(['id', 'title'])
+      .where('id', '=', testId)
+      .executeTakeFirstOrThrow();
+    expect(row.title).toBe('Mock');
+  });
+
+  it('refuses every write to shared content', () => {
+    const db = user(s.users.aOwner).query;
+    for (const q of [
+      db.updateTable('b2c_mock_tests').set({ title: 'x' }).where('id', '=', testId),
+      db.deleteFrom('b2c_mock_test_questions').where('mock_test_id', '=', testId),
+      db.insertInto('pyq_questions_neet').values({
+        id: crypto.randomUUID(),
+        created_at: '',
+        updated_at: '',
+        question_text: 'q',
+        options: '[]',
+      } as never),
+    ]) {
+      expect(() => q.compile()).toThrow(TenantGuardError);
+    }
+  });
+
+  it("writes a report only as the signed-in user, and reads only the user's own", async () => {
+    const report = (userId: string) => ({
+      id: crypto.randomUUID(),
+      user_id: userId,
+      mock_test_id: testId,
+      started_at: new Date().toISOString(),
+      submitted_at: new Date().toISOString(),
+      score: 0,
+      max_score: 0,
+      correct_count: 0,
+      wrong_count: 0,
+      unattempted_count: 0,
+      answers: '{}',
+      status: 'submitted' as const,
+    });
+    const mine = user(s.users.aOwner).query;
+    await mine.insertInto('b2c_mock_test_reports').values(report(s.users.aOwner)).execute();
+    expect(() =>
+      mine.insertInto('b2c_mock_test_reports').values(report(s.users.bOwner)).compile(),
+    ).toThrow(TenantGuardError);
+    expect(() => mine.selectFrom('b2c_mock_test_reports').selectAll().compile()).toThrow(
+      TenantGuardError,
+    );
+    const own = await mine
+      .selectFrom('b2c_mock_test_reports')
+      .select('user_id')
+      .where('user_id', '=', s.users.aOwner)
+      .execute();
+    expect(own.map((r) => r.user_id)).toEqual([s.users.aOwner]);
+  });
+
+  it('keeps the question bank and syllabus out of reach', () => {
+    expect(() =>
+      user(s.users.aOwner)
+        .query.selectFrom(sql`question_bank_neet`.as('q') as never)
+        .compile(),
+    ).toThrow();
+  });
+});

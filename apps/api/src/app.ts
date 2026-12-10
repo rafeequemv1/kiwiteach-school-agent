@@ -10,13 +10,15 @@ import { ApiError, errorResponse } from './errors';
 import { databaseUnavailable } from './lib/d1';
 import { errorFields, log } from './log';
 import { requestContext } from './middleware/context';
-import { rateLimitByUser } from './middleware/rate-limit';
+import { rateLimitByIp, rateLimitByUser } from './middleware/rate-limit';
 import { sameOrigin } from './middleware/same-origin';
+import { contentRoutes } from './routes/content';
 import { meRoutes } from './routes/me';
 import { schoolRoutes } from './routes/schools';
+import { staticRoutes } from './routes/static';
 
 /** Routes anyone may call. Every other /api route needs a session: deny by default. */
-const PUBLIC_ROUTES = ['/api/health', '/api/auth/*'];
+const PUBLIC_ROUTES = ['/api/health', '/api/auth/*', '/api/public/*'];
 const MAX_BODY_BYTES = 64 * 1024;
 
 export const app = new Hono<AppEnv>();
@@ -32,11 +34,14 @@ app.use(
   sameOrigin,
 );
 app.use('/api/*', except(PUBLIC_ROUTES, requireSession, rateLimitByUser));
+app.use('/api/public/*', rateLimitByIp('PUBLIC_LIMITER'));
 
 app.get('/api/health', (c) => c.json({ status: 'ok' }));
 app.route('/', authRoutes);
 app.route('/', meRoutes);
 app.route('/', schoolRoutes);
+app.route('/', contentRoutes);
+app.route('/', staticRoutes);
 
 app.notFound((c) => errorResponse(c, new ApiError(404, 'not_found', 'Not found.')));
 

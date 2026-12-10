@@ -15,11 +15,15 @@
   "placement": { "mode": "smart" },
   "observability": { "enabled": true, "head_sampling_rate": 1 },
 
+  // The public website at / and the app at /app, put together by
+  // scripts/assemble-assets.mjs. Static files never wake the Worker (free and
+  // fast); only the API, the app's deep links and moved files do.
   "assets": {
-    "directory": "../web/dist",
+    "directory": "../../dist",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
     "not_found_handling": "single-page-application",
-    // Static files never wake the Worker (free and fast); only the API does.
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/app/*", "/files/*"]
   },
 
   // Production values. For `wrangler dev`, override them in .dev.vars (see .dev.vars.example).
@@ -39,6 +43,9 @@
     }
   ],
 
+  // Files moved from Supabase Storage, under <old bucket>/<old path>.
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "kiwiteach-files" }],
+
   // Sign-in codes. Only this sender address may be used.
   "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["login@kiwiteach.com"] }],
 
@@ -54,6 +61,12 @@
       "name": "AUTH_LIMITER",
       "namespace_id": "1002",
       "simple": { "limit": 20, "period": 60 }
+    },
+    {
+      // Per IP address, for the public exam content (past papers, mock tests).
+      "name": "PUBLIC_LIMITER",
+      "namespace_id": "1003",
+      "simple": { "limit": 120, "period": 60 }
     }
   ],
 

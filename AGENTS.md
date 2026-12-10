@@ -9,7 +9,8 @@ one is enforced by a test, a lint script or CI. Read
 | Path              | What it is                                                                     |
 | ----------------- | ------------------------------------------------------------------------------ |
 | `apps/api`        | Cloudflare Worker: Hono API under `/api/*`, sign-in, and it serves the web app |
-| `apps/web`        | React app (Vite, Tailwind). Talks only to `/api` on its own origin             |
+| `apps/web`        | React app at `/app` (Vite, Tailwind). Talks only to `/api` on its own origin   |
+| `apps/site`       | Public site at `/`, imported as-is from the old app (see decision 0004)        |
 | `packages/shared` | The API contract (zod schemas, routes), roles and permissions, `callApi`       |
 | `packages/db`     | D1 migrations, table types, the tenant guard, `createDb`                       |
 
@@ -19,7 +20,7 @@ one is enforced by a test, a lint script or CI. Read
 pnpm install
 pnpm db:migrate:local       # apply migrations to the local D1 database
 pnpm lint && pnpm typecheck && pnpm test
-pnpm build                  # the web app, served by the Worker
+pnpm build                  # site + app into dist/, served by the Worker
 pnpm dev:api                # Worker on :8787 (copy apps/api/.dev.vars.example first)
 pnpm dev:web                # web app on :5173, proxying /api to :8787
 pnpm --filter @kiwiteach/api spike   # 10,000-request isolation test

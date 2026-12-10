@@ -95,6 +95,105 @@ export interface AiUsageTable {
   created_at: Generated<number>;
 }
 
+// Exam content moved from Supabase (migrations/0002_content.sql): same names and
+// columns as before. Ids are UUID text, times ISO-8601 text, JSON as JSON text,
+// booleans 0/1.
+
+export interface PyqQuestionsNeetTable {
+  id: string;
+  created_at: string;
+  updated_at: string;
+  question_text: string;
+  options: string | null;
+  correct_index: number | null;
+  explanation: string | null;
+  question_type: string;
+  difficulty: string | null;
+  subject_name: string | null;
+  chapter_name: string | null;
+  topic_tag: string | null;
+  class_name: string | null;
+  year: number | null;
+  source_exam: string | null;
+  paper_code: string | null;
+  image_url: string | null;
+  source_figure_url: string | null;
+  metadata: string;
+  uploaded_by: string | null;
+  choice_a: string | null;
+  choice_b: string | null;
+  choice_c: string | null;
+  choice_d: string | null;
+  correct_answer: string | null;
+  question_format: string;
+  upload_set_id: string | null;
+  sample_key: number;
+  kb_id: string | null;
+  tags: string;
+  time_to_solve: number | null;
+}
+
+export interface MockDatabasesTable {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  knowledge_base_id: string | null;
+  sort_order: number;
+  is_active: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MockTestsTable {
+  id: string;
+  database_id: string;
+  title: string;
+  description: string | null;
+  duration_minutes: number;
+  question_count: number;
+  marks_correct: number;
+  marks_wrong: number;
+  marks_unattempted: number;
+  access_tier: string;
+  is_published: number;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+  slug: string;
+}
+
+export interface MockTestQuestionsTable {
+  id: string;
+  mock_test_id: string;
+  sort_order: number;
+  stem_html: string;
+  options: string;
+  correct_key: string | null;
+  explanation_html: string | null;
+  created_at: string;
+  updated_at: string;
+  class_name: string | null;
+  subject_name: string | null;
+  chapter_name: string | null;
+}
+
+export interface MockTestReportsTable {
+  id: string;
+  user_id: string;
+  mock_test_id: string;
+  started_at: string;
+  submitted_at: string;
+  duration_seconds: number | null;
+  score: number;
+  max_score: number;
+  correct_count: number;
+  wrong_count: number;
+  unattempted_count: number;
+  answers: string;
+  status: 'submitted';
+}
+
 /** Tables the API reaches through the tenant guard. */
 export interface DB {
   users: UsersTable;
@@ -104,6 +203,11 @@ export interface DB {
   ai_budgets: AiBudgetsTable;
   ai_spend: AiSpendTable;
   ai_usage: AiUsageTable;
+  pyq_questions_neet: PyqQuestionsNeetTable;
+  b2c_mock_databases: MockDatabasesTable;
+  b2c_mock_tests: MockTestsTable;
+  b2c_mock_test_questions: MockTestQuestionsTable;
+  b2c_mock_test_reports: MockTestReportsTable;
 }
 
 /** Tables only the sign-in code may touch. */
@@ -151,6 +255,96 @@ export const TABLE_COLUMNS = {
     'request_id',
     'created_at',
   ],
+  pyq_questions_neet: [
+    'id',
+    'created_at',
+    'updated_at',
+    'question_text',
+    'options',
+    'correct_index',
+    'explanation',
+    'question_type',
+    'difficulty',
+    'subject_name',
+    'chapter_name',
+    'topic_tag',
+    'class_name',
+    'year',
+    'source_exam',
+    'paper_code',
+    'image_url',
+    'source_figure_url',
+    'metadata',
+    'uploaded_by',
+    'choice_a',
+    'choice_b',
+    'choice_c',
+    'choice_d',
+    'correct_answer',
+    'question_format',
+    'upload_set_id',
+    'sample_key',
+    'kb_id',
+    'tags',
+    'time_to_solve',
+  ],
+  b2c_mock_databases: [
+    'id',
+    'slug',
+    'name',
+    'description',
+    'knowledge_base_id',
+    'sort_order',
+    'is_active',
+    'created_at',
+    'updated_at',
+  ],
+  b2c_mock_tests: [
+    'id',
+    'database_id',
+    'title',
+    'description',
+    'duration_minutes',
+    'question_count',
+    'marks_correct',
+    'marks_wrong',
+    'marks_unattempted',
+    'access_tier',
+    'is_published',
+    'sort_order',
+    'created_at',
+    'updated_at',
+    'slug',
+  ],
+  b2c_mock_test_questions: [
+    'id',
+    'mock_test_id',
+    'sort_order',
+    'stem_html',
+    'options',
+    'correct_key',
+    'explanation_html',
+    'created_at',
+    'updated_at',
+    'class_name',
+    'subject_name',
+    'chapter_name',
+  ],
+  b2c_mock_test_reports: [
+    'id',
+    'user_id',
+    'mock_test_id',
+    'started_at',
+    'submitted_at',
+    'duration_seconds',
+    'score',
+    'max_score',
+    'correct_count',
+    'wrong_count',
+    'unattempted_count',
+    'answers',
+    'status',
+  ],
 } as const satisfies { [T in keyof AllTables]: readonly Columns<AllTables[T]>[] };
 
 type Listed = typeof TABLE_COLUMNS;
@@ -160,3 +354,17 @@ type Missing = {
 // Fails to compile if an interface has a column that TABLE_COLUMNS does not list.
 const _noMissingColumns: [Missing] extends [never] ? true : Missing = true;
 void _noMissingColumns;
+
+/**
+ * Tables moved from Supabase that the API cannot reach yet (no guard rule, no
+ * types): they wait for the question bank and syllabus features.
+ */
+export const UNREACHABLE_TABLES = [
+  'knowledge_bases',
+  'kb_classes',
+  'subjects',
+  'chapters',
+  'syllabus_sets',
+  'syllabus_entries',
+  'question_bank_neet',
+] as const;

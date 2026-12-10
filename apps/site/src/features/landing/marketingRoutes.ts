@@ -1,0 +1,248 @@
+import { toolSlugFromPath } from '../tools/catalog';
+
+/**
+ * Public marketing URLs for the SPA (History API). Keep in sync with sitemap and LandingSeoHelmet canonicals.
+ */
+
+export type LandingMarketingTab =
+  | 'home'
+  | 'features'
+  | 'neet'
+  | 'test-prep'
+  | 'mock-tests'
+  | 'pricing'
+  | 'blog'
+  | 'blog-post'
+  | 'privacy'
+  | 'terms'
+  | 'about'
+  | 'contact'
+  | 'team'
+  | 'editorial'
+  | 'html-sitemap'
+  | 'kiwiscan'
+  | 'kiwitable'
+  /** Free browser tools: /tools hub and /tools/<slug> (rendered by features/tools/ToolsApp). */
+  | 'tools';
+
+export const AUTH_PATH = {
+  login: '/login',
+  signup: '/signup',
+  forgotPassword: '/forgot-password',
+} as const;
+
+export type AuthPathMode = 'login' | 'signup' | 'forgot-password';
+
+export function parseAuthPath(pathname: string): AuthPathMode | null {
+  const p = normalizeMarketingPathname(pathname);
+  if (p === AUTH_PATH.login) return 'login';
+  if (p === AUTH_PATH.signup) return 'signup';
+  if (p === AUTH_PATH.forgotPassword) return 'forgot-password';
+  return null;
+}
+
+export function isAuthPath(pathname: string): boolean {
+  return parseAuthPath(pathname) != null;
+}
+
+export function pathForAuthMode(mode: AuthPathMode): string {
+  if (mode === 'signup') return AUTH_PATH.signup;
+  if (mode === 'forgot-password') return AUTH_PATH.forgotPassword;
+  return AUTH_PATH.login;
+}
+
+export const MARKETING_PATH = {
+  home: '/',
+  features: '/features',
+  neetTestPrep: '/neet-test-prep',
+  neetPyq: '/neet-pyq',
+  mockTests: '/mock-tests',
+  pricing: '/pricing',
+  blog: '/blog',
+  privacy: '/privacy',
+  terms: '/terms',
+  about: '/about',
+  contact: '/contact',
+  team: '/team',
+  editorial: '/editorial-guidelines',
+  htmlSitemap: '/sitemap',
+  /** Product pages: KiwiScan OMR scanner app and KiwiTable school timetable. */
+  kiwiScan: '/omr-scanner/kiwiscan',
+  kiwiTable: '/school-timetable/kiwitable',
+  tools: '/tools',
+} as const;
+
+export const NEET_PYQ_YEAR_START = 2011;
+export const NEET_PYQ_YEAR_END = 2026;
+
+export type ParsedMarketingRoute = {
+  tab: LandingMarketingTab;
+  blogSlug: string | null;
+  neetPyqYear: number | null;
+  mockDbSlug: string | null;
+  mockTestId: string | null;
+};
+
+function baseRoute(
+  tab: LandingMarketingTab,
+  blogSlug: string | null = null,
+  neetPyqYear: number | null = null,
+  mockDbSlug: string | null = null,
+  mockTestId: string | null = null
+): ParsedMarketingRoute {
+  return { tab, blogSlug, neetPyqYear, mockDbSlug, mockTestId };
+}
+
+/** Normalize pathname: no query/hash, trim trailing slashes except root. */
+export function normalizeMarketingPathname(pathname: string): string {
+  const raw = pathname.split('?')[0].split('#')[0];
+  if (!raw || raw === '/') return '/';
+  const trimmed = raw.replace(/\/+$/, '');
+  return trimmed || '/';
+}
+
+/** Map browser path to landing tab + optional blog slug. Unknown paths → home. */
+export function parseMarketingPath(pathname: string): ParsedMarketingRoute {
+  const path = normalizeMarketingPathname(pathname);
+  if (path === '/') return baseRoute('home');
+
+  const segments = path.split('/').filter(Boolean);
+  const head = segments[0];
+
+  if (head === 'blog') {
+    if (segments.length >= 2) {
+      return baseRoute('blog-post', decodeURIComponent(segments.slice(1).join('/')));
+    }
+    return baseRoute('blog');
+  }
+
+  if (head === 'neet-pyq') {
+    const year = segments[1] ? Number.parseInt(segments[1], 10) : null;
+    if (segments.length === 2 && isNeetPyqYear(year)) {
+      return baseRoute('neet', null, year);
+    }
+    if (segments.length === 1) return baseRoute('neet');
+  }
+
+  if (head === 'tools' && toolSlugFromPath(path) !== undefined) return baseRoute('tools');
+
+  if (head === 'mock-tests') {
+    const dbSlug = segments[1] ? decodeURIComponent(segments[1]) : null;
+    const testId = segments[2] ? decodeURIComponent(segments[2]) : null;
+    if (segments.length <= 3) {
+      return baseRoute('mock-tests', null, null, dbSlug, testId);
+    }
+  }
+
+  if (path === MARKETING_PATH.features) return baseRoute('features');
+  if (path === MARKETING_PATH.neetTestPrep) return baseRoute('test-prep');
+  if (path === MARKETING_PATH.pricing) return baseRoute('pricing');
+  if (path === MARKETING_PATH.privacy) return baseRoute('privacy');
+  if (path === MARKETING_PATH.terms) return baseRoute('terms');
+  if (path === MARKETING_PATH.about) return baseRoute('about');
+  if (path === MARKETING_PATH.contact) return baseRoute('contact');
+  if (path === MARKETING_PATH.team) return baseRoute('team');
+  if (path === MARKETING_PATH.editorial) return baseRoute('editorial');
+  if (path === MARKETING_PATH.htmlSitemap) return baseRoute('html-sitemap');
+  if (path === MARKETING_PATH.kiwiScan) return baseRoute('kiwiscan');
+  if (path === MARKETING_PATH.kiwiTable) return baseRoute('kiwitable');
+
+  return baseRoute('home');
+}
+
+/** True if pathname should be handled by the marketing shell (not e.g. /dashboard). */
+export function isRecognizedMarketingPath(pathname: string): boolean {
+  const p = normalizeMarketingPathname(pathname);
+  if (p === '/') return true;
+  const segs = p.split('/').filter(Boolean);
+  if (segs[0] === 'blog') return true;
+  if (segs[0] === 'neet-pyq') {
+    if (segs.length === 1) return true;
+    if (segs.length === 2) return isNeetPyqYear(Number.parseInt(segs[1], 10));
+    return false;
+  }
+  if (segs[0] === 'mock-tests') {
+    return segs.length >= 1 && segs.length <= 3;
+  }
+  if (segs[0] === 'tools') return toolSlugFromPath(p) !== undefined;
+  return (
+    p === MARKETING_PATH.features ||
+    p === MARKETING_PATH.neetTestPrep ||
+    p === MARKETING_PATH.pricing ||
+    p === MARKETING_PATH.privacy ||
+    p === MARKETING_PATH.terms ||
+    p === MARKETING_PATH.about ||
+    p === MARKETING_PATH.contact ||
+    p === MARKETING_PATH.team ||
+    p === MARKETING_PATH.editorial ||
+    p === MARKETING_PATH.htmlSitemap ||
+    p === MARKETING_PATH.kiwiScan ||
+    p === MARKETING_PATH.kiwiTable
+  );
+}
+
+export function isNeetPyqYear(year: number | null | undefined): year is number {
+  return typeof year === 'number' && Number.isInteger(year) && year >= NEET_PYQ_YEAR_START && year <= NEET_PYQ_YEAR_END;
+}
+
+export function pathForNeetPyqYear(year: number): string {
+  return `${MARKETING_PATH.neetPyq}/${year}`;
+}
+
+export function pathForMockTests(dbSlug?: string | null, testId?: string | null): string {
+  if (dbSlug && testId) {
+    return `${MARKETING_PATH.mockTests}/${encodeURIComponent(dbSlug)}/${encodeURIComponent(testId)}`;
+  }
+  if (dbSlug) {
+    return `${MARKETING_PATH.mockTests}/${encodeURIComponent(dbSlug)}`;
+  }
+  return MARKETING_PATH.mockTests;
+}
+
+/** Path for history / <a href>. */
+export function pathForMarketingTab(tab: LandingMarketingTab, blogSlug?: string | null): string {
+  if (tab === 'blog-post' && blogSlug) {
+    const enc = blogSlug.split('/').map((s) => encodeURIComponent(s)).join('/');
+    return `${MARKETING_PATH.blog}/${enc}`;
+  }
+  switch (tab) {
+    case 'home':
+      return MARKETING_PATH.home;
+    case 'features':
+      return MARKETING_PATH.features;
+    case 'test-prep':
+      return MARKETING_PATH.neetTestPrep;
+    case 'neet':
+      return MARKETING_PATH.neetPyq;
+    case 'mock-tests':
+      return MARKETING_PATH.mockTests;
+    case 'pricing':
+      return MARKETING_PATH.pricing;
+    case 'blog':
+      return MARKETING_PATH.blog;
+    case 'privacy':
+      return MARKETING_PATH.privacy;
+    case 'terms':
+      return MARKETING_PATH.terms;
+    case 'about':
+      return MARKETING_PATH.about;
+    case 'contact':
+      return MARKETING_PATH.contact;
+    case 'team':
+      return MARKETING_PATH.team;
+    case 'editorial':
+      return MARKETING_PATH.editorial;
+    case 'html-sitemap':
+      return MARKETING_PATH.htmlSitemap;
+    case 'kiwiscan':
+      return MARKETING_PATH.kiwiScan;
+    case 'kiwitable':
+      return MARKETING_PATH.kiwiTable;
+    case 'tools':
+      return MARKETING_PATH.tools;
+    case 'blog-post':
+      return MARKETING_PATH.blog;
+    default:
+      return MARKETING_PATH.home;
+  }
+}

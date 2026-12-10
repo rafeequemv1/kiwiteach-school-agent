@@ -27,9 +27,13 @@ export const rateLimitByUser = createMiddleware<AppEnv>(async (c, next) => {
   await next();
 });
 
-/** Per-IP limit for the public sign-in routes (AUTH_LIMITER in wrangler.jsonc). */
-export const rateLimitByIp = createMiddleware<AppEnv>(async (c, next) => {
-  const ip = c.req.header('cf-connecting-ip') ?? 'unknown';
-  if (!(await limit(c.env.AUTH_LIMITER, `ip:${ip}`))) tooMany(c);
-  await next();
-});
+/**
+ * Per-IP limit for routes anyone may call: AUTH_LIMITER for sign-in,
+ * PUBLIC_LIMITER for the public exam content (see wrangler.jsonc).
+ */
+export const rateLimitByIp = (binding: 'AUTH_LIMITER' | 'PUBLIC_LIMITER') =>
+  createMiddleware<AppEnv>(async (c, next) => {
+    const ip = c.req.header('cf-connecting-ip') ?? 'unknown';
+    if (!(await limit(c.env[binding], `ip:${ip}`))) tooMany(c);
+    await next();
+  });

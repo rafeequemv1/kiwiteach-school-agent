@@ -1,0 +1,346 @@
+import type { TenantDb } from '@kiwiteach/db';
+import { Hono } from 'hono';
+import { sql } from 'kysely';
+import * as z from 'zod';
+import type { AppEnv } from '../env';
+import { ApiError } from '../errors';
+import { asUser, asVisitor } from '../lib/tenant';
+
+/**
+ * Shared exam content moved from Supabase: NEET past papers and the public
+ * mock tests. The answers behave as the old database functions did:
+ *
+ *   /api/public/...   anyone (year counts, mock lists, the 3-question preview)
+ *   /api/content/...  signed in (full papers, full mocks, submitting a mock)
+ *
+ * Answer keys never leave the server for mocks; they are scored here.
+ */
+
+const Uuid = z.uuid();
+const Year = z.coerce.number().int().min(2000).max(2100);
+const Limit = (fallback: number, max: number) =>
+  z.coerce
+    .number()
+    .int()
+    .catch(fallback)
+    .transform((n) => Math.max(1, Math.min(n, max)));
+
+const PREVIEW_QUESTIONS = 3;
+const PUBLIC_CACHE = 'public, max-age=300';
+
+const parseJson = (text: string | null): unknown => (text === null ? null : JSON.parse(text));
+const bool = (n: number) => n === 1;
+
+function param<T>(schema: z.ZodType<T>, value: unknown, what: string): T {
+  const parsed = schema.safeParse(value);
+  if (!parsed.success) throw new ApiError(400, 'bad_request', `Invalid ${what}.`);
+  return parsed.data;
+}
+
+const MOCK_TEST_COLUMNS = [
+  'id',
+  'database_id',
+  'title',
+  'description',
+  'duration_minutes',
+  'question_count',
+  'marks_correct',
+  'marks_wrong',
+  'marks_unattempted',
+  'access_tier',
+  'is_published',
+  'sort_order',
+  'slug',
+] as const;
+
+type MockTestRow = Awaited<ReturnType<typeof findMockTest>>;
+
+function findMockTest(db: TenantDb, key: string) {
+  const column = Uuid.safeParse(key).success ? 'id' : 'slug';
+  return db.query
+    .selectFrom('b2c_mock_tests')
+    .select(MOCK_TEST_COLUMNS)
+    .where(column, '=', key)
+    .where('is_published', '=', 1)
+    .executeTakeFirst();
+}
+
+const mockTestOut = (t: NonNullable<MockTestRow>) => ({ ...t, is_published: bool(t.is_published) });
+
+async function mockQuestions(db: TenantDb, testId: string, preview: boolean) {
+  const rows = await db.query
+    .selectFrom('b2c_mock_test_questions')
+    .select([
+      'id',
+      'sort_order',
+      'stem_html',
+      'options',
+      'class_name',
+      'subject_name',
+      'chapter_name',
+    ])
+    .where('mock_test_id', '=', testId)
+    .orderBy('sort_order')
+    .orderBy('created_at')
+    .execute();
+  return rows.map((q) => {
+    const open = !preview || q.sort_order <= PREVIEW_QUESTIONS;
+    return { ...q, stem_html: open ? q.stem_html : '', options: open ? parseJson(q.options) : [] };
+  });
+}
+
+async function freeMockTest(db: TenantDb, testId: string) {
+  const test = await findMockTest(db, testId);
+  if (test?.access_tier !== 'free') {
+    throw new ApiError(404, 'test_not_available', 'Test not available.');
+  }
+  return test;
+}
+
+const PYQ_YEAR_COLUMNS = [
+  'id',
+  'question_text',
+  'options',
+  'choice_a',
+  'choice_b',
+  'choice_c',
+  'choice_d',
+  'correct_answer',
+  'correct_index',
+  'explanation',
+  'question_type',
+  'question_format',
+  'difficulty',
+  'subject_name',
+  'chapter_name',
+  'topic_tag',
+  'tags',
+  'year',
+  'paper_code',
+  'image_url',
+  'source_figure_url',
+  'metadata',
+] as const;
+
+const PYQ_PRACTICE_COLUMNS = [
+  'id',
+  'question_text',
+  'options',
+  'correct_index',
+  'explanation',
+  'question_type',
+  'difficulty',
+  'subject_name',
+  'chapter_name',
+  'topic_tag',
+  'tags',
+  'year',
+] as const;
+
+function pyqOut<T extends { options: string | null; tags: string }>(row: T) {
+  const out: Record<string, unknown> = {
+    ...row,
+    options: parseJson(row.options),
+    tags: parseJson(row.tags),
+  };
+  if ('metadata' in row) out.metadata = parseJson(row.metadata as string | null);
+  return out;
+}
+
+const SubmitBody = z.strictObject({
+  answers: z
+    .record(z.string().max(64), z.string().max(16))
+    .refine((a) => Object.keys(a).length <= 500),
+  startedAt: z.iso.datetime({ offset: true }).nullish(),
+  durationSeconds: z
+    .number()
+    .int()
+    .min(0)
+    .max(7 * 24 * 3600)
+    .nullish(),
+});
+
+export const contentRoutes = new Hono<AppEnv>()
+  // ---- public ----------------------------------------------------------
+  .get('/api/public/pyq/year-counts', async (c) => {
+    const min = param(Year.catch(2011), c.req.query('min') ?? 2011, 'year');
+    const max = param(Year.catch(2026), c.req.query('max') ?? 2026, 'year');
+    const rows = await asVisitor(c, (db) =>
+      db.query
+        .selectFrom('pyq_questions_neet')
+        .select((eb) => ['year', eb.fn.countAll<number>().as('question_count')])
+        .where('year', '>=', min)
+        .where('year', '<=', max)
+        .groupBy('year')
+        .orderBy('year')
+        .execute(),
+    );
+    c.header('Cache-Control', PUBLIC_CACHE);
+    return c.json(rows);
+  })
+  .get('/api/public/mock-databases', async (c) => {
+    const rows = await asVisitor(c, (db) =>
+      db.query
+        .selectFrom('b2c_mock_databases')
+        .select(['id', 'slug', 'name', 'description', 'sort_order'])
+        .where('is_active', '=', 1)
+        .orderBy('sort_order')
+        .execute(),
+    );
+    c.header('Cache-Control', PUBLIC_CACHE);
+    return c.json(rows);
+  })
+  .get('/api/public/mock-databases/:slug', async (c) => {
+    const slug = param(z.string().min(1).max(200), c.req.param('slug'), 'database');
+    const row = await asVisitor(c, (db) =>
+      db.query
+        .selectFrom('b2c_mock_databases')
+        .select(['id', 'slug', 'name', 'description', 'sort_order'])
+        .where('slug', '=', slug)
+        .where('is_active', '=', 1)
+        .executeTakeFirst(),
+    );
+    c.header('Cache-Control', PUBLIC_CACHE);
+    return c.json(row ?? null);
+  })
+  .get('/api/public/mock-databases/:id/tests', async (c) => {
+    const id = param(Uuid, c.req.param('id'), 'database');
+    const rows = await asVisitor(c, (db) =>
+      db.query
+        .selectFrom('b2c_mock_tests')
+        .select(MOCK_TEST_COLUMNS)
+        .where('database_id', '=', id)
+        .where('is_published', '=', 1)
+        .orderBy('sort_order')
+        .execute(),
+    );
+    c.header('Cache-Control', PUBLIC_CACHE);
+    return c.json(rows.map(mockTestOut));
+  })
+  .get('/api/public/mock-tests/:key', async (c) => {
+    const key = param(z.string().min(1).max(200), c.req.param('key'), 'test');
+    const test = await asVisitor(c, (db) => findMockTest(db, key));
+    c.header('Cache-Control', PUBLIC_CACHE);
+    return c.json(test ? mockTestOut(test) : null);
+  })
+  .get('/api/public/mock-tests/:id/preview', async (c) => {
+    const id = param(Uuid, c.req.param('id'), 'test');
+    const rows = await asVisitor(c, async (db) =>
+      (await findMockTest(db, id)) ? mockQuestions(db, id, true) : [],
+    );
+    c.header('Cache-Control', PUBLIC_CACHE);
+    return c.json(rows);
+  })
+  // ---- signed in ---------------------------------------------------------
+  .get('/api/content/pyq/filter-options', async (c) => {
+    const rows = await asUser(c, (db) =>
+      db.query.selectFrom('pyq_questions_neet').select(['year', 'subject_name']).execute(),
+    );
+    const years = [...new Set(rows.map((r) => r.year).filter((y): y is number => y !== null))];
+    const subjects = [
+      ...new Set(rows.map((r) => r.subject_name?.trim()).filter((s): s is string => !!s)),
+    ];
+    return c.json({ years: years.sort((a, b) => b - a), subjects: subjects.sort() });
+  })
+  .get('/api/content/pyq/practice', async (c) => {
+    const year = c.req.query('year') ? param(Year, c.req.query('year'), 'year') : null;
+    const subject = c.req.query('subject') || null;
+    const limit = param(Limit(25, 100), c.req.query('limit') ?? 25, 'limit');
+    // Same sampling as before: start at a random point of the stored random
+    // key and wrap around, so each call gets a different spread of questions.
+    const start = Math.random();
+    const rows = await asUser(c, async (db) => {
+      const base = () => {
+        let q = db.query.selectFrom('pyq_questions_neet').select(PYQ_PRACTICE_COLUMNS);
+        if (year !== null) q = q.where('year', '=', year);
+        if (subject !== null) q = q.where('subject_name', '=', subject);
+        return q;
+      };
+      const first = await base()
+        .where('sample_key', '>=', start)
+        .orderBy('sample_key')
+        .limit(limit)
+        .execute();
+      if (first.length >= limit) return first;
+      const rest = await base()
+        .where((eb) => eb.or([eb('sample_key', '<', start), eb('sample_key', 'is', null)]))
+        .orderBy('sample_key')
+        .limit(limit - first.length)
+        .execute();
+      return [...first, ...rest];
+    });
+    return c.json(rows.map(pyqOut));
+  })
+  .get('/api/content/pyq/years/:year', async (c) => {
+    const year = param(Year, c.req.param('year'), 'year');
+    const limit = param(Limit(300, 500), c.req.query('limit') ?? 300, 'limit');
+    const rows = await asUser(c, (db) =>
+      db.query
+        .selectFrom('pyq_questions_neet')
+        .select(PYQ_YEAR_COLUMNS)
+        .where('year', '=', year)
+        .orderBy('paper_code')
+        .orderBy(sql`json_extract(metadata, '$.paper_part')`)
+        .orderBy(sql`json_extract(metadata, '$.source_question_number')`)
+        .orderBy('id')
+        .limit(limit)
+        .execute(),
+    );
+    return c.json(rows.map(pyqOut));
+  })
+  .get('/api/content/mock-tests/:id/questions', async (c) => {
+    const id = param(Uuid, c.req.param('id'), 'test');
+    const rows = await asUser(c, async (db) => {
+      await freeMockTest(db, id);
+      return mockQuestions(db, id, false);
+    });
+    return c.json(rows);
+  })
+  .post('/api/content/mock-tests/:id/attempts', async (c) => {
+    const id = param(Uuid, c.req.param('id'), 'test');
+    const body = param(SubmitBody, await c.req.json().catch(() => null), 'answers');
+    const userId = c.var.user.id;
+    const report = await asUser(c, async (db) => {
+      const test = await freeMockTest(db, id);
+      const keys = await db.query
+        .selectFrom('b2c_mock_test_questions')
+        .select(['id', 'correct_key'])
+        .where('mock_test_id', '=', id)
+        .execute();
+      let correct = 0;
+      let wrong = 0;
+      let unattempted = 0;
+      let score = 0;
+      for (const q of keys) {
+        const answer = body.answers[q.id]?.trim() || null;
+        if (answer === null) {
+          unattempted++;
+          score += test.marks_unattempted;
+        } else if (q.correct_key !== null && answer.toLowerCase() === q.correct_key.toLowerCase()) {
+          correct++;
+          score += test.marks_correct;
+        } else {
+          wrong++;
+          score += test.marks_wrong;
+        }
+      }
+      const row = {
+        id: crypto.randomUUID(),
+        user_id: userId,
+        mock_test_id: id,
+        started_at: body.startedAt ?? new Date().toISOString(),
+        submitted_at: new Date().toISOString(),
+        duration_seconds: body.durationSeconds ?? null,
+        score,
+        max_score: keys.length * test.marks_correct,
+        correct_count: correct,
+        wrong_count: wrong,
+        unattempted_count: unattempted,
+        answers: JSON.stringify(body.answers),
+        status: 'submitted' as const,
+      };
+      await db.query.insertInto('b2c_mock_test_reports').values(row).execute();
+      return { ...row, answers: body.answers };
+    });
+    return c.json(report, 201);
+  });

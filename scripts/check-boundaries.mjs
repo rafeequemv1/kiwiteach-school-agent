@@ -11,6 +11,11 @@ const rules = [
     why: 'The browser calls the API; it never touches database or server code.',
   },
   {
+    files: /^apps\/site\//,
+    forbid: [/^@kiwiteach\/db/, /^kysely/, /^hono/, /^@supabase\//],
+    why: 'The public site reads its data from the API (or JSON built in); no database or Supabase.',
+  },
+  {
     files: /^packages\/shared\/src\/(?!.*\.test\.ts$)/,
     forbid: [/^(?!zod$|\.\.?\/)/],
     why: 'shared runs in the browser and the Worker, so it may depend on zod only.',

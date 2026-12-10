@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
-import { TABLE_COLUMNS } from '../src';
+import { TABLE_COLUMNS, UNREACHABLE_TABLES } from '../src';
 
 describe('schema', () => {
   it('matches the TypeScript table definitions exactly', async () => {
@@ -9,7 +9,9 @@ describe('schema', () => {
        where type = 'table' and name not like 'sqlite_%' and name not like '_cf_%' and name != 'd1_migrations'
        order by name`,
     ).all<{ name: string }>();
-    expect(tables.map((t) => t.name)).toEqual(Object.keys(TABLE_COLUMNS).sort());
+    expect(tables.map((t) => t.name)).toEqual(
+      [...Object.keys(TABLE_COLUMNS), ...UNREACHABLE_TABLES].sort(),
+    );
     for (const [table, columns] of Object.entries(TABLE_COLUMNS)) {
       const { results } = await env.DB.prepare(`select name from pragma_table_info(?)`)
         .bind(table)
@@ -20,13 +22,14 @@ describe('schema', () => {
 
   it('makes every table STRICT, so SQLite enforces column types', async () => {
     const { results } = await env.DB.prepare(
-      `select name, sql from sqlite_schema where type = 'table' and name in (${Object.keys(
-        TABLE_COLUMNS,
-      )
+      `select name, sql from sqlite_schema where type = 'table' and name in (${[
+        ...Object.keys(TABLE_COLUMNS),
+        ...UNREACHABLE_TABLES,
+      ]
         .map(() => '?')
         .join(',')})`,
     )
-      .bind(...Object.keys(TABLE_COLUMNS))
+      .bind(...Object.keys(TABLE_COLUMNS), ...UNREACHABLE_TABLES)
       .all<{ name: string; sql: string }>();
     for (const t of results) expect(t.sql, t.name).toMatch(/\)\s*strict(, without rowid)?\s*$/i);
   });

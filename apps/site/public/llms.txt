@@ -1,0 +1,143 @@
+# KiwiTeach
+
+> KiwiTeach is an AI teaching, assessment, online exam, and entrance mock-test platform for teachers, schools, coaching centres, and students in India.
+
+KiwiTeach helps educators create lesson plans, generate quizzes, build NEET-style practice papers, run secure online exams, prepare OMR-friendly printable papers, manage question banks, operate school workflows with School Agent AI, and give students clearer feedback. Students can also take public free NEET and IISER mock tests with guest preview and signup unlock.
+
+## Official Site
+
+- Homepage: https://www.kiwiteach.com/
+- Features: https://www.kiwiteach.com/features
+- NEET test prep (teachers): https://www.kiwiteach.com/neet-test-prep
+- NEET previous year questions: https://www.kiwiteach.com/neet-pyq
+- Mock tests (B2C): https://www.kiwiteach.com/mock-tests
+- NEET mock tests: https://www.kiwiteach.com/mock-tests/neet
+- IISER mock tests: https://www.kiwiteach.com/mock-tests/iiser
+- IISER IAT 60Q comprehensive mock: https://www.kiwiteach.com/mock-tests/iiser/iat-60q-comprehensive
+- IISER IAT 2017 parallel practice mock: https://www.kiwiteach.com/mock-tests/iiser/iat-2017-parallel-practice
+- Pricing: https://www.kiwiteach.com/pricing
+- KiwiScan OMR scanner app: https://www.kiwiteach.com/omr-scanner/kiwiscan
+- KiwiTable school timetable & substitution: https://www.kiwiteach.com/school-timetable/kiwitable
+- Journal: https://www.kiwiteach.com/blog
+- About: https://www.kiwiteach.com/about
+- Contact: https://www.kiwiteach.com/contact
+- Editorial guidelines: https://www.kiwiteach.com/editorial-guidelines
+- HTML sitemap: https://www.kiwiteach.com/sitemap
+- XML sitemap: https://www.kiwiteach.com/sitemap.xml
+
+## Product Surfaces (Full App)
+
+### Public marketing
+- Landing pages for features, NEET test prep, NEET PYQ years (2011–2026), pricing, blog, trust pages.
+- Public B2C mock test funnel: choose exam database (NEET, IISER) → list free/paid mocks → attempt with timer → guest preview of first 3 questions → signup/login → full free paper → saved report.
+
+### Teacher / school dashboard
+- Create and forge tests from knowledge bases (NEET, IISER catalogs, Rays Database, and more).
+- Online exams with timer, autosave, reconnect, integrity warnings, variants, and evaluation.
+- Print-ready papers, answer keys, OMR workflows, and syllabus coverage tools.
+- Question bank browse/review, study materials, prompts, PYQ upload/management.
+- School Agent AI chat with tools for folders, tests, calendar-oriented workflows, and analytics helpers.
+- Class / institute / role-based access (teacher, school_admin, reviewer, developer).
+
+### Student experience
+- Assigned online tests and chapter mock practice inside the dashboard.
+- Public free mock tests on /mock-tests (NEET & IISER) with score reports after submit.
+- Answer review / solutions where teachers enable them.
+
+### Admin / platform
+- Knowledge base access control, subscription tiers (B2B / B2C audiences), branding, blog CMS, reviewer queues.
+
+## Recent Updates (2026)
+
+- Public Mock test section on the marketing site with NEET and IISER databases.
+- Dedicated B2C tables: b2c_mock_databases, b2c_mock_tests, b2c_mock_test_questions, b2c_mock_test_reports.
+- Free mocks: guest 3-question preview; authenticated full attempt; server-side grading (+4 / −1 / 0 by default).
+- Paid mocks listed as locked / coming soon (payment unlock later).
+- Journal articles: Free NEET mock tests; IISER mock tests — both link to /mock-tests.
+- School Agent AI chat, publishable MCP packages, folder/test tools, and related dashboard UX.
+- Egress and performance work on question bank eligible picks and figure delivery via Storage CDN patterns.
+- Continued NEET PYQ year pages and teacher test-prep marketing content.
+
+## Journal Articles
+
+- Free NEET mock tests online: https://www.kiwiteach.com/blog/neet-mock-tests
+- IISER mock tests guide: https://www.kiwiteach.com/blog/iiser-mock-tests
+- AI tools for teacher quizzes: https://www.kiwiteach.com/blog/ai-tools-for-teacher-quizzes
+- AI as copilot, not autopilot: https://www.kiwiteach.com/blog/ai-as-copilot-not-autopilot
+- Designing assessments that teach: https://www.kiwiteach.com/blog/designing-assessments-that-teach
+- OMR without the anxiety: https://www.kiwiteach.com/blog/omr-without-the-anxiety
+- Republic Day activities for school (with a printable quiz and answers) (fact-checked, with cited sources): https://www.kiwiteach.com/blog/republic-day-activities-for-school
+- How to make a question paper: blueprint, sections and marks (CBSE 2026-27) (fact-checked, with cited sources): https://www.kiwiteach.com/blog/how-to-make-a-question-paper
+- How to write a rubric: 5 steps, an example and free templates (fact-checked, with cited sources): https://www.kiwiteach.com/blog/how-to-write-a-rubric
+- Times tables tricks: learn tables 2 to 20 faster (fact-checked, with cited sources): https://www.kiwiteach.com/blog/times-tables-tricks
+
+## Free Teacher Tools (no sign-up, run in the browser)
+
+- All free tools: https://www.kiwiteach.com/tools
+- Question Paper Maker: https://www.kiwiteach.com/tools/question-paper-generator - Sections, marks blueprint and a print-ready paper.
+- MCQ Quiz Maker: https://www.kiwiteach.com/tools/multiple-choice-quiz-maker - Multiple choice quiz with answer key, or blank MCQ templates.
+- Rubric Maker: https://www.kiwiteach.com/tools/rubric-generator - Ready-made criteria for essays, projects, presentations and more.
+- Report Card Comments: https://www.kiwiteach.com/tools/report-card-comments-generator - Personal, varied comments for a whole class at once.
+- Lesson Plan Maker: https://www.kiwiteach.com/tools/lesson-plan-generator - 5E, direct instruction or inquiry plans with timings.
+- Math Worksheet Generator: https://www.kiwiteach.com/tools/math-worksheet-generator - Unlimited practice sheets with answer keys.
+- OMR Sheet Generator: https://www.kiwiteach.com/tools/omr-sheet-generator - Printable NEET-style OMR answer sheets that KiwiScan can check.
+- Hundred Chart & Number Chart Maker: https://www.kiwiteach.com/tools/hundred-chart - Printable 1-100, 1-120 or any range, with missing-number practice.
+- Multiplication Tables Chart & Practice: https://www.kiwiteach.com/tools/multiplication-tables - Tables 1 to 20, a multiplication grid or practice sheets.
+- Place Value Chart (Indian & International): https://www.kiwiteach.com/tools/place-value-chart - Lakhs and crores or millions, with decimals.
+- Ten Frame Printables: https://www.kiwiteach.com/tools/ten-frames - Blank ten frames and "how many?" counting sheets.
+- Bingo Card Generator: https://www.kiwiteach.com/tools/bingo-card-generator - Classroom bingo from any word or number list.
+- Classroom Timer: https://www.kiwiteach.com/tools/classroom-timer - Full-screen countdown for the projector.
+- Word Search Maker: https://www.kiwiteach.com/tools/word-search-maker - Printable word search from your own word list.
+- Crossword Maker: https://www.kiwiteach.com/tools/crossword-maker - Printable crossword from words and clues.
+- Certificate Maker: https://www.kiwiteach.com/tools/certificate-maker - Printable certificates for a whole class.
+- Name Tag Maker: https://www.kiwiteach.com/tools/name-tag-maker - Printable name tags and desk name cards.
+- Seating Chart Maker: https://www.kiwiteach.com/tools/seating-chart-maker - Classroom seating plan from your class list.
+- Flashcard Maker: https://www.kiwiteach.com/tools/flashcard-maker - Printable flashcards, front and back.
+
+## NEET PYQ Year Pages
+
+- NEET 2026 PYQ: https://www.kiwiteach.com/neet-pyq/2026
+- NEET 2025 PYQ: https://www.kiwiteach.com/neet-pyq/2025
+- NEET 2024 PYQ: https://www.kiwiteach.com/neet-pyq/2024
+- NEET 2023 PYQ: https://www.kiwiteach.com/neet-pyq/2023
+- NEET 2022 PYQ: https://www.kiwiteach.com/neet-pyq/2022
+- NEET 2021 PYQ: https://www.kiwiteach.com/neet-pyq/2021
+- NEET 2020 PYQ: https://www.kiwiteach.com/neet-pyq/2020
+- NEET 2019 PYQ: https://www.kiwiteach.com/neet-pyq/2019
+- NEET 2018 PYQ: https://www.kiwiteach.com/neet-pyq/2018
+- NEET 2017 PYQ: https://www.kiwiteach.com/neet-pyq/2017
+- NEET 2016 PYQ: https://www.kiwiteach.com/neet-pyq/2016
+- NEET 2015 PYQ: https://www.kiwiteach.com/neet-pyq/2015
+- NEET 2014 PYQ: https://www.kiwiteach.com/neet-pyq/2014
+- NEET 2013 PYQ: https://www.kiwiteach.com/neet-pyq/2013
+- NEET 2012 PYQ: https://www.kiwiteach.com/neet-pyq/2012
+- NEET 2011 PYQ: https://www.kiwiteach.com/neet-pyq/2011
+
+## Product Family
+
+- KiwiScan (https://www.kiwiteach.com/omr-scanner/kiwiscan): OMR answer-sheet scanner app for teachers and schools. Create an exam with answer key and marking scheme (positive, negative, unattempted), print the matching A4 bubble sheet, and grade filled sheets with the phone camera on-device (OpenCV, offline). Batch scanning, detected-mark overlay with flags for double/blank marks, per-exam results with rank and per-question stats, CSV/Excel export, optional sync with the KiwiTeach account. Built with Flutter (Android first).
+- KiwiTable (https://www.kiwiteach.com/school-timetable/kiwitable): school timetable and substitution management. Set up classes, subjects, teachers (CSV import, auto teacher codes), allot subjects and periods per class, generate a clash-free timetable (anti-conflict, balanced looping, staff optimisation), manage daily absences with fairness-ranked substitutes (lost periods minus covers, monthly load, consecutive-period limits, engagement blocks), teacher "My schedule" view, Excel/CSV/print exports.
+
+## Key Features
+
+- AI lesson planning for teachers and coaching teams.
+- Quiz and test paper generation from topics, chapters, and question banks (including NEET / IISER knowledge bases).
+- NEET-style online exams with timer, autosave, reconnect support, integrity warnings, and variants.
+- Print-ready paper generation with answer keys, OMR sheets, and syllabus coverage options.
+- Public B2C free mock tests for NEET and IISER with guest preview and account reports.
+- Student-facing online tests, chapter mocks, answer review, and class-based assignments.
+- School Agent AI assistant for teachers/admins with tool gateway capabilities.
+- Admin and teacher workflows for question bank curation, study materials, prompts, PYQ management, and reporting.
+
+## Brand And Contact
+
+- Canonical host: https://www.kiwiteach.com
+- Product name: KiwiTeach
+- Support email: support@kiwiteach.com
+- Phone: +91 75599 81999
+- Primary audience: teachers, schools, coaching centres, NEET and IISER aspirants, and other students in India.
+- Geo focus: India (en-IN)
+
+## Crawling Notes
+
+Public marketing pages are indexable. Prefer https://www.kiwiteach.com as the canonical host. Private app routes under `/dashboard/` and API routes under `/api/` should not be indexed. The XML sitemap is https://www.kiwiteach.com/sitemap.xml. This llms.txt file is linked from public pages for AI/crawler discovery (GEO).
