@@ -88,11 +88,11 @@ from there when it is rebuilt. People sign in again with the same email.
 
 ## Layout
 
-| Path              | What it is                                              |
-| ----------------- | ------------------------------------------------------- |
-| `apps/api`        | Worker: API under `/api/*`, sign-in, serves the web app |
+| Path              | What it is                                                                   |
+| ----------------- | ---------------------------------------------------------------------------- |
+| `apps/api`        | Worker: API under `/api/*`, sign-in, serves the web app                      |
 | `apps/web`        | React app at `/app`: the old dashboard's frame, sections at `/app/<section>` |
-| `apps/site`       | Public site (landing, tools, blog, NEET), served at `/` |
-| `scripts`         | Checks, asset assembly, the Supabase export             |
-| `packages/shared` | API contract, roles, typed client                       |
-| `packages/db`     | D1 migrations, table types, tenant guard                |
+| `apps/site`       | Public site (landing, tools, blog, NEET), served at `/`                      |
+| `scripts`         | Checks, asset assembly, the Supabase export                                  |
+| `packages/shared` | API contract, roles, typed client                                            |
+| `packages/db`     | D1 migrations, table types, tenant guard                                     |

@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
 import type { ToolInfo } from '../catalog';
+import { newSeed } from '../generators/random';
 import {
   buildWordSearch,
   defaultWordSearchInput,
   type WordSearchInput,
   wordSearchWords,
-} from '../generators/classroomPrintables';
-import { newSeed } from '../generators/random';
+} from '../generators/wordPuzzles';
 import { DocPreview } from '../ui/DocPreview';
 import { ExportBar } from '../ui/ExportBar';
 import { Check, Group, NumberInput, SmallButton, TextArea, TextInput } from '../ui/fields';

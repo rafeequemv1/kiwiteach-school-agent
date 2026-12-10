@@ -5,11 +5,10 @@ import {
   buildRubric,
   defaultRubricInput,
   LEVEL_LABELS,
-  RUBRIC_PRESETS,
-  type RubricCriterion,
   type RubricInput,
-  type RubricPresetId,
 } from '../generators/rubric';
+import { RUBRIC_PRESETS } from '../generators/rubricPresets';
+import type { RubricCriterion, RubricPresetId } from '../generators/rubricTypes';
 import { DocPreview } from '../ui/DocPreview';
 import { ExportBar } from '../ui/ExportBar';
 import { Group, grid2, NumberInput, Select, SmallButton, TextArea, TextInput } from '../ui/fields';

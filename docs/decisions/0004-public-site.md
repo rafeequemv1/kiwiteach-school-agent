@@ -12,11 +12,16 @@ Supabase, which this build no longer uses (decision 0003).
 
 ## Decision
 
-**Copy, do not rewrite.** `apps/site` holds the old site's source files, as
-they were, with its own Vite, Tailwind 3 and React versions. Rewriting 108
-files to this repo's rules would change how pages look and rank, for no gain
-to visitors. So `apps/site` is outside Biome and the 400-line rule; the
-boundary check still forbids it from importing database code or Supabase.
+**Copy, do not rewrite.** `apps/site` started as the old site's source files,
+as they were. Rewriting its 108 files would change how pages look and rank,
+for no gain to visitors. The boundary check forbids it from importing
+database code or Supabase.
+
+_Update:_ the site now uses this repo's React, Tailwind 4 and Vite versions,
+and it follows the same rules as the rest of the code: Biome lints it (only
+`dist/` and `public/` are skipped) and every file is under 400 lines. Long
+files were split by moving code, not by changing it, and the built pages
+were compared screenshot by screenshot with the originals.
 
 **Only the data calls changed.** Everything that called Supabase now does
 one of two things:
@@ -49,8 +54,8 @@ public buckets only; the loader rewrote the links in D1 to match.
 ## Consequences
 
 - The site keeps its look, its addresses and its pre-rendered SEO pages.
-- It also keeps its old code style and dependency versions. Changes to it
-  should be small; a page that needs real work is rebuilt in `apps/web` or
-  brought up to this repo's rules first.
+- Changes to it should be small and must not change how its pages look
+  unless that is the point of the change; a page that needs real work is
+  rebuilt in `apps/web`.
 - Online exams, the question bank and the AI agent live in the app; their
   links from the site lead there.

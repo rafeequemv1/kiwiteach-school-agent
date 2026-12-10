@@ -6,7 +6,13 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/*.gen.ts", "!**/worker-configuration.d.ts", "!apps/site"]
+    "includes": [
+      "**",
+      "!**/*.gen.ts",
+      "!**/worker-configuration.d.ts",
+      "!apps/site/dist",
+      "!apps/site/public"
+    ]
   },
   "formatter": {
     "indentStyle": "space",
@@ -36,5 +42,17 @@
     "parser": {
       "tailwindDirectives": true
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["apps/site/**/*.css", "apps/site/index.html"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noImportantStyles": "off"
+          }
+        }
+      }
+    }
+  ]
 }

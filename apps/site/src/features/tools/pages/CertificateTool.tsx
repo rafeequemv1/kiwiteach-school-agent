@@ -83,7 +83,9 @@ export function buildCertificatePdf(input: CertificateInput): jsPDF {
     pdf.setFontSize(14);
     pdf.setTextColor(60);
     const reason = pdf.splitTextToSize(pdfSafe(input.reason.trim()), W - 80) as string[];
-    reason.slice(0, 3).forEach((ln, k) => pdf.text(ln, W / 2, 122 + k * 7, { align: 'center' }));
+    reason.slice(0, 3).forEach((ln, k) => {
+      pdf.text(ln, W / 2, 122 + k * 7, { align: 'center' });
+    });
     const sigY = 168;
     pdf.setDrawColor(90);
     pdf.setLineWidth(0.3);

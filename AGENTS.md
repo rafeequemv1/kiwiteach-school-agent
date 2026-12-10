@@ -6,13 +6,13 @@ one is enforced by a test, a lint script or CI. Read
 
 ## Layout
 
-| Path              | What it is                                                                     |
-| ----------------- | ------------------------------------------------------------------------------ |
-| `apps/api`        | Cloudflare Worker: Hono API under `/api/*`, sign-in, and it serves the web app |
+| Path              | What it is                                                                                                                                                                                                       |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/api`        | Cloudflare Worker: Hono API under `/api/*`, sign-in, and it serves the web app                                                                                                                                   |
 | `apps/web`        | React app at `/app` (Vite, Tailwind). Talks only to `/api` on its own origin. The old dashboard's sections live at `/app/<section>` (`features/shell/sections.ts`); one not rebuilt yet shows a coming-soon page |
-| `apps/site`       | Public site at `/`, imported as-is from the old app (see decision 0004)        |
-| `packages/shared` | The API contract (zod schemas, routes), roles and permissions, `callApi`       |
-| `packages/db`     | D1 migrations, table types, the tenant guard, `createDb`                       |
+| `apps/site`       | Public site at `/`, from the old app; same lint and size rules (decision 0004)                                                                                                                                   |
+| `packages/shared` | The API contract (zod schemas, routes), roles and permissions, `callApi`                                                                                                                                         |
+| `packages/db`     | D1 migrations, table types, the tenant guard, `createDb`                                                                                                                                                         |
 
 ## Commands
 
@@ -54,7 +54,8 @@ pnpm --filter @kiwiteach/api spike   # 10,000-request isolation test
    `error.<code>` string in `apps/web/src/i18n/en.ts` when users can see it.
    UI text goes through `t()`.
 10. **Logs are JSON via `log()`.** Never log tokens, codes, emails, names or row data.
-11. **Files stay under 400 lines.** Split by responsibility.
+11. **Files stay under 400 lines.** Split by responsibility. In `apps/site`, split by
+    moving code, so that no page renders differently.
 12. **Dependencies are pinned exactly and must be 14+ days old**
     (`minimumReleaseAge` in `pnpm-workspace.yaml`). Prefer the platform and
     what is already installed over a new package.

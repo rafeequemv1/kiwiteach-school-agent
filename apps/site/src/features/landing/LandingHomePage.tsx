@@ -1,143 +1,28 @@
-import { ArrowRight, ArrowUpRight, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { LandingCtaButton } from './LandingCtaButton';
 import { LandingHeroWorkspace } from './LandingHeroWorkspace';
+import { LandingHomeDemoModal } from './LandingHomeDemoModal';
+import {
+  LandingHomeClosingSection,
+  LandingHomeIntelligenceSection,
+  LandingHomeOrbitSection,
+} from './LandingHomeSections';
 import { LandingHeroPhotoStack, LandingSceneCarousel } from './LandingSceneCarousel';
 import { LandingSkillsSection } from './LandingSkillsSection';
 import {
-  LANDING_CONTACT_EMAIL,
-  LANDING_HOME_COMMAND_CAROUSEL,
-  LANDING_HOME_HERO_ALTS,
-  LANDING_HOME_HERO_SLIDES,
-} from './theme';
-
-const HERO_SCENES = LANDING_HOME_HERO_SLIDES.map((src, i) => ({
-  src,
-  alt: LANDING_HOME_HERO_ALTS[i],
-}));
-
-const INK = '#063F40';
-const TEAL = '#007A73';
-const LIME = '#C4EB68';
-const PAPER = '#F7F8F5';
-const NAVY = '#092F32';
-
-const DEMO_CARDS = [
-  {
-    key: 'paper',
-    num: '01 / CREATE',
-    title: 'Create exactly what your class needs.',
-    body: 'From a quick classroom request to an editable, ready-to-use question paper.',
-    modalTitle: 'From one request to a finished paper.',
-    prompt: "Create a 10-minute NEET practice set for Batch B2. Use today's topics.",
-    result: 'Question paper ready',
-    lines: ['accent', 'full', 'full', 'short', 'full'] as const,
-  },
-  {
-    key: 'insight',
-    num: '02 / UNDERSTAND',
-    title: 'Ask your institution anything.',
-    body: 'Turn teaching and assessment data into answers a principal can act on.',
-    modalTitle: 'Ask your institution anything.',
-    prompt: 'Compare the performance of Division A and Division C across the last three tests.',
-    result: 'Performance comparison ready',
-    lines: ['full', 'accent', 'full', 'short'] as const,
-  },
-  {
-    key: 'adapt',
-    num: '03 / ADAPT',
-    title: 'Make content fit the learner.',
-    body: 'Use class performance and topic context to create targeted practice.',
-    modalTitle: 'Make content fit the learner.',
-    prompt: 'Create 5 easier questions for students below 40% in this topic.',
-    result: 'Targeted practice ready',
-    lines: ['short', 'full', 'accent'] as const,
-  },
-  {
-    key: 'plan',
-    num: '04 / ACT',
-    title: 'Turn context into the next move.',
-    body: 'Schedule, assess, revise and follow up without jumping between disconnected tools.',
-    modalTitle: 'Turn context into the next move.',
-    prompt: 'Schedule a revision test for topics where Batch B2 scored below 60%.',
-    result: 'Revision plan ready',
-    lines: ['full', 'accent', 'short'] as const,
-  },
-] as const;
-
-const ORBIT_NODES = [
-  { label: 'NEET', className: 'left-[calc(50%-1.6rem)] top-4' },
-  { label: 'IIT JEE', className: 'right-2 top-[28%] sm:right-4' },
-  { label: 'IISER', className: 'right-12 bottom-8 sm:right-16' },
-  { label: 'KEAM', className: 'left-8 bottom-10 sm:left-12' },
-  { label: 'CBSE', className: 'left-2 top-[30%] sm:left-4' },
-  { label: 'School-specific', className: 'bottom-2 left-[calc(50%-4.4rem)]' },
-] as const;
-
-const CONTEXTS = [
-  {
-    title: 'Competitive exams',
-    body: 'Exam style, difficulty, distribution and question conventions.',
-  },
-  {
-    title: 'Board examinations',
-    body: 'Descriptive formats, chapter coverage and board-specific expectations.',
-  },
-  {
-    title: 'State syllabuses',
-    body: 'Local curriculum and institution-specific teaching context.',
-  },
-  {
-    title: 'Your own context',
-    body: 'Classes, batches, students, assessments and what has actually been taught.',
-  },
-] as const;
-
-const LAYERS = [
-  {
-    step: '01 / CONTEXT',
-    title: 'What it knows.',
-    body: 'Exam · syllabus · class · batch · student · teaching history · assessments.',
-    tone: 'white' as const,
-  },
-  {
-    step: '02 / INTELLIGENCE',
-    title: 'What it understands.',
-    body: 'Coverage · difficulty · performance · patterns · relationships · priorities.',
-    tone: 'mint' as const,
-  },
-  {
-    step: '03 / ACTION',
-    title: 'What it can do.',
-    body: 'Questions · tests · lessons · reports · insights · plans · assignments.',
-    tone: 'ink' as const,
-  },
-] as const;
-
-function PreviewSketch({ lines }: { lines: readonly string[] }) {
-  return (
-    <div className="pointer-events-none absolute -bottom-8 -right-5 hidden h-[125px] w-[210px] rotate-[-4deg] rounded-[15px] border border-[#d6e4de] bg-[#f3f8f5] p-3.5 shadow-[0_20px_35px_rgba(0,0,0,0.08)] sm:block">
-      <div className="mb-3 h-2 w-16 rounded-full bg-[#063F40]/80" />
-      {lines.map((line, i) => (
-        <div
-          key={`${line}-${i}`}
-          className={`mb-2 h-1.5 rounded-full ${
-            line === 'accent'
-              ? 'w-24 bg-[#C4EB68]'
-              : line === 'short'
-                ? 'w-16 bg-[#c9d6d2]'
-                : 'w-full bg-[#d5e0dc]'
-          }`}
-        />
-      ))}
-    </div>
-  );
-}
-
-function scrollToId(id: string) {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
+  DEMO_CARDS,
+  HERO_SCENES,
+  INK,
+  LIME,
+  NAVY,
+  PAPER,
+  PreviewSketch,
+  scrollToId,
+  TEAL,
+} from './landingHomeContent';
+import { LANDING_HOME_COMMAND_CAROUSEL, LANDING_HOME_HERO_SLIDES } from './theme';
 
 type LandingHomePageProps = {
   onPrimaryCta: () => void;
@@ -392,248 +277,13 @@ export function LandingHomePage({ onPrimaryCta }: LandingHomePageProps) {
 
       <LandingSkillsSection onPrimaryCta={onPrimaryCta} />
 
-      <section
-        id="context"
-        className="scroll-mt-24 px-4 py-20 text-white sm:px-6 md:py-28"
-        style={{ background: NAVY }}
-      >
-        <div className="mx-auto max-w-[1240px]">
-          <div className="max-w-[760px]">
-            <div
-              className="text-[11px] font-extrabold uppercase tracking-[0.14em]"
-              style={{ color: LIME }}
-            >
-              An expanding academic universe
-            </div>
-            <h2 className="mt-3.5 text-[clamp(2.4rem,6vw,4.5rem)] font-bold leading-[0.98] tracking-[-0.065em]">
-              One intelligence.
-              <br />
-              Many contexts.
-            </h2>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-[#b8c8c5]">
-              NEET is one context. IIT JEE, IISER, KEAM, CBSE, state syllabuses, school-specific
-              curricula and new academic contexts can all become part of the system.
-            </p>
-          </div>
+      <LandingHomeOrbitSection />
 
-          <div className="mt-16 grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-            <div className="relative mx-auto grid h-[430px] w-full max-w-[520px] place-items-center sm:h-[520px]">
-              <div className="absolute size-[310px] rounded-full border border-[#cfe0da]/30" />
-              <div className="absolute size-[480px] rounded-full border border-[#cfe0da]/20 max-sm:size-[360px]" />
-              <div
-                className="relative z-1 grid size-[150px] place-items-center rounded-full text-center text-[15px] font-extrabold leading-tight text-white shadow-[0_25px_70px_rgba(6,63,64,0.35)]"
-                style={{ background: INK }}
-              >
-                KiwiTeach
-                <span className="mt-1 block text-[11px] font-medium opacity-80">intelligence</span>
-              </div>
-              {ORBIT_NODES.map((node, i) => (
-                <span
-                  key={node.label}
-                  className={`absolute rounded-full border border-[#d7e3df] bg-white px-3.5 py-2.5 text-xs font-bold text-[#063F40] shadow-[0_10px_25px_rgba(6,63,64,0.08)] animate-[kt-orbit-float_5s_ease-in-out_infinite] ${node.className}`}
-                  style={{ animationDelay: `${i * 0.7}s` }}
-                >
-                  {node.label}
-                </span>
-              ))}
-            </div>
+      <LandingHomeIntelligenceSection />
 
-            <div>
-              {CONTEXTS.map((item) => (
-                <div
-                  key={item.title}
-                  className="flex flex-col justify-between gap-3 border-t border-[#dce6e2]/25 py-5 sm:flex-row sm:items-start sm:gap-8"
-                >
-                  <strong className="text-white">{item.title}</strong>
-                  <span className="max-w-[360px] text-sm leading-relaxed text-[#b8c8c5]">
-                    {item.body}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+      <LandingHomeClosingSection onPrimaryCta={onPrimaryCta} />
 
-      <section id="intelligence" className="scroll-mt-24 px-4 py-20 sm:px-6 md:py-28">
-        <div className="mx-auto max-w-[1240px]">
-          <div className="max-w-[760px]">
-            <div
-              className="text-[11px] font-extrabold uppercase tracking-[0.14em]"
-              style={{ color: TEAL }}
-            >
-              The architecture
-            </div>
-            <h2
-              className="mt-3.5 text-[clamp(2.4rem,6vw,4.5rem)] font-bold leading-[0.98] tracking-[-0.065em]"
-              style={{ color: INK }}
-            >
-              Context goes in.
-              <br />
-              Useful work comes out.
-            </h2>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-[#687875]">
-              KiwiTeach is designed around a simple loop: understand the educational context, reason
-              over it, then produce something useful.
-            </p>
-          </div>
-          <div className="mt-14 grid gap-4 md:grid-cols-3">
-            {LAYERS.map((layer) => (
-              <div
-                key={layer.step}
-                className="min-h-[220px] rounded-[22px] border border-[#dbe5e1] p-7"
-                style={{
-                  background:
-                    layer.tone === 'mint' ? '#DFF3E5' : layer.tone === 'ink' ? INK : '#fff',
-                  color: layer.tone === 'ink' ? '#fff' : INK,
-                }}
-              >
-                <small className="text-[10px] font-extrabold tracking-widest opacity-80">
-                  {layer.step}
-                </small>
-                <h3 className="mt-11 text-[1.75rem] font-bold tracking-[-0.04em]">{layer.title}</h3>
-                <p
-                  className="mt-2.5 text-sm leading-relaxed"
-                  style={{ color: layer.tone === 'ink' ? '#c0cfcc' : '#657572' }}
-                >
-                  {layer.body}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section
-        id="home-cta"
-        className="scroll-mt-24 px-4 py-24 text-center sm:px-6 md:py-32"
-        style={{ background: LIME }}
-      >
-        <div className="mx-auto max-w-[760px]">
-          <div
-            className="text-[11px] font-extrabold uppercase tracking-[0.14em]"
-            style={{ color: TEAL }}
-          >
-            Build with context
-          </div>
-          <h2
-            className="mx-auto mt-4 text-[clamp(2.4rem,6vw,4.5rem)] font-bold leading-[0.98] tracking-[-0.065em]"
-            style={{ color: INK }}
-          >
-            Teach. Assess. Understand.
-          </h2>
-          <p className="mx-auto mt-6 max-w-[600px] leading-relaxed text-[#46615d]">
-            KiwiTeach is an education intelligence platform for institutions that want their data,
-            content and everyday teaching work to become easier to use.
-          </p>
-          <div className="mt-8 flex justify-center">
-            <LandingCtaButton onClick={onPrimaryCta} style={{ backgroundColor: INK }}>
-              Talk to KiwiTeach
-              <ArrowRight className="size-4" aria-hidden />
-            </LandingCtaButton>
-          </div>
-          <p className="mt-4 text-sm text-[#46615d]/80">
-            Or write to{' '}
-            <a
-              className="font-semibold underline decoration-[#063F40]/30 underline-offset-2"
-              href={`mailto:${LANDING_CONTACT_EMAIL}`}
-            >
-              {LANDING_CONTACT_EMAIL}
-            </a>
-          </p>
-        </div>
-      </section>
-
-      <AnimatePresence>
-        {openDemo ? (
-          <motion.div
-            className="fixed inset-0 z-60 flex items-center justify-center bg-[rgba(3,30,31,0.56)] p-4 backdrop-blur-[14px]"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setOpenDemo(null)}
-          >
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="landing-demo-title"
-              initial={{ opacity: 0, y: 18, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.98 }}
-              transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
-              className="max-h-[90vh] w-full max-w-[1000px] overflow-auto rounded-[28px] p-6 shadow-[0_40px_120px_rgba(0,0,0,0.3)] sm:p-7"
-              style={{ background: PAPER }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <div
-                    className="text-[11px] font-extrabold uppercase tracking-[0.14em]"
-                    style={{ color: TEAL }}
-                  >
-                    KiwiTeach live demo
-                  </div>
-                  <h2
-                    id="landing-demo-title"
-                    className="mt-2 text-2xl font-bold tracking-tight text-[#063F40] sm:text-[2.4rem] sm:leading-tight"
-                  >
-                    {openDemo.modalTitle}
-                  </h2>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setOpenDemo(null)}
-                  className="grid size-[38px] shrink-0 place-items-center rounded-full border border-[#ccd9d5] bg-white text-[#063F40]"
-                  aria-label="Close demo"
-                >
-                  <X className="size-4" />
-                </button>
-              </div>
-              <div className="mt-6 overflow-hidden rounded-[20px] border border-[#d9e4df] bg-white">
-                <div className="border-b border-[#e4ebe8] px-4 py-3.5 text-xs text-[#687674]">
-                  Interactive product preview · simulated workflow
-                </div>
-                <div className="grid gap-5 p-6 md:grid-cols-2 md:gap-6">
-                  <div>
-                    <div className="rounded-[15px] bg-[#063F40] p-4 text-[13px] leading-relaxed text-white">
-                      {openDemo.prompt}
-                    </div>
-                    <div className="mt-3 rounded-[15px] bg-[#f2f7f4] p-4 text-[13px] leading-relaxed text-[#2e403e]">
-                      Understood. Using exam pattern, batch context, topic coverage and requested
-                      difficulty.
-                    </div>
-                  </div>
-                  <div className="rounded-[15px] border border-[#dce7e2] p-4">
-                    <h4 className="text-sm font-extrabold text-[#063F40]">{openDemo.result}</h4>
-                    <div className="mt-4 space-y-2">
-                      {openDemo.lines.map((line, i) => (
-                        <motion.div
-                          key={`${openDemo.key}-line-${i}`}
-                          initial={{ width: '0%', opacity: 0 }}
-                          animate={{
-                            width: demoReady ? (line === 'short' ? '48%' : '100%') : '12%',
-                            opacity: 1,
-                          }}
-                          transition={{ delay: 0.12 * i, duration: 0.45 }}
-                          className={`h-2 rounded-full ${line === 'accent' ? 'bg-[#C4EB68]' : 'bg-[#d7e3df]'}`}
-                        />
-                      ))}
-                    </div>
-                    <div className="mt-5 flex flex-wrap gap-2">
-                      <span className="rounded-lg bg-[#063F40] px-3 py-2 text-[11px] font-bold text-white">
-                        Preview output
-                      </span>
-                      <span className="rounded-lg bg-[#DFF3E5] px-3 py-2 text-[11px] font-bold text-[#063F40]">
-                        Continue in workspace
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+      <LandingHomeDemoModal openDemo={openDemo} setOpenDemo={setOpenDemo} demoReady={demoReady} />
     </motion.div>
   );
 }

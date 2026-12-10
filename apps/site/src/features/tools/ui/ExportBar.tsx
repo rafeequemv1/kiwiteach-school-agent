@@ -1,6 +1,7 @@
 import { Copy, FileDown, FileSpreadsheet, FileText, Printer } from 'lucide-react';
 import { useState } from 'react';
-import { copyDocText, downloadCsv, downloadPdf, downloadWord, printDoc } from '../doc/exportFiles';
+import { copyDocText, downloadCsv, downloadWord, printDoc } from '../doc/exportFiles';
+import { downloadPdf } from '../doc/pdfExport';
 import type { ToolDoc } from '../doc/toolDoc';
 import { docTableToCsv } from '../doc/toolDoc';
 

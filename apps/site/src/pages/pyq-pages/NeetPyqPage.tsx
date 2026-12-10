@@ -6,8 +6,9 @@ import { LandingCtaButton } from '../../features/landing/LandingCtaButton';
 import { pathForNeetPyqYear } from '../../features/landing/marketingRoutes';
 import { landingTheme } from '../../features/landing/theme';
 import InteractiveQuizSession from '../../features/quiz/components/InteractiveQuizSession';
-import type { Question, QuestionType } from '../../features/quiz/types';
+import type { Question } from '../../features/quiz/types';
 import { supabaseDatabaseAdapter } from '../../services/databaseAdapter';
+import { pyqRowToQuestion, sortRowsInPaperOrder } from './neetPyqRows';
 
 interface NeetPyqPageProps {
   isLoggedIn: boolean;
@@ -16,124 +17,7 @@ interface NeetPyqPageProps {
   onYearSelect?: (year: number) => void;
 }
 
-type PyqRow = {
-  id: string;
-  question_text: string;
-  options: unknown;
-  choice_a: string | null;
-  choice_b: string | null;
-  choice_c: string | null;
-  choice_d: string | null;
-  correct_answer: string | null;
-  correct_index: number | null;
-  explanation: string | null;
-  question_type: string | null;
-  question_format: string | null;
-  difficulty: string | null;
-  subject_name: string | null;
-  chapter_name: string | null;
-  topic_tag: string | null;
-  year: number | null;
-  paper_code: string | null;
-  image_url: string | null;
-  source_figure_url: string | null;
-  metadata: Record<string, unknown> | null;
-};
-
 const PYQ_YEARS = Array.from({ length: 2026 - 2011 + 1 }, (_, i) => 2011 + i);
-
-function getOptions(row: PyqRow): string[] {
-  if (Array.isArray(row.options)) {
-    const fromJson = row.options.map((x) => String(x ?? '').trim()).filter(Boolean);
-    if (fromJson.length >= 2) return fromJson;
-  }
-
-  return [row.choice_a, row.choice_b, row.choice_c, row.choice_d]
-    .map((x) => String(x ?? '').trim())
-    .filter(Boolean);
-}
-
-function answerIndex(row: PyqRow, optionCount: number): number {
-  if (
-    typeof row.correct_index === 'number' &&
-    row.correct_index >= 0 &&
-    row.correct_index < optionCount
-  ) {
-    return row.correct_index;
-  }
-
-  const answer = String(row.correct_answer ?? '')
-    .trim()
-    .toUpperCase();
-  const byLetter: Record<string, number> = { A: 0, B: 1, C: 2, D: 3 };
-  if (answer in byLetter && byLetter[answer] < optionCount) return byLetter[answer];
-  return 0;
-}
-
-function sourceQuestionNumber(row: PyqRow): string {
-  const raw = row.metadata?.source_question_number;
-  return raw == null ? '' : String(raw).trim();
-}
-
-function paperPart(row: PyqRow): string {
-  const raw = row.metadata?.paper_part;
-  return raw == null ? '' : String(raw).trim();
-}
-
-function sortRowsInPaperOrder(rows: PyqRow[]): PyqRow[] {
-  return [...rows].sort((a, b) => {
-    const paper = String(a.paper_code || '').localeCompare(String(b.paper_code || ''), undefined, {
-      numeric: true,
-      sensitivity: 'base',
-    });
-    if (paper !== 0) return paper;
-
-    const part = paperPart(a).localeCompare(paperPart(b), undefined, {
-      numeric: true,
-      sensitivity: 'base',
-    });
-    if (part !== 0) return part;
-
-    const qa = sourceQuestionNumber(a);
-    const qb = sourceQuestionNumber(b);
-    if (qa || qb) {
-      return qa.localeCompare(qb, undefined, { numeric: true, sensitivity: 'base' });
-    }
-
-    return String(a.id).localeCompare(String(b.id));
-  });
-}
-
-function pyqRowToQuestion(row: PyqRow): Question | null {
-  const options = getOptions(row);
-  if (options.length < 2) return null;
-
-  const difficultyRaw = (row.difficulty || 'medium').toLowerCase();
-  const difficulty: 'Easy' | 'Medium' | 'Hard' =
-    difficultyRaw === 'easy' ? 'Easy' : difficultyRaw === 'hard' ? 'Hard' : 'Medium';
-
-  const questionTypeRaw = (row.question_type || 'mcq').toLowerCase();
-  const type: QuestionType = questionTypeRaw === 'reasoning' ? 'reasoning' : 'mcq';
-  const label = sourceQuestionNumber(row);
-  const text = label ? `${label}. ${row.question_text}` : row.question_text;
-
-  return {
-    id: row.id,
-    type,
-    text,
-    options,
-    correctIndex: answerIndex(row, options.length),
-    explanation: row.explanation || '',
-    difficulty,
-    figureDataUrl: row.image_url || undefined,
-    figure_url: row.image_url || undefined,
-    sourceFigureDataUrl: row.source_figure_url || undefined,
-    source_figure_url: row.source_figure_url || undefined,
-    sourceChapterName: row.chapter_name || undefined,
-    sourceSubjectName: row.subject_name || undefined,
-    topic_tag: row.topic_tag || undefined,
-  };
-}
 
 const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
   isLoggedIn,

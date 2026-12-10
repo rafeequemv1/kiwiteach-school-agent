@@ -79,16 +79,20 @@ export function docToText(doc: ToolDoc): string {
         out.push(b.items.map(([l, v]) => `${l}: ${v || '__________'}`).join('    '), '');
         break;
       case 'ul':
-        b.items.forEach((i) => out.push(`• ${i}`));
+        for (const i of b.items) out.push(`• ${i}`);
         out.push('');
         break;
       case 'ol':
-        b.items.forEach((i, k) => out.push(`${k + 1}. ${i}`));
+        b.items.forEach((i, k) => {
+          out.push(`${k + 1}. ${i}`);
+        });
         out.push('');
         break;
       case 'q':
         out.push(`${b.n}. ${b.text}${b.marks ? `  [${b.marks}]` : ''}`);
-        (b.options || []).forEach((o, k) => out.push(`   (${OPTION_LETTERS[k]}) ${o}`));
+        (b.options || []).forEach((o, k) => {
+          out.push(`   (${OPTION_LETTERS[k]}) ${o}`);
+        });
         for (let i = 0; i < (b.lines || 0); i += 1)
           out.push('   ______________________________________________');
         out.push('');
@@ -98,7 +102,7 @@ export function docToText(doc: ToolDoc): string {
           out.push(b.head.join(' | '));
           out.push(b.head.map(() => '---').join(' | '));
         }
-        b.rows.forEach((r) => out.push(r.join(' | ')));
+        for (const r of b.rows) out.push(r.join(' | '));
         out.push('');
         break;
       case 'lines':
@@ -108,7 +112,7 @@ export function docToText(doc: ToolDoc): string {
         break;
       case 'grid':
         if (b.caption) out.push(b.caption);
-        b.cells.forEach((r) => out.push(r.map((c) => (c || '__').padStart(4)).join(' ')));
+        for (const r of b.cells) out.push(r.map((c) => (c || '__').padStart(4)).join(' '));
         out.push('');
         break;
       case 'break':

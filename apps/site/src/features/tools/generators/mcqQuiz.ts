@@ -36,11 +36,12 @@ export function parseMcqText(raw: string): McqQuestion[] {
   const optionRe = /(\*?)\(?([A-Fa-f])[).:]\s*/g;
 
   const pushOptionsFrom = (line: string) => {
-    if (!cur) return;
+    const q = cur;
+    if (!q) return;
     const marks: Array<{ idx: number; letter: string; star: boolean; start: number }> = [];
     let m: RegExpExecArray | null;
     optionRe.lastIndex = 0;
-    while ((m = optionRe.exec(line))) {
+    for (m = optionRe.exec(line); m; m = optionRe.exec(line)) {
       const letter = m[2].toUpperCase();
       // Only treat as an option marker at the start or after whitespace.
       if (m.index > 0 && !/\s/.test(line[m.index - 1])) continue;
@@ -50,8 +51,8 @@ export function parseMcqText(raw: string): McqQuestion[] {
       const end = i + 1 < marks.length ? marks[i + 1].idx : line.length;
       const text = line.slice(mk.start, end).trim();
       if (!text) return;
-      cur!.options.push(text);
-      if (mk.star) cur!.answer = cur!.options.length - 1;
+      q.options.push(text);
+      if (mk.star) q.answer = q.options.length - 1;
     });
   };
 
@@ -181,7 +182,9 @@ export function buildMcqQuiz(input: McqQuizInput): ToolDoc {
       italic: true,
     });
   else blocks.push({ t: 'p', text: marking, italic: true });
-  qs.forEach((q, i) => blocks.push({ t: 'q', n: i + 1, text: q.text, options: q.options }));
+  qs.forEach((q, i) => {
+    blocks.push({ t: 'q', n: i + 1, text: q.text, options: q.options });
+  });
 
   if (input.includeAnswerKey && qs.length) {
     blocks.push({ t: 'break' });
