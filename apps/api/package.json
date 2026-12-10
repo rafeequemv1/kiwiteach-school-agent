@@ -9,6 +9,7 @@
     "test": "vitest run",
     "deploy:check": "wrangler deploy --dry-run --outdir dist",
     "spike": "tsx spike/spike.ts",
+    "smoke": "tsx smoke/smoke.ts",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote"
   },
@@ -24,6 +25,7 @@
   "devDependencies": {
     "@cloudflare/vitest-plugin": "1.9.2",
     "@types/node": "22.20.7",
+    "playwright": "1.63.0",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
     "vitest": "4.1.12",

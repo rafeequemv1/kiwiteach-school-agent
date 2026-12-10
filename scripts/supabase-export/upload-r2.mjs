@@ -18,7 +18,7 @@ import path from 'node:path';
 const ACCOUNT_ID = 'a44a23ae4dd5a15c13d38f27f007af4e';
 const FILES_BUCKET = 'kiwiteach-files';
 const ARCHIVE_BUCKET = 'kiwiteach-archive';
-const WORKERS = 16;
+const WORKERS = Number(process.env.R2_WORKERS ?? 16);
 
 const exportDir = process.argv[2];
 if (!exportDir) throw new Error('usage: upload-r2.mjs <export-dir>');

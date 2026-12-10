@@ -15,7 +15,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       WRANGLER_SEND_METRICS: "false"
     steps:
@@ -41,3 +41,7 @@ jobs:
         env:
           SPIKE_REQUESTS: "2000"
           SPIKE_CONCURRENCY: "32"
+      - name: Browser for the smoke test
+        run: pnpm --filter @kiwiteach/api exec playwright install --with-deps chromium
+      - name: Browser smoke test of the built site and app
+        run: pnpm --filter @kiwiteach/api smoke

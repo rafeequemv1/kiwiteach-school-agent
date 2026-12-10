@@ -1,0 +1,195 @@
+/**
+ * Browser smoke test: the built site and app, served by the real Worker
+ * (wrangler dev, a local D1 database with a small fixture), opened in Chromium.
+ *
+ * Fails on any page error, any Content-Security-Policy violation, or a broken
+ * main flow: public pages, mock tests, PYQ, sign-in by email code, /app.
+ *
+ *   pnpm build && pnpm --filter @kiwiteach/api smoke
+ */
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { chromium, type Page } from 'playwright';
+import { startWorker, wrangler } from '../spike/worker';
+
+const NOW = '2026-01-01T00:00:00Z';
+const DB_ID = '00000000-0000-4000-8000-000000000001';
+const TEST_ID = '00000000-0000-4000-8000-000000000002';
+const TEST_TITLE = 'Smoke Mock Test';
+const TEST_SLUG = 'smoke-mock';
+const EMAIL = 'smoke@example.com';
+
+const PAGES = [
+  '/',
+  '/pricing',
+  '/blog',
+  '/features',
+  '/tools',
+  '/tools/omr-sheet-generator',
+  '/neet-pyq',
+  '/mock-tests',
+  '/mock-tests/iiser',
+  '/about',
+  '/contact',
+  '/login',
+  '/signup',
+];
+
+// Analytics hosts are allowed by the policy but unreachable in CI.
+const IGNORED = /googletagmanager|google-analytics|piqo\.app|net::ERR_/;
+
+function seed(dir: string) {
+  const q = (v: string) => `'${v.replace(/'/g, "''")}'`;
+  const options = (n: number) =>
+    JSON.stringify(['A', 'B', 'C', 'D'].map((key, i) => ({ key, html: `$${n + i}\\,\\text{m}$` })));
+  const questions = Array.from(
+    { length: 5 },
+    (_, i) =>
+      `(${q(`00000000-0000-4000-8000-00000000010${i}`)}, ${q(TEST_ID)}, ${i + 1}, ${q(
+        `Smoke question ${i + 1}: speed is $v = \\frac{d}{t}$`,
+      )}, ${q(options(i))}, 'A', ${q(NOW)}, ${q(NOW)}, 'Class 11', 'Physics')`,
+  );
+  const sql = `
+INSERT INTO b2c_mock_databases (id, slug, name, sort_order, is_active, created_at, updated_at)
+  VALUES (${q(DB_ID)}, 'iiser', 'IISER', 1, 1, ${q(NOW)}, ${q(NOW)});
+INSERT INTO b2c_mock_tests (id, database_id, title, duration_minutes, question_count, marks_correct,
+  marks_wrong, marks_unattempted, access_tier, is_published, sort_order, created_at, updated_at, slug)
+  VALUES (${q(TEST_ID)}, ${q(DB_ID)}, ${q(TEST_TITLE)}, 30, 5, 4, -1, 0, 'free', 1, 1,
+    ${q(NOW)}, ${q(NOW)}, ${q(TEST_SLUG)});
+INSERT INTO b2c_mock_test_questions (id, mock_test_id, sort_order, stem_html, options, correct_key,
+  created_at, updated_at, class_name, subject_name) VALUES ${questions.join(',\n')};
+INSERT INTO pyq_questions_neet (id, created_at, updated_at, question_text, options, correct_index,
+  question_type, subject_name, year, metadata, question_format, sample_key, tags)
+  VALUES ('00000000-0000-4000-8000-000000000200', ${q(NOW)}, ${q(NOW)}, 'Smoke PYQ question',
+    '["one","two","three","four"]', 0, 'mcq', 'Physics', 2012, '{}', 'text', 0.5, '[]');
+`;
+  const file = join(dir, 'seed.sql');
+  writeFileSync(file, sql);
+  wrangler(['d1', 'migrations', 'apply', 'DB', '--local'], dir);
+  wrangler(['d1', 'execute', 'DB', '--local', '--file', file], dir);
+}
+
+function watch(page: Page, problems: string[]) {
+  page.on('pageerror', (e) => problems.push(`${page.url()} page error: ${e.message}`));
+  page.on('console', (m) => {
+    // Failed requests are checked below, where the URL is known.
+    if (m.type() !== 'error' || IGNORED.test(m.text()) || m.text().startsWith('Failed to load'))
+      return;
+    problems.push(`${page.url()} console: ${m.text()}`);
+  });
+  page.on('response', (r) => {
+    const url = new URL(r.url());
+    if (r.status() < 400 || url.origin !== new URL(page.url()).origin) return;
+    // Signed out, /api/me answers 401: that is how pages find out.
+    if (r.status() === 401 && url.pathname === '/api/me') return;
+    problems.push(`${page.url()} HTTP ${r.status()} for ${url.pathname}`);
+  });
+}
+
+async function check(name: string, fn: () => Promise<void>) {
+  const started = Date.now();
+  await fn();
+  console.log(`ok  ${name} (${Date.now() - started} ms)`);
+}
+
+async function main() {
+  const dir = mkdtempSync(join(tmpdir(), 'kiwiteach-smoke-'));
+  const worker = await (async () => {
+    seed(dir);
+    return startWorker(dir);
+  })();
+  const browser = await chromium.launch();
+  const problems: string[] = [];
+  try {
+    const page = await browser.newPage();
+    watch(page, problems);
+
+    for (const path of PAGES) {
+      await check(`page ${path}`, async () => {
+        const res = await page.goto(worker.base + path, { waitUntil: 'load' });
+        if (!res?.ok()) throw new Error(`${path}: HTTP ${res?.status()}`);
+        await page.locator('body *').first().waitFor();
+        // biome-ignore lint/performance/useDomNodeTextContent: Playwright's locator, not a DOM node; visible text is the point.
+        if ((await page.locator('body').innerText()).trim().length < 20) {
+          throw new Error(`${path}: page is empty`);
+        }
+      });
+    }
+
+    await check('mock list shows the published test', async () => {
+      await page.goto(`${worker.base}/mock-tests/iiser`);
+      await page.getByText(TEST_TITLE).first().waitFor();
+    });
+
+    await check('guest preview renders the first question with maths', async () => {
+      await page.goto(`${worker.base}/mock-tests/iiser/${TEST_SLUG}`);
+      await page.getByText('Smoke question 1').first().waitFor();
+      await page.locator('.katex').first().waitFor();
+    });
+
+    await check('PYQ year counts include the fixture', async () => {
+      const res = await page.evaluate(async () =>
+        (await fetch('/api/public/pyq/year-counts')).json(),
+      );
+      if (!JSON.stringify(res).includes('2012')) throw new Error(JSON.stringify(res));
+    });
+
+    await check('sign in by email code returns to the page', async () => {
+      await page.goto(`${worker.base}/login?return=${encodeURIComponent('/mock-tests/iiser')}`);
+      await page.getByRole('textbox').first().fill(EMAIL);
+      await page
+        .getByRole('button', { name: /continue|send|code/i })
+        .first()
+        .click();
+      const code = await waitForCode(worker.logs);
+      await page.getByRole('textbox').first().fill(code);
+      await page
+        .getByRole('button', { name: /verify|sign in|continue/i })
+        .first()
+        .click();
+      await page.waitForURL(/\/mock-tests\/iiser$/);
+    });
+
+    await check('signed-in user gets the whole free test', async () => {
+      const res = await page.evaluate(
+        async (id) => (await fetch(`/api/content/mock-tests/${id}/questions`)).status,
+        TEST_ID,
+      );
+      if (res !== 200) throw new Error(`questions: HTTP ${res}`);
+    });
+
+    await check('/app asks student or teacher', async () => {
+      await page.goto(`${worker.base}/app/`);
+      await page
+        .getByRole('button', { name: /teacher/i })
+        .first()
+        .waitFor();
+    });
+  } finally {
+    await browser.close();
+    worker.child.kill();
+    rmSync(dir, { recursive: true, force: true });
+  }
+
+  if (problems.length > 0) {
+    console.error(`\n${problems.length} problem(s):\n${problems.join('\n')}`);
+    process.exit(1);
+  }
+  console.log('\nsmoke test passed');
+}
+
+async function waitForCode(logs: () => string): Promise<string> {
+  for (let i = 0; i < 40; i++) {
+    const codes = [...logs().matchAll(/(\d{6}) is your KiwiTeach sign-in code/g)];
+    const last = codes.at(-1)?.[1];
+    if (last) return last;
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  throw new Error('no sign-in code in the Worker logs');
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

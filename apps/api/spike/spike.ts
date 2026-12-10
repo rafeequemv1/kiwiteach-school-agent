@@ -7,13 +7,12 @@
  *   pnpm --filter @kiwiteach/api spike            # 10,000 requests, 64 in flight
  *   SPIKE_REQUESTS=2000 SPIKE_CONCURRENCY=32 pnpm --filter @kiwiteach/api spike
  */
-import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
+import type { ChildProcess } from 'node:child_process';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { once } from 'node:events';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { startWorker, wrangler } from './worker';
 
 const TOTAL = Number(process.env.SPIKE_REQUESTS ?? 10_000);
 const CONCURRENCY = Number(process.env.SPIKE_CONCURRENCY ?? 64);
@@ -84,70 +83,6 @@ function seed(dir: string) {
   const file = join(dir, 'seed.sql');
   writeFileSync(file, sql.join('\n'));
   return { schools, users, members, creators, tokens, file };
-}
-
-function wrangler(args: string[], dir: string) {
-  execFileSync('pnpm', ['exec', 'wrangler', ...args, '--persist-to', dir], {
-    env: { ...process.env, WRANGLER_SEND_METRICS: 'false' },
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-}
-
-// ---- worker -----------------------------------------------------------------
-
-async function freePort(): Promise<number> {
-  const server = createServer().listen(0, '127.0.0.1');
-  await once(server, 'listening');
-  const address = server.address();
-  server.close();
-  if (address === null || typeof address === 'string') throw new Error('no port');
-  return address.port;
-}
-
-async function startWorker(dir: string) {
-  const port = await freePort();
-  const child = spawn(
-    'pnpm',
-    [
-      'exec',
-      'wrangler',
-      'dev',
-      '--ip=127.0.0.1',
-      `--port=${port}`,
-      '--inspector-port=0',
-      '--show-interactive-dev-session=false',
-      '--persist-to',
-      dir,
-      '--var',
-      'APP_ENV:test',
-      'APP_URL:http://127.0.0.1',
-      `AUTH_SECRET:${randomBytes(32).toString('hex')}`,
-    ],
-    {
-      env: {
-        ...process.env,
-        WRANGLER_SEND_METRICS: 'false',
-      },
-      stdio: ['ignore', 'pipe', 'pipe'],
-    },
-  );
-  let output = '';
-  child.stdout?.on('data', (d) => {
-    output += d;
-  });
-  child.stderr?.on('data', (d) => {
-    output += d;
-  });
-  const base = `http://127.0.0.1:${port}`;
-  for (let i = 0; i < 120; i++) {
-    if (child.exitCode !== null) throw new Error(`wrangler exited:\n${output}`);
-    try {
-      if ((await fetch(`${base}/api/health`)).ok) return { base, child };
-    } catch {}
-    await new Promise((r) => setTimeout(r, 500));
-  }
-  child.kill();
-  throw new Error(`wrangler did not start:\n${output}`);
 }
 
 // ---- requests ---------------------------------------------------------------
