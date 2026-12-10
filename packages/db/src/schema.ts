@@ -12,9 +12,12 @@ export interface UsersTable {
   id: string;
   email: string;
   display_name: string | null;
+  account_type: AccountType | null;
   created_at: Generated<number>;
   updated_at: Generated<number>;
 }
+
+export type AccountType = 'student' | 'teacher';
 
 export interface UserIdentitiesTable {
   provider: 'google';
@@ -224,7 +227,7 @@ type Columns<T> = Extract<keyof T, string>;
 
 /** Every column of every table, checked both ways against the interfaces above. */
 export const TABLE_COLUMNS = {
-  users: ['id', 'email', 'display_name', 'created_at', 'updated_at'],
+  users: ['id', 'email', 'display_name', 'account_type', 'created_at', 'updated_at'],
   user_identities: ['provider', 'subject', 'user_id', 'created_at'],
   email_codes: ['email', 'code_hash', 'attempts', 'expires_at', 'created_at', 'send_day', 'sends'],
   sessions: ['token_hash', 'user_id', 'created_at', 'refreshed_at', 'expires_at'],

@@ -33,11 +33,18 @@ export const SchoolSummary = z.object({
   role: RoleSchema,
 });
 
+/** Student or teacher: the old sign-up asked, and the app asks once if not. */
+export const AccountType = z.enum(['student', 'teacher']);
+export type AccountType = z.infer<typeof AccountType>;
+
 export const MeUser = z.object({
   id: Uuid,
   email: z.string(),
   displayName: z.string().nullable(),
+  accountType: AccountType.nullable(),
 });
+
+export const AccountTypeBody = z.strictObject({ accountType: AccountType });
 
 export const MeResponse = z.object({
   user: MeUser,
@@ -84,7 +91,8 @@ export const EmailVerifyBody = z.object({
     .trim()
     .regex(new RegExp(`^\\d{${SIGN_IN_CODE_LENGTH}}$`), { message: 'Enter the 6-digit code' }),
 });
-export const SignedInResponse = z.object({ user: MeUser });
+/** Who just signed in; `GET /api/me` has the rest. */
+export const SignedInResponse = z.object({ user: MeUser.pick({ id: true, email: true }) });
 export const OkResponse = z.object({ ok: z.literal(true) });
 export const SignInMethodsResponse = z.object({ google: z.boolean() });
 
@@ -139,6 +147,12 @@ export const routes = {
   signOut: { method: 'POST', path: '/api/auth/sign-out', response: OkResponse },
   signInMethods: { method: 'GET', path: '/api/auth/methods', response: SignInMethodsResponse },
   me: { method: 'GET', path: '/api/me', response: MeResponse },
+  setAccountType: {
+    method: 'PATCH',
+    path: '/api/me/account-type',
+    body: AccountTypeBody,
+    response: OkResponse,
+  },
   createSchool: {
     method: 'POST',
     path: '/api/schools',

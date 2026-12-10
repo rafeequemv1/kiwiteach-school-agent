@@ -24,9 +24,7 @@ export const authRoutes = new Hono<AppEnv>()
   .post(routes.emailVerify.path, authLimit, validate('json', EmailVerifyBody), async (c) => {
     const { email, code } = c.req.valid('json');
     const userId = await verifyCode(c, email, code);
-    return c.json(
-      routes.emailVerify.response.parse({ user: { id: userId, email, displayName: null } }),
-    );
+    return c.json(routes.emailVerify.response.parse({ user: { id: userId, email } }));
   })
   .get(routes.signInMethods.path, (c) =>
     c.json(routes.signInMethods.response.parse({ google: c.var.config.google !== null })),

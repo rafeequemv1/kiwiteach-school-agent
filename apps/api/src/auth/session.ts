@@ -71,7 +71,7 @@ export const requireSession = createMiddleware<AppEnv>(async (c, next) => {
   const row = await db
     .selectFrom('sessions as s')
     .innerJoin('users as u', 'u.id', 's.user_id')
-    .select(['u.id', 'u.email', 'u.display_name', 's.refreshed_at'])
+    .select(['u.id', 'u.email', 'u.display_name', 'u.account_type', 's.refreshed_at'])
     .where('s.token_hash', '=', tokenHash)
     .where('s.expires_at', '>', now)
     .executeTakeFirst();
@@ -79,7 +79,12 @@ export const requireSession = createMiddleware<AppEnv>(async (c, next) => {
     deleteCookie(c, SESSION_COOKIE, { prefix: 'host', path: '/', secure: true });
     throw new ApiError(401, 'session_expired', 'Your session has ended. Please sign in again.');
   }
-  c.set('user', { id: row.id, email: row.email, displayName: row.display_name });
+  c.set('user', {
+    id: row.id,
+    email: row.email,
+    displayName: row.display_name,
+    accountType: row.account_type,
+  });
   if (now - row.refreshed_at > REFRESH_AFTER_SECONDS) {
     // Sliding expiry, written at most once a day per session to keep D1 writes low.
     c.executionCtx.waitUntil(

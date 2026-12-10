@@ -16,6 +16,7 @@ import { kiwiApi } from '../lib/kiwiApi';
  */
 type Mode = 'login' | 'signup';
 type Step = 'email' | 'code';
+type SignupRole = 'student' | 'teacher';
 
 const APP_PATH = '/app';
 const CODE_LENGTH = 6;
@@ -55,6 +56,7 @@ const SignInPage: React.FC<{ initialMode: Mode }> = ({ initialMode }) => {
   const [error, setError] = useState<string | null>(takeRedirectError);
   const [notice, setNotice] = useState<string | null>(null);
   const [google, setGoogle] = useState(false);
+  const [signupRole, setSignupRole] = useState<SignupRole>('student');
   const target = returnPath();
 
   useEffect(() => {
@@ -97,6 +99,13 @@ const SignInPage: React.FC<{ initialMode: Mode }> = ({ initialMode }) => {
     setError(null);
     try {
       await kiwiApi('/api/auth/email/verify', { method: 'POST', body: JSON.stringify({ email, code }) });
+      if (mode === 'signup') {
+        // Best effort: the app asks again if this did not save.
+        await kiwiApi('/api/me/account-type', {
+          method: 'PATCH',
+          body: JSON.stringify({ accountType: signupRole }),
+        }).catch(() => undefined);
+      }
       window.location.assign(target);
     } catch (err) {
       setError(message(err));
@@ -117,7 +126,7 @@ const SignInPage: React.FC<{ initialMode: Mode }> = ({ initialMode }) => {
     step === 'code'
       ? 'Enter the code we emailed you.'
       : signup
-        ? 'Start with your email. We send you a code, no password needed.'
+        ? 'Start with a student or teacher account.'
         : 'Enter your email to access your workspace.';
   const googleHref = `/api/auth/google/start${target === APP_PATH ? '' : `?return=${encodeURIComponent(target)}`}`;
 
@@ -220,6 +229,32 @@ const SignInPage: React.FC<{ initialMode: Mode }> = ({ initialMode }) => {
                   className="h-9 text-center font-mono tracking-[0.4em]"
                   autoFocus
                 />
+              </div>
+            )}
+
+            {signup && step === 'email' && (
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-teal-900/80">I am a</Label>
+                <div className="grid grid-cols-2 gap-2">
+                  {(['student', 'teacher'] as const).map((role) => (
+                    <Button
+                      key={role}
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      aria-pressed={signupRole === role}
+                      className={cn(
+                        'h-8 border-2 text-xs font-medium capitalize transition-all',
+                        signupRole === role
+                          ? 'border-teal-500 bg-teal-50 text-teal-900 shadow-sm ring-1 ring-teal-400/40'
+                          : 'border-zinc-200 bg-white text-zinc-600 hover:border-teal-200 hover:bg-teal-50/50',
+                      )}
+                      onClick={() => setSignupRole(role)}
+                    >
+                      {role}
+                    </Button>
+                  ))}
+                </div>
               </div>
             )}
 

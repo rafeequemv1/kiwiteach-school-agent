@@ -68,7 +68,12 @@ describe('callApi', () => {
 
   it('validates successful responses', async () => {
     const me = {
-      user: { id: '6f1c1a52-2c1e-4a43-9a43-0d7c2b7f9d11', email: 'a@b.co', displayName: null },
+      user: {
+        id: '6f1c1a52-2c1e-4a43-9a43-0d7c2b7f9d11',
+        email: 'a@b.co',
+        displayName: null,
+        accountType: null,
+      },
       schools: [],
     };
     await expect(callApi(routes.me, { fetch: fakeFetch(200, me) })).resolves.toEqual(me);

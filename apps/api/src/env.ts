@@ -17,6 +17,7 @@ export interface AuthUser {
   id: string;
   email: string;
   displayName: string | null;
+  accountType: 'student' | 'teacher' | null;
 }
 
 export interface AppEnv {

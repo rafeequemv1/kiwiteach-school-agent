@@ -1,3 +1,4 @@
+import { ChooseAccountType } from './features/auth/choose-account-type';
 import { ToSignIn } from './features/auth/to-sign-in';
 import { useMe } from './features/auth/use-me';
 import { Home } from './features/schools/home';
@@ -21,5 +22,6 @@ export function App() {
       </CenteredMessage>
     );
   }
+  if (me.data.user.accountType === null) return <ChooseAccountType />;
   return <Home me={me.data} />;
 }

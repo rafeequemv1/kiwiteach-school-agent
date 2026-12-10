@@ -25,6 +25,12 @@ export const en = {
   'error.email_unavailable': 'We could not send the email right now. Please try again shortly.',
   'error.generic': 'Something went wrong. Please try again.',
   'common.loading': 'Loading…',
+  'accountType.title': 'How will you use KiwiTeach?',
+  'accountType.subtitle': 'This sets up your workspace. You can change it later.',
+  'accountType.student': 'I am a student',
+  'accountType.studentHint': 'Practice papers, mock tests and your results.',
+  'accountType.teacher': 'I am a teacher',
+  'accountType.teacherHint': 'Tests, question bank, classes and the AI assistant.',
   'common.retry': 'Try again',
   'common.unavailable': 'KiwiTeach is not reachable right now.',
 } as const;
