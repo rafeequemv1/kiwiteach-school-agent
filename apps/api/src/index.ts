@@ -1,7 +1,17 @@
 import { app } from './app';
+import { deleteExpiredSignIns } from './auth/cleanup';
+import type { Bindings } from './env';
+import { errorFields, log } from './log';
 
-// Static files are served by Workers Assets without running this code;
-// wrangler.jsonc routes only /api/* here.
 export default {
   fetch: app.fetch,
-} satisfies ExportedHandler<Env>;
+  /** Daily housekeeping (cron in wrangler.jsonc). */
+  async scheduled(_controller, env, ctx) {
+    ctx.waitUntil(
+      deleteExpiredSignIns(env.DB).catch((err: unknown) => {
+        log('error', 'cleanup_failed', errorFields(err));
+        throw err;
+      }),
+    );
+  },
+} satisfies ExportedHandler<Bindings>;

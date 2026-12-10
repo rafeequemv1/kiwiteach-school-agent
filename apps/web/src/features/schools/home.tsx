@@ -1,14 +1,21 @@
-import { routes } from '@kiwiteach/shared';
-import { useQuery } from '@tanstack/react-query';
+import { type ResponseOf, routes } from '@kiwiteach/shared';
+import { useState } from 'react';
 import { t } from '../../i18n';
 import { api } from '../../lib/api';
-import { auth } from '../../lib/auth';
 import { Logo, QuietButton } from '../../ui';
+import { useResetSession } from '../auth/use-me';
 import { CreateSchoolForm } from './create-school-form';
 import { SchoolList } from './school-list';
 
-export function Home() {
-  const me = useQuery({ queryKey: ['me'], queryFn: ({ signal }) => api(routes.me, { signal }) });
+export function Home({ me }: { me: ResponseOf<typeof routes.me> }) {
+  const resetSession = useResetSession();
+  const [signingOut, setSigningOut] = useState(false);
+
+  async function signOut() {
+    setSigningOut(true);
+    await api(routes.signOut).catch(() => undefined);
+    await resetSession();
+  }
 
   return (
     <div className="min-h-dvh">
@@ -17,9 +24,9 @@ export function Home() {
           <Logo />
           <div className="flex min-w-0 items-center gap-2">
             <span className="truncate text-sm text-stone-600 dark:text-stone-400">
-              {me.data?.user.email}
+              {me.user.email}
             </span>
-            <QuietButton type="button" onClick={() => auth().signOut()}>
+            <QuietButton type="button" onClick={signOut} disabled={signingOut}>
               {t('home.signOut')}
             </QuietButton>
           </div>
@@ -31,18 +38,7 @@ export function Home() {
           <h1 id="schools" className="font-semibold text-2xl">
             {t('home.schools')}
           </h1>
-          {me.isPending ? (
-            <p role="status">{t('common.loading')}</p>
-          ) : me.isError ? (
-            <div role="alert" className="grid justify-items-start gap-2">
-              <p>{t('home.loadFailed')}</p>
-              <QuietButton type="button" onClick={() => me.refetch()}>
-                {t('common.retry')}
-              </QuietButton>
-            </div>
-          ) : (
-            <SchoolList schools={me.data.schools} />
-          )}
+          <SchoolList schools={me.schools} />
         </section>
         <CreateSchoolForm />
       </main>

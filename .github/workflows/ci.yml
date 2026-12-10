@@ -16,18 +16,7 @@ jobs:
   check:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    services:
-      postgres:
-        # Supabase runs Postgres 17 for new projects.
-        image: postgres:17
-        env:
-          POSTGRES_PASSWORD: postgres
-        ports: ["54329:5432"]
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 2s --health-timeout 5s --health-retries 30
     env:
-      TEST_DATABASE_ADMIN_URL: postgres://postgres:postgres@localhost:54329/postgres
       WRANGLER_SEND_METRICS: "false"
     steps:
       # Actions are pinned to commits, not tags, so a moved tag cannot change what runs.
@@ -43,13 +32,6 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
-
-      - name: Generated database types match the migrations
-        run: |
-          psql "$TEST_DATABASE_ADMIN_URL" -c 'create database kt_codegen'
-          DATABASE_ADMIN_URL=postgres://postgres:postgres@localhost:54329/kt_codegen pnpm db:migrate
-          DATABASE_URL=postgres://postgres:postgres@localhost:54329/kt_codegen pnpm db:codegen
-          git diff --exit-code -- packages/db/src/schema.gen.ts
 
       - run: pnpm build
       - name: Worker bundles for deploy

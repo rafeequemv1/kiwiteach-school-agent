@@ -4,11 +4,11 @@ import { D1Dialect, prepare } from './dialect';
 import { TenantGuardPlugin, type TenantScope } from './guard';
 import type { AuthDB, DB } from './schema';
 
+export { budgetMonth, reserveAiSpend, settleAiSpend } from './ai-budget';
 export { constraintOf, type D1Like } from './d1';
 export { checkTenantQuery, TenantGuardError, type TenantScope } from './guard';
 export type * from './schema';
 export { TABLE_COLUMNS } from './schema';
-export { budgetMonth, reserveAiSpend, settleAiSpend } from './ai-budget';
 
 export interface Db<T = DB> {
   /** Kysely query builder. For `DB`, every query passes the tenant guard. */

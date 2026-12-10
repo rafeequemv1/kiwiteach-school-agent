@@ -29,13 +29,17 @@ create table user_identities (
 ) strict, without rowid;
 create index user_identities_user on user_identities (user_id);
 
--- One pending sign-in code per email address. Only a keyed hash is stored.
+-- The latest sign-in code per email address, stored as a keyed hash, plus a
+-- daily send counter. A used or expired code stays (expires_at in the past)
+-- so the counter survives; a daily job deletes old rows.
 create table email_codes (
   email text primary key check (email = lower(email)),
   code_hash text not null check (length(code_hash) = 64),
   attempts integer not null default 0 check (attempts >= 0),
   expires_at integer not null,
-  created_at integer not null default (unixepoch())
+  created_at integer not null default (unixepoch()),
+  send_day text not null check (send_day glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  sends integer not null default 1 check (sends >= 1)
 ) strict, without rowid;
 
 -- Signed-in browsers. The cookie holds a random token; only its SHA-256 is stored.

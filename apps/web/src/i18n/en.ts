@@ -1,21 +1,24 @@
 /** Every string the UI shows. Add a language by copying this file with the same keys. */
 export const en = {
   'app.name': 'KiwiTeach',
-  'setup.title': 'Almost ready',
-  'setup.body':
-    'Copy apps/web/.env.example to apps/web/.env.local, fill in your Supabase URL and publishable key, then restart the dev server.',
   'signIn.title': 'Sign in to KiwiTeach',
-  'signIn.subtitle': 'We will email you a sign-in link. No password needed.',
+  'signIn.subtitle': 'We will email you a 6-digit code. No password needed.',
   'signIn.email': 'Email address',
-  'signIn.submit': 'Email me a sign-in link',
+  'signIn.submit': 'Email me a code',
   'signIn.sending': 'Sending…',
-  'signIn.sent':
-    'We emailed {email}. Open the link in this browser, or type the code from the email here.',
+  'signIn.sent': 'We emailed a code to {email}. It works for 10 minutes.',
   'signIn.failed': 'We could not send the email. Check the address and try again.',
-  'signIn.code': 'Code from the email',
+  'signIn.code': '6-digit code',
   'signIn.verify': 'Sign in',
   'signIn.verifying': 'Signing in…',
-  'signIn.codeFailed': 'That code did not work. Check it, or ask for a new email.',
+  'signIn.codeFailed': 'That code did not work. Check it, or ask for a new one.',
+  'signIn.resend': 'Send a new code',
+  'signIn.changeEmail': 'Use a different email',
+  'signIn.or': 'or',
+  'signIn.google': 'Continue with Google',
+  'signIn.googleExpired': 'Google sign-in took too long or was interrupted. Please try again.',
+  'signIn.googleCancelled': 'Google sign-in was cancelled.',
+  'signIn.googleFailed': 'We could not sign you in with Google. Please try again or use email.',
   'home.signOut': 'Sign out',
   'home.schools': 'Your schools',
   'home.noSchools': 'You are not in a school yet. Create one, or ask your school to invite you.',
@@ -34,9 +37,14 @@ export const en = {
   'error.slug_taken': 'That web address is taken. Try another.',
   'error.school_limit': 'You have reached the limit of 10 schools.',
   'error.rate_limited': 'Too many requests. Please wait a minute and try again.',
+  'error.code_invalid': 'That code is wrong or has expired. Ask for a new one.',
+  'error.code_rate_limited':
+    'A code was sent a moment ago. Please wait 30 seconds before asking again.',
+  'error.email_unavailable': 'We could not send the email right now. Please try again shortly.',
   'error.generic': 'Something went wrong. Please try again.',
   'common.loading': 'Loading…',
   'common.retry': 'Try again',
+  'common.unavailable': 'KiwiTeach is not reachable right now.',
 } as const;
 
 export type MessageKey = keyof typeof en;

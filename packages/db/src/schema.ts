@@ -29,6 +29,8 @@ export interface EmailCodesTable {
   attempts: Generated<number>;
   expires_at: number;
   created_at: Generated<number>;
+  send_day: string;
+  sends: Generated<number>;
 }
 
 export interface SessionsTable {
@@ -120,7 +122,7 @@ type Columns<T> = Extract<keyof T, string>;
 export const TABLE_COLUMNS = {
   users: ['id', 'email', 'display_name', 'created_at', 'updated_at'],
   user_identities: ['provider', 'subject', 'user_id', 'created_at'],
-  email_codes: ['email', 'code_hash', 'attempts', 'expires_at', 'created_at'],
+  email_codes: ['email', 'code_hash', 'attempts', 'expires_at', 'created_at', 'send_day', 'sends'],
   sessions: ['token_hash', 'user_id', 'created_at', 'refreshed_at', 'expires_at'],
   schools: ['id', 'name', 'slug', 'created_by', 'created_at'],
   memberships: ['school_id', 'user_id', 'role', 'status', 'created_at'],

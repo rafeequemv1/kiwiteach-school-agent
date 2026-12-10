@@ -33,12 +33,14 @@ export const SchoolSummary = z.object({
   role: RoleSchema,
 });
 
+export const MeUser = z.object({
+  id: Uuid,
+  email: z.string(),
+  displayName: z.string().nullable(),
+});
+
 export const MeResponse = z.object({
-  user: z.object({
-    id: Uuid,
-    email: z.string().nullable(),
-    displayName: z.string().nullable(),
-  }),
+  user: MeUser,
   schools: z.array(SchoolSummary),
 });
 
@@ -65,6 +67,31 @@ export const MembersResponse = z.object({
   nextCursor: z.string().nullable(),
 });
 
+// Sign-in ----------------------------------------------------------------------
+
+export const SIGN_IN_CODE_LENGTH = 6;
+
+/** Lowercased and trimmed, so one person has one account however they type it. */
+export const EmailAddress = z.string().trim().toLowerCase().max(254).pipe(z.email());
+
+export const EmailStartBody = z.object({ email: EmailAddress });
+export const EmailStartResponse = z.object({ sent: z.literal(true) });
+
+export const EmailVerifyBody = z.object({
+  email: EmailAddress,
+  code: z
+    .string()
+    .trim()
+    .regex(new RegExp(`^\\d{${SIGN_IN_CODE_LENGTH}}$`), { message: 'Enter the 6-digit code' }),
+});
+export const SignedInResponse = z.object({ user: MeUser });
+export const OkResponse = z.object({ ok: z.literal(true) });
+export const SignInMethodsResponse = z.object({ google: z.boolean() });
+
+/** Browser navigations, not API calls: they redirect. */
+export const GOOGLE_SIGN_IN_PATH = '/api/auth/google/start';
+export const GOOGLE_CALLBACK_PATH = '/api/auth/google/callback';
+
 export const ErrorBody = z.object({
   error: z.object({
     code: z.string(),
@@ -84,6 +111,20 @@ export interface RouteSpec {
 }
 
 export const routes = {
+  emailStart: {
+    method: 'POST',
+    path: '/api/auth/email/start',
+    body: EmailStartBody,
+    response: EmailStartResponse,
+  },
+  emailVerify: {
+    method: 'POST',
+    path: '/api/auth/email/verify',
+    body: EmailVerifyBody,
+    response: SignedInResponse,
+  },
+  signOut: { method: 'POST', path: '/api/auth/sign-out', response: OkResponse },
+  signInMethods: { method: 'GET', path: '/api/auth/methods', response: SignInMethodsResponse },
   me: { method: 'GET', path: '/api/me', response: MeResponse },
   createSchool: {
     method: 'POST',

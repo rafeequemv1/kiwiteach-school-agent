@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { ApiCallError, buildPath, buildQuery, callApi } from './client';
-import { CreateSchoolBody, MembersQuery, routes } from './contract';
+import {
+  CreateSchoolBody,
+  EmailStartBody,
+  EmailVerifyBody,
+  MembersQuery,
+  routes,
+} from './contract';
 import { can, isRole } from './roles';
 
 describe('roles', () => {
@@ -62,7 +68,7 @@ describe('callApi', () => {
 
   it('validates successful responses', async () => {
     const me = {
-      user: { id: '6f1c1a52-2c1e-4a43-9a43-0d7c2b7f9d11', email: null, displayName: null },
+      user: { id: '6f1c1a52-2c1e-4a43-9a43-0d7c2b7f9d11', email: 'a@b.co', displayName: null },
       schools: [],
     };
     await expect(callApi(routes.me, { fetch: fakeFetch(200, me) })).resolves.toEqual(me);
@@ -95,5 +101,18 @@ describe('callApi', () => {
         fetch: fakeFetch(400, err),
       }),
     ).rejects.toMatchObject({ code: 'invalid_input', details: { slug: ['Too short'] } });
+  });
+});
+
+describe('sign-in input', () => {
+  it('normalises email addresses and accepts only 6-digit codes', () => {
+    expect(EmailVerifyBody.parse({ email: '  Asha@School.IN ', code: ' 123456 ' })).toEqual({
+      email: 'asha@school.in',
+      code: '123456',
+    });
+    for (const code of ['12345', '1234567', '12a456', '']) {
+      expect(EmailVerifyBody.safeParse({ email: 'a@b.co', code }).success, code).toBe(false);
+    }
+    expect(EmailStartBody.safeParse({ email: 'not an email' }).success).toBe(false);
   });
 });

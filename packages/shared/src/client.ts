@@ -23,7 +23,6 @@ export type CallOptions<R extends RouteSpec> = ParamsInput<R> &
   BodyInput<R> &
   QueryInput<R> & {
     baseUrl?: string;
-    token?: string | null;
     fetch?: typeof fetch;
     signal?: AbortSignal;
   };
@@ -67,7 +66,6 @@ export async function callApi<R extends RouteSpec>(
 ): Promise<z.output<R['response']>> {
   const doFetch = options.fetch ?? fetch;
   const headers: Record<string, string> = { accept: 'application/json' };
-  if (options.token) headers.authorization = `Bearer ${options.token}`;
   if (options.body !== undefined) headers['content-type'] = 'application/json';
 
   const path = buildPath(route.path, options.params ?? {});
@@ -77,6 +75,7 @@ export async function callApi<R extends RouteSpec>(
     headers,
     body: options.body === undefined ? null : JSON.stringify(options.body),
     signal: options.signal ?? null,
+    // The session is an HttpOnly cookie; fetch sends it to the same origin by default.
   });
 
   const data: unknown = await res.json().catch(() => null);

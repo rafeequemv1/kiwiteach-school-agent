@@ -1,21 +1,20 @@
-import { createExecutionContext, waitOnExecutionContext } from 'cloudflare:test';
+import {
+  createExecutionContext,
+  createScheduledController,
+  waitOnExecutionContext,
+} from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
-import { app } from '../src/app';
+import { sha256Hex } from '../src/auth/crypto';
 import type { Bindings } from '../src/env';
-import { type ErrorJson, seed, tokenFor } from './support';
-
-/** Calls the app with some bindings swapped out. */
-async function callWith(overrides: Partial<Bindings>, path: string, token?: string) {
-  const ctx = createExecutionContext();
-  const headers = token ? { authorization: `Bearer ${token}` } : undefined;
-  const request = new Request(`https://kiwiteach.test${path}`, { headers });
-  const res = await app.fetch(request, { ...env, ...overrides }, ctx);
-  await waitOnExecutionContext(ctx);
-  return { status: res.status, headers: res.headers, body: (await res.json()) as ErrorJson };
-}
+import worker from '../src/index';
+import { callWith, type ErrorJson, seed, sessionFor } from './support';
 
 const limiter = (limit: RateLimit['limit']): RateLimit => ({ limit });
+
+async function errorOf(res: Response) {
+  return { status: res.status, headers: res.headers, body: (await res.json()) as ErrorJson };
+}
 
 describe('rate limiting', () => {
   it('counts requests per user, not per IP', async () => {
@@ -24,13 +23,14 @@ describe('rate limiting', () => {
       keys.push(key);
       return { success: true };
     });
-    await callWith({ RATE_LIMITER }, '/api/me', await tokenFor(seed.users.aOwner));
+    await callWith({ RATE_LIMITER }, '/api/me', { session: await sessionFor(seed.users.aOwner) });
     expect(keys).toEqual([`user:${seed.users.aOwner}`]);
   });
 
   it('answers 429 with Retry-After once the limit is reached', async () => {
     const RATE_LIMITER = limiter(async () => ({ success: false }));
-    const res = await callWith({ RATE_LIMITER }, '/api/me', await tokenFor(seed.users.aOwner));
+    const session = await sessionFor(seed.users.aOwner);
+    const res = await errorOf(await callWith({ RATE_LIMITER }, '/api/me', { session }));
     expect(res.status).toBe(429);
     expect(res.headers.get('retry-after')).toBe('60');
     expect(res.body.error.code).toBe('rate_limited');
@@ -40,29 +40,66 @@ describe('rate limiting', () => {
     const RATE_LIMITER = limiter(async () => {
       throw new Error('limiter down');
     });
-    const res = await callWith({ RATE_LIMITER }, '/api/me', await tokenFor(seed.users.aOwner));
+    const session = await sessionFor(seed.users.aOwner);
+    const res = await errorOf(await callWith({ RATE_LIMITER }, '/api/me', { session }));
     expect(res.status).toBe(503);
     expect(res.body.error.code).toBe('rate_limiter_unavailable');
   });
 });
 
 describe('settings', () => {
-  it('refuses to run in production with a test key set', async () => {
-    const res = await callWith({ APP_ENV: 'production' }, '/api/health');
-    expect(res.status).toBe(500);
-    expect(res.body.error.code).toBe('server_misconfigured');
+  const production: Partial<Bindings> = {
+    APP_ENV: 'production',
+    APP_URL: 'https://kiwiteach.com',
+    GOOGLE_JWKS_JSON: undefined,
+  };
+  const status = async (overrides: Partial<Bindings>) =>
+    (await callWith(overrides, '/api/health')).status;
+
+  it('runs with valid production settings', async () => {
+    expect(await status(production)).toBe(200);
   });
 
-  it('requires https for Supabase in production', async () => {
-    const overrides = {
-      APP_ENV: 'production',
-      AUTH_JWKS_JSON: undefined,
-      SUPABASE_URL: 'http://x.co',
-    };
-    expect((await callWith(overrides, '/api/health')).status).toBe(500);
+  it('refuses unsafe or incomplete settings', async () => {
+    const bad: [string, Partial<Bindings>][] = [
+      ['test keys in production', { ...production, GOOGLE_JWKS_JSON: env.GOOGLE_JWKS_JSON }],
+      ['http in production', { ...production, APP_URL: 'http://kiwiteach.com' }],
+      ['a short secret', { AUTH_SECRET: 'too-short' }],
+      ['half of Google', { GOOGLE_CLIENT_SECRET: undefined }],
+      ['an unknown environment', { APP_ENV: 'staging' }],
+      ['a bad sender', { EMAIL_FROM: 'not-an-email' }],
+    ];
+    for (const [name, overrides] of bad) {
+      const res = await errorOf(await callWith(overrides, '/api/health'));
+      expect(res.status, name).toBe(500);
+      expect(res.body.error.code).toBe('server_misconfigured');
+    }
   });
+});
 
-  it('rejects an unknown environment name', async () => {
-    expect((await callWith({ APP_ENV: 'staging' }, '/api/health')).status).toBe(500);
+describe('daily cleanup', () => {
+  it('deletes ended sessions and old sign-in codes, and keeps the rest', async () => {
+    const live = await sessionFor(seed.users.bStudent, 3600);
+    const ended = await sessionFor(seed.users.bStudent, -10);
+    const today = new Date().toISOString().slice(0, 10);
+    await env.DB.batch([
+      env.DB.prepare(
+        `insert into email_codes (email, code_hash, expires_at, send_day) values
+         ('old@x.test', ?, 0, '2020-01-01'), ('today@x.test', ?, 0, ?)`,
+      ).bind('a'.repeat(64), 'b'.repeat(64), today),
+    ]);
+    const ctx = createExecutionContext();
+    await worker.scheduled(createScheduledController(), env, ctx);
+    await waitOnExecutionContext(ctx);
+    const has = async (token: string) =>
+      (await env.DB.prepare('select 1 from sessions where token_hash = ?')
+        .bind(await sha256Hex(token))
+        .first()) !== null;
+    expect(await has(live)).toBe(true);
+    expect(await has(ended)).toBe(false);
+    const { results } = await env.DB.prepare(
+      `select email from email_codes where email like '%@x.test' order by email`,
+    ).all<{ email: string }>();
+    expect(results.map((r) => r.email)).toEqual(['today@x.test']);
   });
 });

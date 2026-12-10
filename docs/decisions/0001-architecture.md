@@ -1,6 +1,8 @@
 # 0001: One Worker, Supabase Postgres behind Hyperdrive, row-level security per request
 
-Status: accepted (December 2026)
+Status: superseded by [0003](0003-all-cloudflare.md) (December 2026). Kept for the history:
+the Worker, Hono, contracts, rate limits and tests carried over; Supabase, Hyperdrive and
+row-level security did not.
 
 ## Context
 

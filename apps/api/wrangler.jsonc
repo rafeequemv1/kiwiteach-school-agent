@@ -20,20 +20,24 @@
   },
 
   // Production values. For `wrangler dev`, override them in .dev.vars (see .dev.vars.example).
+  // Secrets are not here: set AUTH_SECRET and GOOGLE_CLIENT_SECRET with `wrangler secret put`.
   "vars": {
     "APP_ENV": "production",
-    "SUPABASE_URL": "https://your-project-ref.supabase.co"
+    "APP_URL": "https://kiwiteach.rafeequemavoor.workers.dev",
+    "EMAIL_FROM": "login@kiwiteach.com"
   },
 
-  "hyperdrive": [
+  "d1_databases": [
     {
-      // Created with caching disabled: every query here runs as a signed-in user.
-      "binding": "HYPERDRIVE",
-      "id": "00000000000000000000000000000000",
-      // Local development only; this password is not used anywhere else.
-      "localConnectionString": "postgres://kt_worker:kt_worker_dev_pw@localhost:54329/kiwiteach_dev"
+      "binding": "DB",
+      "database_name": "kiwiteach",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "../../packages/db/migrations"
     }
   ],
+
+  // Sign-in codes. Only this sender address may be used.
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["login@kiwiteach.com"] }],
 
   "ratelimits": [
     {
@@ -41,6 +45,15 @@
       "name": "RATE_LIMITER",
       "namespace_id": "1001",
       "simple": { "limit": 300, "period": 60 }
+    },
+    {
+      // Per IP address, for the public sign-in routes.
+      "name": "AUTH_LIMITER",
+      "namespace_id": "1002",
+      "simple": { "limit": 20, "period": 60 }
     }
-  ]
+  ],
+
+  // Daily housekeeping: delete ended sessions and old sign-in codes.
+  "triggers": { "crons": ["17 21 * * *"] }
 }

@@ -68,7 +68,10 @@ describe('tenant guard: allowed', () => {
 
 describe('tenant guard: refused', () => {
   const cases: [string, () => { compile(): unknown }][] = [
-    ['a read with no filter', () => school(s.users.aOwner, s.schoolA).query.selectFrom('memberships').selectAll()],
+    [
+      'a read with no filter',
+      () => school(s.users.aOwner, s.schoolA).query.selectFrom('memberships').selectAll(),
+    ],
     [
       'a read of another school',
       () =>
@@ -159,7 +162,10 @@ describe('tenant guard: refused', () => {
           .query.selectFrom('sessions' as any)
           .selectAll(),
     ],
-    ['raw SQL statements', () => ({ compile: () => sql`select * from users`.compile(user(s.users.aOwner).query) })],
+    [
+      'raw SQL statements',
+      () => ({ compile: () => sql`select * from users`.compile(user(s.users.aOwner).query) }),
+    ],
   ];
 
   for (const [name, build] of cases) {
@@ -171,7 +177,9 @@ describe('tenant guard: refused', () => {
   it('refuses before anything reaches the database', async () => {
     const db = school(s.users.aOwner, s.schoolA).query;
     await expect(db.deleteFrom('memberships').execute()).rejects.toThrow(TenantGuardError);
-    const { results } = await env.DB.prepare('select count(*) as n from memberships').all<{ n: number }>();
+    const { results } = await env.DB.prepare('select count(*) as n from memberships').all<{
+      n: number;
+    }>();
     expect(results[0]?.n).toBe(s.members.a.length + s.members.b.length);
   });
 });
@@ -179,7 +187,11 @@ describe('tenant guard: refused', () => {
 describe('auth database', () => {
   it('reaches only the sign-in tables, without the guard', async () => {
     const auth = createAuthDb(env.DB).query;
-    const rows = await auth.selectFrom('users').select('id').where('id', '=', s.users.outsider).execute();
+    const rows = await auth
+      .selectFrom('users')
+      .select('id')
+      .where('id', '=', s.users.outsider)
+      .execute();
     expect(rows).toHaveLength(1);
   });
 });

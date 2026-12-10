@@ -5,7 +5,9 @@ import { seedSchools } from './helpers';
 
 async function newUser(): Promise<string> {
   const id = crypto.randomUUID();
-  await env.DB.prepare('insert into users (id, email) values (?, ?)').bind(id, `${id}@example.test`).run();
+  await env.DB.prepare('insert into users (id, email) values (?, ?)')
+    .bind(id, `${id}@example.test`)
+    .run();
   return id;
 }
 
@@ -61,14 +63,18 @@ describe('database rules', () => {
   it('runs a batch atomically', async () => {
     const s = await seedSchools();
     const db = createDb(env.DB, { userId: s.users.aOwner, schoolId: s.schoolA });
-    const before = await env.DB.prepare('select count(*) as n from audit_log').first<{ n: number }>();
+    const before = await env.DB.prepare('select count(*) as n from audit_log').first<{
+      n: number;
+    }>();
     await expect(
       db.batch([
         db.query.insertInto('audit_log').values({ school_id: s.schoolA, action: 'first' }),
         db.query.insertInto('audit_log').values({ school_id: s.schoolA, action: '' }), // check fails
       ]),
     ).rejects.toThrow(/CHECK/);
-    const after = await env.DB.prepare('select count(*) as n from audit_log').first<{ n: number }>();
+    const after = await env.DB.prepare('select count(*) as n from audit_log').first<{
+      n: number;
+    }>();
     expect(after?.n).toBe(before?.n);
   });
 });

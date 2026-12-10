@@ -1,3 +1,8 @@
 # Copy to .dev.vars for `wrangler dev`. .dev.vars is git-ignored: keep it that way.
 APP_ENV=development
-SUPABASE_URL=https://your-dev-project-ref.supabase.co
+APP_URL=http://localhost:5173
+# Any random 32+ character string for local use, e.g. `openssl rand -base64 32`.
+AUTH_SECRET=replace-with-a-long-random-local-secret
+# Optional: a Google OAuth client for local sign-in. Leave both out to hide the Google button.
+# GOOGLE_CLIENT_ID=...apps.googleusercontent.com
+# GOOGLE_CLIENT_SECRET=...

@@ -1,26 +1,31 @@
-import { cloudflareTest } from '@cloudflare/vitest-plugin';
+import { cloudflareTest, readD1Migrations } from '@cloudflare/vitest-plugin';
 import { defineConfig } from 'vitest/config';
-import { TEST_SUPABASE_URL } from './test/constants';
+import { TEST_GOOGLE_CLIENT_ID, TEST_ORIGIN } from './test/constants';
 
-// Tests run inside workerd with the real wrangler.jsonc, against a real
-// Postgres reached through Miniflare's Hyperdrive emulation.
-export default defineConfig({
-  plugins: [
-    cloudflareTest(({ inject }) => ({
-      wrangler: { configPath: './wrangler.jsonc' },
-      miniflare: {
-        bindings: {
-          APP_ENV: 'test',
-          SUPABASE_URL: TEST_SUPABASE_URL,
-          AUTH_JWKS_JSON: inject('jwksJson'),
+// Tests run inside workerd with the real wrangler.jsonc and a local D1
+// database, migrated fresh for each test file.
+export default defineConfig(async () => {
+  const migrations = await readD1Migrations('../../packages/db/migrations');
+  return {
+    plugins: [
+      cloudflareTest(({ inject }) => ({
+        wrangler: { configPath: './wrangler.jsonc' },
+        miniflare: {
+          bindings: {
+            APP_ENV: 'test',
+            APP_URL: TEST_ORIGIN,
+            AUTH_SECRET: 'test-only-secret-that-is-at-least-32-chars',
+            GOOGLE_CLIENT_ID: TEST_GOOGLE_CLIENT_ID,
+            GOOGLE_CLIENT_SECRET: 'test-google-secret',
+            GOOGLE_JWKS_JSON: inject('googleJwks'),
+            MIGRATIONS: migrations,
+          },
         },
-        hyperdrives: { HYPERDRIVE: inject('workerUrl') },
-      },
-    })),
-  ],
-  test: {
-    globalSetup: ['./test/global-setup.ts'],
-    testTimeout: 30_000,
-    hookTimeout: 60_000,
-  },
+      })),
+    ],
+    test: {
+      globalSetup: ['./test/global-setup.ts'],
+      setupFiles: ['./test/setup.ts'],
+    },
+  };
 });

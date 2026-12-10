@@ -2,23 +2,34 @@ import { createMiddleware } from 'hono/factory';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 
-/**
- * Per-user limit from the RATE_LIMITER binding (wrangler.jsonc). Keyed by user,
- * not IP: a whole school often shares one IP address. Fails closed: without a
- * working limiter we cannot protect the database or the AI budget.
- */
-export const rateLimitByUser = createMiddleware<AppEnv>(async (c, next) => {
-  let allowed: boolean;
+async function limit(binding: RateLimit, key: string): Promise<boolean> {
   try {
-    ({ success: allowed } = await c.env.RATE_LIMITER.limit({ key: `user:${c.var.user.id}` }));
+    return (await binding.limit({ key })).success;
   } catch (err) {
+    // Fail closed: without a working limiter we cannot protect sign-in, the database or the AI budget.
     throw new ApiError(503, 'rate_limiter_unavailable', 'Please try again in a moment.', {
       cause: err,
     });
   }
-  if (!allowed) {
-    c.header('Retry-After', '60');
-    throw new ApiError(429, 'rate_limited', 'Too many requests. Please wait a minute.');
-  }
+}
+
+function tooMany(c: { header(name: string, value: string): void }): never {
+  c.header('Retry-After', '60');
+  throw new ApiError(429, 'rate_limited', 'Too many requests. Please wait a minute.');
+}
+
+/**
+ * Per-user limit (RATE_LIMITER in wrangler.jsonc). Keyed by user, not IP:
+ * a whole school often shares one IP address.
+ */
+export const rateLimitByUser = createMiddleware<AppEnv>(async (c, next) => {
+  if (!(await limit(c.env.RATE_LIMITER, `user:${c.var.user.id}`))) tooMany(c);
+  await next();
+});
+
+/** Per-IP limit for the public sign-in routes (AUTH_LIMITER in wrangler.jsonc). */
+export const rateLimitByIp = createMiddleware<AppEnv>(async (c, next) => {
+  const ip = c.req.header('cf-connecting-ip') ?? 'unknown';
+  if (!(await limit(c.env.AUTH_LIMITER, `ip:${ip}`))) tooMany(c);
   await next();
 });

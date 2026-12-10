@@ -3,19 +3,20 @@ import { bodyLimit } from 'hono/body-limit';
 import { except } from 'hono/combine';
 import { HTTPException } from 'hono/http-exception';
 import { secureHeaders } from 'hono/secure-headers';
+import { authRoutes } from './auth/routes';
+import { requireSession } from './auth/session';
 import type { AppEnv } from './env';
 import { ApiError, errorResponse } from './errors';
-import { databaseUnavailable } from './lib/pg';
+import { databaseUnavailable } from './lib/d1';
 import { errorFields, log } from './log';
-import { requireAuth } from './middleware/auth';
 import { requestContext } from './middleware/context';
-import { database } from './middleware/db';
 import { rateLimitByUser } from './middleware/rate-limit';
+import { sameOrigin } from './middleware/same-origin';
 import { meRoutes } from './routes/me';
 import { schoolRoutes } from './routes/schools';
 
-/** Routes anyone may call. Every other /api route needs a signed-in user: deny by default. */
-const PUBLIC_ROUTES = ['/api/health'];
+/** Routes anyone may call. Every other /api route needs a session: deny by default. */
+const PUBLIC_ROUTES = ['/api/health', '/api/auth/*'];
 const MAX_BODY_BYTES = 64 * 1024;
 
 export const app = new Hono<AppEnv>();
@@ -28,10 +29,12 @@ app.use(
     maxSize: MAX_BODY_BYTES,
     onError: (c) => errorResponse(c, new ApiError(413, 'payload_too_large', 'Request too large.')),
   }),
+  sameOrigin,
 );
-app.use('/api/*', except(PUBLIC_ROUTES, requireAuth, rateLimitByUser), database);
+app.use('/api/*', except(PUBLIC_ROUTES, requireSession, rateLimitByUser));
 
 app.get('/api/health', (c) => c.json({ status: 'ok' }));
+app.route('/', authRoutes);
 app.route('/', meRoutes);
 app.route('/', schoolRoutes);
 

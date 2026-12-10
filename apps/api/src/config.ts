@@ -2,7 +2,7 @@ import * as z from 'zod';
 import type { Bindings } from './env';
 import { ApiError } from './errors';
 
-const LocalJwks = z
+const Jwks = z
   .string()
   .transform((text, ctx) => {
     try {
@@ -17,22 +17,42 @@ const LocalJwks = z
 const Settings = z
   .object({
     APP_ENV: z.enum(['development', 'test', 'production']),
-    SUPABASE_URL: z.url({ protocol: /^https?$/ }).transform((url) => url.replace(/\/+$/, '')),
-    AUTH_JWKS_JSON: LocalJwks.optional(),
+    /** Where the app is served, e.g. https://kiwiteach.com. Used for redirects and origin checks. */
+    APP_URL: z.url({ protocol: /^https?$/ }).transform((url) => url.replace(/\/+$/, '')),
+    /** Keys sign-in code hashes and sign-in cookies. A secret, at least 32 characters. */
+    AUTH_SECRET: z.string().min(32),
+    EMAIL_FROM: z.email(),
+    GOOGLE_CLIENT_ID: z.string().min(1).optional(),
+    GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
+    GOOGLE_JWKS_JSON: Jwks.optional(),
   })
   .superRefine((s, ctx) => {
-    if (s.APP_ENV !== 'production') return;
-    if (s.AUTH_JWKS_JSON) {
-      ctx.addIssue({ code: 'custom', path: ['AUTH_JWKS_JSON'], message: 'is for tests only' });
+    if (Boolean(s.GOOGLE_CLIENT_ID) !== Boolean(s.GOOGLE_CLIENT_SECRET)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['GOOGLE_CLIENT_SECRET'],
+        message: 'set both Google settings or neither',
+      });
     }
-    if (!s.SUPABASE_URL.startsWith('https://')) {
-      ctx.addIssue({ code: 'custom', path: ['SUPABASE_URL'], message: 'must use https' });
+    if (s.APP_ENV !== 'production') return;
+    if (s.GOOGLE_JWKS_JSON) {
+      ctx.addIssue({ code: 'custom', path: ['GOOGLE_JWKS_JSON'], message: 'is for tests only' });
+    }
+    if (!s.APP_URL.startsWith('https://')) {
+      ctx.addIssue({ code: 'custom', path: ['APP_URL'], message: 'must use https' });
     }
   })
   .transform((s) => ({
     appEnv: s.APP_ENV,
-    supabaseUrl: s.SUPABASE_URL,
-    localJwks: s.AUTH_JWKS_JSON ?? null,
+    appUrl: s.APP_URL,
+    appOrigin: new URL(s.APP_URL).origin,
+    authSecret: s.AUTH_SECRET,
+    emailFrom: s.EMAIL_FROM,
+    google:
+      s.GOOGLE_CLIENT_ID && s.GOOGLE_CLIENT_SECRET
+        ? { clientId: s.GOOGLE_CLIENT_ID, clientSecret: s.GOOGLE_CLIENT_SECRET }
+        : null,
+    googleJwks: s.GOOGLE_JWKS_JSON ?? null,
   }));
 
 export type AppConfig = z.output<typeof Settings>;

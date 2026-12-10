@@ -62,7 +62,10 @@ export async function settleAiSpend(
   const result = await db.query
     .updateTable('ai_spend')
     .set((eb) => ({
-      reserved_micros: eb.fn<number>('max', [eb('reserved_micros', '-', estimateMicros), eb.lit(0)]),
+      reserved_micros: eb.fn<number>('max', [
+        eb('reserved_micros', '-', estimateMicros),
+        eb.lit(0),
+      ]),
       spent_micros: eb('spent_micros', '+', actualMicros),
     }))
     .where('school_id', '=', schoolId)

@@ -8,7 +8,9 @@
     "typecheck": "wrangler types --strict-vars=false >/dev/null && tsc -p tsconfig.json",
     "test": "vitest run",
     "deploy:check": "wrangler deploy --dry-run --outdir dist",
-    "spike": "tsx spike/spike.ts"
+    "spike": "tsx spike/spike.ts",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote"
   },
   "dependencies": {
     "@hono/zod-validator": "0.9.1",
@@ -22,8 +24,6 @@
   "devDependencies": {
     "@cloudflare/vitest-plugin": "1.9.2",
     "@types/node": "22.20.7",
-    "@types/pg": "8.23.1",
-    "pg": "8.23.1",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
     "vitest": "4.1.12",

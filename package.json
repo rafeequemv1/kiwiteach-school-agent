@@ -12,11 +12,9 @@
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "build": "pnpm --filter @kiwiteach/web build",
-    "db:migrate": "pnpm --filter @kiwiteach/db migrate",
-    "db:codegen": "pnpm --filter @kiwiteach/db codegen",
     "dev:api": "pnpm --filter @kiwiteach/api dev",
     "dev:web": "pnpm --filter @kiwiteach/web dev",
-    "db:dev": "pnpm --filter @kiwiteach/db dev-setup"
+    "db:migrate:local": "pnpm --filter @kiwiteach/api db:migrate:local"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",

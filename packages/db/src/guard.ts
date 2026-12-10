@@ -166,7 +166,9 @@ class Checker {
   /** The scope values a source may be pinned to, by column. */
   private pins(rule: Rule, write: boolean): [string, string][] {
     const { schoolId, userId } = this.scope;
-    const school = schoolId ? (rule.school ?? []).map((c) => [c, schoolId] as [string, string]) : [];
+    const school = schoolId
+      ? (rule.school ?? []).map((c) => [c, schoolId] as [string, string])
+      : [];
     const user = (rule.user ?? []).map((c) => [c, userId] as [string, string]);
     if (write) return rule.school ? school : user;
     return [...school, ...user];
@@ -199,8 +201,14 @@ class Checker {
           source.conditions.some((c) => {
             if (!isEquals(c)) return false;
             const count = sources.length;
-            const a = [columnOn(c.leftOperand, source, count), columnOn(c.rightOperand, other, count)];
-            const b = [columnOn(c.rightOperand, source, count), columnOn(c.leftOperand, other, count)];
+            const a = [
+              columnOn(c.leftOperand, source, count),
+              columnOn(c.rightOperand, other, count),
+            ];
+            const b = [
+              columnOn(c.rightOperand, source, count),
+              columnOn(c.leftOperand, other, count),
+            ];
             return [a, b].some(([s, o]) => s === via.column && o === via.throughColumn);
           }),
       ),
@@ -209,7 +217,10 @@ class Checker {
 
   checkQuery(query: AnyNode): void {
     const write = query.kind !== 'SelectQueryNode';
-    if (query.kind === 'InsertQueryNode') return this.checkInsert(query);
+    if (query.kind === 'InsertQueryNode') {
+      this.checkInsert(query);
+      return;
+    }
     const sources = sourcesOf(query);
     const pinned = new Set(sources.filter((s) => this.pinnedDirectly(s, sources.length, write)));
     for (const source of sources) {
@@ -239,7 +250,9 @@ class Checker {
     if (target === 'derived') throw new TenantGuardError('Unsupported insert target.');
     const rule = RULES[target.table];
     if (!rule) throw new TenantGuardError(`Table "${target.table}" is not reachable from the API.`);
-    const columns = ((query.columns as AnyNode[] | undefined) ?? []).map((c) => identifier(c.column));
+    const columns = ((query.columns as AnyNode[] | undefined) ?? []).map((c) =>
+      identifier(c.column),
+    );
     const values = as(query.values);
     if (values?.kind !== 'ValuesNode') {
       throw new TenantGuardError('Inserts must use VALUES, not a query or defaults.');

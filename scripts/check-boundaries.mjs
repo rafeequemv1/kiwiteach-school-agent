@@ -7,7 +7,7 @@ import { dirname, join, normalize, relative } from 'node:path';
 const rules = [
   {
     files: /^apps\/web\//,
-    forbid: [/^@kiwiteach\/db/, /^kysely/, /^pg($|\/)/, /^hono/, /^jose/],
+    forbid: [/^@kiwiteach\/db/, /^kysely/, /^hono/, /^jose/],
     why: 'The browser calls the API; it never touches database or server code.',
   },
   {
@@ -22,16 +22,40 @@ const rules = [
   },
   {
     files: /^apps\/api\//,
-    forbid: [/^react/, /^@supabase\//],
-    why: 'The Worker verifies Supabase tokens with jose; it does not use client SDKs.',
+    forbid: [/^react/, /^@supabase\//, /^pg($|\/)/],
+    why: 'The Worker runs on Cloudflare only: D1 for data, its own sign-in, no client SDKs.',
   },
 ];
 
-// Only these files may open the database. Everything else uses asUser() or
-// inSchool(), so every query runs inside a transaction with the user's context.
-const DB_ACCESS = /\.var\.db\(|\.get\(['"]db['"]\)|\bwithTenant\b|\bcreateDb\b/;
-const DB_ACCESS_ALLOWED = ['apps/api/src/lib/tenant.ts', 'apps/api/src/middleware/db.ts'];
-
+// Only lib/tenant.ts may open the guarded database; everything else goes
+// through asUser() or inSchool(), so every query passes the tenant guard.
+// Only the sign-in code under src/auth/ may open the sign-in tables.
+const access = [
+  {
+    pattern: /\bcreateDb\b/,
+    allowed: (f) => f === 'apps/api/src/lib/tenant.ts',
+    why: 'opens the guarded database directly. Use asUser() or inSchool().',
+  },
+  {
+    pattern: /\benv\.DB\b/,
+    allowed: (f) =>
+      f === 'apps/api/src/lib/tenant.ts' ||
+      f === 'apps/api/src/index.ts' ||
+      f.startsWith('apps/api/src/auth/'),
+    why: 'uses the raw D1 binding, which skips the tenant guard. Use asUser() or inSchool().',
+  },
+  {
+    pattern: /\bcreateAuthDb\b/,
+    allowed: (f) => f.startsWith('apps/api/src/auth/'),
+    why: 'reads sign-in tables. Only code under src/auth/ may.',
+  },
+  {
+    // The guard cannot see inside raw SQL, so raw fragments must not name tables.
+    pattern: /sql(<[^>]*>)?`[^`]*\b(from|join|into|update)\s+\w/i,
+    allowed: () => false,
+    why: 'has raw SQL that reads or writes a table. Use the query builder so the tenant guard sees it.',
+  },
+];
 const IMPORT =
   /\bfrom\s+['"]([^'"]+)['"]|\bimport\s*\(\s*['"]([^'"]+)['"]|\bimport\s+['"]([^'"]+)['"]/g;
 
@@ -60,9 +84,10 @@ for (const file of files) {
       }
     }
   }
-  const inWorker = file.startsWith('apps/api/src/');
-  if (inWorker && !DB_ACCESS_ALLOWED.includes(file) && DB_ACCESS.test(text)) {
-    problems.push(`${file}: opens the database directly. Use asUser() or inSchool().`);
+  if (file.startsWith('apps/api/src/')) {
+    for (const rule of access) {
+      if (!rule.allowed(file) && rule.pattern.test(text)) problems.push(`${file}: ${rule.why}`);
+    }
   }
 }
 

@@ -1,19 +1,19 @@
 /**
  * Load and isolation spike: thousands of mixed requests through the real Worker
- * (wrangler dev, workerd, Hyperdrive emulation) against a local Postgres.
- * Every response is checked against ground truth written by the admin, so a
- * single row from the wrong school fails the run.
+ * (wrangler dev, workerd, a local D1 database, the tenant guard, cookie sessions).
+ * Every response is checked against the seeded ground truth, so a single row
+ * from the wrong school fails the run.
  *
  *   pnpm --filter @kiwiteach/api spike            # 10,000 requests, 64 in flight
  *   SPIKE_REQUESTS=2000 SPIKE_CONCURRENCY=32 pnpm --filter @kiwiteach/api spike
  */
-import { type ChildProcess, spawn } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
+import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
-import { createTestDatabase } from '@kiwiteach/db/testing';
-import { exportJWK, generateKeyPair, SignJWT } from 'jose';
-import pg from 'pg';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const TOTAL = Number(process.env.SPIKE_REQUESTS ?? 10_000);
 const CONCURRENCY = Number(process.env.SPIKE_CONCURRENCY ?? 64);
@@ -22,8 +22,6 @@ const TEACHERS = 4;
 const STUDENTS = 40;
 const SHARED_USERS = 20; // teacher in one school, student in the next
 const CREATORS = 40;
-const SUPABASE_URL = 'https://kiwiteach-spike.supabase.co';
-const KID = 'spike-key';
 
 type Role = 'owner' | 'teacher' | 'student';
 interface User {
@@ -34,7 +32,10 @@ interface User {
 
 // ---- seed -----------------------------------------------------------------
 
-async function seed(adminUrl: string) {
+const quote = (v: string) => `'${v.replace(/'/g, "''")}'`;
+const tokenHash = (token: string) => createHash('sha256').update(token).digest('hex');
+
+function seed(dir: string) {
   const schools = Array.from({ length: SCHOOLS }, () => randomUUID());
   const users = new Map<string, Map<string, Role>>();
   const members = new Map<string, Set<string>>(schools.map((s) => [s, new Set<string>()]));
@@ -58,31 +59,38 @@ async function seed(adminUrl: string) {
     add(schools[(i + 1) % SCHOOLS] as string, user, 'student');
   }
   const creators = Array.from({ length: CREATORS }, () => randomUUID());
-
-  const client = new pg.Client({ connectionString: adminUrl });
-  await client.connect();
-  try {
-    const ids = [...users.keys(), ...creators];
-    await client.query(
-      `insert into app.profiles (id, display_name)
-       select id, 'User ' || left(id::text, 8) from unnest($1::uuid[]) as id`,
-      [ids],
+  const tokens = new Map<string, string>();
+  const ids = [...users.keys(), ...creators];
+  const expires = Math.floor(Date.now() / 1000) + 3600;
+  const sql: string[] = [];
+  for (const id of ids) {
+    const token = randomBytes(32).toString('base64url');
+    tokens.set(id, token);
+    sql.push(
+      `insert into users (id, email, display_name) values (${quote(id)}, ${quote(`${id}@spike.test`)}, ${quote(`User ${id.slice(0, 8)}`)});`,
+      `insert into sessions (token_hash, user_id, expires_at) values (${quote(tokenHash(token))}, ${quote(id)}, ${expires});`,
     );
-    await client.query(
-      `insert into app.schools (id, name, slug, created_by)
-       select s, 'School ' || n, 'school-' || n, o
-       from unnest($1::uuid[], $2::uuid[]) with ordinality as t(s, o, n)`,
-      [schools, owners],
-    );
-    await client.query(
-      `insert into app.memberships (school_id, user_id, role)
-       select * from unnest($1::uuid[], $2::uuid[], $3::app.member_role[])`,
-      [rows.map((r) => r[0]), rows.map((r) => r[1]), rows.map((r) => r[2])],
-    );
-  } finally {
-    await client.end();
   }
-  return { schools, users, members, creators };
+  schools.forEach((s, i) => {
+    sql.push(
+      `insert into schools (id, name, slug, created_by) values (${quote(s)}, 'School ${i + 1}', 'school-${i + 1}', ${quote(owners[i] as string)});`,
+    );
+  });
+  for (const [school, user, role] of rows) {
+    sql.push(
+      `insert into memberships (school_id, user_id, role) values (${quote(school)}, ${quote(user)}, '${role}');`,
+    );
+  }
+  const file = join(dir, 'seed.sql');
+  writeFileSync(file, sql.join('\n'));
+  return { schools, users, members, creators, tokens, file };
+}
+
+function wrangler(args: string[], dir: string) {
+  execFileSync('pnpm', ['exec', 'wrangler', ...args, '--persist-to', dir], {
+    env: { ...process.env, WRANGLER_SEND_METRICS: 'false' },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
 }
 
 // ---- worker -----------------------------------------------------------------
@@ -96,7 +104,7 @@ async function freePort(): Promise<number> {
   return address.port;
 }
 
-async function startWorker(workerUrl: string, jwksJson: string) {
+async function startWorker(dir: string) {
   const port = await freePort();
   const child = spawn(
     'pnpm',
@@ -108,16 +116,17 @@ async function startWorker(workerUrl: string, jwksJson: string) {
       `--port=${port}`,
       '--inspector-port=0',
       '--show-interactive-dev-session=false',
+      '--persist-to',
+      dir,
       '--var',
       'APP_ENV:test',
-      `SUPABASE_URL:${SUPABASE_URL}`,
-      `AUTH_JWKS_JSON:${jwksJson}`,
+      'APP_URL:http://127.0.0.1',
+      `AUTH_SECRET:${randomBytes(32).toString('hex')}`,
     ],
     {
       env: {
         ...process.env,
         WRANGLER_SEND_METRICS: 'false',
-        CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE: workerUrl,
       },
       stdio: ['ignore', 'pipe', 'pipe'],
     },
@@ -157,40 +166,27 @@ function pick<T>(items: readonly T[]): T {
 }
 
 async function main() {
-  const db = await createTestDatabase();
+  const dir = mkdtempSync(join(tmpdir(), 'kiwiteach-spike-'));
   let worker: { base: string; child: ChildProcess } | undefined;
   try {
-    const truth = await seed(db.adminUrl);
-    const { publicKey, privateKey } = await generateKeyPair('ES256', { extractable: true });
-    const jwks = {
-      keys: [{ ...(await exportJWK(publicKey)), kid: KID, alg: 'ES256', use: 'sig' }],
-    };
-    const sign = (sub: string) =>
-      new SignJWT({ role: 'authenticated', email: `${sub.slice(0, 8)}@example.test` })
-        .setProtectedHeader({ alg: 'ES256', kid: KID, typ: 'JWT' })
-        .setSubject(sub)
-        .setIssuer(`${SUPABASE_URL}/auth/v1`)
-        .setAudience('authenticated')
-        .setIssuedAt()
-        .setExpirationTime('1h')
-        .sign(privateKey);
-    const users: User[] = await Promise.all(
-      [...truth.users].map(async ([id, schools]) => ({ id, token: await sign(id), schools })),
-    );
-    const creators = await Promise.all(
-      truth.creators.map(async (id) => ({ id, token: await sign(id) })),
-    );
-    console.log(
-      `Seeded ${SCHOOLS} schools, ${users.length} members, ${creators.length} creators in ${db.name}`,
-    );
+    const truth = seed(dir);
+    wrangler(['d1', 'migrations', 'apply', 'DB', '--local'], dir);
+    wrangler(['d1', 'execute', 'DB', '--local', '--file', truth.file], dir);
+    const users: User[] = [...truth.users].map(([id, schools]) => ({
+      id,
+      token: truth.tokens.get(id) as string,
+      schools,
+    }));
+    const creators = truth.creators.map((id) => ({ id, token: truth.tokens.get(id) as string }));
+    console.log(`Seeded ${SCHOOLS} schools, ${users.length} members, ${creators.length} creators`);
 
-    worker = await startWorker(db.workerUrl, JSON.stringify(jwks));
+    worker = await startWorker(dir);
     const { base } = worker;
     const request = async (kind: string, token: string, path: string, init: RequestInit = {}) => {
       const started = performance.now();
       const res = await fetch(`${base}${path}`, {
         ...init,
-        headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+        headers: { cookie: `__Host-kt_session=${token}`, 'content-type': 'application/json' },
       });
       const body = (await res.json()) as Record<string, unknown>;
       latencies.push(performance.now() - started);
@@ -315,7 +311,7 @@ async function main() {
     process.exitCode = failures.length || foreignRows ? 1 : 0;
   } finally {
     worker?.child.kill();
-    await db.drop();
+    rmSync(dir, { recursive: true, force: true });
   }
 }
 

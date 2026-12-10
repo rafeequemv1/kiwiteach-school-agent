@@ -17,7 +17,9 @@ async function setLimit(schoolId: string, micros: number) {
 }
 
 async function spend(schoolId: string) {
-  return env.DB.prepare('select spent_micros, reserved_micros from ai_spend where school_id = ? and month = ?')
+  return env.DB.prepare(
+    'select spent_micros, reserved_micros from ai_spend where school_id = ? and month = ?',
+  )
     .bind(schoolId, budgetMonth())
     .first<{ spent_micros: number; reserved_micros: number }>();
 }
@@ -51,6 +53,8 @@ describe('AI budget', () => {
     const noSchool = createDb(env.DB, { userId: s.users.aOwner });
     await expect(reserveAiSpend(noSchool, 10)).rejects.toThrow(/school scope/);
     await expect(reserveAiSpend(scoped(s.schoolA), 0)).rejects.toThrow(RangeError);
-    await expect(settleAiSpend(scoped(s.schoolA), '1999-01', 1, 1)).rejects.toThrow(/No reservation/);
+    await expect(settleAiSpend(scoped(s.schoolA), '1999-01', 1, 1)).rejects.toThrow(
+      /No reservation/,
+    );
   });
 });
