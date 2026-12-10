@@ -1,0 +1,50 @@
+name: Deploy
+
+# Ships main to Cloudflare after CI passes on it. Needs one repository secret:
+# CLOUDFLARE_API_TOKEN (Workers Scripts Edit + D1 Edit on this account).
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Never cancel a deploy half way; run them one after another.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: production
+    env:
+      WRANGLER_SEND_METRICS: "false"
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - name: Check the deploy token is set
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Add the CLOUDFLARE_API_TOKEN secret (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+      # Deploy exactly the commit CI tested.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      # Migrations only add; they run before the new code that needs them.
+      - name: Apply database migrations
+        run: pnpm --filter @kiwiteach/api db:migrate:remote
+      - name: Deploy the Worker and web app
+        run: pnpm --filter @kiwiteach/api exec wrangler deploy

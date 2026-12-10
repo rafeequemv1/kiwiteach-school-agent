@@ -2,6 +2,9 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   // One Worker serves the web app's static files and the /api routes.
   "name": "kiwiteach",
+  // Not a secret: an account id grants nothing without a token.
+  "account_id": "a44a23ae4dd5a15c13d38f27f007af4e",
+  "workers_dev": true,
   "main": "src/index.ts",
   "compatibility_date": "2026-11-20",
   "compatibility_flags": ["nodejs_compat"],
@@ -31,7 +34,7 @@
     {
       "binding": "DB",
       "database_name": "kiwiteach",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "ed3d8ea4-f060-4c8b-b9ac-96b5a4d47828",
       "migrations_dir": "../../packages/db/migrations"
     }
   ],

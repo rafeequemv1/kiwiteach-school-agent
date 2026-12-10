@@ -21,7 +21,14 @@ then run `pnpm dev:api` and `pnpm dev:web` in two terminals and open
 http://localhost:5173. Locally, sign-in emails are not delivered; use Google
 (with a local OAuth client) or read the code from the `wrangler dev` output.
 
-## Deploy (once per environment)
+## Deploy
+
+Every push to `main` that passes CI is deployed by
+`.github/workflows/deploy.yml` (migrations first, then the Worker and web app).
+It needs one repository secret, `CLOUDFLARE_API_TOKEN`, with **Workers
+Scripts: Edit** and **D1: Edit** on the account.
+
+### First-time setup (once per environment)
 
 1. Create the database near India and put its id in `apps/api/wrangler.jsonc`:
 
