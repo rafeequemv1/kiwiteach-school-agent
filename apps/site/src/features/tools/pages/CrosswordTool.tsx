@@ -5,7 +5,7 @@ import {
   type CrosswordInput,
   defaultCrosswordInput,
   parseCrossword,
-} from '../generators/classroomPrintables';
+} from '../generators/wordPuzzles';
 import { DocPreview } from '../ui/DocPreview';
 import { ExportBar } from '../ui/ExportBar';
 import { Check, Group, SmallButton, TextArea, TextInput } from '../ui/fields';

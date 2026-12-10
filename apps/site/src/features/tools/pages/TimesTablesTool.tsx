@@ -4,7 +4,7 @@ import {
   buildTimesTables,
   defaultTimesTablesInput,
   type TimesTablesInput,
-} from '../generators/printables';
+} from '../generators/numberCharts';
 import { newSeed } from '../generators/random';
 import { DocPreview } from '../ui/DocPreview';
 import { ExportBar } from '../ui/ExportBar';
