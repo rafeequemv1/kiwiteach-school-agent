@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+@theme {
+  --color-kiwi-50: #f3f9ec;
+  --color-kiwi-100: #e3f1d3;
+  --color-kiwi-300: #a9d47c;
+  --color-kiwi-600: #4f8a1f;
+  --color-kiwi-700: #3f6f18;
+  --color-kiwi-800: #325915;
+  --color-bark-700: #5b3a1e;
+}
+
+@layer base {
+  body {
+    @apply bg-stone-50 text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100;
+  }
+}

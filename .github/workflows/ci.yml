@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        # Supabase runs Postgres 17 for new projects.
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["54329:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s --health-timeout 5s --health-retries 30
+    env:
+      TEST_DATABASE_ADMIN_URL: postgres://postgres:postgres@localhost:54329/postgres
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      # Actions are pinned to commits, not tags, so a moved tag cannot change what runs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+      - name: Generated database types match the migrations
+        run: |
+          psql "$TEST_DATABASE_ADMIN_URL" -c 'create database kt_codegen'
+          DATABASE_ADMIN_URL=postgres://postgres:postgres@localhost:54329/kt_codegen pnpm db:migrate
+          DATABASE_URL=postgres://postgres:postgres@localhost:54329/kt_codegen pnpm db:codegen
+          git diff --exit-code -- packages/db/src/schema.gen.ts
+
+      - run: pnpm build
+      - name: Worker bundles for deploy
+        run: pnpm --filter @kiwiteach/api deploy:check
+      - name: Isolation spike through the real Worker (docs/spike.md)
+        run: pnpm --filter @kiwiteach/api spike
+        env:
+          SPIKE_REQUESTS: "2000"
+          SPIKE_CONCURRENCY: "32"

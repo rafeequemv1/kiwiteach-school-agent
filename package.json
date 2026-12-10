@@ -1,0 +1,26 @@
+{
+  "name": "kiwiteach",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "lint": "biome check . && node scripts/check-file-size.mjs && node scripts/check-boundaries.mjs",
+    "format": "biome check --write .",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "build": "pnpm --filter @kiwiteach/web build",
+    "db:migrate": "pnpm --filter @kiwiteach/db migrate",
+    "db:codegen": "pnpm --filter @kiwiteach/db codegen",
+    "dev:api": "pnpm --filter @kiwiteach/api dev",
+    "dev:web": "pnpm --filter @kiwiteach/web dev",
+    "db:dev": "pnpm --filter @kiwiteach/db dev-setup"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@types/node": "22.20.7",
+    "typescript": "5.9.3"
+  }
+}
