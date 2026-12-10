@@ -182,7 +182,7 @@ describe('Google sign-in', () => {
         state: params.get('state') ?? '',
         code: 'x',
       });
-      expect(location).toBe(`/app?sign_in_error=${code}`);
+      expect(location).toBe(`/login?sign_in_error=${code}`);
       expect(setCookie(res, SESSION)).toBeUndefined();
     });
   }
@@ -192,16 +192,16 @@ describe('Google sign-in', () => {
     const { params, cookie } = await start();
     const state = params.get('state') ?? '';
     expect((await callback('', { state, code: 'x' })).location).toBe(
-      '/app?sign_in_error=google_expired',
+      '/login?sign_in_error=google_expired',
     );
     expect((await callback(`${cookie}x`, { state, code: 'x' })).location).toBe(
-      '/app?sign_in_error=google_expired',
+      '/login?sign_in_error=google_expired',
     );
     expect((await callback(cookie, { state: `${state}x`, code: 'x' })).location).toBe(
-      '/app?sign_in_error=google_expired',
+      '/login?sign_in_error=google_expired',
     );
     expect((await callback(cookie, { state, error: 'access_denied' })).location).toBe(
-      '/app?sign_in_error=google_cancelled',
+      '/login?sign_in_error=google_cancelled',
     );
     expect(calls).toHaveLength(0);
   });
@@ -213,7 +213,7 @@ describe('Google sign-in', () => {
       state: params.get('state') ?? '',
       code: 'x',
     });
-    expect(location).toBe('/app?sign_in_error=google_failed');
+    expect(location).toBe('/login?sign_in_error=google_failed');
     expect(setCookie(res, SESSION)).toBeUndefined();
   });
 

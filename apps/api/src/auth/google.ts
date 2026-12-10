@@ -1,4 +1,4 @@
-import { APP_PATH, GOOGLE_CALLBACK_PATH, safeReturnPath } from '@kiwiteach/shared';
+import { GOOGLE_CALLBACK_PATH, SIGN_IN_PATH, safeReturnPath } from '@kiwiteach/shared';
 import type { Context } from 'hono';
 import { deleteCookie, getSignedCookie, setSignedCookie } from 'hono/cookie';
 import { createLocalJWKSet, createRemoteJWKSet, type JWTVerifyGetKey, jwtVerify } from 'jose';
@@ -91,7 +91,7 @@ export async function finishGoogle(c: Ctx): Promise<Response> {
   const google = googleSettings(c);
   const fail = (code: string, detail?: unknown) => {
     if (detail) log('warn', 'google_sign_in_failed', { requestId: c.var.requestId, code });
-    return c.redirect(`${APP_PATH}?sign_in_error=${code}`, 302);
+    return c.redirect(`${SIGN_IN_PATH}?sign_in_error=${code}`, 302);
   };
   const raw = await getSignedCookie(c, c.var.config.authSecret, FLOW_COOKIE, 'host');
   deleteCookie(c, FLOW_COOKIE, { prefix: 'host', path: '/', secure: true });

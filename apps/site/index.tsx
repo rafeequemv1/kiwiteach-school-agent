@@ -5,14 +5,13 @@ import React, { useEffect, useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import { HelmetProvider } from 'react-helmet-async';
 import { ErrorBoundary } from './src/components/ErrorBoundary';
+import SignInPage from './src/auth/SignInPage';
 import LandingPage from './src/features/landing/LandingPage';
-import { isAuthPath } from './src/features/landing/marketingRoutes';
+import { parseAuthPath } from './src/features/landing/marketingRoutes';
 
-/** The signed-in app lives at /app; it shows sign-in when there is no session. */
+/** The signed-in app lives at /app; sign-in is on this site at /login and /signup. */
 const APP_PATH = '/app';
-
-// Old sign-in links (/login, /signup, /forgot-password) now go to the app's sign-in.
-if (isAuthPath(window.location.pathname)) window.location.replace(APP_PATH);
+const authMode = parseAuthPath(window.location.pathname);
 
 /**
  * Static SEO pages ship a tiny inline stylesheet for the no-JS view. Once React
@@ -41,16 +40,21 @@ function useSignedIn(): boolean {
 }
 
 const openApp = () => window.location.assign(APP_PATH);
-/** Sign in, then come back to this page. */
-const signIn = () =>
-  window.location.assign(
-    `${APP_PATH}?return=${encodeURIComponent(window.location.pathname + window.location.search)}`,
-  );
+/** Sign in (or sign up), then come back to this page. */
+const toSignIn = (path: '/login' | '/signup') => () =>
+  window.location.assign(`${path}?return=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+const signIn = toSignIn('/login');
+const signUp = toSignIn('/signup');
 
 const Site: React.FC = () => {
+  if (authMode) return <SignInPage initialMode={authMode === 'signup' ? 'signup' : 'login'} />;
+  return <Landing />;
+};
+
+const Landing: React.FC = () => {
   const signedIn = useSignedIn();
   return (
-    <LandingPage onLoginClick={signIn} onSignUpClick={signIn} isLoggedIn={signedIn} onDashboardClick={openApp} />
+    <LandingPage onLoginClick={signIn} onSignUpClick={signUp} isLoggedIn={signedIn} onDashboardClick={openApp} />
   );
 };
 

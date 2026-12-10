@@ -91,6 +91,8 @@ export const SignInMethodsResponse = z.object({ google: z.boolean() });
 /** Browser navigations, not API calls: they redirect. */
 /** The signed-in app; the public website owns every other path. */
 export const APP_PATH = '/app';
+/** The sign-in page, on the public site (`?return=<path>` to come back). */
+export const SIGN_IN_PATH = '/login';
 
 /**
  * Where to send someone after sign-in: a path on this site, or the app.

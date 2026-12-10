@@ -1,4 +1,4 @@
-import { SignIn } from './features/auth/sign-in';
+import { ToSignIn } from './features/auth/to-sign-in';
 import { useMe } from './features/auth/use-me';
 import { Home } from './features/schools/home';
 import { t } from './i18n';
@@ -9,7 +9,7 @@ export function App() {
   const me = useMe();
   if (me.isPending) return <CenteredMessage>{t('common.loading')}</CenteredMessage>;
   if (me.isError) {
-    if (isSignedOut(me.error)) return <SignIn />;
+    if (isSignedOut(me.error)) return <ToSignIn />;
     return (
       <CenteredMessage>
         <span role="alert" className="grid justify-items-center gap-3">
