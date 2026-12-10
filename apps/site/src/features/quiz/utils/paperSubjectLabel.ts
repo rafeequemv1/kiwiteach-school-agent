@@ -37,9 +37,11 @@ export function isBiologySubjectName(name: string | null | undefined): boolean {
  */
 export function resolveNeetBankSubjectName(
   subjectName: string | null | undefined,
-  biologyBranch?: BiologyBranch | null
+  biologyBranch?: BiologyBranch | null,
 ): string | null {
-  const raw = ((subjectName && String(subjectName).trim()) || '').replace(/\s*\(untagged\)\s*/gi, '').trim();
+  const raw = ((subjectName && String(subjectName).trim()) || '')
+    .replace(/\s*\(untagged\)\s*/gi, '')
+    .trim();
   const n = raw.toLowerCase();
   if (n === 'botany' || biologyBranch === 'botany') return 'Botany';
   if (n === 'zoology' || biologyBranch === 'zoology') return 'Zoology';
@@ -56,7 +58,7 @@ export function resolveNeetBankSubjectName(
  */
 export function paperSubjectSectionLabel(
   subjectName: string | null | undefined,
-  biologyBranch: BiologyBranch | null | undefined
+  biologyBranch: BiologyBranch | null | undefined,
 ): string {
   const resolved = resolveNeetBankSubjectName(subjectName, biologyBranch);
   if (resolved === 'Botany' || resolved === 'Zoology') return resolved;
@@ -173,13 +175,15 @@ export function inferSubjectFromChapterName(chapterName: string | null | undefin
 
 export function resolvePaperQuestionSection(
   question: PaperQuestionLike,
-  chapters: PaperChapterLike[] | undefined
+  chapters: PaperChapterLike[] | undefined,
 ): string {
   const chapterById = new Map<string, PaperChapterLike>();
   for (const chapter of chapters ?? []) {
     if (chapter?.id) chapterById.set(chapter.id, chapter);
   }
-  const fromConfig = question.sourceChapterId ? chapterById.get(question.sourceChapterId) : undefined;
+  const fromConfig = question.sourceChapterId
+    ? chapterById.get(question.sourceChapterId)
+    : undefined;
   // Prefer chapter config subject when present — prevents stale question.sourceSubjectName
   // (e.g. Chemistry bank rows still tagged Physics) from landing under the wrong PART.
   const rawSubject =
@@ -217,7 +221,7 @@ function isWeakSyllabusSubjectLabel(label: string | null | undefined): boolean {
  */
 export function buildSyllabusChapterSubjectMap(
   questions: PaperQuestionLike[],
-  chapters?: PaperChapterLike[]
+  chapters?: PaperChapterLike[],
 ): Map<string, string> {
   const chapterById = new Map<string, PaperChapterLike>();
   for (const chapter of chapters ?? []) {
@@ -234,7 +238,7 @@ export function buildSyllabusChapterSubjectMap(
       raw,
       q.sourceBiologyBranch === 'botany' || q.sourceBiologyBranch === 'zoology'
         ? q.sourceBiologyBranch
-        : null
+        : null,
     );
     if (isWeakSyllabusSubjectLabel(label)) continue;
     let votes = voteCounts.get(key);
@@ -280,7 +284,7 @@ export function buildSyllabusChapterSubjectMap(
           cfgSub,
           fromConfig?.biology_branch === 'botany' || fromConfig?.biology_branch === 'zoology'
             ? fromConfig.biology_branch
-            : null
+            : null,
         );
         if (!isWeakSyllabusSubjectLabel(cfgLabel)) {
           out.set(key, cfgLabel);
@@ -298,7 +302,7 @@ export function buildSyllabusChapterSubjectMap(
 export function resolveSyllabusQuestionSection(
   question: PaperQuestionLike,
   syllabusChapterSubjects: Map<string, string> | undefined,
-  chapters?: PaperChapterLike[]
+  chapters?: PaperChapterLike[],
 ): string {
   const key = syllabusChapterKey(question);
   if (key && syllabusChapterSubjects?.has(key)) {
@@ -309,12 +313,12 @@ export function resolveSyllabusQuestionSection(
 
 export function sortQuestionsByPaperSection<T extends PaperQuestionLike>(
   questions: T[],
-  chapters?: PaperChapterLike[]
+  chapters?: PaperChapterLike[],
 ): T[] {
   return [...questions].sort((a, b) => {
     const bySection = comparePaperSubjectSections(
       resolvePaperQuestionSection(a, chapters),
-      resolvePaperQuestionSection(b, chapters)
+      resolvePaperQuestionSection(b, chapters),
     );
     if (bySection !== 0) return bySection;
     return 0;
@@ -324,7 +328,7 @@ export function sortQuestionsByPaperSection<T extends PaperQuestionLike>(
 /** Display line for chapter rows (picker / lists): never "Biology" alone when branch is known. */
 export function paperChapterSubjectLine(
   subjectName: string | null | undefined,
-  biologyBranch: BiologyBranch | null | undefined
+  biologyBranch: BiologyBranch | null | undefined,
 ): string {
   const labeled = paperSubjectSectionLabel(subjectName, biologyBranch);
   return labeled || '—';

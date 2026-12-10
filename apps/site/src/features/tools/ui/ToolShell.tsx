@@ -1,6 +1,6 @@
-import React from 'react';
 import { ChevronRight, Sparkles } from 'lucide-react';
-import { TOOLS, navigateTo, pathForTool, toolBySlug, type ToolInfo } from '../catalog';
+import type React from 'react';
+import { navigateTo, pathForTool, TOOLS, type ToolInfo, toolBySlug } from '../catalog';
 
 type Props = {
   tool: ToolInfo;
@@ -10,7 +10,15 @@ type Props = {
   output: React.ReactNode;
 };
 
-function Link({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) {
+function Link({
+  href,
+  children,
+  className,
+}: {
+  href: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
     <a
       href={href}
@@ -41,7 +49,9 @@ export function ToolShell({ tool, form, output }: Props) {
         <header className="mb-6 max-w-3xl">
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{tool.h1}</h1>
           <p className="mt-3 text-base text-zinc-600">{tool.intro}</p>
-          <p className="mt-2 text-sm text-emerald-700">Free · no sign-up · runs in your browser, nothing is uploaded</p>
+          <p className="mt-2 text-sm text-emerald-700">
+            Free · no sign-up · runs in your browser, nothing is uploaded
+          </p>
         </header>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
@@ -66,9 +76,13 @@ export function ToolShell({ tool, form, output }: Props) {
                 <Sparkles className="h-4 w-4" aria-hidden /> Do it with AI in KiwiTeach
               </p>
               <p className="mt-1 text-sm text-indigo-900/80">
-                Sign up free to let the KiwiTeach assistant write questions from your syllabus, pick from a question bank, run online tests and check OMR sheets.
+                Sign up free to let the KiwiTeach assistant write questions from your syllabus, pick
+                from a question bank, run online tests and check OMR sheets.
               </p>
-              <a href="/signup" className="mt-3 inline-block rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
+              <a
+                href="/signup"
+                className="mt-3 inline-block rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+              >
                 Try KiwiTeach free
               </a>
             </div>
@@ -78,7 +92,9 @@ export function ToolShell({ tool, form, output }: Props) {
             <div className="mt-3 divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white">
               {tool.faq.map(([q, a], i) => (
                 <details key={i} className="group px-4 py-3" open={i === 0}>
-                  <summary className="cursor-pointer list-none font-semibold text-zinc-900 marker:hidden">{q}</summary>
+                  <summary className="cursor-pointer list-none font-semibold text-zinc-900 marker:hidden">
+                    {q}
+                  </summary>
                   <p className="mt-2 text-sm text-zinc-700">{a}</p>
                 </details>
               ))}
@@ -90,7 +106,11 @@ export function ToolShell({ tool, form, output }: Props) {
           <h2 className="text-xl font-bold">More free teacher tools</h2>
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
             {related.map((r) => (
-              <Link key={r.slug} href={pathForTool(r.slug)} className="rounded-xl border border-zinc-200 bg-white p-4 hover:border-indigo-300 hover:shadow-xs">
+              <Link
+                key={r.slug}
+                href={pathForTool(r.slug)}
+                className="rounded-xl border border-zinc-200 bg-white p-4 hover:border-indigo-300 hover:shadow-xs"
+              >
                 <span className="block font-semibold text-zinc-900">{r.name}</span>
                 <span className="mt-1 block text-sm text-zinc-600">{r.short}</span>
               </Link>

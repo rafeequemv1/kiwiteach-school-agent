@@ -1,4 +1,8 @@
-import { normalizeOptionImageUrls, optionImageUrlAt, type OptionImageUrlMap } from './optionImageUrls';
+import {
+  normalizeOptionImageUrls,
+  type OptionImageUrlMap,
+  optionImageUrlAt,
+} from './optionImageUrls';
 
 export type StemFigureSource = {
   figureDataUrl?: string | null;
@@ -27,7 +31,9 @@ export type FigureGridKind = 'single' | 'row' | 'grid_2x2' | 'column';
 export type FigureSlot = { index: number; label: string; src: string };
 
 export function normalizeFigureLayout(raw: unknown): FigureLayout {
-  const s = String(raw || '').trim().toLowerCase();
+  const s = String(raw || '')
+    .trim()
+    .toLowerCase();
   if (s === 'grid_2x2' || s === '2x2' || s === 'grid') return 'grid_2x2';
   if (s === 'column' || s === 'col' || s === 'stack') return 'column';
   return 'auto';
@@ -38,7 +44,10 @@ export function resolveFigureLayout(q: FigureLayoutSource | null | undefined): F
 }
 
 /** Auto: 1 = single, 2 = side-by-side, 3–4 = 2×2. Toggle overrides. */
-export function resolveFigureGridKind(count: number, layout: FigureLayout | null | undefined): FigureGridKind {
+export function resolveFigureGridKind(
+  count: number,
+  layout: FigureLayout | null | undefined,
+): FigureGridKind {
   const n = Math.max(0, Math.min(4, Math.round(Number(count) || 0)));
   if (n <= 0) return 'single';
   const mode = normalizeFigureLayout(layout);
@@ -119,9 +128,10 @@ export function choiceImageSlots(optionImages: unknown): FigureSlot[] {
 }
 
 /** Persist: keep figure_url as slot 0; write the 0–3 map (empty object when none). */
-export function stemImagesForPersist(
-  q: StemFigureSource
-): { figure_url: string | null; stem_image_urls: OptionImageUrlMap } {
+export function stemImagesForPersist(q: StemFigureSource): {
+  figure_url: string | null;
+  stem_image_urls: OptionImageUrlMap;
+} {
   const map = resolveStemImageMap(q);
   const slim: OptionImageUrlMap = {};
   for (let i = 0; i < 200; i++) {
@@ -146,9 +156,12 @@ export function fourSlotUrls(map: unknown): Array<string | null> {
 }
 
 /** Stem and choice image boxes used by QuestionPaperItem and the admin PDF preview. */
-export const PAPER_STEM_FIGURE_CLASS = 'max-h-40 w-full max-w-full object-contain mix-blend-multiply';
-export const PAPER_STEM_FIGURE_HD_CLASS = 'max-h-52 w-full max-w-full object-contain mix-blend-multiply';
-export const PAPER_STEM_FIGURE_BOARD_CLASS = 'max-h-128 w-full max-w-full object-contain mix-blend-multiply';
+export const PAPER_STEM_FIGURE_CLASS =
+  'max-h-40 w-full max-w-full object-contain mix-blend-multiply';
+export const PAPER_STEM_FIGURE_HD_CLASS =
+  'max-h-52 w-full max-w-full object-contain mix-blend-multiply';
+export const PAPER_STEM_FIGURE_BOARD_CLASS =
+  'max-h-128 w-full max-w-full object-contain mix-blend-multiply';
 export const PAPER_CHOICE_IMAGE_CLASS =
   'max-h-44 w-full max-w-full rounded border border-zinc-100 bg-white object-contain';
 
@@ -176,7 +189,10 @@ export const PDF_PREVIEW_STEM_SINGLE_CLASS = 'qdb-pdf-stem-box qdb-pdf-stem-box-
 export const PDF_PREVIEW_STEM_BOARD_CLASS = 'qdb-pdf-stem-box qdb-pdf-stem-box-board';
 export const PDF_PREVIEW_CHOICE_CLASS = 'qdb-pdf-choice-box';
 
-export function pdfPreviewStemClass(q: PaperFigureSizeSource | null | undefined, slotCount: number): string {
+export function pdfPreviewStemClass(
+  q: PaperFigureSizeSource | null | undefined,
+  slotCount: number,
+): string {
   const visual = q?.visualType || q?.visual_type;
   if (visual === 'option_board') return PDF_PREVIEW_STEM_BOARD_CLASS;
   if (slotCount <= 1) return PDF_PREVIEW_STEM_SINGLE_CLASS;
@@ -186,7 +202,7 @@ export function pdfPreviewStemClass(q: PaperFigureSizeSource | null | undefined,
 /** Compact 2×2 option grid unless the question is forced to a column. */
 export function optionGridIsCompact(
   fallbackCompact: boolean,
-  q?: FigureLayoutSource | null
+  q?: FigureLayoutSource | null,
 ): boolean {
   const layout = resolveFigureLayout(q);
   if (layout === 'column') return false;

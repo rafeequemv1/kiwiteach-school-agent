@@ -53,7 +53,8 @@ export const LANDING_HOME_COMMAND_CAROUSEL = [
     src: '/landing/home-command-slide-hijab-class.webp',
     alt: 'Stylised illustration: Muslim teacher in hijab with diverse students at desks, laptop and notebooks, navy and teal KiwiTeach brand colours',
     captionLead: 'Inclusive classrooms',
-    captionRest: ' where every learner stays seen—from desk work to fair, syllabus-true assessments.',
+    captionRest:
+      ' where every learner stays seen—from desk work to fair, syllabus-true assessments.',
   },
   {
     src: '/landing/home-command-slide-hijab-group.webp',

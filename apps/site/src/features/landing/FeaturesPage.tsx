@@ -1,4 +1,3 @@
-import React, { useState } from 'react';
 import {
   BookOpen,
   ClipboardList,
@@ -9,7 +8,8 @@ import {
   MonitorSmartphone,
   School,
 } from 'lucide-react';
-import { LandingCtaButton } from './LandingCtaButton';
+import type React from 'react';
+import { useState } from 'react';
 import {
   FEATURE_CATEGORIES,
   FEATURES_CTA,
@@ -17,6 +17,7 @@ import {
   FEATURES_WHATS_NEW,
   type FeatureCategory,
 } from './featuresContent';
+import { LandingCtaButton } from './LandingCtaButton';
 
 const CATEGORY_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   'plan-teach': BookOpen,
@@ -87,20 +88,23 @@ function CategoryContent({ category }: { category: FeatureCategory }) {
           <Icon className="h-5 w-5" aria-hidden />
         </div>
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-primary">{category.audience}</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+            {category.audience}
+          </p>
           <h2 className="mt-1 font-heading text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
             {category.title}
           </h2>
         </div>
       </div>
-      <p className="mt-5 text-base leading-relaxed text-muted-foreground md:text-lg">{category.summary}</p>
+      <p className="mt-5 text-base leading-relaxed text-muted-foreground md:text-lg">
+        {category.summary}
+      </p>
       <ul className="mt-8 space-y-4">
         {category.highlights.map((item) => (
-          <li
-            key={item.title}
-            className="rounded-xl border border-border bg-background p-4 md:p-5"
-          >
-            <h3 className="font-heading text-base font-semibold text-foreground md:text-lg">{item.title}</h3>
+          <li key={item.title} className="rounded-xl border border-border bg-background p-4 md:p-5">
+            <h3 className="font-heading text-base font-semibold text-foreground md:text-lg">
+              {item.title}
+            </h3>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground md:text-base">
               {item.description}
             </p>
@@ -128,8 +132,7 @@ const FeaturesPage: React.FC<FeaturesPageProps> = ({
 }) => {
   const [activeId, setActiveId] = useState(FEATURE_CATEGORIES[0]?.id ?? '');
 
-  const activeCategory =
-    FEATURE_CATEGORIES.find((c) => c.id === activeId) ?? FEATURE_CATEGORIES[0];
+  const activeCategory = FEATURE_CATEGORIES.find((c) => c.id === activeId) ?? FEATURE_CATEGORIES[0];
 
   return (
     <article className="w-full">
@@ -144,7 +147,9 @@ const FeaturesPage: React.FC<FeaturesPageProps> = ({
               ← Back to home
             </button>
           ) : null}
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Features</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Features
+          </p>
           <h1 className="mt-2 font-heading text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
             {FEATURES_PAGE_INTRO.title}
           </h1>
@@ -154,8 +159,12 @@ const FeaturesPage: React.FC<FeaturesPageProps> = ({
           <ul className="mt-8 grid list-none grid-cols-1 gap-3 sm:grid-cols-2">
             {FEATURES_WHATS_NEW.map((item) => (
               <li key={item.title} className="rounded-xl border border-border bg-white p-4">
-                <p className="text-[11px] font-bold uppercase tracking-wide text-black/60">Latest</p>
-                <h2 className="mt-1 font-heading text-base font-semibold text-black">{item.title}</h2>
+                <p className="text-[11px] font-bold uppercase tracking-wide text-black/60">
+                  Latest
+                </p>
+                <h2 className="mt-1 font-heading text-base font-semibold text-black">
+                  {item.title}
+                </h2>
                 <p className="mt-1.5 text-sm leading-relaxed text-zinc-600">{item.description}</p>
               </li>
             ))}
@@ -207,7 +216,9 @@ const FeaturesPage: React.FC<FeaturesPageProps> = ({
 
           {/* Centre — selected category detail */}
           <div id={`feature-cat-${activeCategory?.id}`} className="min-w-0">
-            {activeCategory ? <CategoryContent key={activeCategory.id} category={activeCategory} /> : null}
+            {activeCategory ? (
+              <CategoryContent key={activeCategory.id} category={activeCategory} />
+            ) : null}
           </div>
 
           {/* Right — signup CTA */}

@@ -1,13 +1,13 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Helmet } from 'react-helmet-async';
 import { ArrowLeft } from 'lucide-react';
+import type React from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { landingTheme } from '../landing/theme';
 import { pathForMarketingTab } from '../landing/marketingRoutes';
+import { landingTheme } from '../landing/theme';
 import { fetchPostBySlug, fetchPublishedPosts } from './blogApi';
-import type { BlogFaqItem, BlogPost } from './types';
 import {
   defaultBlogCanonicalPath,
   getAbsoluteSiteUrl,
@@ -16,6 +16,7 @@ import {
   normalizeCanonicalPath,
   PRODUCTION_SITE_ORIGIN,
 } from './siteUrl';
+import type { BlogFaqItem, BlogPost } from './types';
 
 function normalizeFaqs(raw: unknown): BlogFaqItem[] {
   if (!raw) return [];
@@ -63,7 +64,9 @@ const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug, onBack, onSelec
       const all = await fetchPublishedPosts();
       const sameCategory = all.filter((p) => p.slug !== post.slug && p.category === post.category);
       const other = all.filter((p) => p.slug !== post.slug);
-      const merged = [...sameCategory, ...other].filter((p, idx, arr) => arr.findIndex((x) => x.slug === p.slug) === idx);
+      const merged = [...sameCategory, ...other].filter(
+        (p, idx, arr) => arr.findIndex((x) => x.slug === p.slug) === idx,
+      );
       if (!cancelled) setRelatedPosts(merged.slice(0, 4));
     })();
     return () => {
@@ -111,7 +114,8 @@ const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug, onBack, onSelec
     const path = normalizeCanonicalPath(post.canonical_path || defaultBlogCanonicalPath(post.slug));
     const canonical = getAbsoluteSiteUrl(path);
     const title = (post.meta_title || post.title).trim();
-    const description = (post.meta_description || post.excerpt || '').trim() || `${post.title} — KiwiTeach journal`;
+    const description =
+      (post.meta_description || post.excerpt || '').trim() || `${post.title} — KiwiTeach journal`;
     const rawImg = (post.og_image_url || post.cover_image_url || '').trim();
     const image = rawImg
       ? rawImg.startsWith('http')
@@ -126,7 +130,9 @@ const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug, onBack, onSelec
   const structuredData = useMemo(() => {
     if (!post || !seo?.canonical) return null;
     const origin = getSiteOrigin();
-    const imageUrls = [post.og_image_url, post.cover_image_url].map((u) => (u || '').trim()).filter(Boolean);
+    const imageUrls = [post.og_image_url, post.cover_image_url]
+      .map((u) => (u || '').trim())
+      .filter(Boolean);
     const site = origin || PRODUCTION_SITE_ORIGIN;
     const blogPosting: Record<string, unknown> = {
       '@type': 'BlogPosting',
@@ -148,8 +154,11 @@ const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug, onBack, onSelec
         '@id': seo.canonical,
       },
     };
-    const resolvedImages = imageUrls.map((u) => (u.startsWith('http') ? u : origin ? `${origin}${u.startsWith('/') ? u : `/${u}`}` : u));
-    const abs = (u: string) => (u.startsWith('http') ? u : `${site}${u.startsWith('/') ? u : `/${u}`}`);
+    const resolvedImages = imageUrls.map((u) =>
+      u.startsWith('http') ? u : origin ? `${origin}${u.startsWith('/') ? u : `/${u}`}` : u,
+    );
+    const abs = (u: string) =>
+      u.startsWith('http') ? u : `${site}${u.startsWith('/') ? u : `/${u}`}`;
     const figures = (post.images || []).map((im) => ({
       '@type': 'ImageObject',
       contentUrl: abs(im.src),
@@ -159,7 +168,10 @@ const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug, onBack, onSelec
       width: im.width,
       height: im.height,
     }));
-    blogPosting.image = resolvedImages.length || figures.length ? [...resolvedImages, ...figures] : [getDefaultOgImageUrl()];
+    blogPosting.image =
+      resolvedImages.length || figures.length
+        ? [...resolvedImages, ...figures]
+        : [getDefaultOgImageUrl()];
     const graph: Record<string, unknown>[] = [blogPosting];
     if (faqs.length > 0) {
       graph.push({
@@ -181,7 +193,11 @@ const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug, onBack, onSelec
   }, [post, seo, faqs]);
 
   const toc = useMemo(() => {
-    if (!post?.content) return { items: [] as { id: string; text: string; level: 2 | 3 }[], html: post?.content || '' };
+    if (!post?.content)
+      return {
+        items: [] as { id: string; text: string; level: 2 | 3 }[],
+        html: post?.content || '',
+      };
     const parser = new DOMParser();
     const doc = parser.parseFromString(post.content, 'text/html');
     const headings = Array.from(doc.body.querySelectorAll('h2, h3')) as HTMLElement[];
@@ -212,10 +228,7 @@ const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug, onBack, onSelec
     return { items, html: doc.body.innerHTML };
   }, [post?.content]);
 
-  const tocAllItems = useMemo(
-    () => [...toc.items, ...tocExtraItems],
-    [toc.items, tocExtraItems]
-  );
+  const tocAllItems = useMemo(() => [...toc.items, ...tocExtraItems], [toc.items, tocExtraItems]);
 
   const [activeTocId, setActiveTocId] = useState<string | null>(null);
   useEffect(() => {
@@ -230,10 +243,12 @@ const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug, onBack, onSelec
       (entries) => {
         const visible = entries
           .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.target.getBoundingClientRect().top - b.target.getBoundingClientRect().top);
+          .sort(
+            (a, b) => a.target.getBoundingClientRect().top - b.target.getBoundingClientRect().top,
+          );
         if (visible[0]?.target.id) setActiveTocId(visible[0].target.id);
       },
-      { root: null, rootMargin: '-12% 0px -55% 0px', threshold: [0, 0.25, 0.5, 1] }
+      { root: null, rootMargin: '-12% 0px -55% 0px', threshold: [0, 0.25, 0.5, 1] },
     );
 
     elements.forEach((el) => observer.observe(el));
@@ -247,7 +262,10 @@ const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug, onBack, onSelec
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-muted/30 pt-20 sm:pt-24">
-        <div className="size-10 animate-spin rounded-full border-2 border-muted border-t-primary" aria-hidden />
+        <div
+          className="size-10 animate-spin rounded-full border-2 border-muted border-t-primary"
+          aria-hidden
+        />
       </div>
     );
   }
@@ -273,7 +291,12 @@ const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug, onBack, onSelec
           <link rel="canonical" href={seo.canonical} />
           <link rel="alternate" hrefLang="en-IN" href={seo.canonical} />
           <link rel="alternate" hrefLang="x-default" href={seo.canonical} />
-          <link rel="alternate" type="text/plain" href={`${getSiteOrigin() || PRODUCTION_SITE_ORIGIN}/llms.txt`} title="KiwiTeach llms.txt" />
+          <link
+            rel="alternate"
+            type="text/plain"
+            href={`${getSiteOrigin() || PRODUCTION_SITE_ORIGIN}/llms.txt`}
+            title="KiwiTeach llms.txt"
+          />
           <meta name="application-name" content="KiwiTeach" />
           <meta name="author" content={post.author_name || 'KiwiTeach Learning'} />
           <meta name="publisher" content="KiwiTeach Learning" />
@@ -287,14 +310,22 @@ const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug, onBack, onSelec
           <meta property="og:image:width" content="1200" />
           <meta property="og:image:height" content="630" />
           <meta property="og:locale" content="en_IN" />
-          {post.published_at ? <meta property="article:published_time" content={post.published_at} /> : null}
+          {post.published_at ? (
+            <meta property="article:published_time" content={post.published_at} />
+          ) : null}
           {post.category ? <meta property="article:section" content={post.category} /> : null}
           <meta name="twitter:card" content="summary_large_image" />
           <meta name="twitter:title" content={seo.title} />
           <meta name="twitter:description" content={seo.description} />
           <meta name="twitter:image" content={seo.image} />
-          <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
-          <meta name="googlebot" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+          <meta
+            name="robots"
+            content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"
+          />
+          <meta
+            name="googlebot"
+            content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"
+          />
         </Helmet>
       )}
       {structuredData ? (
@@ -341,7 +372,9 @@ const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug, onBack, onSelec
                 >
                   {post.category}
                 </Badge>
-                <time className="text-sm text-muted-foreground">{formatDate(post.published_at)}</time>
+                <time className="text-sm text-muted-foreground">
+                  {formatDate(post.published_at)}
+                </time>
               </div>
               <h1 className="font-heading text-4xl font-semibold leading-[1.08] tracking-tight text-foreground md:text-5xl lg:text-[3.25rem]">
                 {post.title}
@@ -359,16 +392,27 @@ const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug, onBack, onSelec
             />
 
             {faqs.length > 0 ? (
-              <section className="mt-16 border-t border-border pt-12" aria-labelledby="blog-faq-heading">
-                <h2 id="blog-faq-heading" className="mb-6 font-heading text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
+              <section
+                className="mt-16 border-t border-border pt-12"
+                aria-labelledby="blog-faq-heading"
+              >
+                <h2
+                  id="blog-faq-heading"
+                  className="mb-6 font-heading text-2xl font-semibold tracking-tight text-foreground md:text-3xl"
+                >
                   Frequently asked questions
                 </h2>
                 <dl className="space-y-4">
                   {faqs.map((f, i) => (
-                    <Card key={`${i}-${f.question.slice(0, 24)}`} className="border-border/80 shadow-xs">
+                    <Card
+                      key={`${i}-${f.question.slice(0, 24)}`}
+                      className="border-border/80 shadow-xs"
+                    >
                       <CardContent className="px-4 py-4">
                         <dt className="text-base font-semibold text-foreground">{f.question}</dt>
-                        <dd className="mt-2 text-[1.05rem] leading-relaxed text-muted-foreground">{f.answer}</dd>
+                        <dd className="mt-2 text-[1.05rem] leading-relaxed text-muted-foreground">
+                          {f.answer}
+                        </dd>
                       </CardContent>
                     </Card>
                   ))}
@@ -379,8 +423,13 @@ const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug, onBack, onSelec
 
           <aside className="w-full shrink-0 lg:sticky lg:top-24 lg:w-[min(100%,16.5rem)]">
             <div className="rounded-xl border border-border/80 bg-white p-4 shadow-xs sm:p-5">
-              <p className="text-[13px] font-bold uppercase tracking-wide text-black">Table of contents</p>
-              <nav className="mt-3 max-h-[min(50vh,22rem)] space-y-0.5 overflow-y-auto pr-1 lg:max-h-[min(42vh,22rem)]" aria-label="Article sections">
+              <p className="text-[13px] font-bold uppercase tracking-wide text-black">
+                Table of contents
+              </p>
+              <nav
+                className="mt-3 max-h-[min(50vh,22rem)] space-y-0.5 overflow-y-auto pr-1 lg:max-h-[min(42vh,22rem)]"
+                aria-label="Article sections"
+              >
                 {tocAllItems.length === 0 ? (
                   <p className="text-sm text-zinc-600">No sections detected.</p>
                 ) : (
@@ -427,13 +476,28 @@ const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug, onBack, onSelec
                           <div className="flex items-start gap-3">
                             <div className="h-[54px] w-[54px] shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
                               {p.cover_image_url ? (
-                                <img src={p.cover_image_url} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" referrerPolicy="no-referrer" />
+                                <img
+                                  src={p.cover_image_url}
+                                  alt=""
+                                  loading="lazy"
+                                  decoding="async"
+                                  className="h-full w-full object-cover"
+                                  referrerPolicy="no-referrer"
+                                />
                               ) : null}
                             </div>
                             <div className="min-w-0 text-left">
-                              <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{p.category}</p>
-                              <p className="mt-1 line-clamp-2 text-sm font-semibold text-foreground">{p.title}</p>
-                              {p.excerpt ? <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{p.excerpt}</p> : null}
+                              <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                                {p.category}
+                              </p>
+                              <p className="mt-1 line-clamp-2 text-sm font-semibold text-foreground">
+                                {p.title}
+                              </p>
+                              {p.excerpt ? (
+                                <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                                  {p.excerpt}
+                                </p>
+                              ) : null}
                             </div>
                           </div>
                         </CardContent>

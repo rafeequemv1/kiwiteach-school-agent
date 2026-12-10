@@ -1,4 +1,5 @@
-﻿import React, { useEffect, useState } from 'react';
+﻿import type React from 'react';
+import { useEffect, useState } from 'react';
 import { PricingTableOne } from '@/components/billingsdk/pricing-table-one';
 import { fallbackPricingPlans, type Plan } from '@/lib/billingsdk-config';
 import { fetchMarketingPricingPlans } from '@/lib/marketingPricing';
@@ -11,11 +12,15 @@ interface PricingPageProps {
 }
 
 function visiblePricingPlans(plans: Plan[]): Plan[] {
-  return plans.filter((plan) => plan.id !== 'tier-1' && plan.title.trim().toLowerCase() !== 'tier 1');
+  return plans.filter(
+    (plan) => plan.id !== 'tier-1' && plan.title.trim().toLowerCase() !== 'tier 1',
+  );
 }
 
 const PricingPage: React.FC<PricingPageProps> = ({ embedded = false, forceFallback = false }) => {
-  const [plans, setPlans] = useState<Plan[] | null>(forceFallback ? visiblePricingPlans(fallbackPricingPlans) : null);
+  const [plans, setPlans] = useState<Plan[] | null>(
+    forceFallback ? visiblePricingPlans(fallbackPricingPlans) : null,
+  );
 
   useEffect(() => {
     if (forceFallback) return;
@@ -49,7 +54,9 @@ const PricingPage: React.FC<PricingPageProps> = ({ embedded = false, forceFallba
   }
 
   return (
-    <div className={`mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 ${embedded ? 'py-4 md:py-6' : 'py-12'}`}>
+    <div
+      className={`mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 ${embedded ? 'py-4 md:py-6' : 'py-12'}`}
+    >
       {!embedded && (
         <h1 className="mb-8 text-center font-heading text-4xl font-semibold tracking-tight text-foreground">
           Our pricing plans

@@ -1,15 +1,9 @@
-import React from 'react';
 import type { QuestionBankStudentBatchFilter } from '../../services/questionBankStudentBatch';
+import type { QuestionSourcePassage } from '../../services/questionSourcePassages';
 import type { OptionImageUrlMap } from '../../utils/optionImageUrls';
 import type { FigureLayout } from '../../utils/questionFigures';
-import type { QuestionSourcePassage } from '../../services/questionSourcePassages';
 
-export type QuestionType = 
-  | 'mcq' 
-  | 'reasoning' 
-  | 'matching' 
-  | 'statements'
-  | 'descriptive';
+export type QuestionType = 'mcq' | 'reasoning' | 'matching' | 'statements' | 'descriptive';
 
 export interface Question {
   id: string;
@@ -39,7 +33,7 @@ export interface Question {
   figure_layout?: FigureLayout | null;
   /** Dense labels / small diagram text — boost height when the active figure tier is large. */
   figureHighDensity?: boolean;
-  figureDimensions?: { width: number; height: number; };
+  figureDimensions?: { width: number; height: number };
   pdfImageIndex?: number;
   columnA?: string[];
   columnB?: string[];
@@ -165,7 +159,7 @@ export interface SelectedChapter {
   useStyleMix?: boolean;
   styleCounts?: Record<string, number>;
   selectionMode?: 'count' | 'percent';
-  isPending?: boolean; 
+  isPending?: boolean;
   selectedFigures?: Record<number, number>; // Map of image index to desired frequency
   visualMode?: 'image' | 'text';
   /** Syllabus topic labels to include when useTopicFilter is on. Omit = all topics. */

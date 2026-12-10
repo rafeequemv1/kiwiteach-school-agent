@@ -1,4 +1,3 @@
-import React from 'react';
 import { cn } from '@/lib/utils';
 
 /** Brand mark aligned with `public/favicon.svg` / OG-style tile (K + accent dot). */

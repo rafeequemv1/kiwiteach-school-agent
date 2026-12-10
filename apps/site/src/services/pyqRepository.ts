@@ -46,22 +46,18 @@ export const PYQ_YEAR_QUESTION_SELECT =
 
 function normalizeNumberArray(value: unknown): number[] {
   return Array.isArray(value)
-    ? value
-        .map((item) => Number(item))
-        .filter((item) => Number.isFinite(item))
+    ? value.map((item) => Number(item)).filter((item) => Number.isFinite(item))
     : [];
 }
 
 function normalizeStringArray(value: unknown): string[] {
-  return Array.isArray(value)
-    ? value
-        .map((item) => String(item ?? '').trim())
-        .filter(Boolean)
-    : [];
+  return Array.isArray(value) ? value.map((item) => String(item ?? '').trim()).filter(Boolean) : [];
 }
 
 export async function fetchPyqFilterOptions(): Promise<PyqFilterOptions> {
-  const data = await kiwiApi<{ years?: unknown; subjects?: unknown }>('/api/content/pyq/filter-options');
+  const data = await kiwiApi<{ years?: unknown; subjects?: unknown }>(
+    '/api/content/pyq/filter-options',
+  );
   return {
     years: normalizeNumberArray(data.years),
     subjects: normalizeStringArray(data.subjects),
@@ -80,8 +76,13 @@ export async function fetchPyqPracticeQuestions(input: {
   return kiwiApi<PyqPracticeRow[]>(`/api/content/pyq/practice?${params}`);
 }
 
-export async function fetchPyqYearCounts(minYear = 2011, maxYear = 2026): Promise<Record<number, number>> {
-  const data = await kiwiApi<PyqYearCount[]>(`/api/public/pyq/year-counts?min=${minYear}&max=${maxYear}`);
+export async function fetchPyqYearCounts(
+  minYear = 2011,
+  maxYear = 2026,
+): Promise<Record<number, number>> {
+  const data = await kiwiApi<PyqYearCount[]>(
+    `/api/public/pyq/year-counts?min=${minYear}&max=${maxYear}`,
+  );
   const out: Record<number, number> = {};
   for (const row of data) {
     const year = Number(row.year);
@@ -90,7 +91,10 @@ export async function fetchPyqYearCounts(minYear = 2011, maxYear = 2026): Promis
   return out;
 }
 
-export async function fetchPyqYearQuestions(year: number, limit = 300): Promise<PyqYearQuestionRow[]> {
+export async function fetchPyqYearQuestions(
+  year: number,
+  limit = 300,
+): Promise<PyqYearQuestionRow[]> {
   const safeLimit = Math.max(1, Math.min(Math.floor(limit) || 300, 500));
   return kiwiApi<PyqYearQuestionRow[]>(`/api/content/pyq/years/${year}?limit=${safeLimit}`);
 }

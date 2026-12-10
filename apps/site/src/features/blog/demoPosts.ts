@@ -30,7 +30,8 @@ export const FALLBACK_BLOG_POSTS: BlogPost[] = [
       },
       {
         question: 'Where do I start a NEET mock?',
-        answer: 'Go to /mock-tests, open the NEET database, and choose a free published mock such as NEET Free Full Mock 01.',
+        answer:
+          'Go to /mock-tests, open the NEET database, and choose a free published mock such as NEET Free Full Mock 01.',
       },
       {
         question: 'What marking scheme is used?',
@@ -104,7 +105,8 @@ export const FALLBACK_BLOG_POSTS: BlogPost[] = [
     meta_description:
       'Compare AI-assisted quiz builders: interactive class tools, form-based tests, and copilots for stems and distractors—plus sensible classroom guardrails.',
     canonical_path: '/blog/ai-tools-for-teacher-quizzes',
-    keywords: 'AI quiz tools, teacher assessment, formative assessment, quiz generator, classroom technology',
+    keywords:
+      'AI quiz tools, teacher assessment, formative assessment, quiz generator, classroom technology',
     faqs: [
       {
         question: 'Which AI quiz tools work well for live classrooms?',

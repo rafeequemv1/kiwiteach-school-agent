@@ -1,10 +1,14 @@
 /** Extracted from LandingPage.tsx (module-level helpers; no component state). */
 import { ClipboardList, Target, Zap } from 'lucide-react';
-import { NEET_PYQ_YEAR_END, NEET_PYQ_YEAR_START, type LandingMarketingTab } from './marketingRoutes';
+import {
+  type LandingMarketingTab,
+  NEET_PYQ_YEAR_END,
+  NEET_PYQ_YEAR_START,
+} from './marketingRoutes';
 
 export const NEET_PYQ_YEAR_LINKS = Array.from(
   { length: NEET_PYQ_YEAR_END - NEET_PYQ_YEAR_START + 1 },
-  (_, index) => NEET_PYQ_YEAR_END - index
+  (_, index) => NEET_PYQ_YEAR_END - index,
 );
 
 export const PUBLIC_BLOG_LINKS = [
@@ -41,7 +45,11 @@ export const HERO_FLOATING_INSIGHTS = [
 ] as const;
 
 /** Product family shown under the "Products" nav dropdown (desktop) and as plain links in the mobile drawer. */
-export const LANDING_PRODUCT_NAV_ITEMS: ReadonlyArray<{ id: 'kiwiscan' | 'kiwitable'; label: string; hint: string }> = [
+export const LANDING_PRODUCT_NAV_ITEMS: ReadonlyArray<{
+  id: 'kiwiscan' | 'kiwitable';
+  label: string;
+  hint: string;
+}> = [
   { id: 'kiwiscan', label: 'KiwiScan', hint: 'OMR scanner app' },
   { id: 'kiwitable', label: 'KiwiTable', hint: 'School timetable & substitution' },
 ];
@@ -63,28 +71,23 @@ export const TRUST_PAGE_CONTENT: Record<
     sections: [
       {
         title: 'Parent Company',
-        body:
-          'KiwiTeach is operated by KiwiTeach Learning, the business entity behind the education platform for teachers, schools, and coaching centres in India.',
+        body: 'KiwiTeach is operated by KiwiTeach Learning, the business entity behind the education platform for teachers, schools, and coaching centres in India.',
       },
       {
         title: 'Our Story',
-        body:
-          'KiwiTeach started from a simple classroom problem: teachers spend too much time preparing materials that should be easier to create, review, and reuse.',
+        body: 'KiwiTeach started from a simple classroom problem: teachers spend too much time preparing materials that should be easier to create, review, and reuse.',
       },
       {
         title: 'Who We Are',
-        body:
-          'We are educators, product builders, and AI toolmakers focused on reducing repetitive work for teachers while keeping teacher judgment at the centre.',
+        body: 'We are educators, product builders, and AI toolmakers focused on reducing repetitive work for teachers while keeping teacher judgment at the centre.',
       },
       {
         title: 'What We Do',
-        body:
-          'We help educators create lesson plans, quizzes, question papers, NEET-style practice tests, and feedback workflows without repetitive formatting or manual prep.',
+        body: 'We help educators create lesson plans, quizzes, question papers, NEET-style practice tests, and feedback workflows without repetitive formatting or manual prep.',
       },
       {
         title: 'Trusted Source Statement',
-        body:
-          'KiwiTeach content and product guidance are written to be practical, transparent, and teacher-reviewed for clarity, classroom usefulness, and responsible claims.',
+        body: 'KiwiTeach content and product guidance are written to be practical, transparent, and teacher-reviewed for clarity, classroom usefulness, and responsible claims.',
       },
     ],
   },
@@ -112,13 +115,11 @@ export const TRUST_PAGE_CONTENT: Record<
     sections: [
       {
         title: 'Founders',
-        body:
-          'KiwiTeach is led by educators and builders focused on reducing teacher workload while preserving teacher judgment in classroom and exam preparation.',
+        body: 'KiwiTeach is led by educators and builders focused on reducing teacher workload while preserving teacher judgment in classroom and exam preparation.',
       },
       {
         title: 'Authors',
-        body:
-          'KiwiTeach articles and product guidance are reviewed for clarity, classroom usefulness, and alignment with the way schools and coaching centres prepare students.',
+        body: 'KiwiTeach articles and product guidance are reviewed for clarity, classroom usefulness, and alignment with the way schools and coaching centres prepare students.',
       },
     ],
   },
@@ -130,13 +131,11 @@ export const TRUST_PAGE_CONTENT: Record<
     sections: [
       {
         title: 'Accuracy and usefulness',
-        body:
-          'Content should be practical, specific, and useful for teachers. We avoid inflated claims and update content when product workflows or exam-prep guidance changes.',
+        body: 'Content should be practical, specific, and useful for teachers. We avoid inflated claims and update content when product workflows or exam-prep guidance changes.',
       },
       {
         title: 'AI-assisted writing',
-        body:
-          'AI may help draft or organise content, but human review is required for clarity, tone, factual accuracy, and classroom relevance before publication.',
+        body: 'AI may help draft or organise content, but human review is required for clarity, tone, factual accuracy, and classroom relevance before publication.',
       },
     ],
   },
@@ -148,13 +147,11 @@ export const TRUST_PAGE_CONTENT: Record<
     sections: [
       {
         title: 'Main pages',
-        body:
-          'Home, Features, NEET Test Prep, NEET PYQ, Pricing, Blog, About Us, Contact Us, Team, Privacy Policy, Terms of Service, and Editorial Guidelines.',
+        body: 'Home, Features, NEET Test Prep, NEET PYQ, Pricing, Blog, About Us, Contact Us, Team, Privacy Policy, Terms of Service, and Editorial Guidelines.',
       },
       {
         title: 'NEET PYQ pages',
-        body:
-          'Year-wise NEET PYQ pages are available from 2011 to 2026 so students and teachers can open specific previous year question practice pages.',
+        body: 'Year-wise NEET PYQ pages are available from 2011 to 2026 so students and teachers can open specific previous year question practice pages.',
       },
     ],
   },

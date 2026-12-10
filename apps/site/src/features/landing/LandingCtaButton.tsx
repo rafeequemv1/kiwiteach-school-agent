@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { landingTheme } from './theme/landingTheme';
 
 const wipeBand =
@@ -73,12 +73,14 @@ export function LandingCtaAnchor({
   ...rest
 }: LandingCtaAnchorProps) {
   const mergedStyle: React.CSSProperties =
-    variant === 'navy'
-      ? { backgroundColor: landingTheme.colors.navy, ...style }
-      : { ...style };
+    variant === 'navy' ? { backgroundColor: landingTheme.colors.navy, ...style } : { ...style };
 
   return (
-    <a className={`${baseRing} ${variantClass[variant]} ${className}`} style={mergedStyle} {...rest}>
+    <a
+      className={`${baseRing} ${variantClass[variant]} ${className}`}
+      style={mergedStyle}
+      {...rest}
+    >
       <CtaInner>{children}</CtaInner>
     </a>
   );

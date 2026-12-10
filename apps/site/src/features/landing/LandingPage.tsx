@@ -1,19 +1,58 @@
-
-import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { ArrowRight, CheckCircle2, ChevronDown, Layout, Menu, Sparkles, Star, X } from 'lucide-react';
-import { KiwiTeachLogoMark } from './KiwiTeachLogoMark';
-import { LandingHomePage } from './LandingHomePage';
-import { LandingHowItWorksSection } from './LandingHowItWorksSection';
+import {
+  ArrowRight,
+  CheckCircle2,
+  ChevronDown,
+  Layout,
+  Menu,
+  Sparkles,
+  Star,
+  X,
+} from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import type React from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import { footerColumns, homePills, landingNavLinks, landingTheme, LANDING_CONTACT_EMAIL, LANDING_FOOTER_BLURB, LANDING_HERO_OUTCOME, LANDING_ICP_LINE, NEET_PREP_HERO_ALTS, NEET_TEST_PREP_HERO_SLIDES } from './theme';
+import { KiwiTeachLogoMark } from './KiwiTeachLogoMark';
 import { LandingCtaButton, LandingKeywordLine } from './LandingCtaButton';
 import { LandingFooterSocial } from './LandingFooterSocial';
+import { LandingHomePage } from './LandingHomePage';
+import { LandingHowItWorksSection } from './LandingHowItWorksSection';
 import { LandingSeoHelmet } from './LandingSeoHelmet';
-import { isRecognizedMarketingPath, parseAuthPath, isNeetPyqYear, parseMarketingPath, pathForNeetPyqYear, pathForMarketingTab, pathForMockTests, type LandingMarketingTab } from './marketingRoutes';
-import { TRUST_PAGE_CONTENT, LANDING_PRODUCT_NAV_ITEMS, HERO_FLOATING_INSIGHTS, PUBLIC_BLOG_LINKS, NEET_PYQ_YEAR_LINKS } from './landingContent';
-import { footerLinkToMarketing, landingNavIdToHref, initialMarketingFromWindow } from './landingRoutes';
+import {
+  HERO_FLOATING_INSIGHTS,
+  LANDING_PRODUCT_NAV_ITEMS,
+  NEET_PYQ_YEAR_LINKS,
+  PUBLIC_BLOG_LINKS,
+  TRUST_PAGE_CONTENT,
+} from './landingContent';
+import {
+  footerLinkToMarketing,
+  initialMarketingFromWindow,
+  landingNavIdToHref,
+} from './landingRoutes';
+import {
+  isNeetPyqYear,
+  isRecognizedMarketingPath,
+  type LandingMarketingTab,
+  parseAuthPath,
+  parseMarketingPath,
+  pathForMarketingTab,
+  pathForMockTests,
+  pathForNeetPyqYear,
+} from './marketingRoutes';
+import {
+  footerColumns,
+  homePills,
+  LANDING_CONTACT_EMAIL,
+  LANDING_FOOTER_BLURB,
+  LANDING_HERO_OUTCOME,
+  LANDING_ICP_LINE,
+  landingNavLinks,
+  landingTheme,
+  NEET_PREP_HERO_ALTS,
+  NEET_TEST_PREP_HERO_SLIDES,
+} from './theme';
 
 const BlogIndexPage = lazy(() => import('../blog/BlogIndexPage'));
 
@@ -51,11 +90,21 @@ const LandingPage: React.FC<LandingPageProps> = ({
   isLoggedIn,
   onDashboardClick,
 }) => {
-  const [activeTab, setActiveTab] = useState<LandingMarketingTab>(() => initialMarketingFromWindow().tab);
-  const [blogSlug, setBlogSlug] = useState<string | null>(() => initialMarketingFromWindow().blogSlug);
-  const [neetPyqYear, setNeetPyqYear] = useState<number | null>(() => initialMarketingFromWindow().neetPyqYear);
-  const [mockDbSlug, setMockDbSlug] = useState<string | null>(() => initialMarketingFromWindow().mockDbSlug);
-  const [mockTestId, setMockTestId] = useState<string | null>(() => initialMarketingFromWindow().mockTestId);
+  const [activeTab, setActiveTab] = useState<LandingMarketingTab>(
+    () => initialMarketingFromWindow().tab,
+  );
+  const [blogSlug, setBlogSlug] = useState<string | null>(
+    () => initialMarketingFromWindow().blogSlug,
+  );
+  const [neetPyqYear, setNeetPyqYear] = useState<number | null>(
+    () => initialMarketingFromWindow().neetPyqYear,
+  );
+  const [mockDbSlug, setMockDbSlug] = useState<string | null>(
+    () => initialMarketingFromWindow().mockDbSlug,
+  );
+  const [mockTestId, setMockTestId] = useState<string | null>(
+    () => initialMarketingFromWindow().mockTestId,
+  );
   const [navDrawerOpen, setNavDrawerOpen] = useState(false);
   const [pagesDropdownOpen, setPagesDropdownOpen] = useState(false);
   const [productsDropdownOpen, setProductsDropdownOpen] = useState(false);
@@ -68,7 +117,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
       slug: string | null = null,
       pyqYear: number | null = null,
       nextMockDbSlug: string | null = null,
-      nextMockTestId: string | null = null
+      nextMockTestId: string | null = null,
     ) => {
       const nextSlug = tab === 'blog-post' ? slug : null;
       const nextPyqYear = tab === 'neet' && isNeetPyqYear(pyqYear) ? pyqYear : null;
@@ -85,7 +134,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
       window.history.pushState(null, '', path);
       setNavDrawerOpen(false);
     },
-    []
+    [],
   );
 
   useEffect(() => {
@@ -204,9 +253,9 @@ const LandingPage: React.FC<LandingPageProps> = ({
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.1
-      }
-    }
+        staggerChildren: 0.1,
+      },
+    },
   };
 
   const itemVariants = {
@@ -215,9 +264,9 @@ const LandingPage: React.FC<LandingPageProps> = ({
       y: 0,
       opacity: 1,
       transition: {
-        duration: 0.5
-      }
-    }
+        duration: 0.5,
+      },
+    },
   };
 
   const renderPrivacy = () => (
@@ -242,11 +291,14 @@ const LandingPage: React.FC<LandingPageProps> = ({
             Back to home
           </a>
           <header>
-            <h1 className="font-heading text-3xl font-semibold tracking-tight text-foreground md:text-4xl">Privacy policy</h1>
+            <h1 className="font-heading text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
+              Privacy policy
+            </h1>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-              Last updated: April 2026. This summary explains how KiwiTeach Learning (&ldquo;we&rdquo;, &ldquo;us&rdquo;)
-              handles information when you use our websites and teaching tools. It is not legal advice; have qualified counsel
-              review before you rely on it in contracts or compliance filings.
+              Last updated: April 2026. This summary explains how KiwiTeach Learning
+              (&ldquo;we&rdquo;, &ldquo;us&rdquo;) handles information when you use our websites and
+              teaching tools. It is not legal advice; have qualified counsel review before you rely
+              on it in contracts or compliance filings.
             </p>
           </header>
 
@@ -254,79 +306,86 @@ const LandingPage: React.FC<LandingPageProps> = ({
             <section>
               <h2 className="font-heading text-lg font-semibold text-foreground">Who we are</h2>
               <p className="mt-3">
-                KiwiTeach provides software for educators and institutions—test creation, online exams, lesson workflows,
-                and related features. Our services are used by teachers, students, and administrators in schools and coaching
-                centres, including in India.
+                KiwiTeach provides software for educators and institutions—test creation, online
+                exams, lesson workflows, and related features. Our services are used by teachers,
+                students, and administrators in schools and coaching centres, including in India.
               </p>
             </section>
             <section>
-              <h2 className="font-heading text-lg font-semibold text-foreground">Information we collect</h2>
+              <h2 className="font-heading text-lg font-semibold text-foreground">
+                Information we collect
+              </h2>
               <ul className="mt-3 list-disc space-y-2 pl-5">
                 <li>
-                  <strong className="text-foreground">Account data:</strong> name, email, role, and institute or class
-                  associations you provide when you sign up or are invited.
+                  <strong className="text-foreground">Account data:</strong> name, email, role, and
+                  institute or class associations you provide when you sign up or are invited.
                 </li>
                 <li>
-                  <strong className="text-foreground">Content you create:</strong> tests, questions, assignments, files you
-                  upload, and messages or metadata needed to run the product.
+                  <strong className="text-foreground">Content you create:</strong> tests, questions,
+                  assignments, files you upload, and messages or metadata needed to run the product.
                 </li>
                 <li>
-                  <strong className="text-foreground">Usage and technical data:</strong> device/browser type, approximate
-                  location from IP, log data, cookies or similar technologies used for security, preferences, and product
-                  improvement.
+                  <strong className="text-foreground">Usage and technical data:</strong>{' '}
+                  device/browser type, approximate location from IP, log data, cookies or similar
+                  technologies used for security, preferences, and product improvement.
                 </li>
               </ul>
             </section>
             <section>
-              <h2 className="font-heading text-lg font-semibold text-foreground">How we use information</h2>
+              <h2 className="font-heading text-lg font-semibold text-foreground">
+                How we use information
+              </h2>
               <p className="mt-3">
-                We use data to provide and secure the service, authenticate users, personalise your workspace, analyse
-                reliability and performance, communicate about your account, comply with law, and improve features. We do
-                not sell your personal information.
+                We use data to provide and secure the service, authenticate users, personalise your
+                workspace, analyse reliability and performance, communicate about your account,
+                comply with law, and improve features. We do not sell your personal information.
               </p>
             </section>
             <section>
               <h2 className="font-heading text-lg font-semibold text-foreground">Sharing</h2>
               <p className="mt-3">
-                We share data with subprocessors that host infrastructure, email, analytics, or payments—only as needed to
-                operate KiwiTeach and under appropriate agreements. We may disclose information if required by law or to
-                protect rights and safety.
+                We share data with subprocessors that host infrastructure, email, analytics, or
+                payments—only as needed to operate KiwiTeach and under appropriate agreements. We
+                may disclose information if required by law or to protect rights and safety.
               </p>
             </section>
             <section>
-              <h2 className="font-heading text-lg font-semibold text-foreground">Retention &amp; security</h2>
+              <h2 className="font-heading text-lg font-semibold text-foreground">
+                Retention &amp; security
+              </h2>
               <p className="mt-3">
-                We keep information for as long as your account is active and as needed for backups, disputes, and legal
-                obligations. We use industry-standard safeguards, but no method of transmission over the Internet is
-                perfectly secure.
+                We keep information for as long as your account is active and as needed for backups,
+                disputes, and legal obligations. We use industry-standard safeguards, but no method
+                of transmission over the Internet is perfectly secure.
               </p>
             </section>
             <section>
               <h2 className="font-heading text-lg font-semibold text-foreground">Your choices</h2>
               <p className="mt-3">
-                You may access, correct, or delete certain account information in the product or by contacting us. You can
-                opt out of non-essential communications. Where applicable law grants additional rights (including in India),
-                we will honour requests in line with those rules.
+                You may access, correct, or delete certain account information in the product or by
+                contacting us. You can opt out of non-essential communications. Where applicable law
+                grants additional rights (including in India), we will honour requests in line with
+                those rules.
               </p>
             </section>
             <section>
               <h2 className="font-heading text-lg font-semibold text-foreground">Children</h2>
               <p className="mt-3">
-                Our services may be used in educational settings. Schools and institutions are responsible for obtaining
-                any required consent for student use. If you believe we have collected a child&apos;s data improperly,
-                contact us so we can address it.
+                Our services may be used in educational settings. Schools and institutions are
+                responsible for obtaining any required consent for student use. If you believe we
+                have collected a child&apos;s data improperly, contact us so we can address it.
               </p>
             </section>
             <section>
               <h2 className="font-heading text-lg font-semibold text-foreground">Contact</h2>
               <p className="mt-3">
-                Questions about this policy: use the contact options listed on the KiwiTeach website or your
-                administrator&apos;s support channel.
+                Questions about this policy: use the contact options listed on the KiwiTeach website
+                or your administrator&apos;s support channel.
               </p>
             </section>
             <p className="rounded-lg border border-border bg-muted/40 p-4 text-xs text-muted-foreground">
-              <strong className="text-foreground">Note:</strong> Replace contact details, entity name, and jurisdiction
-              with counsel-approved wording before publication.
+              <strong className="text-foreground">Note:</strong> Replace contact details, entity
+              name, and jurisdiction with counsel-approved wording before publication.
             </p>
           </div>
         </div>
@@ -360,9 +419,9 @@ const LandingPage: React.FC<LandingPageProps> = ({
               Terms of service
             </h1>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-              Last updated: April 2026. These terms govern use of KiwiTeach websites and software. They are a practical
-              outline for early users—have qualified counsel adapt them for your entity, products, and regions before you
-              treat them as binding legal text.
+              Last updated: April 2026. These terms govern use of KiwiTeach websites and software.
+              They are a practical outline for early users—have qualified counsel adapt them for
+              your entity, products, and regions before you treat them as binding legal text.
             </p>
           </header>
 
@@ -370,94 +429,118 @@ const LandingPage: React.FC<LandingPageProps> = ({
             <section>
               <h2 className="font-heading text-lg font-semibold text-foreground">Agreement</h2>
               <p className="mt-3">
-                By accessing or using KiwiTeach, you agree to these terms. If you use the service on behalf of an
-                organisation, you confirm you have authority to bind that organisation.
+                By accessing or using KiwiTeach, you agree to these terms. If you use the service on
+                behalf of an organisation, you confirm you have authority to bind that organisation.
               </p>
             </section>
             <section>
               <h2 className="font-heading text-lg font-semibold text-foreground">The service</h2>
               <p className="mt-3">
-                We provide online tools for teaching and assessment. Features may change; we may add, modify, or retire
-                functionality with reasonable notice where practical. We aim for high availability but do not guarantee
-                uninterrupted access.
+                We provide online tools for teaching and assessment. Features may change; we may
+                add, modify, or retire functionality with reasonable notice where practical. We aim
+                for high availability but do not guarantee uninterrupted access.
               </p>
             </section>
             <section>
-              <h2 className="font-heading text-lg font-semibold text-foreground">Accounts &amp; eligibility</h2>
+              <h2 className="font-heading text-lg font-semibold text-foreground">
+                Accounts &amp; eligibility
+              </h2>
               <p className="mt-3">
-                You must provide accurate registration information and keep credentials secure. You are responsible for
-                activity under your account. We may suspend or terminate accounts that violate these terms or pose risk to
-                the platform or other users.
+                You must provide accurate registration information and keep credentials secure. You
+                are responsible for activity under your account. We may suspend or terminate
+                accounts that violate these terms or pose risk to the platform or other users.
               </p>
             </section>
             <section>
               <h2 className="font-heading text-lg font-semibold text-foreground">Acceptable use</h2>
               <ul className="mt-3 list-disc space-y-2 pl-5">
-                <li>No unlawful, harmful, or deceptive activity; no attempt to disrupt, scrape, or overload systems.</li>
+                <li>
+                  No unlawful, harmful, or deceptive activity; no attempt to disrupt, scrape, or
+                  overload systems.
+                </li>
                 <li>No uploading malware or content you do not have rights to use.</li>
-                <li>Respect intellectual property and privacy of students, staff, and third parties.</li>
+                <li>
+                  Respect intellectual property and privacy of students, staff, and third parties.
+                </li>
               </ul>
             </section>
             <section>
-              <h2 className="font-heading text-lg font-semibold text-foreground">Content &amp; intellectual property</h2>
+              <h2 className="font-heading text-lg font-semibold text-foreground">
+                Content &amp; intellectual property
+              </h2>
               <p className="mt-3">
-                You retain rights to content you create. You grant us a limited licence to host, process, and display that
-                content to operate the service. KiwiTeach name, branding, and software are protected; do not copy or
-                reverse engineer except as allowed by law.
+                You retain rights to content you create. You grant us a limited licence to host,
+                process, and display that content to operate the service. KiwiTeach name, branding,
+                and software are protected; do not copy or reverse engineer except as allowed by
+                law.
               </p>
             </section>
             <section>
-              <h2 className="font-heading text-lg font-semibold text-foreground">Subscriptions &amp; fees</h2>
+              <h2 className="font-heading text-lg font-semibold text-foreground">
+                Subscriptions &amp; fees
+              </h2>
               <p className="mt-3">
-                Paid plans, taxes, and billing cycles are described at checkout or in your order. Failure to pay may
-                result in restricted access. Refunds follow the policy shown at purchase unless law requires otherwise.
+                Paid plans, taxes, and billing cycles are described at checkout or in your order.
+                Failure to pay may result in restricted access. Refunds follow the policy shown at
+                purchase unless law requires otherwise.
               </p>
             </section>
             <section>
               <h2 className="font-heading text-lg font-semibold text-foreground">Disclaimers</h2>
               <p className="mt-3">
-                The service is provided &ldquo;as is&rdquo; to the extent permitted by law. We disclaim implied warranties
-                where allowed. Educational outcomes depend on many factors beyond software; we are not responsible for exam
-                results or institutional decisions.
+                The service is provided &ldquo;as is&rdquo; to the extent permitted by law. We
+                disclaim implied warranties where allowed. Educational outcomes depend on many
+                factors beyond software; we are not responsible for exam results or institutional
+                decisions.
               </p>
             </section>
             <section>
-              <h2 className="font-heading text-lg font-semibold text-foreground">Limitation of liability</h2>
+              <h2 className="font-heading text-lg font-semibold text-foreground">
+                Limitation of liability
+              </h2>
               <p className="mt-3">
-                To the maximum extent permitted by law, our total liability for claims arising from these terms or the
-                service is limited to the greater of amounts you paid us in the twelve months before the claim or a modest
-                fixed sum. We are not liable for indirect or consequential damages.
+                To the maximum extent permitted by law, our total liability for claims arising from
+                these terms or the service is limited to the greater of amounts you paid us in the
+                twelve months before the claim or a modest fixed sum. We are not liable for indirect
+                or consequential damages.
               </p>
             </section>
             <section>
               <h2 className="font-heading text-lg font-semibold text-foreground">Termination</h2>
               <p className="mt-3">
-                You may stop using KiwiTeach at any time. We may suspend or end access for breach, risk, or business reasons
-                with notice where reasonable. Provisions that should survive (e.g. liability limits) continue after
-                termination.
+                You may stop using KiwiTeach at any time. We may suspend or end access for breach,
+                risk, or business reasons with notice where reasonable. Provisions that should
+                survive (e.g. liability limits) continue after termination.
               </p>
             </section>
             <section>
               <h2 className="font-heading text-lg font-semibold text-foreground">Changes</h2>
               <p className="mt-3">
-                We may update these terms. We will post the new date and, for material changes, provide notice through the
-                product or email. Continued use after changes means you accept the updated terms.
+                We may update these terms. We will post the new date and, for material changes,
+                provide notice through the product or email. Continued use after changes means you
+                accept the updated terms.
               </p>
             </section>
             <section>
-              <h2 className="font-heading text-lg font-semibold text-foreground">Governing law &amp; disputes</h2>
+              <h2 className="font-heading text-lg font-semibold text-foreground">
+                Governing law &amp; disputes
+              </h2>
               <p className="mt-3">
-                Specify your chosen courts and law with counsel—for example, courts in India or another jurisdiction where
-                your company is organised. Until then, this section is intentionally generic.
+                Specify your chosen courts and law with counsel—for example, courts in India or
+                another jurisdiction where your company is organised. Until then, this section is
+                intentionally generic.
               </p>
             </section>
             <section>
               <h2 className="font-heading text-lg font-semibold text-foreground">Contact</h2>
-              <p className="mt-3">For legal or contractual notices, use the official contact published on kiwiteach.com.</p>
+              <p className="mt-3">
+                For legal or contractual notices, use the official contact published on
+                kiwiteach.com.
+              </p>
             </section>
             <p className="rounded-lg border border-border bg-muted/40 p-4 text-xs text-muted-foreground">
-              <strong className="text-foreground">Note:</strong> Insert governing law, dispute resolution, company legal
-              name, and registered address after legal review.
+              <strong className="text-foreground">Note:</strong> Insert governing law, dispute
+              resolution, company legal name, and registered address after legal review.
             </p>
           </div>
         </div>
@@ -466,7 +549,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
   );
 
   const renderTrustPage = (
-    tab: Extract<LandingMarketingTab, 'about' | 'contact' | 'team' | 'editorial' | 'html-sitemap'>
+    tab: Extract<LandingMarketingTab, 'about' | 'contact' | 'team' | 'editorial' | 'html-sitemap'>,
   ) => {
     const page = TRUST_PAGE_CONTENT[tab];
     const sitemapLinks: Array<{ label: string; tab: LandingMarketingTab; href: string }> = [
@@ -478,7 +561,11 @@ const LandingPage: React.FC<LandingPageProps> = ({
       { label: 'Pricing', tab: 'pricing', href: pathForMarketingTab('pricing') },
       { label: 'Blog', tab: 'blog', href: pathForMarketingTab('blog') },
       { label: 'KiwiScan OMR scanner app', tab: 'kiwiscan', href: pathForMarketingTab('kiwiscan') },
-      { label: 'KiwiTable school timetable', tab: 'kiwitable', href: pathForMarketingTab('kiwitable') },
+      {
+        label: 'KiwiTable school timetable',
+        tab: 'kiwitable',
+        href: pathForMarketingTab('kiwitable'),
+      },
       { label: 'Free teacher tools', tab: 'tools', href: pathForMarketingTab('tools') },
       { label: 'About Us', tab: 'about', href: pathForMarketingTab('about') },
       { label: 'Contact Us', tab: 'contact', href: pathForMarketingTab('contact') },
@@ -499,26 +586,43 @@ const LandingPage: React.FC<LandingPageProps> = ({
       >
         <header className="border-b border-border bg-background px-4 pb-12 pt-32 md:px-6 md:pt-28">
           <div className="mx-auto max-w-3xl">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{page.label}</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              {page.label}
+            </p>
             <h1 className="mt-3 font-heading text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
               {page.title}
             </h1>
-            <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">{page.description}</p>
+            <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
+              {page.description}
+            </p>
           </div>
         </header>
         <section className="bg-white px-4 py-12 md:px-6 md:py-16">
           <div className="mx-auto max-w-3xl space-y-8 text-sm leading-relaxed text-muted-foreground md:text-base">
             {page.sections.map((section) => (
               <section key={section.title}>
-                <h2 className="font-heading text-xl font-semibold text-foreground">{section.title}</h2>
+                <h2 className="font-heading text-xl font-semibold text-foreground">
+                  {section.title}
+                </h2>
                 <p className="mt-3">
                   {tab === 'contact' && section.title === 'Email' ? (
                     <>
-                      Write to <a className="font-semibold text-foreground" href={`mailto:${LANDING_CONTACT_EMAIL}`}>{LANDING_CONTACT_EMAIL}</a> for product support, school onboarding, partnerships, or billing questions.
+                      Write to{' '}
+                      <a
+                        className="font-semibold text-foreground"
+                        href={`mailto:${LANDING_CONTACT_EMAIL}`}
+                      >
+                        {LANDING_CONTACT_EMAIL}
+                      </a>{' '}
+                      for product support, school onboarding, partnerships, or billing questions.
                     </>
                   ) : tab === 'contact' && section.title === 'Phone' ? (
                     <>
-                      Call <a className="font-semibold text-foreground" href="tel:+917559981999">+91 75599 81999</a> for business and institute enquiries during India business hours.
+                      Call{' '}
+                      <a className="font-semibold text-foreground" href="tel:+917559981999">
+                        +91 75599 81999
+                      </a>{' '}
+                      for business and institute enquiries during India business hours.
                     </>
                   ) : (
                     section.body
@@ -530,7 +634,9 @@ const LandingPage: React.FC<LandingPageProps> = ({
             {tab === 'html-sitemap' ? (
               <>
                 <section>
-                  <h2 className="font-heading text-xl font-semibold text-foreground">Public page links</h2>
+                  <h2 className="font-heading text-xl font-semibold text-foreground">
+                    Public page links
+                  </h2>
                   <ul className="mt-4 grid gap-3 sm:grid-cols-2">
                     {sitemapLinks.map((link) => (
                       <li key={link.label}>
@@ -549,7 +655,9 @@ const LandingPage: React.FC<LandingPageProps> = ({
                   </ul>
                 </section>
                 <section>
-                  <h2 className="font-heading text-xl font-semibold text-foreground">NEET PYQ year links</h2>
+                  <h2 className="font-heading text-xl font-semibold text-foreground">
+                    NEET PYQ year links
+                  </h2>
                   <ul className="mt-4 grid gap-3 sm:grid-cols-2">
                     {NEET_PYQ_YEAR_LINKS.map((year) => (
                       <li key={year}>
@@ -568,7 +676,9 @@ const LandingPage: React.FC<LandingPageProps> = ({
                   </ul>
                 </section>
                 <section>
-                  <h2 className="font-heading text-xl font-semibold text-foreground">Journal article links</h2>
+                  <h2 className="font-heading text-xl font-semibold text-foreground">
+                    Journal article links
+                  </h2>
                   <ul className="mt-4 grid gap-3 sm:grid-cols-2">
                     {PUBLIC_BLOG_LINKS.map((post) => (
                       <li key={post.slug}>
@@ -595,11 +705,13 @@ const LandingPage: React.FC<LandingPageProps> = ({
   };
 
   const renderHome = () => (
-    <LandingHomePage onPrimaryCta={isLoggedIn && onDashboardClick ? onDashboardClick : onSignUpClick} />
+    <LandingHomePage
+      onPrimaryCta={isLoggedIn && onDashboardClick ? onDashboardClick : onSignUpClick}
+    />
   );
 
   const renderTestPrep = () => (
-    <motion.div 
+    <motion.div
       key="test-prep"
       initial="hidden"
       animate="visible"
@@ -620,9 +732,15 @@ const LandingPage: React.FC<LandingPageProps> = ({
           style={{ background: landingTheme.gradients.glow }}
         />
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-          <Star className="absolute right-[10%] top-[18%] size-3 fill-[#f2c44e]/22 text-[#f2c44e]/38" strokeWidth={1} />
-          <Star className="absolute bottom-[40%] left-[4%] size-3.5 fill-[#f2c44e]/18 text-[#f2c44e]/32" strokeWidth={1} />
-            </div>
+          <Star
+            className="absolute right-[10%] top-[18%] size-3 fill-[#f2c44e]/22 text-[#f2c44e]/38"
+            strokeWidth={1}
+          />
+          <Star
+            className="absolute bottom-[40%] left-[4%] size-3.5 fill-[#f2c44e]/18 text-[#f2c44e]/32"
+            strokeWidth={1}
+          />
+        </div>
         <div className="relative mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-2">
           <div className="space-y-7">
             <Badge
@@ -636,8 +754,9 @@ const LandingPage: React.FC<LandingPageProps> = ({
               Create question papers for NEET prep in minutes.
               <br />
               <span className="mt-1 block text-lg font-normal leading-snug tracking-tight text-muted-foreground sm:text-xl md:text-2xl lg:max-w-xl lg:text-[1.35rem]">
-                Pick chapters and topics from what you taught. Choose how many Easy, Medium, and Hard questions you want.
-                Then get <LandingKeywordLine>NEET-style MCQs</LandingKeywordLine> for{' '}
+                Pick chapters and topics from what you taught. Choose how many Easy, Medium, and
+                Hard questions you want. Then get{' '}
+                <LandingKeywordLine>NEET-style MCQs</LandingKeywordLine> for{' '}
                 <span className="font-medium text-foreground/90">online class mocks</span> or{' '}
                 <span className="font-medium text-foreground/90">print-ready paper tests</span>.
               </span>
@@ -688,7 +807,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                       loading="eager"
                     />
                   </AnimatePresence>
-            </div>
+                </div>
                 <div className="mt-3 flex justify-center gap-2">
                   {NEET_TEST_PREP_HERO_SLIDES.map((_, i) => (
                     <button
@@ -705,7 +824,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                       }}
                     />
                   ))}
-          </div>
+                </div>
               </CardContent>
             </Card>
             <div className="mt-3 max-w-full sm:max-w-md">
@@ -725,18 +844,22 @@ const LandingPage: React.FC<LandingPageProps> = ({
                       >
                         <div className="grid size-8 shrink-0 place-items-center rounded-md bg-muted text-foreground ring-1 ring-[#f2c44e]/35">
                           <Hi className="size-4" strokeWidth={2} aria-hidden />
-        </div>
+                        </div>
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold leading-snug text-foreground">{item.title}</p>
-                          <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">{item.subtitle}</p>
-          </div>
+                          <p className="text-xs font-semibold leading-snug text-foreground">
+                            {item.title}
+                          </p>
+                          <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
+                            {item.subtitle}
+                          </p>
+                        </div>
                       </motion.div>
                     );
                   })()}
                 </AnimatePresence>
               </div>
-              </div>
             </div>
+          </div>
         </div>
       </section>
 
@@ -754,16 +877,22 @@ const LandingPage: React.FC<LandingPageProps> = ({
               <span className="text-white/90">Sane prep weeks.</span>
             </h3>
             <p className="mx-auto mb-9 mt-5 max-w-3xl text-lg text-white/90 md:text-xl">
-              When the hall is booked and the batch is waiting, you shouldn&apos;t still be fixing margins and hunting
-              MCQs. Your goal stays simple:{' '}
-              <span className="font-medium text-white">{LANDING_HERO_OUTCOME.toLowerCase()}.</span> Start free, run your
-              next practice paper from KiwiTeach, and skip the Sunday-night scramble.
+              When the hall is booked and the batch is waiting, you shouldn&apos;t still be fixing
+              margins and hunting MCQs. Your goal stays simple:{' '}
+              <span className="font-medium text-white">{LANDING_HERO_OUTCOME.toLowerCase()}.</span>{' '}
+              Start free, run your next practice paper from KiwiTeach, and skip the Sunday-night
+              scramble.
             </p>
-            <LandingCtaButton variant="white" onClick={isLoggedIn ? onDashboardClick : onLoginClick}>
+            <LandingCtaButton
+              variant="white"
+              onClick={isLoggedIn ? onDashboardClick : onLoginClick}
+            >
               Start building tests
               <ArrowRight className="size-4" aria-hidden />
             </LandingCtaButton>
-            <p className="mt-5 text-sm text-white/75">No credit card to try. Free tier available.</p>
+            <p className="mt-5 text-sm text-white/75">
+              No credit card to try. Free tier available.
+            </p>
           </CardContent>
         </Card>
       </section>
@@ -790,14 +919,16 @@ const LandingPage: React.FC<LandingPageProps> = ({
                     decoding="async"
                     referrerPolicy="no-referrer"
                   />
-              </div>
-              <div>
-                  <h4 className="font-heading text-xl font-semibold text-foreground">Rafeeque Mavoor</h4>
+                </div>
+                <div>
+                  <h4 className="font-heading text-xl font-semibold text-foreground">
+                    Rafeeque Mavoor
+                  </h4>
                   <p className="mt-1 text-sm font-medium text-primary">CEO &amp; Co-founder</p>
-              </div>
+                </div>
                 <p className="text-sm leading-relaxed text-muted-foreground">
-                  IISER Thiruvananthapuram alumni. Building KiwiTeach so teachers spend less time inventing questions and
-                  more time moving students forward.
+                  IISER Thiruvananthapuram alumni. Building KiwiTeach so teachers spend less time
+                  inventing questions and more time moving students forward.
                 </p>
               </CardContent>
             </Card>
@@ -815,14 +946,17 @@ const LandingPage: React.FC<LandingPageProps> = ({
                     decoding="async"
                     referrerPolicy="no-referrer"
                   />
-              </div>
-              <div>
-                  <h4 className="font-heading text-xl font-semibold text-foreground">Favaz Ahammed</h4>
+                </div>
+                <div>
+                  <h4 className="font-heading text-xl font-semibold text-foreground">
+                    Favaz Ahammed
+                  </h4>
                   <p className="mt-1 text-sm font-medium text-primary">CTO &amp; Co-founder</p>
-              </div>
+                </div>
                 <p className="text-sm leading-relaxed text-muted-foreground">
-                  IISER Pune alumni. Focused on reliable AI workflows so faculty can trust what ships to the classroom.
-              </p>
+                  IISER Pune alumni. Focused on reliable AI workflows so faculty can trust what
+                  ships to the classroom.
+                </p>
               </CardContent>
             </Card>
           </div>
@@ -872,7 +1006,8 @@ const LandingPage: React.FC<LandingPageProps> = ({
             Plans for teachers &amp; teams
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-sm text-muted-foreground md:text-base">
-            Pick a tier that matches how many tests you run and how your school or centre works. Checkout is secure via Dodo Payments.
+            Pick a tier that matches how many tests you run and how your school or centre works.
+            Checkout is secure via Dodo Payments.
           </p>
         </div>
       </section>
@@ -926,7 +1061,9 @@ const LandingPage: React.FC<LandingPageProps> = ({
                         aria-current={isProductsDropdownActive ? 'page' : undefined}
                         onClick={() => setProductsDropdownOpen((open) => !open)}
                         onBlur={(e) => {
-                          if (!e.currentTarget.parentElement?.contains(e.relatedTarget as Node | null)) {
+                          if (
+                            !e.currentTarget.parentElement?.contains(e.relatedTarget as Node | null)
+                          ) {
                             setProductsDropdownOpen(false);
                           }
                         }}
@@ -964,8 +1101,12 @@ const LandingPage: React.FC<LandingPageProps> = ({
                                   active ? 'bg-zinc-100' : 'hover:bg-zinc-50'
                                 }`}
                               >
-                                <span className="block text-[15px] font-semibold text-black">{item.label}</span>
-                                <span className="block text-xs font-medium text-zinc-500">{item.hint}</span>
+                                <span className="block text-[15px] font-semibold text-black">
+                                  {item.label}
+                                </span>
+                                <span className="block text-xs font-medium text-zinc-500">
+                                  {item.hint}
+                                </span>
                               </a>
                             );
                           })}
@@ -984,7 +1125,9 @@ const LandingPage: React.FC<LandingPageProps> = ({
                         aria-current={isPagesDropdownActive ? 'page' : undefined}
                         onClick={() => setPagesDropdownOpen((open) => !open)}
                         onBlur={(e) => {
-                          if (!e.currentTarget.parentElement?.contains(e.relatedTarget as Node | null)) {
+                          if (
+                            !e.currentTarget.parentElement?.contains(e.relatedTarget as Node | null)
+                          ) {
                             setPagesDropdownOpen(false);
                           }
                         }}
@@ -1048,9 +1191,9 @@ const LandingPage: React.FC<LandingPageProps> = ({
                       active
                         ? 'border-black text-black'
                         : 'border-transparent text-black hover:text-black'
-                  }`}
-                >
-                  {link.label}
+                    }`}
+                  >
+                    {link.label}
                   </a>
                 );
               })}
@@ -1091,7 +1234,11 @@ const LandingPage: React.FC<LandingPageProps> = ({
               aria-label={navDrawerOpen ? 'Close menu' : 'Open page menu'}
               onClick={() => setNavDrawerOpen((o) => !o)}
             >
-              {navDrawerOpen ? <X className="h-5 w-5" strokeWidth={2.25} /> : <Menu className="h-5 w-5" strokeWidth={2.25} />}
+              {navDrawerOpen ? (
+                <X className="h-5 w-5" strokeWidth={2.25} />
+              ) : (
+                <Menu className="h-5 w-5" strokeWidth={2.25} />
+              )}
             </button>
           </div>
         </nav>
@@ -1139,7 +1286,9 @@ const LandingPage: React.FC<LandingPageProps> = ({
                   if (link.id === 'products') {
                     return (
                       <div key="products-group" className="my-1 border-y border-zinc-100 py-2">
-                        <p className="px-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Products</p>
+                        <p className="px-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                          Products
+                        </p>
                         {LANDING_PRODUCT_NAV_ITEMS.map((item) => {
                           const active = isLandingNavLinkActive(item.id);
                           return (
@@ -1152,11 +1301,15 @@ const LandingPage: React.FC<LandingPageProps> = ({
                                 goToTab(item.id);
                               }}
                               className={`block rounded-lg px-4 py-3 text-left no-underline transition-colors ${
-                                active ? 'bg-primary text-primary-foreground' : 'text-zinc-900 hover:bg-zinc-100'
+                                active
+                                  ? 'bg-primary text-primary-foreground'
+                                  : 'text-zinc-900 hover:bg-zinc-100'
                               }`}
                             >
                               <span className="block text-base font-medium">{item.label}</span>
-                              <span className={`block text-xs ${active ? 'text-primary-foreground/80' : 'text-zinc-500'}`}>
+                              <span
+                                className={`block text-xs ${active ? 'text-primary-foreground/80' : 'text-zinc-500'}`}
+                              >
                                 {item.hint}
                               </span>
                             </a>
@@ -1176,7 +1329,9 @@ const LandingPage: React.FC<LandingPageProps> = ({
                         goToTab(link.id);
                       }}
                       className={`rounded-lg px-4 py-3.5 text-left text-base font-medium transition-colors no-underline ${
-                        isActive ? 'bg-primary text-primary-foreground' : 'text-zinc-900 hover:bg-zinc-100'
+                        isActive
+                          ? 'bg-primary text-primary-foreground'
+                          : 'text-zinc-900 hover:bg-zinc-100'
                       }`}
                     >
                       {link.label}
@@ -1257,7 +1412,14 @@ const LandingPage: React.FC<LandingPageProps> = ({
             </motion.div>
           )}
           {activeTab === 'tools' && (
-            <motion.div key="tools" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="w-full bg-zinc-50 pt-20 md:pt-24">
+            <motion.div
+              key="tools"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="w-full bg-zinc-50 pt-20 md:pt-24"
+            >
               <Suspense fallback={<MarketingRouteFallback />}>
                 <ToolsApp />
               </Suspense>
@@ -1343,30 +1505,42 @@ const LandingPage: React.FC<LandingPageProps> = ({
               <div className="flex items-center gap-3">
                 <KiwiTeachLogoMark decorative className="h-10 w-10" />
                 <span className="text-2xl font-semibold tracking-tight">KiwiTeach</span>
-                </div>
-              <p className="max-w-md text-lg leading-relaxed text-muted-foreground">{LANDING_FOOTER_BLURB}</p>
+              </div>
+              <p className="max-w-md text-lg leading-relaxed text-muted-foreground">
+                {LANDING_FOOTER_BLURB}
+              </p>
               <address className="not-italic text-sm leading-relaxed text-muted-foreground">
-                <a className="block transition-colors hover:text-foreground" href={`mailto:${LANDING_CONTACT_EMAIL}`}>
+                <a
+                  className="block transition-colors hover:text-foreground"
+                  href={`mailto:${LANDING_CONTACT_EMAIL}`}
+                >
                   {LANDING_CONTACT_EMAIL}
                 </a>
-                <a className="block transition-colors hover:text-foreground" href="tel:+917559981999">
+                <a
+                  className="block transition-colors hover:text-foreground"
+                  href="tel:+917559981999"
+                >
                   +91 75599 81999
                 </a>
               </address>
               <div>
-                <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Follow us</p>
+                <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Follow us
+                </p>
                 <LandingFooterSocial />
               </div>
             </div>
             {footerColumns.map((column) => (
               <div key={column.title} className="space-y-4">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{column.title}</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  {column.title}
+                </p>
                 <ul className="space-y-3">
                   {column.links.map((link) => {
                     const m = footerLinkToMarketing(link);
                     if (m) {
                       return (
-                    <li key={link}>
+                        <li key={link}>
                           <a
                             href={m.href}
                             onClick={(e) => {
@@ -1374,10 +1548,10 @@ const LandingPage: React.FC<LandingPageProps> = ({
                               pushMarketingRoute(m.tab);
                             }}
                             className="text-muted-foreground transition-colors hover:text-foreground no-underline"
-                        >
-                          {link}
+                          >
+                            {link}
                           </a>
-                    </li>
+                        </li>
                       );
                     }
                     return (
@@ -1392,9 +1566,17 @@ const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           <div className="flex flex-col items-center justify-between gap-6 border-t border-border pt-8 md:flex-row">
-            <p className="text-sm font-medium text-muted-foreground">© 2026 KiwiTeach Learning. All rights reserved.</p>
+            <p className="text-sm font-medium text-muted-foreground">
+              © 2026 KiwiTeach Learning. All rights reserved.
+            </p>
             <div className="flex flex-wrap justify-center gap-5 md:gap-8">
-              {['Privacy Policy', 'Terms of Service', 'About Us', 'Contact Us', 'Authors and Team'].map((label) => {
+              {[
+                'Privacy Policy',
+                'Terms of Service',
+                'About Us',
+                'Contact Us',
+                'Authors and Team',
+              ].map((label) => {
                 const m = footerLinkToMarketing(label === 'Authors and Team' ? 'Our Team' : label);
                 if (!m) return null;
                 return (

@@ -20,9 +20,11 @@ export const STUDENT_BATCH_FILTER_LABELS: Record<QuestionBankStudentBatchFilter,
 };
 
 export function normalizeQuestionBankStudentBatch(
-  value: string | null | undefined
+  value: string | null | undefined,
 ): QuestionBankStudentBatch {
-  const v = String(value || '').trim().toLowerCase();
+  const v = String(value || '')
+    .trim()
+    .toLowerCase();
   if (v === 'regular' || v === 'plus12' || v === 'plus-12' || v === 'school') return 'regular';
   return 'repeater';
 }
@@ -32,15 +34,17 @@ export function isRegularStudentBatch(batch: QuestionBankStudentBatch): boolean 
 }
 
 export function normalizeQuestionBankStudentBatchFilter(
-  value: string | null | undefined
+  value: string | null | undefined,
 ): QuestionBankStudentBatchFilter {
-  const v = String(value || '').trim().toLowerCase();
+  const v = String(value || '')
+    .trim()
+    .toLowerCase();
   if (v === 'all' || v === '') return 'all';
   return normalizeQuestionBankStudentBatch(v);
 }
 
 export function studentBatchFilterIsActive(
-  filter: QuestionBankStudentBatchFilter
+  filter: QuestionBankStudentBatchFilter,
 ): filter is QuestionBankStudentBatch {
   return filter !== 'all';
 }

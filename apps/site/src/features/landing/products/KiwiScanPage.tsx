@@ -1,5 +1,3 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
 import {
   BarChart3,
   Camera,
@@ -14,14 +12,9 @@ import {
   Sigma,
   WifiOff,
 } from 'lucide-react';
-import {
-  KIWISCAN_ACCENT,
-  KIWISCAN_COMPARISON,
-  KIWISCAN_FAQS,
-  KIWISCAN_STATS,
-  KIWISCAN_STEPS,
-  type ProductFeature,
-} from './productContent';
+import { AnimatePresence, motion } from 'motion/react';
+import type React from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ComparisonTable,
   FaqSection,
@@ -31,13 +24,21 @@ import {
   KiwiTeachTileMark,
   ProductCtaBand,
   ProductHero,
+  type ProductPageAuthProps,
   RelatedProducts,
   Reveal,
   SectionHeading,
   StatStrip,
   StepsRow,
-  type ProductPageAuthProps,
 } from './ProductPageParts';
+import {
+  KIWISCAN_ACCENT,
+  KIWISCAN_COMPARISON,
+  KIWISCAN_FAQS,
+  KIWISCAN_STATS,
+  KIWISCAN_STEPS,
+  type ProductFeature,
+} from './productContent';
 
 /* ------------------------------------------------------------------ */
 /* Hero visual: a phone locks onto an OMR sheet, a scan line sweeps,   */
@@ -62,7 +63,10 @@ function KiwiScanHeroVisual() {
   const phase = SCAN_PHASES[phaseIdx];
 
   useEffect(() => {
-    const id = window.setTimeout(() => setPhaseIdx((i) => (i + 1) % SCAN_PHASES.length), SCAN_MS[phase]);
+    const id = window.setTimeout(
+      () => setPhaseIdx((i) => (i + 1) % SCAN_PHASES.length),
+      SCAN_MS[phase],
+    );
     return () => window.clearTimeout(id);
   }, [phase]);
 
@@ -85,12 +89,20 @@ function KiwiScanHeroVisual() {
     <div className="relative mx-auto flex w-full max-w-[520px] items-center justify-center py-6">
       {/* Phone */}
       <div className="relative w-[268px] rounded-[2.2rem] border border-zinc-800 bg-zinc-950 p-2 shadow-[0_30px_70px_rgba(20,32,70,0.28)] sm:w-[292px]">
-        <div className="absolute left-1/2 top-3 h-1.5 w-16 -translate-x-1/2 rounded-full bg-zinc-800" aria-hidden />
-        <div className="relative overflow-hidden rounded-[1.7rem] bg-zinc-900" style={{ aspectRatio: '9 / 18.5' }}>
+        <div
+          className="absolute left-1/2 top-3 h-1.5 w-16 -translate-x-1/2 rounded-full bg-zinc-800"
+          aria-hidden
+        />
+        <div
+          className="relative overflow-hidden rounded-[1.7rem] bg-zinc-900"
+          style={{ aspectRatio: '9 / 18.5' }}
+        >
           {/* Camera view: paper */}
           <motion.div
             className="absolute inset-x-5 top-12 bottom-24 rounded-md bg-white shadow-[0_8px_30px_rgba(0,0,0,0.45)]"
-            animate={locked ? { rotate: 0, x: 0, y: 0, scale: 1 } : { rotate: -4, x: 6, y: 8, scale: 0.97 }}
+            animate={
+              locked ? { rotate: 0, x: 0, y: 0, scale: 1 } : { rotate: -4, x: 6, y: 8, scale: 0.97 }
+            }
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           >
             {/* corner markers */}
@@ -100,24 +112,39 @@ function KiwiScanHeroVisual() {
               'left-1.5 bottom-1.5',
               'right-1.5 bottom-1.5',
             ].map((pos) => (
-              <span key={pos} className={`absolute ${pos} h-2.5 w-2.5 rounded-[2px] bg-zinc-900`} aria-hidden />
+              <span
+                key={pos}
+                className={`absolute ${pos} h-2.5 w-2.5 rounded-[2px] bg-zinc-900`}
+                aria-hidden
+              />
             ))}
             {/* header strip */}
             <div className="absolute inset-x-5 top-4 flex items-center justify-between">
               <span className="h-1.5 w-14 rounded bg-zinc-300" />
               <div className="flex gap-0.5">
                 {[1, 0, 2, 1].map((d, i) => (
-                  <span key={i} className="flex h-4 w-2.5 items-end justify-center rounded-[2px] bg-zinc-100">
-                    <span className="mb-px h-1 w-1 rounded-full bg-zinc-900" style={{ opacity: d === 0 ? 0.25 : 1 }} />
+                  <span
+                    key={i}
+                    className="flex h-4 w-2.5 items-end justify-center rounded-[2px] bg-zinc-100"
+                  >
+                    <span
+                      className="mb-px h-1 w-1 rounded-full bg-zinc-900"
+                      style={{ opacity: d === 0 ? 0.25 : 1 }}
+                    />
                   </span>
                 ))}
               </div>
             </div>
             {/* bubble grid */}
-            <div className="absolute inset-x-5 bottom-3 top-11 grid" style={{ gridTemplateRows: `repeat(${ROWS}, minmax(0, 1fr))` }}>
+            <div
+              className="absolute inset-x-5 bottom-3 top-11 grid"
+              style={{ gridTemplateRows: `repeat(${ROWS}, minmax(0, 1fr))` }}
+            >
               {Array.from({ length: ROWS }).map((_, r) => (
                 <div key={r} className="flex items-center gap-1.5">
-                  <span className="w-4 text-[7px] font-bold leading-none text-zinc-500">{r + 1}</span>
+                  <span className="w-4 text-[7px] font-bold leading-none text-zinc-500">
+                    {r + 1}
+                  </span>
                   <div className="flex flex-1 items-center justify-between pr-1">
                     {OPTIONS.map((opt, c) => {
                       const filled = FILLED[r] === c || (r === DOUBLE_MARK_ROW && c === 1);
@@ -133,10 +160,19 @@ function KiwiScanHeroVisual() {
                         <motion.span
                           key={opt}
                           className="relative flex h-[11px] w-[11px] items-center justify-center rounded-full border border-zinc-400 text-[6px] font-bold text-zinc-500"
-                          animate={{ boxShadow: ring === 'transparent' ? '0 0 0 0px transparent' : `0 0 0 2px ${ring}` }}
+                          animate={{
+                            boxShadow:
+                              ring === 'transparent'
+                                ? '0 0 0 0px transparent'
+                                : `0 0 0 2px ${ring}`,
+                          }}
                           transition={{ duration: 0.25, delay: graded ? r * 0.04 : 0 }}
                         >
-                          {filled ? <span className="absolute inset-px rounded-full bg-zinc-900" /> : opt}
+                          {filled ? (
+                            <span className="absolute inset-px rounded-full bg-zinc-900" />
+                          ) : (
+                            opt
+                          )}
                         </motion.span>
                       );
                     })}
@@ -152,7 +188,9 @@ function KiwiScanHeroVisual() {
             className="pointer-events-none absolute inset-x-4 top-11 bottom-23 rounded-lg"
             animate={{ opacity: locked ? 1 : 0.35, scale: locked ? 1 : 1.04 }}
             transition={{ duration: 0.4 }}
-            style={{ boxShadow: `inset 0 0 0 2px ${locked ? KIWISCAN_ACCENT : 'rgba(255,255,255,0.5)'}` }}
+            style={{
+              boxShadow: `inset 0 0 0 2px ${locked ? KIWISCAN_ACCENT : 'rgba(255,255,255,0.5)'}`,
+            }}
           />
 
           {/* scan line */}
@@ -198,7 +236,9 @@ function KiwiScanHeroVisual() {
                   transition={{ duration: 0.3 }}
                 >
                   <div className="flex items-center justify-between">
-                    <p className="text-[11px] font-semibold text-white/70">Roll 1021 · Unit test 3</p>
+                    <p className="text-[11px] font-semibold text-white/70">
+                      Roll 1021 · Unit test 3
+                    </p>
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
                       <CheckCircle2 className="h-3 w-3" aria-hidden />
                       Graded 0.8 s
@@ -221,8 +261,15 @@ function KiwiScanHeroVisual() {
                   exit={{ opacity: 0 }}
                   className="flex items-center gap-3"
                 >
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full" style={{ backgroundColor: `${KIWISCAN_ACCENT}33`, color: '#c4b5fd' }}>
-                    {sweeping ? <ScanLine className="h-4 w-4" aria-hidden /> : <Camera className="h-4 w-4" aria-hidden />}
+                  <span
+                    className="flex h-9 w-9 items-center justify-center rounded-full"
+                    style={{ backgroundColor: `${KIWISCAN_ACCENT}33`, color: '#c4b5fd' }}
+                  >
+                    {sweeping ? (
+                      <ScanLine className="h-4 w-4" aria-hidden />
+                    ) : (
+                      <Camera className="h-4 w-4" aria-hidden />
+                    )}
                   </span>
                   <div>
                     <p className="text-[12px] font-semibold">
@@ -250,7 +297,9 @@ function KiwiScanHeroVisual() {
           <Flag className="h-4 w-4" aria-hidden />
           <p className="text-[11px] font-semibold">Q8 · two marks</p>
         </div>
-        <p className="mt-1 text-[11px] leading-snug text-zinc-600">Options B and D filled. Tap to decide, or leave as zero.</p>
+        <p className="mt-1 text-[11px] leading-snug text-zinc-600">
+          Options B and D filled. Tap to decide, or leave as zero.
+        </p>
       </motion.div>
 
       {/* Floating export card */}
@@ -264,7 +313,9 @@ function KiwiScanHeroVisual() {
           <FileDown className="h-4 w-4" aria-hidden />
           <p className="text-[11px] font-semibold">results.xlsx</p>
         </div>
-        <p className="mt-1 text-[11px] leading-snug text-zinc-600">42 students · rank, score, per-question</p>
+        <p className="mt-1 text-[11px] leading-snug text-zinc-600">
+          42 students · rank, score, per-question
+        </p>
       </motion.div>
     </div>
   );
@@ -329,7 +380,13 @@ const FEATURES: readonly ProductFeature[] = [
   },
 ];
 
-const KiwiScanPage: React.FC<ProductPageAuthProps> = ({ isLoggedIn, onSignUpClick, onLoginClick, onDashboardClick, onNavigate }) => {
+const KiwiScanPage: React.FC<ProductPageAuthProps> = ({
+  isLoggedIn,
+  onSignUpClick,
+  onLoginClick,
+  onDashboardClick,
+  onNavigate,
+}) => {
   const primary = isLoggedIn ? onDashboardClick : onSignUpClick;
   const primaryLabel = isLoggedIn ? 'Open dashboard' : 'Get KiwiScan';
 
@@ -375,7 +432,10 @@ const KiwiScanPage: React.FC<ProductPageAuthProps> = ({ isLoggedIn, onSignUpClic
       </section>
 
       {/* How it works */}
-      <section className="border-y border-zinc-200/80 bg-zinc-50/60 px-4 py-14 md:px-6 md:py-20" aria-labelledby="kiwiscan-how">
+      <section
+        className="border-y border-zinc-200/80 bg-zinc-50/60 px-4 py-14 md:px-6 md:py-20"
+        aria-labelledby="kiwiscan-how"
+      >
         <div className="mx-auto max-w-7xl">
           <SectionHeading
             eyebrow="How it works"
@@ -401,7 +461,10 @@ const KiwiScanPage: React.FC<ProductPageAuthProps> = ({ isLoggedIn, onSignUpClic
       </section>
 
       {/* Accuracy / trust */}
-      <section className="border-y border-zinc-200/80 bg-zinc-50/60 px-4 py-14 md:px-6 md:py-20" aria-labelledby="kiwiscan-accuracy">
+      <section
+        className="border-y border-zinc-200/80 bg-zinc-50/60 px-4 py-14 md:px-6 md:py-20"
+        aria-labelledby="kiwiscan-accuracy"
+      >
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-2 lg:items-center">
           <div>
             <SectionHeading
@@ -419,7 +482,11 @@ const KiwiScanPage: React.FC<ProductPageAuthProps> = ({ isLoggedIn, onSignUpClic
                 'Re-scan any sheet; the newer read replaces the old one.',
               ].map((line) => (
                 <li key={line} className="flex items-start gap-3">
-                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: KIWISCAN_ACCENT }} aria-hidden />
+                  <span
+                    className="mt-1.5 h-2 w-2 shrink-0 rounded-full"
+                    style={{ backgroundColor: KIWISCAN_ACCENT }}
+                    aria-hidden
+                  />
                   <span>{line}</span>
                 </li>
               ))}
@@ -427,7 +494,9 @@ const KiwiScanPage: React.FC<ProductPageAuthProps> = ({ isLoggedIn, onSignUpClic
           </div>
           <Reveal>
             <div className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-[0_18px_40px_rgba(20,32,70,0.08)]">
-              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Marking scheme · example</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                Marking scheme · example
+              </p>
               <dl className="mt-4 grid grid-cols-3 gap-3 text-center">
                 {[
                   { k: 'Correct', v: '+4', c: '#16a34a' },
@@ -435,8 +504,13 @@ const KiwiScanPage: React.FC<ProductPageAuthProps> = ({ isLoggedIn, onSignUpClic
                   { k: 'Blank / flagged', v: '0', c: '#71717a' },
                 ].map((cell) => (
                   <div key={cell.k} className="rounded-2xl border border-zinc-200 p-4">
-                    <dt className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">{cell.k}</dt>
-                    <dd className="mt-1 font-heading text-2xl font-semibold" style={{ color: cell.c }}>
+                    <dt className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                      {cell.k}
+                    </dt>
+                    <dd
+                      className="mt-1 font-heading text-2xl font-semibold"
+                      style={{ color: cell.c }}
+                    >
                       {cell.v}
                     </dd>
                   </div>
@@ -462,7 +536,8 @@ const KiwiScanPage: React.FC<ProductPageAuthProps> = ({ isLoggedIn, onSignUpClic
                 </ul>
               </div>
               <p className="mt-4 text-xs leading-relaxed text-zinc-500">
-                Schemes are per exam, so a +1/0 class quiz and a +4/−1 NEET mock can live side by side.
+                Schemes are per exam, so a +1/0 class quiz and a +4/−1 NEET mock can live side by
+                side.
               </p>
             </div>
           </Reveal>
@@ -472,7 +547,11 @@ const KiwiScanPage: React.FC<ProductPageAuthProps> = ({ isLoggedIn, onSignUpClic
       {/* Comparison */}
       <section className="px-4 py-14 md:px-6 md:py-20" aria-labelledby="kiwiscan-compare">
         <div className="mx-auto max-w-5xl">
-          <SectionHeading eyebrow="Before / after" id="kiwiscan-compare" title="Manual checking or an OMR machine vs KiwiScan" />
+          <SectionHeading
+            eyebrow="Before / after"
+            id="kiwiscan-compare"
+            title="Manual checking or an OMR machine vs KiwiScan"
+          />
           <ComparisonTable
             caption="Manual OMR checking compared with the KiwiScan app"
             leftTitle="Manual / OMR machine"
@@ -484,9 +563,16 @@ const KiwiScanPage: React.FC<ProductPageAuthProps> = ({ isLoggedIn, onSignUpClic
       </section>
 
       {/* Use cases */}
-      <section className="border-y border-zinc-200/80 bg-zinc-50/60 px-4 py-14 md:px-6 md:py-20" aria-labelledby="kiwiscan-who">
+      <section
+        className="border-y border-zinc-200/80 bg-zinc-50/60 px-4 py-14 md:px-6 md:py-20"
+        aria-labelledby="kiwiscan-who"
+      >
         <div className="mx-auto max-w-7xl">
-          <SectionHeading eyebrow="Who uses it" id="kiwiscan-who" title="From a Friday class quiz to a 180-question NEET mock" />
+          <SectionHeading
+            eyebrow="Who uses it"
+            id="kiwiscan-who"
+            title="From a Friday class quiz to a 180-question NEET mock"
+          />
           <ul className="mt-10 grid gap-4 md:grid-cols-3">
             {[
               {
@@ -536,19 +622,22 @@ const KiwiScanPage: React.FC<ProductPageAuthProps> = ({ isLoggedIn, onSignUpClic
               {
                 tab: 'test-prep',
                 name: 'NEET Test Prep',
-                description: 'Generate the paper KiwiScan grades: chapter-wise NEET-style sets with your difficulty mix, print-ready with keys.',
+                description:
+                  'Generate the paper KiwiScan grades: chapter-wise NEET-style sets with your difficulty mix, print-ready with keys.',
                 logo: <KiwiTeachTileMark />,
               },
               {
                 tab: 'kiwitable',
                 name: 'KiwiTable',
-                description: 'School timetable and fair daily substitution management, with a schedule in every teacher’s pocket.',
+                description:
+                  'School timetable and fair daily substitution management, with a schedule in every teacher’s pocket.',
                 logo: <KiwiTableLogoMark />,
               },
               {
                 tab: 'features',
                 name: 'KiwiTeach platform',
-                description: 'Lesson planning, online exams, student practice, and School Agent AI for schools and coaching centres.',
+                description:
+                  'Lesson planning, online exams, student practice, and School Agent AI for schools and coaching centres.',
                 logo: <KiwiTeachTileMark />,
               },
             ]}

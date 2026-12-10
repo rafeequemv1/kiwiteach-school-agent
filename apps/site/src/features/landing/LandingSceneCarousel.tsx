@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import type React from 'react';
+import { useEffect, useState } from 'react';
 
 type Slide = {
   src: string;

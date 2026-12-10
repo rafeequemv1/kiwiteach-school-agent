@@ -19,5 +19,9 @@ export async function fetchPostBySlug(slug: string): Promise<BlogPost | null> {
 }
 
 function localPost(slug: string): BlogPost | null {
-  return EDITORIAL_POSTS.find((p) => p.slug === slug) || FALLBACK_BLOG_POSTS.find((p) => p.slug === slug) || null;
+  return (
+    EDITORIAL_POSTS.find((p) => p.slug === slug) ||
+    FALLBACK_BLOG_POSTS.find((p) => p.slug === slug) ||
+    null
+  );
 }

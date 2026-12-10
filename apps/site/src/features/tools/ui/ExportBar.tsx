@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
 import { Copy, FileDown, FileSpreadsheet, FileText, Printer } from 'lucide-react';
+import { useState } from 'react';
+import { copyDocText, downloadCsv, downloadPdf, downloadWord, printDoc } from '../doc/exportFiles';
 import type { ToolDoc } from '../doc/toolDoc';
 import { docTableToCsv } from '../doc/toolDoc';
-import { copyDocText, downloadCsv, downloadPdf, downloadWord, printDoc } from '../doc/exportFiles';
 
 type Props = {
   doc: ToolDoc;
@@ -39,7 +39,10 @@ export function ExportBar({ doc, csv, onPdf, hideWord }: Props) {
   const btn =
     'inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-semibold transition disabled:opacity-50';
   return (
-    <div className="sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2 bg-zinc-50/95 px-1 py-2 backdrop-blur-sm" data-testid="export-bar">
+    <div
+      className="sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2 bg-zinc-50/95 px-1 py-2 backdrop-blur-sm"
+      data-testid="export-bar"
+    >
       <button
         type="button"
         disabled={busy}
@@ -49,12 +52,22 @@ export function ExportBar({ doc, csv, onPdf, hideWord }: Props) {
         <FileDown className="h-4 w-4" aria-hidden /> Download PDF
       </button>
       {!hideWord ? (
-        <button type="button" disabled={busy} className={`${btn} border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-50`} onClick={() => run('Word file downloaded', () => downloadWord(doc))}>
+        <button
+          type="button"
+          disabled={busy}
+          className={`${btn} border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-50`}
+          onClick={() => run('Word file downloaded', () => downloadWord(doc))}
+        >
           <FileText className="h-4 w-4" aria-hidden /> Word
         </button>
       ) : null}
       {csv && docTableToCsv(doc) ? (
-        <button type="button" disabled={busy} className={`${btn} border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-50`} onClick={() => run('CSV downloaded', () => downloadCsv(doc))}>
+        <button
+          type="button"
+          disabled={busy}
+          className={`${btn} border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-50`}
+          onClick={() => run('CSV downloaded', () => downloadCsv(doc))}
+        >
           <FileSpreadsheet className="h-4 w-4" aria-hidden /> CSV
         </button>
       ) : null}
@@ -73,7 +86,12 @@ export function ExportBar({ doc, csv, onPdf, hideWord }: Props) {
         </button>
       ) : null}
       {!hideWord ? (
-        <button type="button" disabled={busy} className={`${btn} border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-50`} onClick={() => run('Opening print…', () => printDoc(doc))}>
+        <button
+          type="button"
+          disabled={busy}
+          className={`${btn} border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-50`}
+          onClick={() => run('Opening print…', () => printDoc(doc))}
+        >
           <Printer className="h-4 w-4" aria-hidden /> Print
         </button>
       ) : null}

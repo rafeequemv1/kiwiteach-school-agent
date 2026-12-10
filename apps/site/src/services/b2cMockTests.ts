@@ -115,7 +115,7 @@ export function shuffleMockOptions(options: B2cMockOption[], seed: string): B2cM
 
 function mapQuestions(
   rows: Array<Record<string, unknown>>,
-  shuffleSeed?: string | null
+  shuffleSeed?: string | null,
 ): B2cMockQuestion[] {
   return rows.map((row) => {
     const id = String(row.id);
@@ -141,7 +141,9 @@ export async function getB2cMockDatabaseBySlug(slug: string): Promise<B2cMockDat
 }
 
 export async function listB2cMockTests(databaseId: string): Promise<B2cMockTest[]> {
-  return kiwiApi<B2cMockTest[]>(`/api/public/mock-databases/${encodeURIComponent(databaseId)}/tests`);
+  return kiwiApi<B2cMockTest[]>(
+    `/api/public/mock-databases/${encodeURIComponent(databaseId)}/tests`,
+  );
 }
 
 /** Resolve by UUID or SEO slug (published only). */
@@ -153,20 +155,20 @@ export async function getB2cMockTest(idOrSlug: string): Promise<B2cMockTest | nu
 
 export async function loadB2cPreviewQuestions(
   testId: string,
-  shuffleSeed?: string | null
+  shuffleSeed?: string | null,
 ): Promise<B2cMockQuestion[]> {
   const data = await kiwiApi<Array<Record<string, unknown>>>(
-    `/api/public/mock-tests/${encodeURIComponent(testId)}/preview`
+    `/api/public/mock-tests/${encodeURIComponent(testId)}/preview`,
   );
   return mapQuestions(data, shuffleSeed);
 }
 
 export async function loadB2cFullQuestions(
   testId: string,
-  shuffleSeed?: string | null
+  shuffleSeed?: string | null,
 ): Promise<B2cMockQuestion[]> {
   const data = await kiwiApi<Array<Record<string, unknown>>>(
-    `/api/content/mock-tests/${encodeURIComponent(testId)}/questions`
+    `/api/content/mock-tests/${encodeURIComponent(testId)}/questions`,
   );
   return mapQuestions(data, shuffleSeed);
 }
@@ -186,7 +188,7 @@ export async function submitB2cMockAttempt(params: {
         startedAt: params.startedAt,
         durationSeconds: params.durationSeconds,
       }),
-    }
+    },
   );
   return {
     id: String(row.id),

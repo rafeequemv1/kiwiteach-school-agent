@@ -29,13 +29,63 @@ export const SECTIONS: {
   labelClass: string;
   wide?: boolean;
 }[] = [
-  { id: 'General', label: 'Core Logic', icon: 'mdi:tune', iconBg: 'bg-zinc-100', iconText: 'text-zinc-700', labelClass: 'text-zinc-700', wide: true },
-  { id: 'Difficulty', label: 'Level Rules', icon: 'mdi:scale-balance', iconBg: 'bg-emerald-50', iconText: 'text-emerald-700', labelClass: 'text-emerald-700' },
-  { id: 'Explanation', label: 'Explanation Logic', icon: 'mdi:school-outline', iconBg: 'bg-sky-50', iconText: 'text-sky-700', labelClass: 'text-sky-700' },
-  { id: 'Distractors', label: 'Option / choice logic', icon: 'mdi:source-branch', iconBg: 'bg-amber-50', iconText: 'text-amber-800', labelClass: 'text-amber-800' },
-  { id: 'Figure', label: 'Visuals', icon: 'mdi:image-filter-hdr', iconBg: 'bg-violet-50', iconText: 'text-violet-700', labelClass: 'text-violet-700' },
-  { id: 'Chemistry', label: 'Chemistry', icon: 'mdi:flask-outline', iconBg: 'bg-cyan-50', iconText: 'text-cyan-800', labelClass: 'text-cyan-800' },
-  { id: 'Latex', label: 'LaTeX protocol', icon: 'mdi:sigma', iconBg: 'bg-rose-50', iconText: 'text-rose-700', labelClass: 'text-rose-700' },
+  {
+    id: 'General',
+    label: 'Core Logic',
+    icon: 'mdi:tune',
+    iconBg: 'bg-zinc-100',
+    iconText: 'text-zinc-700',
+    labelClass: 'text-zinc-700',
+    wide: true,
+  },
+  {
+    id: 'Difficulty',
+    label: 'Level Rules',
+    icon: 'mdi:scale-balance',
+    iconBg: 'bg-emerald-50',
+    iconText: 'text-emerald-700',
+    labelClass: 'text-emerald-700',
+  },
+  {
+    id: 'Explanation',
+    label: 'Explanation Logic',
+    icon: 'mdi:school-outline',
+    iconBg: 'bg-sky-50',
+    iconText: 'text-sky-700',
+    labelClass: 'text-sky-700',
+  },
+  {
+    id: 'Distractors',
+    label: 'Option / choice logic',
+    icon: 'mdi:source-branch',
+    iconBg: 'bg-amber-50',
+    iconText: 'text-amber-800',
+    labelClass: 'text-amber-800',
+  },
+  {
+    id: 'Figure',
+    label: 'Visuals',
+    icon: 'mdi:image-filter-hdr',
+    iconBg: 'bg-violet-50',
+    iconText: 'text-violet-700',
+    labelClass: 'text-violet-700',
+  },
+  {
+    id: 'Chemistry',
+    label: 'Chemistry',
+    icon: 'mdi:flask-outline',
+    iconBg: 'bg-cyan-50',
+    iconText: 'text-cyan-800',
+    labelClass: 'text-cyan-800',
+  },
+  {
+    id: 'Latex',
+    label: 'LaTeX protocol',
+    icon: 'mdi:sigma',
+    iconBg: 'bg-rose-50',
+    iconText: 'text-rose-700',
+    labelClass: 'text-rose-700',
+  },
 ];
 
 export const DEFAULT_PROMPTS: Record<string, string> = {
@@ -153,7 +203,8 @@ export function loadNeetPromptExtras(): NeetPromptExtras {
     const parsed = JSON.parse(raw) as Partial<NeetPromptExtras>;
     return {
       referenceLayerEnabled: Boolean(parsed.referenceLayerEnabled),
-      referenceLayerText: typeof parsed.referenceLayerText === 'string' ? parsed.referenceLayerText : '',
+      referenceLayerText:
+        typeof parsed.referenceLayerText === 'string' ? parsed.referenceLayerText : '',
     };
   } catch {
     return { ...DEFAULT_NEET_PROMPT_EXTRAS };

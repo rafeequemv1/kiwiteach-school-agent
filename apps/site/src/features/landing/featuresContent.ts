@@ -29,15 +29,18 @@ export const FEATURES_PAGE_INTRO = {
 export const FEATURES_WHATS_NEW = [
   {
     title: 'School Agent',
-    description: 'Ask a teaching assistant to draft lessons, tests, and follow-ups in plain language.',
+    description:
+      'Ask a teaching assistant to draft lessons, tests, and follow-ups in plain language.',
   },
   {
     title: 'Test Forge with figures',
-    description: 'Generate NEET-style papers from your syllabus, including biology figures where they belong.',
+    description:
+      'Generate NEET-style papers from your syllabus, including biology figures where they belong.',
   },
   {
     title: 'IISER IAT mocks',
-    description: 'Free public IAT-style mocks with a full 60-question paper and a 2017 parallel practice set.',
+    description:
+      'Free public IAT-style mocks with a full 60-question paper and a 2017 parallel practice set.',
   },
   {
     title: 'Question-bank review',

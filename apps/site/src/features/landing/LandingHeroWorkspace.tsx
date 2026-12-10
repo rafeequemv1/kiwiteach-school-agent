@@ -1,7 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowUp,
+  BarChart3,
   FileText,
   LayoutDashboard,
   MessageSquarePlus,
@@ -11,8 +10,9 @@ import {
   Puzzle,
   Sun,
   Users,
-  BarChart3,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useEffect, useMemo, useState } from 'react';
 
 const PROMPT = 'Create a 10-minute NEET practice set for Batch B2.';
 
@@ -144,7 +144,9 @@ export function LandingHeroWorkspace() {
 
       <div className="grid min-h-[515px] lg:grid-cols-[235px_1fr]">
         <aside className="hidden border-r border-[#e5ebe8] px-4 py-6 lg:block">
-          <div className="mb-7 text-[15px] font-extrabold tracking-tight text-[#063F40]">KiwiTeach</div>
+          <div className="mb-7 text-[15px] font-extrabold tracking-tight text-[#063F40]">
+            KiwiTeach
+          </div>
           <div className="mb-3 flex items-center gap-2 rounded-xl border border-[#dfe7e3] bg-white px-2.5 py-2 text-[13px] font-semibold text-[#063F40] shadow-xs">
             <span className="grid size-6 place-items-center rounded-full bg-[#063F40] text-white">
               <Plus className="size-3" strokeWidth={2.6} />
@@ -154,7 +156,9 @@ export function LandingHeroWorkspace() {
               Ctrl K
             </kbd>
           </div>
-          <p className="mb-1 px-1 text-[10px] font-medium uppercase tracking-[0.08em] text-[#81908d]">Workspace</p>
+          <p className="mb-1 px-1 text-[10px] font-medium uppercase tracking-[0.08em] text-[#81908d]">
+            Workspace
+          </p>
           <nav className="flex flex-col gap-px">
             {SIDEBAR_ITEMS.map(({ label, Icon }) => (
               <div
@@ -179,7 +183,9 @@ export function LandingHeroWorkspace() {
           <div className="mx-auto mt-10 max-w-[780px] sm:mt-14">
             <div className="mb-5 flex items-center justify-center gap-2.5 sm:mb-6 sm:justify-start">
               <Sun className="size-7 text-amber-500" strokeWidth={1.6} />
-              <p className="font-serif text-3xl tracking-tight text-[#063F40] sm:text-4xl">{greeting}</p>
+              <p className="font-serif text-3xl tracking-tight text-[#063F40] sm:text-4xl">
+                {greeting}
+              </p>
             </div>
 
             <div className="rounded-[22px] border border-[#d8e2df] bg-white p-3.5 shadow-[0_12px_35px_rgba(6,63,64,0.06)]">
@@ -289,7 +295,10 @@ export function LandingHeroWorkspace() {
                     <span>10 MIN</span>
                   </div>
                   {QUESTIONS.map((q) => (
-                    <div key={q.num} className="mt-3 border-t border-[#e7ecea] pt-3 text-xs leading-relaxed text-[#2e403e]">
+                    <div
+                      key={q.num}
+                      className="mt-3 border-t border-[#e7ecea] pt-3 text-xs leading-relaxed text-[#2e403e]"
+                    >
                       <b className="mb-1 block font-extrabold">
                         {q.num}. {q.kind}
                       </b>

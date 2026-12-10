@@ -9,6 +9,7 @@ const supabase = {
     error: { message: 'Online exams are available in the KiwiTeach app.' },
   }),
 };
+
 import type { Question } from '../types';
 
 /**
@@ -124,7 +125,10 @@ function normalizeAnswerDraft(raw: unknown): Record<number, number> {
   return out;
 }
 
-function answersToPayload(answersByIndex: Record<number, number | undefined>, questionCount?: number): Record<string, number | null> {
+function answersToPayload(
+  answersByIndex: Record<number, number | undefined>,
+  questionCount?: number,
+): Record<string, number | null> {
   const payload: Record<string, number | null> = {};
   const keys = Object.keys(answersByIndex)
     .map(Number)
@@ -159,7 +163,7 @@ export async function submitTestAttempt(
   testId: string,
   answersByIndex: Record<number, number | undefined>,
   questionCount: number,
-  durationSeconds?: number | null
+  durationSeconds?: number | null,
 ): Promise<SubmitAttemptResult> {
   const payload = answersToPayload(answersByIndex, questionCount);
 
@@ -176,34 +180,42 @@ export async function submitTestAttempt(
 export async function listStudentOnlineExams(): Promise<OnlineExamListItem[]> {
   const { data, error } = await supabase.rpc('student_online_exam_list');
   if (error) throw new Error(error.message || 'Could not load online exams');
-  return ((data || []) as Record<string, unknown>[]).map((row) => {
-    const cfg = (row.config && typeof row.config === 'object' ? row.config : {}) as Record<string, unknown>;
-    const availability = String(row.availability || 'ended') as OnlineExamAvailability;
-    return {
-      id: String(row.id || ''),
-      name: String(row.name || 'Online test'),
-      questionCount: Number(row.question_count ?? 0),
-      scheduledAt: typeof row.scheduled_at === 'string' ? row.scheduled_at : null,
-      status: typeof row.status === 'string' ? row.status : null,
-      config: {
-        mode: 'online' as const,
-        duration: Number(cfg.duration ?? 60),
-        releaseAnswers: Boolean(cfg.releaseAnswers),
-        strictCommonEnd: cfg.strictCommonEnd !== false,
-        graceSeconds: Number(cfg.graceSeconds ?? 30),
-        allowLateJoin: cfg.allowLateJoin !== false,
-        allowRetakes: Boolean(cfg.allowRetakes),
-      },
-      serverNow: String(row.server_now || new Date().toISOString()),
-      availability: availability === 'upcoming' || availability === 'live' || availability === 'ended' ? availability : 'ended',
-      attemptId: typeof row.attempt_id === 'string' ? row.attempt_id : null,
-      attemptStatus: typeof row.attempt_status === 'string' ? row.attempt_status : null,
-      startedAt: typeof row.started_at === 'string' ? row.started_at : null,
-      endsAt: typeof row.ends_at === 'string' ? row.ends_at : null,
-      draftUpdatedAt: typeof row.draft_updated_at === 'string' ? row.draft_updated_at : null,
-      submittedAt: typeof row.submitted_at === 'string' ? row.submitted_at : null,
-    };
-  }).filter((row) => row.id);
+  return ((data || []) as Record<string, unknown>[])
+    .map((row) => {
+      const cfg = (row.config && typeof row.config === 'object' ? row.config : {}) as Record<
+        string,
+        unknown
+      >;
+      const availability = String(row.availability || 'ended') as OnlineExamAvailability;
+      return {
+        id: String(row.id || ''),
+        name: String(row.name || 'Online test'),
+        questionCount: Number(row.question_count ?? 0),
+        scheduledAt: typeof row.scheduled_at === 'string' ? row.scheduled_at : null,
+        status: typeof row.status === 'string' ? row.status : null,
+        config: {
+          mode: 'online' as const,
+          duration: Number(cfg.duration ?? 60),
+          releaseAnswers: Boolean(cfg.releaseAnswers),
+          strictCommonEnd: cfg.strictCommonEnd !== false,
+          graceSeconds: Number(cfg.graceSeconds ?? 30),
+          allowLateJoin: cfg.allowLateJoin !== false,
+          allowRetakes: Boolean(cfg.allowRetakes),
+        },
+        serverNow: String(row.server_now || new Date().toISOString()),
+        availability:
+          availability === 'upcoming' || availability === 'live' || availability === 'ended'
+            ? availability
+            : 'ended',
+        attemptId: typeof row.attempt_id === 'string' ? row.attempt_id : null,
+        attemptStatus: typeof row.attempt_status === 'string' ? row.attempt_status : null,
+        startedAt: typeof row.started_at === 'string' ? row.started_at : null,
+        endsAt: typeof row.ends_at === 'string' ? row.ends_at : null,
+        draftUpdatedAt: typeof row.draft_updated_at === 'string' ? row.draft_updated_at : null,
+        submittedAt: typeof row.submitted_at === 'string' ? row.submitted_at : null,
+      };
+    })
+    .filter((row) => row.id);
 }
 
 export async function startOnlineExamAttempt(testId: string): Promise<OnlineExamStartResult> {
@@ -218,7 +230,7 @@ export async function startOnlineExamAttempt(testId: string): Promise<OnlineExam
     testId: String(row.test_id || testId),
     topic: String(row.topic || 'Online test'),
     questions: sanitizeQuestionsForStudentExam(
-      Array.isArray(row.questions) ? (row.questions as Question[]) : []
+      Array.isArray(row.questions) ? (row.questions as Question[]) : [],
     ),
     answersDraft: normalizeAnswerDraft(row.answers_draft),
     serverNow: String(row.server_now || new Date().toISOString()),
@@ -234,7 +246,7 @@ export async function saveOnlineExamDraft(
   attemptId: string,
   answersByIndex: Record<number, number | undefined>,
   questionCount?: number,
-  events: Array<Record<string, unknown>> = []
+  events: Array<Record<string, unknown>> = [],
 ): Promise<void> {
   const { error } = await supabase.rpc('save_online_exam_draft', {
     p_attempt_id: attemptId,
@@ -248,7 +260,7 @@ export async function submitOnlineExamAttempt(
   attemptId: string,
   answersByIndex: Record<number, number | undefined>,
   questionCount: number,
-  auto = false
+  auto = false,
 ): Promise<SubmitAttemptResult> {
   const { data, error } = await supabase.rpc('submit_online_exam_attempt', {
     p_attempt_id: attemptId,
@@ -265,8 +277,12 @@ export type StudentExamSolutionsResult = {
   showAnswers: boolean;
 };
 
-export async function fetchStudentExamSolutions(testId: string): Promise<StudentExamSolutionsResult> {
-  const { data, error } = await supabase.rpc('student_get_online_exam_solutions', { p_test_id: testId });
+export async function fetchStudentExamSolutions(
+  testId: string,
+): Promise<StudentExamSolutionsResult> {
+  const { data, error } = await supabase.rpc('student_get_online_exam_solutions', {
+    p_test_id: testId,
+  });
   if (error) throw new Error(error.message || 'Could not load solutions');
   const row = data as Record<string, unknown> | null;
   if (!row || typeof row.name !== 'string') {
@@ -294,7 +310,10 @@ export async function teacherSetStudentClass(studentId: string, classId: string)
 }
 
 /** Teacher (institute owner) or developer assigns a registered student’s school/campus. */
-export async function teacherSetStudentInstitute(studentId: string, instituteId: string): Promise<void> {
+export async function teacherSetStudentInstitute(
+  studentId: string,
+  instituteId: string,
+): Promise<void> {
   const { error } = await supabase.rpc('teacher_set_student_institute', {
     p_student_id: studentId,
     p_institute_id: instituteId,

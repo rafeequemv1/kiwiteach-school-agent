@@ -88,7 +88,7 @@ function baseRoute(
   blogSlug: string | null = null,
   neetPyqYear: number | null = null,
   mockDbSlug: string | null = null,
-  mockTestId: string | null = null
+  mockTestId: string | null = null,
 ): ParsedMarketingRoute {
   return { tab, blogSlug, neetPyqYear, mockDbSlug, mockTestId };
 }
@@ -182,7 +182,12 @@ export function isRecognizedMarketingPath(pathname: string): boolean {
 }
 
 export function isNeetPyqYear(year: number | null | undefined): year is number {
-  return typeof year === 'number' && Number.isInteger(year) && year >= NEET_PYQ_YEAR_START && year <= NEET_PYQ_YEAR_END;
+  return (
+    typeof year === 'number' &&
+    Number.isInteger(year) &&
+    year >= NEET_PYQ_YEAR_START &&
+    year <= NEET_PYQ_YEAR_END
+  );
 }
 
 export function pathForNeetPyqYear(year: number): string {
@@ -202,7 +207,10 @@ export function pathForMockTests(dbSlug?: string | null, testId?: string | null)
 /** Path for history / <a href>. */
 export function pathForMarketingTab(tab: LandingMarketingTab, blogSlug?: string | null): string {
   if (tab === 'blog-post' && blogSlug) {
-    const enc = blogSlug.split('/').map((s) => encodeURIComponent(s)).join('/');
+    const enc = blogSlug
+      .split('/')
+      .map((s) => encodeURIComponent(s))
+      .join('/');
     return `${MARKETING_PATH.blog}/${enc}`;
   }
   switch (tab) {

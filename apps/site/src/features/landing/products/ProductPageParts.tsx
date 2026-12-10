@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import { ArrowRight, Check, ChevronDown, ChevronRight } from 'lucide-react';
 import { motion, type Variants } from 'motion/react';
-import { ArrowRight, ChevronDown, ChevronRight, Check } from 'lucide-react';
+import type React from 'react';
+import { useState } from 'react';
 import { LandingCtaButton, LandingKeywordLine } from '../LandingCtaButton';
-import { pathForMarketingTab, type LandingMarketingTab } from '../marketingRoutes';
+import { type LandingMarketingTab, pathForMarketingTab } from '../marketingRoutes';
 import { landingTheme } from '../theme/landingTheme';
 import type { ProductFaq, ProductFeature, ProductStat, ProductStep } from './productContent';
 
@@ -81,7 +82,10 @@ export function ProductBreadcrumbs({
                   {item.label}
                 </a>
               ) : (
-                <span aria-current={last ? 'page' : undefined} className={last ? 'text-zinc-900' : ''}>
+                <span
+                  aria-current={last ? 'page' : undefined}
+                  className={last ? 'text-zinc-900' : ''}
+                >
                   {item.label}
                 </span>
               )}
@@ -141,12 +145,16 @@ export function ProductHero({
           <ProductBreadcrumbs items={breadcrumbs} onNavigate={onNavigate} />
           <div className="mt-6 flex items-center gap-3">
             {logo}
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">{eyebrow}</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">
+              {eyebrow}
+            </p>
           </div>
           <h1 className="mt-4 font-heading text-4xl font-semibold leading-[1.05] tracking-tight text-zinc-900 md:text-5xl lg:text-[3.4rem]">
             {title} <LandingKeywordLine>{highlight}</LandingKeywordLine>
           </h1>
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-zinc-600 md:text-lg">{description}</p>
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-zinc-600 md:text-lg">
+            {description}
+          </p>
           <ul className="mt-6 flex flex-wrap gap-2" aria-label="Highlights">
             {pills.map((pill) => (
               <li
@@ -196,16 +204,29 @@ export function SectionHeading({
 }) {
   return (
     <div className={align === 'center' ? 'mx-auto max-w-2xl text-center' : 'max-w-2xl'}>
-      {eyebrow ? <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">{eyebrow}</p> : null}
-      <h2 id={id} className="mt-2 font-heading text-2xl font-semibold tracking-tight text-zinc-900 md:text-4xl">
+      {eyebrow ? (
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">{eyebrow}</p>
+      ) : null}
+      <h2
+        id={id}
+        className="mt-2 font-heading text-2xl font-semibold tracking-tight text-zinc-900 md:text-4xl"
+      >
         {title}
       </h2>
-      {description ? <p className="mt-3 text-base leading-relaxed text-zinc-600 md:text-lg">{description}</p> : null}
+      {description ? (
+        <p className="mt-3 text-base leading-relaxed text-zinc-600 md:text-lg">{description}</p>
+      ) : null}
     </div>
   );
 }
 
-export function FeatureGrid({ features, accent }: { features: readonly ProductFeature[]; accent: string }) {
+export function FeatureGrid({
+  features,
+  accent,
+}: {
+  features: readonly ProductFeature[];
+  accent: string;
+}) {
   return (
     <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {features.map((f, i) => {
@@ -242,11 +263,16 @@ export function StepsRow({ steps, accent }: { steps: readonly ProductStep[]; acc
               >
                 {i + 1}
               </span>
-              <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: accent }}>
+              <span
+                className="text-xs font-semibold uppercase tracking-wider"
+                style={{ color: accent }}
+              >
                 {s.kicker}
               </span>
             </div>
-            <h3 className="mt-4 font-heading text-base font-semibold text-zinc-900 md:text-lg">{s.title}</h3>
+            <h3 className="mt-4 font-heading text-base font-semibold text-zinc-900 md:text-lg">
+              {s.title}
+            </h3>
             <p className="mt-2 text-sm leading-relaxed text-zinc-600">{s.description}</p>
           </div>
         </Reveal>
@@ -260,8 +286,12 @@ export function StatStrip({ stats }: { stats: readonly ProductStat[] }) {
     <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-200 md:grid-cols-4">
       {stats.map((s) => (
         <div key={s.label} className="bg-white p-5 md:p-6">
-          <dt className="text-xs font-semibold uppercase tracking-wider text-zinc-500">{s.label}</dt>
-          <dd className="mt-2 font-heading text-2xl font-semibold tracking-tight text-zinc-900 md:text-3xl">{s.value}</dd>
+          <dt className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            {s.label}
+          </dt>
+          <dd className="mt-2 font-heading text-2xl font-semibold tracking-tight text-zinc-900 md:text-3xl">
+            {s.value}
+          </dd>
           {s.hint ? <dd className="mt-1 text-xs text-zinc-500">{s.hint}</dd> : null}
         </div>
       ))}
@@ -289,13 +319,23 @@ export function ComparisonTable({
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className="bg-zinc-50">
-            <th scope="col" className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-zinc-500 md:px-5">
+            <th
+              scope="col"
+              className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-zinc-500 md:px-5"
+            >
               Aspect
             </th>
-            <th scope="col" className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-zinc-500 md:px-5">
+            <th
+              scope="col"
+              className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-zinc-500 md:px-5"
+            >
               {leftTitle}
             </th>
-            <th scope="col" className="px-4 py-3 text-xs font-semibold uppercase tracking-wider md:px-5" style={{ color: accent }}>
+            <th
+              scope="col"
+              className="px-4 py-3 text-xs font-semibold uppercase tracking-wider md:px-5"
+              style={{ color: accent }}
+            >
               {rightTitle}
             </th>
           </tr>
@@ -317,7 +357,15 @@ export function ComparisonTable({
 }
 
 /** FAQ accordion: every answer stays in the DOM (hidden attr) so crawlers and LLMs read the full text. */
-export function FaqSection({ faqs, title = 'Frequently asked questions', id = 'faq' }: { faqs: readonly ProductFaq[]; title?: string; id?: string }) {
+export function FaqSection({
+  faqs,
+  title = 'Frequently asked questions',
+  id = 'faq',
+}: {
+  faqs: readonly ProductFaq[];
+  title?: string;
+  id?: string;
+}) {
   const [open, setOpen] = useState<number>(0);
   return (
     <section aria-labelledby={`${id}-title`} className="mx-auto max-w-3xl">
@@ -336,14 +384,20 @@ export function FaqSection({ faqs, title = 'Frequently asked questions', id = 'f
                   onClick={() => setOpen(isOpen ? -1 : i)}
                   className="flex w-full items-start justify-between gap-4 py-4 text-left"
                 >
-                  <span className="font-heading text-base font-semibold text-zinc-900 md:text-[17px]">{f.question}</span>
+                  <span className="font-heading text-base font-semibold text-zinc-900 md:text-[17px]">
+                    {f.question}
+                  </span>
                   <ChevronDown
                     className={`mt-1 h-4 w-4 shrink-0 text-zinc-500 transition-transform ${isOpen ? 'rotate-180' : ''}`}
                     aria-hidden
                   />
                 </button>
               </dt>
-              <dd id={panelId} hidden={!isOpen} className="pb-5 text-sm leading-relaxed text-zinc-600 md:text-[15px]">
+              <dd
+                id={panelId}
+                hidden={!isOpen}
+                className="pb-5 text-sm leading-relaxed text-zinc-600 md:text-[15px]"
+              >
                 {f.answer}
               </dd>
             </div>
@@ -376,7 +430,11 @@ export function ProductCtaBand({
       className="relative overflow-hidden rounded-3xl px-6 py-12 text-white md:px-12 md:py-16"
       style={{ background: landingTheme.gradients.darkPanel }}
     >
-      <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: landingTheme.gradients.testPrepHeroWash }} />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{ background: landingTheme.gradients.testPrepHeroWash }}
+      />
       <div className="relative mx-auto max-w-3xl text-center">
         <h2 className="font-heading text-2xl font-semibold tracking-tight md:text-4xl">{title}</h2>
         <p className="mt-4 text-base leading-relaxed text-white/80 md:text-lg">{description}</p>
@@ -401,12 +459,21 @@ export function RelatedProducts({
   items,
   onNavigate,
 }: {
-  items: ReadonlyArray<{ tab: LandingMarketingTab; name: string; description: string; logo: React.ReactNode }>;
+  items: ReadonlyArray<{
+    tab: LandingMarketingTab;
+    name: string;
+    description: string;
+    logo: React.ReactNode;
+  }>;
   onNavigate?: ProductNavigate;
 }) {
   return (
     <section aria-labelledby="related-products-title" className="mx-auto max-w-7xl">
-      <SectionHeading eyebrow="Also from KiwiTeach" title="One family of tools for the whole school" id="related-products-title" />
+      <SectionHeading
+        eyebrow="Also from KiwiTeach"
+        title="One family of tools for the whole school"
+        id="related-products-title"
+      />
       <ul className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {items.map((item) => (
           <li key={item.tab}>
@@ -423,9 +490,14 @@ export function RelatedProducts({
               <span className="min-w-0">
                 <span className="flex items-center gap-1.5 font-heading text-base font-semibold text-zinc-900">
                   {item.name}
-                  <ArrowRight className="h-4 w-4 text-zinc-400 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                  <ArrowRight
+                    className="h-4 w-4 text-zinc-400 transition-transform group-hover:translate-x-0.5"
+                    aria-hidden
+                  />
                 </span>
-                <span className="mt-1 block text-sm leading-relaxed text-zinc-600">{item.description}</span>
+                <span className="mt-1 block text-sm leading-relaxed text-zinc-600">
+                  {item.description}
+                </span>
               </span>
             </a>
           </li>
@@ -467,7 +539,7 @@ export function KiwiTableLogoMark({ className = 'h-10 w-10' }: { className?: str
               fill={highlight ? landingTheme.colors.accent : 'rgba(255,255,255,0.85)'}
             />
           );
-        })
+        }),
       )}
     </svg>
   );
@@ -477,8 +549,22 @@ export function KiwiTableLogoMark({ className = 'h-10 w-10' }: { className?: str
 export function KiwiTeachTileMark({ className = 'h-10 w-10' }: { className?: string }) {
   return (
     <svg viewBox="0 0 48 48" className={className} role="img" aria-label="KiwiTeach logo">
-      <rect x="2" y="2" width="44" height="44" rx="12" fill="#ffffff" stroke="#e4e4e7" strokeWidth="2" />
-      <path d="M14 14h20M24 14v20" stroke={landingTheme.colors.navy} strokeWidth="4.5" strokeLinecap="round" />
+      <rect
+        x="2"
+        y="2"
+        width="44"
+        height="44"
+        rx="12"
+        fill="#ffffff"
+        stroke="#e4e4e7"
+        strokeWidth="2"
+      />
+      <path
+        d="M14 14h20M24 14v20"
+        stroke={landingTheme.colors.navy}
+        strokeWidth="4.5"
+        strokeLinecap="round"
+      />
       <circle cx="34" cy="34" r="4" fill={landingTheme.colors.accentWarm} />
     </svg>
   );

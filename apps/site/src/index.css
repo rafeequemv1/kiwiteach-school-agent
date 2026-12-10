@@ -1,14 +1,14 @@
-@import './paper-fonts.css' layer(base);
-@import '@fontsource-variable/geist' layer(base);
-@import 'tailwindcss';
+@import "./paper-fonts.css" layer(base);
+@import "@fontsource-variable/geist" layer(base);
+@import "tailwindcss";
 /*
  * The site's own stylesheets go in the utilities layer, after Tailwind's
  * generated classes. That keeps the Tailwind 3 cascade they were written for:
  * specificity first, then source order. Outside any layer they would beat
  * every Tailwind class regardless of specificity.
  */
-@import './platform/theme/kiwiTheme.css' layer(utilities);
-@import './kiwi-layout-overrides.css' layer(utilities);
+@import "./platform/theme/kiwiTheme.css" layer(utilities);
+@import "./kiwi-layout-overrides.css" layer(utilities);
 
 @custom-variant dark (&:is(.dark *));
 
@@ -18,10 +18,8 @@
   --radius-sm: calc(var(--radius) - 4px);
   --radius-chip: 8px;
 
-  --shadow-card:
-    0 1px 2px rgba(24, 24, 27, 0.05), 0 8px 24px rgba(24, 24, 27, 0.06);
-  --shadow-raised:
-    0 4px 6px rgba(24, 24, 27, 0.04), 0 16px 40px rgba(24, 24, 27, 0.12);
+  --shadow-card: 0 1px 2px rgba(24, 24, 27, 0.05), 0 8px 24px rgba(24, 24, 27, 0.06);
+  --shadow-raised: 0 4px 6px rgba(24, 24, 27, 0.04), 0 16px 40px rgba(24, 24, 27, 0.12);
   --shadow-hairline: 0 0 0 1px var(--kiwi-border);
 
   --color-highlight: #f59e0b;
@@ -108,8 +106,8 @@
  */
 @theme inline reference {
   --font-sans:
-    ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-    'Noto Color Emoji';
+    ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
+    "Noto Color Emoji";
 }
 
 /*
@@ -133,7 +131,7 @@
 @layer base {
   .theme {
     --font-heading: var(--font-sans);
-    --font-sans: 'Geist Variable', sans-serif
+    --font-sans: "Geist Variable", sans-serif;
   }
   :root {
     --background: oklch(1 0 0);
@@ -167,7 +165,7 @@
     --sidebar-accent: oklch(0.97 0 0);
     --sidebar-accent-foreground: oklch(0.205 0 0);
     --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0)
+    --sidebar-ring: oklch(0.708 0 0);
   }
   .dark {
     --background: oklch(0.145 0 0);
@@ -200,7 +198,7 @@
     --sidebar-accent: oklch(0.269 0 0);
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0)
+    --sidebar-ring: oklch(0.556 0 0);
   }
 
   /**
@@ -291,7 +289,12 @@
   }
 
   .school-agent-shimmer-label {
-    background-image: linear-gradient(90deg, var(--kiwi-text-faint) 35%, var(--kiwi-text-secondary) 50%, var(--kiwi-text-faint) 65%);
+    background-image: linear-gradient(
+      90deg,
+      var(--kiwi-text-faint) 35%,
+      var(--kiwi-text-secondary) 50%,
+      var(--kiwi-text-faint) 65%
+    );
     background-size: 200% 100%;
     animation: school-agent-shimmer-text 1.4s linear infinite;
   }
@@ -484,6 +487,22 @@
 }
 
 /* Figures inside journal articles (diagrams, screenshots). */
-.blog-prose figure.post-figure { margin: 2rem 0; }
-.blog-prose figure.post-figure img { display: block; width: 100%; height: auto; border: 1px solid #e4e4e7; border-radius: 12px; background: #fff; }
-.blog-prose figure.post-figure figcaption { margin-top: 0.6rem; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.875rem; line-height: 1.5; color: #71717a; text-align: center; }
+.blog-prose figure.post-figure {
+  margin: 2rem 0;
+}
+.blog-prose figure.post-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid #e4e4e7;
+  border-radius: 12px;
+  background: #fff;
+}
+.blog-prose figure.post-figure figcaption {
+  margin-top: 0.6rem;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: #71717a;
+  text-align: center;
+}

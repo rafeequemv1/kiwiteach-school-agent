@@ -1,12 +1,20 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
-  figureGridClassName,
-  resolveFigureGridKind,
   type FigureLayout,
   type FigureSlot,
+  figureGridClassName,
+  resolveFigureGridKind,
 } from '../../../utils/questionFigures';
 
-export function QuestionFigureLightbox({ src, onClose, label }: { src: string; onClose: () => void; label?: string }) {
+export function QuestionFigureLightbox({
+  src,
+  onClose,
+  label,
+}: {
+  src: string;
+  onClose: () => void;
+  label?: string;
+}) {
   return (
     <div
       className="fixed inset-0 z-220 flex items-center justify-center bg-black/55 p-4"
@@ -76,7 +84,11 @@ export function QuestionFigureGrid({
                 {slot.label}
               </span>
             ) : null}
-            <img src={slot.src} alt={hideLabel ? 'Figure' : `Figure ${slot.label}`} className={`${imgClass} cursor-zoom-in`} />
+            <img
+              src={slot.src}
+              alt={hideLabel ? 'Figure' : `Figure ${slot.label}`}
+              className={`${imgClass} cursor-zoom-in`}
+            />
           </button>
         ))}
       </div>

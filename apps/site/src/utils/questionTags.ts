@@ -25,10 +25,7 @@ function parseTagList(tags: unknown, push: (raw: unknown) => void) {
     .forEach(push);
 }
 
-export function normalizeQuestionTags(
-  tags: unknown,
-  topicTag?: string | null
-): string[] {
+export function normalizeQuestionTags(tags: unknown, topicTag?: string | null): string[] {
   const out: string[] = [];
   const seen = new Set<string>();
   const skip = String(topicTag || '')

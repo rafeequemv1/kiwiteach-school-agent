@@ -1,16 +1,20 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Grid3X3, Loader2, Lock, X } from 'lucide-react';
+import type React from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  type B2cMockQuestion,
+  type B2cMockReport,
+  type B2cMockTest,
   getB2cMockTest,
   loadB2cFullQuestions,
   loadB2cPreviewQuestions,
   submitB2cMockAttempt,
-  type B2cMockQuestion,
-  type B2cMockReport,
-  type B2cMockTest,
 } from '../../../services/b2cMockTests';
+import {
+  parsePseudoLatexAndMath,
+  parsePseudoLatexAndMathAllowSafeHtml,
+} from '../../../utils/latexParser';
 import { LandingCtaButton } from '../LandingCtaButton';
-import { parsePseudoLatexAndMath, parsePseudoLatexAndMathAllowSafeHtml } from '../../../utils/latexParser';
 
 const GUEST_PREVIEW_LIMIT = 3;
 
@@ -86,11 +90,11 @@ function QuestionNavGrid({
                 ? 'bg-primary text-primary-foreground shadow-xs'
                 : current && locked
                   ? 'bg-primary/40 text-primary-foreground ring-2 ring-primary/30'
-                : answered
-                  ? 'bg-emerald-100 text-emerald-900 hover:bg-emerald-200'
-                  : locked
-                    ? 'bg-zinc-200/80 text-zinc-400 opacity-70 hover:opacity-90'
-                    : 'bg-muted text-foreground hover:bg-muted/80',
+                  : answered
+                    ? 'bg-emerald-100 text-emerald-900 hover:bg-emerald-200'
+                    : locked
+                      ? 'bg-zinc-200/80 text-zinc-400 opacity-70 hover:opacity-90'
+                      : 'bg-muted text-foreground hover:bg-muted/80',
             ].join(' ')}
           >
             {i + 1}
@@ -125,18 +129,21 @@ export const MockTestAttempt: React.FC<Props> = ({
   const [gateOpen, setGateOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
 
-  const loadQuestions = useCallback(async (loggedIn: boolean, meta: B2cMockTest) => {
-    if (meta.access_tier === 'paid') {
-      setQuestions([]);
-      return;
-    }
-    const seed = startedAt;
-    if (loggedIn) {
-      setQuestions(await loadB2cFullQuestions(meta.id, seed));
-    } else {
-      setQuestions(await loadB2cPreviewQuestions(meta.id, seed));
-    }
-  }, [startedAt]);
+  const loadQuestions = useCallback(
+    async (loggedIn: boolean, meta: B2cMockTest) => {
+      if (meta.access_tier === 'paid') {
+        setQuestions([]);
+        return;
+      }
+      const seed = startedAt;
+      if (loggedIn) {
+        setQuestions(await loadB2cFullQuestions(meta.id, seed));
+      } else {
+        setQuestions(await loadB2cPreviewQuestions(meta.id, seed));
+      }
+    },
+    [startedAt],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -178,8 +185,10 @@ export const MockTestAttempt: React.FC<Props> = ({
   const current = questions[index] ?? null;
   const isGuestPreview = !isLoggedIn;
   const currentLocked =
-    isGuestPreview && (index >= GUEST_PREVIEW_LIMIT || (current != null && current.options.length === 0));
-  const previewExhausted = isGuestPreview && index >= GUEST_PREVIEW_LIMIT - 1 && questions.length > 0;
+    isGuestPreview &&
+    (index >= GUEST_PREVIEW_LIMIT || (current != null && current.options.length === 0));
+  const previewExhausted =
+    isGuestPreview && index >= GUEST_PREVIEW_LIMIT - 1 && questions.length > 0;
   const totalQuestions = Math.max(questions.length, test?.question_count ?? 0);
 
   const answeredCount = useMemo(
@@ -188,7 +197,7 @@ export const MockTestAttempt: React.FC<Props> = ({
         if (!isLoggedIn && i >= GUEST_PREVIEW_LIMIT) return n;
         return n + (answers[q.id] ? 1 : 0);
       }, 0),
-    [answers, questions, isLoggedIn]
+    [answers, questions, isLoggedIn],
   );
 
   const progressLabel = useMemo(() => {
@@ -271,10 +280,16 @@ export const MockTestAttempt: React.FC<Props> = ({
     return (
       <section className="border-b border-border bg-background px-4 pb-24 pt-28 md:px-6 md:pt-24">
         <div className="mx-auto max-w-3xl">
-          <button type="button" onClick={onBack} className="mb-6 text-sm text-muted-foreground hover:text-foreground">
+          <button
+            type="button"
+            onClick={onBack}
+            className="mb-6 text-sm text-muted-foreground hover:text-foreground"
+          >
             ← Back to {dbSlug}
           </button>
-          <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>
+          <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            {error}
+          </p>
         </div>
       </section>
     );
@@ -385,7 +400,9 @@ export const MockTestAttempt: React.FC<Props> = ({
         ) : null}
 
         {error ? (
-          <p className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>
+          <p className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            {error}
+          </p>
         ) : null}
 
         {/* Desktop / tablet palette */}
@@ -423,8 +440,8 @@ export const MockTestAttempt: React.FC<Props> = ({
         {questions.length === 0 ? (
           <div className="mt-8 rounded-2xl border border-dashed border-border bg-card p-8 text-center">
             <p className="text-sm text-muted-foreground">
-              Questions for this mock are not loaded yet. You can still browse the catalog — we will add
-              the paper soon.
+              Questions for this mock are not loaded yet. You can still browse the catalog — we will
+              add the paper soon.
             </p>
             {!isLoggedIn ? (
               <div className="mt-5 flex flex-wrap justify-center gap-2">
@@ -444,10 +461,12 @@ export const MockTestAttempt: React.FC<Props> = ({
             {currentLocked ? (
               <div className="py-6 text-center">
                 <Lock className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden />
-                <h2 className="mt-3 font-heading text-lg font-semibold">Question {index + 1} is locked</h2>
+                <h2 className="mt-3 font-heading text-lg font-semibold">
+                  Question {index + 1} is locked
+                </h2>
                 <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
-                  Guests can try the first {GUEST_PREVIEW_LIMIT} questions. Sign up free to unlock all{' '}
-                  {totalQuestions} and save your score.
+                  Guests can try the first {GUEST_PREVIEW_LIMIT} questions. Sign up free to unlock
+                  all {totalQuestions} and save your score.
                 </p>
                 <div className="mt-5 flex flex-wrap justify-center gap-2">
                   <LandingCtaButton onClick={onSignUpClick}>Sign up free</LandingCtaButton>
@@ -523,7 +542,9 @@ export const MockTestAttempt: React.FC<Props> = ({
                           else goNext();
                         }}
                       >
-                        {!isLoggedIn && index >= GUEST_PREVIEW_LIMIT - 1 ? 'Continue (sign up)' : 'Next'}
+                        {!isLoggedIn && index >= GUEST_PREVIEW_LIMIT - 1
+                          ? 'Continue (sign up)'
+                          : 'Next'}
                       </LandingCtaButton>
                     )}
                   </div>
@@ -590,8 +611,8 @@ export const MockTestAttempt: React.FC<Props> = ({
             <div className="w-full max-w-md rounded-2xl border border-border bg-background p-6 shadow-xl">
               <h2 className="font-heading text-xl font-semibold">Sign up to continue</h2>
               <p className="mt-2 text-sm text-muted-foreground">
-                You have previewed {GUEST_PREVIEW_LIMIT} questions. Create a free account to unlock the
-                rest of this mock and save your report.
+                You have previewed {GUEST_PREVIEW_LIMIT} questions. Create a free account to unlock
+                the rest of this mock and save your report.
               </p>
               <div className="mt-5 flex flex-col gap-2">
                 <LandingCtaButton

@@ -1,9 +1,9 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Maximize2, Minimize2, Pause, Play, RotateCcw } from 'lucide-react';
-import { Check, Group, NumberInput, SmallButton, TextInput, grid2 } from '../ui/fields';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ToolInfo } from '../catalog';
+import { Check, Group, grid2, NumberInput, SmallButton, TextInput } from '../ui/fields';
 import { ToolShell } from '../ui/ToolShell';
 import { useSavedState } from '../ui/useSavedState';
-import type { ToolInfo } from '../catalog';
 
 type TimerInput = { minutes: number; seconds: number; label: string; sound: boolean };
 const defaults = (): TimerInput => ({ minutes: 5, seconds: 0, label: 'Group work', sound: true });
@@ -20,7 +20,9 @@ export function formatClock(totalSeconds: number): string {
 
 function beep() {
   try {
-    const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const Ctx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     const ctx = new Ctx();
     [0, 0.35, 0.7].forEach((t) => {
       const o = ctx.createOscillator();
@@ -121,12 +123,39 @@ export default function ClassroomTimerTool({ tool }: { tool: ToolInfo }) {
         ))}
       </div>
       <div className={grid2}>
-        <NumberInput id="ct-min" label="Minutes" value={input.minutes} min={0} max={180} onChange={(v) => set({ minutes: v })} />
-        <NumberInput id="ct-sec" label="Seconds" value={input.seconds} min={0} max={59} onChange={(v) => set({ seconds: v })} />
+        <NumberInput
+          id="ct-min"
+          label="Minutes"
+          value={input.minutes}
+          min={0}
+          max={180}
+          onChange={(v) => set({ minutes: v })}
+        />
+        <NumberInput
+          id="ct-sec"
+          label="Seconds"
+          value={input.seconds}
+          min={0}
+          max={59}
+          onChange={(v) => set({ seconds: v })}
+        />
       </div>
-      <TextInput id="ct-label" label="Label on screen (optional)" value={input.label} onChange={(v) => set({ label: v })} />
-      <Check id="ct-sound" label="Play a sound when time is up" checked={input.sound} onChange={(v) => set({ sound: v })} />
-      <p className="text-xs text-zinc-500">Shortcuts: Space starts or pauses, R resets. Use full screen on the projector or smart board.</p>
+      <TextInput
+        id="ct-label"
+        label="Label on screen (optional)"
+        value={input.label}
+        onChange={(v) => set({ label: v })}
+      />
+      <Check
+        id="ct-sound"
+        label="Play a sound when time is up"
+        checked={input.sound}
+        onChange={(v) => set({ sound: v })}
+      />
+      <p className="text-xs text-zinc-500">
+        Shortcuts: Space starts or pauses, R resets. Use full screen on the projector or smart
+        board.
+      </p>
     </Group>
   );
 
@@ -134,11 +163,19 @@ export default function ClassroomTimerTool({ tool }: { tool: ToolInfo }) {
     <div
       ref={boxRef}
       className={`flex flex-col items-center justify-center rounded-2xl border p-6 text-center transition-colors ${
-        done ? 'border-rose-300 bg-rose-50' : warn ? 'border-amber-300 bg-amber-50' : 'border-zinc-200 bg-white'
+        done
+          ? 'border-rose-300 bg-rose-50'
+          : warn
+            ? 'border-amber-300 bg-amber-50'
+            : 'border-zinc-200 bg-white'
       } ${full ? 'h-screen w-screen rounded-none' : 'min-h-[360px]'}`}
       data-testid="classroom-timer"
     >
-      {input.label.trim() ? <p className={`font-semibold text-zinc-700 ${full ? 'text-4xl' : 'text-xl'}`}>{input.label}</p> : null}
+      {input.label.trim() ? (
+        <p className={`font-semibold text-zinc-700 ${full ? 'text-4xl' : 'text-xl'}`}>
+          {input.label}
+        </p>
+      ) : null}
       <p
         className={`my-4 font-mono font-bold tabular-nums leading-none ${done ? 'text-rose-600' : warn ? 'text-amber-600' : 'text-zinc-900'} ${
           full ? 'text-[22vw]' : 'text-7xl sm:text-8xl'
@@ -149,24 +186,50 @@ export default function ClassroomTimerTool({ tool }: { tool: ToolInfo }) {
       >
         {done ? "Time's up!" : formatClock(left)}
       </p>
-      <div className={`h-3 overflow-hidden rounded-full bg-zinc-200 ${full ? 'w-3/4' : 'w-full max-w-md'}`}>
-        <div className={`h-full ${done ? 'bg-rose-500' : warn ? 'bg-amber-500' : 'bg-indigo-600'}`} style={{ width: `${pct * 100}%` }} />
+      <div
+        className={`h-3 overflow-hidden rounded-full bg-zinc-200 ${full ? 'w-3/4' : 'w-full max-w-md'}`}
+      >
+        <div
+          className={`h-full ${done ? 'bg-rose-500' : warn ? 'bg-amber-500' : 'bg-indigo-600'}`}
+          style={{ width: `${pct * 100}%` }}
+        />
       </div>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         {running ? (
-          <button type="button" onClick={pause} className="inline-flex items-center gap-2 rounded-lg bg-zinc-900 px-5 py-2.5 font-semibold text-white">
+          <button
+            type="button"
+            onClick={pause}
+            className="inline-flex items-center gap-2 rounded-lg bg-zinc-900 px-5 py-2.5 font-semibold text-white"
+          >
             <Pause className="h-4 w-4" aria-hidden /> Pause
           </button>
         ) : (
-          <button type="button" onClick={start} className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 font-semibold text-white hover:bg-indigo-700">
+          <button
+            type="button"
+            onClick={start}
+            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 font-semibold text-white hover:bg-indigo-700"
+          >
             <Play className="h-4 w-4" aria-hidden /> {left < total && !done ? 'Resume' : 'Start'}
           </button>
         )}
-        <button type="button" onClick={restart} className="inline-flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-5 py-2.5 font-semibold text-zinc-800">
+        <button
+          type="button"
+          onClick={restart}
+          className="inline-flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-5 py-2.5 font-semibold text-zinc-800"
+        >
           <RotateCcw className="h-4 w-4" aria-hidden /> Reset
         </button>
-        <button type="button" onClick={toggleFull} className="inline-flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-5 py-2.5 font-semibold text-zinc-800">
-          {full ? <Minimize2 className="h-4 w-4" aria-hidden /> : <Maximize2 className="h-4 w-4" aria-hidden />} {full ? 'Exit full screen' : 'Full screen'}
+        <button
+          type="button"
+          onClick={toggleFull}
+          className="inline-flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-5 py-2.5 font-semibold text-zinc-800"
+        >
+          {full ? (
+            <Minimize2 className="h-4 w-4" aria-hidden />
+          ) : (
+            <Maximize2 className="h-4 w-4" aria-hidden />
+          )}{' '}
+          {full ? 'Exit full screen' : 'Full screen'}
         </button>
       </div>
     </div>

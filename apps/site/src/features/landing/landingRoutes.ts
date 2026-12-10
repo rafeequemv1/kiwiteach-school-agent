@@ -1,5 +1,9 @@
 /** Extracted from LandingPage.tsx (module-level helpers; no component state). */
-import { parseMarketingPath, pathForMarketingTab, type LandingMarketingTab } from './marketingRoutes';
+import {
+  type LandingMarketingTab,
+  parseMarketingPath,
+  pathForMarketingTab,
+} from './marketingRoutes';
 
 export function initialMarketingFromWindow(): {
   tab: LandingMarketingTab;
@@ -41,7 +45,9 @@ export function landingNavIdToHref(id: string): string {
   }
 }
 
-export function footerLinkToMarketing(link: string): { href: string; tab: LandingMarketingTab } | null {
+export function footerLinkToMarketing(
+  link: string,
+): { href: string; tab: LandingMarketingTab } | null {
   const map: Record<string, LandingMarketingTab> = {
     Home: 'home',
     Features: 'features',

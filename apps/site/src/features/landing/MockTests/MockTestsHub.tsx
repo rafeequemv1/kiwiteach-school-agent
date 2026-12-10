@@ -1,6 +1,11 @@
-import React, { useEffect, useState } from 'react';
 import { ArrowRight, BookOpen, FlaskConical, Loader2, Lock } from 'lucide-react';
-import { listB2cMockDatabases, listB2cMockTests, type B2cMockDatabase } from '../../../services/b2cMockTests';
+import type React from 'react';
+import { useEffect, useState } from 'react';
+import {
+  type B2cMockDatabase,
+  listB2cMockDatabases,
+  listB2cMockTests,
+} from '../../../services/b2cMockTests';
 import { pathForMockTests } from '../marketingRoutes';
 
 type Props = {
@@ -28,7 +33,7 @@ export const MockTestsHub: React.FC<Props> = ({ onSelectDatabase }) => {
           data.map(async (db) => ({
             ...db,
             testCount: (await listB2cMockTests(db.id)).length,
-          }))
+          })),
         );
         if (!cancelled) setRows(withCounts);
       } catch (err) {
@@ -50,8 +55,8 @@ export const MockTestsHub: React.FC<Props> = ({ onSelectDatabase }) => {
           Choose your exam database
         </h1>
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
-          Free mocks are open after a short preview. Sign up to unlock the full paper. Paid mocks will
-          appear here next.
+          Free mocks are open after a short preview. Sign up to unlock the full paper. Paid mocks
+          will appear here next.
         </p>
 
         {loading ? (
@@ -62,7 +67,9 @@ export const MockTestsHub: React.FC<Props> = ({ onSelectDatabase }) => {
         ) : null}
 
         {error ? (
-          <p className="mt-8 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>
+          <p className="mt-8 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            {error}
+          </p>
         ) : null}
 
         {!loading && !error ? (
@@ -114,7 +121,10 @@ export const MockTestsHub: React.FC<Props> = ({ onSelectDatabase }) => {
                   </p>
                   <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-primary">
                     View mocks
-                    <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" aria-hidden />
+                    <ArrowRight
+                      className="h-4 w-4 transition group-hover:translate-x-0.5"
+                      aria-hidden
+                    />
                   </span>
                 </a>
               );

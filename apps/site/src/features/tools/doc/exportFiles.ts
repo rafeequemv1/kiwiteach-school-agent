@@ -4,7 +4,15 @@
  */
 
 import type { jsPDF as JsPdfType } from 'jspdf';
-import { OPTION_LETTERS, docTableToCsv, docToHtml, docToText, docToWordHtml, type ToolBlock, type ToolDoc } from './toolDoc';
+import {
+  docTableToCsv,
+  docToHtml,
+  docToText,
+  docToWordHtml,
+  OPTION_LETTERS,
+  type ToolBlock,
+  type ToolDoc,
+} from './toolDoc';
 
 /** jsPDF's built-in fonts are Latin-1: swap common typographic characters so nothing prints as junk. */
 export function pdfSafe(s: string): string {
@@ -35,11 +43,17 @@ function triggerDownload(blob: Blob, filename: string): void {
 }
 
 export function downloadWord(doc: ToolDoc): void {
-  triggerDownload(new Blob(['﻿', docToWordHtml(doc)], { type: 'application/msword' }), `${doc.filename}.doc`);
+  triggerDownload(
+    new Blob(['﻿', docToWordHtml(doc)], { type: 'application/msword' }),
+    `${doc.filename}.doc`,
+  );
 }
 
 export function downloadText(doc: ToolDoc): void {
-  triggerDownload(new Blob([docToText(doc)], { type: 'text/plain;charset=utf-8' }), `${doc.filename}.txt`);
+  triggerDownload(
+    new Blob([docToText(doc)], { type: 'text/plain;charset=utf-8' }),
+    `${doc.filename}.txt`,
+  );
 }
 
 export function downloadCsv(doc: ToolDoc): boolean {
@@ -68,7 +82,7 @@ export function printDoc(doc: ToolDoc): void {
   if (!w) return;
   w.document.open();
   w.document.write(
-    `<!doctype html><html><head><meta charset="utf-8"><title>${doc.filename}</title><style>body{font-family:Arial,sans-serif;font-size:11pt;line-height:1.4;margin:0}@page{size:A4;margin:16mm}</style></head><body>${docToHtml(doc)}</body></html>`
+    `<!doctype html><html><head><meta charset="utf-8"><title>${doc.filename}</title><style>body{font-family:Arial,sans-serif;font-size:11pt;line-height:1.4;margin:0}@page{size:A4;margin:16mm}</style></head><body>${docToHtml(doc)}</body></html>`,
   );
   w.document.close();
   setTimeout(() => {
@@ -103,11 +117,32 @@ class Writer {
     this.y = M;
   }
 
-  text(str: string, opts: { size?: number; bold?: boolean; italic?: boolean; x?: number; width?: number; align?: 'left' | 'center' | 'right'; gap?: number; color?: number } = {}): void {
+  text(
+    str: string,
+    opts: {
+      size?: number;
+      bold?: boolean;
+      italic?: boolean;
+      x?: number;
+      width?: number;
+      align?: 'left' | 'center' | 'right';
+      gap?: number;
+      color?: number;
+    } = {},
+  ): void {
     const size = opts.size ?? 11;
     const x = opts.x ?? M;
     const width = opts.width ?? CW - (x - M);
-    this.pdf.setFont('helvetica', opts.bold && opts.italic ? 'bolditalic' : opts.bold ? 'bold' : opts.italic ? 'italic' : 'normal');
+    this.pdf.setFont(
+      'helvetica',
+      opts.bold && opts.italic
+        ? 'bolditalic'
+        : opts.bold
+          ? 'bold'
+          : opts.italic
+            ? 'italic'
+            : 'normal',
+    );
     this.pdf.setFontSize(size);
     this.pdf.setTextColor(opts.color ?? 20);
     const lineH = size * 0.42;
@@ -142,14 +177,19 @@ class Writer {
     if (!n) return;
     const hasHead = head.length > 0;
     const total = widths && widths.length === n ? widths.reduce((s, w) => s + w, 0) : n;
-    const colW = Array.from({ length: n }, (_, i) => (CW * (widths && widths.length === n ? widths[i] : 1)) / total);
+    const colW = Array.from(
+      { length: n },
+      (_, i) => (CW * (widths && widths.length === n ? widths[i] : 1)) / total,
+    );
     const pad = 1.6;
     const size = n > 4 ? 8.5 : 9.5;
     const lineH = size * 0.42;
     const measure = (cells: string[], bold: boolean) => {
       this.pdf.setFont('helvetica', bold ? 'bold' : 'normal');
       this.pdf.setFontSize(size);
-      const wrapped = cells.map((c, i) => this.pdf.splitTextToSize(pdfSafe(c ?? ''), colW[i] - pad * 2) as string[]);
+      const wrapped = cells.map(
+        (c, i) => this.pdf.splitTextToSize(pdfSafe(c ?? ''), colW[i] - pad * 2) as string[],
+      );
       const h = Math.max(...wrapped.map((w) => w.length)) * lineH + pad * 2;
       return { wrapped, h };
     };
@@ -171,7 +211,9 @@ class Writer {
         this.pdf.setFont('helvetica', bold ? 'bold' : 'normal');
         this.pdf.setFontSize(size);
         this.pdf.setTextColor(20);
-        wrapped[i].forEach((line, k) => this.pdf.text(line, x + pad, this.y + pad + lineH * (k + 0.8)));
+        wrapped[i].forEach((line, k) =>
+          this.pdf.text(line, x + pad, this.y + pad + lineH * (k + 0.8)),
+        );
         x += colW[i];
       }
       this.y += h;
@@ -222,7 +264,11 @@ class Writer {
           this.pdf.setFontSize(fs);
           const maxW = cell - 2;
           let lines = this.pdf.splitTextToSize(pdfSafe(label), maxW) as string[];
-          while ((lines.length * fs * 0.42 > cellH - 2 || lines.some((ln) => this.pdf.getTextWidth(ln) > maxW)) && fs > 6) {
+          while (
+            (lines.length * fs * 0.42 > cellH - 2 ||
+              lines.some((ln) => this.pdf.getTextWidth(ln) > maxW)) &&
+            fs > 6
+          ) {
             fs -= 1;
             this.pdf.setFontSize(fs);
             lines = this.pdf.splitTextToSize(pdfSafe(label), maxW) as string[];
@@ -230,7 +276,9 @@ class Writer {
           this.pdf.setTextColor(20);
           const lh = fs * 0.42;
           const top = this.y + cellH / 2 - (lines.length * lh) / 2 + lh * 0.78;
-          lines.forEach((ln, i) => this.pdf.text(ln, x + cell / 2, top + i * lh, { align: 'center' }));
+          lines.forEach((ln, i) =>
+            this.pdf.text(ln, x + cell / 2, top + i * lh, { align: 'center' }),
+          );
         }
       }
       this.y += cellH;
@@ -310,7 +358,9 @@ class Writer {
         }
         this.y = startY;
         this.text(b.text, { x: M + 8, width: CW - 8 - (b.marks ? 16 : 0), gap: 1 });
-        (b.options || []).forEach((o, k) => this.text(`(${OPTION_LETTERS[k]})  ${o}`, { x: M + 12, size: 10.5, gap: 0.6 }));
+        (b.options || []).forEach((o, k) =>
+          this.text(`(${OPTION_LETTERS[k]})  ${o}`, { x: M + 12, size: 10.5, gap: 0.6 }),
+        );
         for (let i = 0; i < (b.lines || 0); i += 1) this.answerLine(M + 8);
         this.y += 2.5;
         break;

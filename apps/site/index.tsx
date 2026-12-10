@@ -2,8 +2,8 @@ import './src/index.css';
 import React, { useEffect, useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import { HelmetProvider } from 'react-helmet-async';
-import { ErrorBoundary } from './src/components/ErrorBoundary';
 import SignInPage from './src/auth/SignInPage';
+import { ErrorBoundary } from './src/components/ErrorBoundary';
 import LandingPage from './src/features/landing/LandingPage';
 import { parseAuthPath } from './src/features/landing/marketingRoutes';
 
@@ -34,7 +34,9 @@ function useSignedIn(): boolean {
 const openApp = () => window.location.assign(APP_PATH);
 /** Sign in (or sign up), then come back to this page. */
 const toSignIn = (path: '/login' | '/signup') => () =>
-  window.location.assign(`${path}?return=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+  window.location.assign(
+    `${path}?return=${encodeURIComponent(window.location.pathname + window.location.search)}`,
+  );
 const signIn = toSignIn('/login');
 const signUp = toSignIn('/signup');
 
@@ -46,7 +48,12 @@ const Site: React.FC = () => {
 const Landing: React.FC = () => {
   const signedIn = useSignedIn();
   return (
-    <LandingPage onLoginClick={signIn} onSignUpClick={signUp} isLoggedIn={signedIn} onDashboardClick={openApp} />
+    <LandingPage
+      onLoginClick={signIn}
+      onSignUpClick={signUp}
+      isLoggedIn={signedIn}
+      onDashboardClick={openApp}
+    />
   );
 };
 

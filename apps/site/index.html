@@ -14,7 +14,7 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <script>
       window.__ktPwaDeferred = window.__ktPwaDeferred || null;
-      window.addEventListener('beforeinstallprompt', function (e) {
+      window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         window.__ktPwaDeferred = e;
       });

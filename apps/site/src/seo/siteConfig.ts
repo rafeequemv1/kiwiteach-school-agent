@@ -22,8 +22,7 @@ export function normalizeSiteOrigin(origin: string): string {
 
 export const SITE_NAME = 'KiwiTeach';
 
-export const SITE_TAGLINE =
-  'Education, with context';
+export const SITE_TAGLINE = 'Education, with context';
 
 /** Default meta description (home / app shell). Broader positioning; NEET/test prep lives on Test Prep. */
 export const HOME_DESCRIPTION =
@@ -49,7 +48,9 @@ export function normalizeCanonicalPath(path: string): string {
     return url.pathname.replace(/\/+$/, '') || '/';
   } catch {
     const withoutQueryOrHash = trimmed.split('?')[0].split('#')[0];
-    const withLeadingSlash = withoutQueryOrHash.startsWith('/') ? withoutQueryOrHash : `/${withoutQueryOrHash}`;
+    const withLeadingSlash = withoutQueryOrHash.startsWith('/')
+      ? withoutQueryOrHash
+      : `/${withoutQueryOrHash}`;
     return withLeadingSlash.replace(/\/+$/, '') || '/';
   }
 }

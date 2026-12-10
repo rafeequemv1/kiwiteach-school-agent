@@ -17,7 +17,7 @@ export type QuestionSourcePassage = {
 
 export function passagesFromRetrievedChunks(
   chunks: RetrievedChapterChunk[],
-  citationPrefix = ''
+  citationPrefix = '',
 ): QuestionSourcePassage[] {
   const out: QuestionSourcePassage[] = [];
   const seen = new Set<string>();
@@ -61,13 +61,9 @@ export function normalizeSourcePassages(raw: unknown): QuestionSourcePassage[] |
       excerpt: String(r.excerpt || '').slice(0, 800),
       chunk_kind: r.chunk_kind != null ? String(r.chunk_kind) : null,
       page_start:
-        r.page_start != null && Number.isFinite(Number(r.page_start))
-          ? Number(r.page_start)
-          : null,
+        r.page_start != null && Number.isFinite(Number(r.page_start)) ? Number(r.page_start) : null,
       page_end:
-        r.page_end != null && Number.isFinite(Number(r.page_end))
-          ? Number(r.page_end)
-          : null,
+        r.page_end != null && Number.isFinite(Number(r.page_end)) ? Number(r.page_end) : null,
     });
   }
   return out.length ? out : null;

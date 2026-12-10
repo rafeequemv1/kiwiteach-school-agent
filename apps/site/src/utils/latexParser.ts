@@ -1,4 +1,3 @@
-
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 /** ESM entry — must match `katex` package import (not UMD `dist/contrib/mhchem.js` or \\ce never registers). */
@@ -98,10 +97,7 @@ function textLikeHoldPlaceholder(i: number): string {
   return `${TEXTLIKE_HOLD_START}${String.fromCharCode(TEXTLIKE_HOLD_CODE0 + i)}${TEXTLIKE_HOLD_END}`;
 }
 
-function findNextTextLikeCommand(
-  s: string,
-  from: number
-): { index: number; cmd: string } | null {
+function findNextTextLikeCommand(s: string, from: number): { index: number; cmd: string } | null {
   let best: { index: number; cmd: string } | null = null;
   for (const cmd of TEXTLIKE_CMD_NAMES) {
     let searchAt = from;
@@ -114,11 +110,7 @@ function findNextTextLikeCommand(
         searchAt = k + 1;
         continue;
       }
-      if (
-        !best ||
-        k < best.index ||
-        (k === best.index && cmd.length > best.cmd.length)
-      ) {
+      if (!best || k < best.index || (k === best.index && cmd.length > best.cmd.length)) {
         best = { index: k, cmd };
       }
       break;
@@ -192,9 +184,9 @@ function isPhysicsUnitSlash(n: string, d: string): boolean {
   const right = String(d || '')
     .trim()
     .replace(/[²³]/g, (ch) => (ch === '²' ? '^2' : '^3'));
-  const unitLeft = /^(?:n|μ|u|m|c|d|k|M|G)?(?:m|s|g|N|J|W|V|A|C|K|Pa|Hz|mol|L|rad|eV|T)$|^kg$|^mm$|^cm$|^km$|^mg$|^ms$/;
-  const unitRight =
-    /^(?:s(?:\^\{?-?\d+\}?)?|h|hr|min|m(?:\^\{?-?\d+\}?)?|kg|g|K|mol|A|C|rad)$/;
+  const unitLeft =
+    /^(?:n|μ|u|m|c|d|k|M|G)?(?:m|s|g|N|J|W|V|A|C|K|Pa|Hz|mol|L|rad|eV|T)$|^kg$|^mm$|^cm$|^km$|^mg$|^ms$/;
+  const unitRight = /^(?:s(?:\^\{?-?\d+\}?)?|h|hr|min|m(?:\^\{?-?\d+\}?)?|kg|g|K|mol|A|C|rad)$/;
   return unitLeft.test(left) && unitRight.test(right);
 }
 
@@ -288,7 +280,14 @@ function endOfBalancedGroup(str: string, openIdx: number): number | null {
 
 /** KaTeX renders \\sqrt as literal text inside \\text{…} / \\mathrm{…}. Unwrap when the body is only one math command. */
 const TEXT_WRAPPER_PREFIXES = ['\\text{', '\\mathrm{', '\\textbf{', '\\textit{'] as const;
-const UNWRAP_INNER_MATH_PREFIXES = ['\\sqrt', '\\dfrac', '\\frac', '\\sum', '\\int', '\\prod'] as const;
+const UNWRAP_INNER_MATH_PREFIXES = [
+  '\\sqrt',
+  '\\dfrac',
+  '\\frac',
+  '\\sum',
+  '\\int',
+  '\\prod',
+] as const;
 
 /** `\text{\le}` etc. — math operators wrongly wrapped in text mode (saved tests / bad generation). */
 function unwrapTextWrappedSymbolCommands(str: string): string {
@@ -397,10 +396,13 @@ function unwrapTextWrappedMathCommands(str: string): string {
 /** Ligand blob inside \\mathrm{…} → mhchem-friendly tokens (NH_3 → NH3, etc.). */
 function ligandBlobToCe(blob: string): string {
   return blob
-    .replace(/\(([A-Za-z0-9+]+(?:_[A-Za-z0-9]+)*)\)(?:_(\d+))?/g, (_, lig: string, count?: string) => {
-      const clean = lig.replace(/_(\d+)/g, '$1');
-      return count ? `(${clean})${count}` : `(${clean})`;
-    })
+    .replace(
+      /\(([A-Za-z0-9+]+(?:_[A-Za-z0-9]+)*)\)(?:_(\d+))?/g,
+      (_, lig: string, count?: string) => {
+        const clean = lig.replace(/_(\d+)/g, '$1');
+        return count ? `(${clean})${count}` : `(${clean})`;
+      },
+    )
     .replace(/\(en\)(?:_(\d+))?/gi, (_, count?: string) => (count ? `(en)${count}` : '(en)'))
     .replace(/([A-Za-z])_(\d+)/g, '$1$2')
     .replace(/\\cdot\s*/g, '.')
@@ -416,16 +418,18 @@ function normalizeCoordinationAndChemistryLatex(s: string): string {
   let t = s;
 
   t = t.replace(
-    /\\mathrm\{([A-Za-z]+)\^(\{[^}]+\}|[+\-]?\d*)\}/g,
-    (_m, base: string, sup: string) => `\\mathrm{${base}}^{${sup.replace(/^\{|\}$/g, '')}}`
+    /\\mathrm\{([A-Za-z]+)\^(\{[^}]+\}|[+-]?\d*)\}/g,
+    (_m, base: string, sup: string) => `\\mathrm{${base}}^{${sup.replace(/^\{|\}$/g, '')}}`,
   );
 
   t = t.replace(
-    /\$\[\\mathrm\{([^}]+)\}\](\^\{[^}]+\}|\^[+\-]?\d*[+\-]?)?\$/g,
+    /\$\[\\mathrm\{([^}]+)\}\](\^\{[^}]+\}|\^[+-]?\d*[+-]?)?\$/g,
     (_m, inner: string, charge?: string) => {
-      const ceCharge = charge ? charge.replace(/^\^(\{|\{)?|\}?$/g, '').replace(/^\{|\}$/g, '') : '';
+      const ceCharge = charge
+        ? charge.replace(/^\^(\{|\{)?|\}?$/g, '').replace(/^\{|\}$/g, '')
+        : '';
       return `$\\ce{[${ligandBlobToCe(inner)}]${ceCharge}}$`;
-    }
+    },
   );
 
   t = t.replace(
@@ -433,7 +437,7 @@ function normalizeCoordinationAndChemistryLatex(s: string): string {
     (_m, metal: string, inner: string, _g2: string | undefined, counter?: string) => {
       const ce = `[${metal}${ligandBlobToCe(inner)}]${counter ? ligandBlobToCe(counter) : ''}`;
       return `$\\ce{${ce}}$`;
-    }
+    },
   );
 
   t = t.replace(
@@ -441,41 +445,35 @@ function normalizeCoordinationAndChemistryLatex(s: string): string {
     (_m, metal: string, inner: string, _g: string, counter: string, n: string) => {
       const ce = `[${metal}${ligandBlobToCe(inner)}]${ligandBlobToCe(counter)}${n}`;
       return `$\\ce{${ce}}$`;
-    }
+    },
   );
 
   t = t.replace(
     /\$\\mathrm\{([A-Za-z])_(\d+)\[([A-Za-z]+)\(([^)]+)\)_(\d+)\]\}\$/g,
     (_m, cat: string, catN: string, metal: string, lig: string, ligN: string) => {
       return `$\\ce{${cat}${catN}[${metal}(${ligandBlobToCe(lig)})${ligN}]}$`;
-    }
+    },
   );
 
-  t = t.replace(
-    /\$\\mathrm\{([A-Za-z][A-Za-z0-9]*\\cdot\s*[^$=]+)\}\$/g,
-    (match, body: string) => {
-      if (/\\(?!cdot\b)[a-zA-Z]+/.test(body)) return match;
-      return `$\\ce{${ligandBlobToCe(body)}}$`;
-    }
-  );
+  t = t.replace(/\$\\mathrm\{([A-Za-z][A-Za-z0-9]*\\cdot\s*[^$=]+)\}\$/g, (match, body: string) => {
+    if (/\\(?!cdot\b)[a-zA-Z]+/.test(body)) return match;
+    return `$\\ce{${ligandBlobToCe(body)}}$`;
+  });
 
   t = t.replace(
     /\$\\mathrm\{([A-Za-z]_\d+[A-Za-z]_\d+(\^\{[^}]+\})?)\}\$/g,
     (match, body: string) => {
       if (!body.includes('^')) return match;
       return `$\\ce{${ligandBlobToCe(body)}}$`;
-    }
+    },
   );
 
   // Coordination formula blob only — must not span `\quad \Delta_r H = …` after the closing brace
   // (that used to strip the `_` from `\Delta_r` and produce `\Deltar`).
-  t = t.replace(
-    /\$\\mathrm\{([A-Za-z]{1,2}\([^)]+\)[^$\\={}]*)\}\$/g,
-    (match, body: string) => {
-      if (!body.includes('(') || !/_/.test(body)) return match;
-      return `$\\ce{${ligandBlobToCe(body)}}$`;
-    }
-  );
+  t = t.replace(/\$\\mathrm\{([A-Za-z]{1,2}\([^)]+\)[^$\\={}]*)\}\$/g, (match, body: string) => {
+    if (!body.includes('(') || !/_/.test(body)) return match;
+    return `$\\ce{${ligandBlobToCe(body)}}$`;
+  });
 
   return t;
 }
@@ -508,7 +506,10 @@ export function preprocessLatex(text: string): string {
   processedText = processedText.replace(/\\mathrm\{\s*\\displaystyle\s*\\int\s*\}/gi, '\\int');
 
   // LLM / DB line wraps mid-fraction: \dfrac{F}\n{m_1+...}  →  \dfrac{F}{m_1+...
-  processedText = processedText.replace(/\\(?:dfrac|frac)\{([^{}]+)\}\s*\r?\n\s*\{/g, '\\dfrac{$1}{');
+  processedText = processedText.replace(
+    /\\(?:dfrac|frac)\{([^{}]+)\}\s*\r?\n\s*\{/g,
+    '\\dfrac{$1}{',
+  );
 
   // Model placeholder glyphs (empty numeric slots) — avoid KaTeX / font tofu in explanations.
   processedText = processedText
@@ -545,8 +546,8 @@ export function preprocessLatex(text: string): string {
   processedText = transformOutsideMath(processedText, (prose) =>
     prose.replace(
       /(?<!\\)(?:\\\\)+(?=\s|\*|$|[A-Z](?!(?:elta|amma|heta|ambda|i\b|igma|psilon|hi\b|si\b|mega|ightarrow|eftarrow|eftrightarrow|ongrightarrow|ongleftarrow|ig\b|igg\b|arge\b|uge\b|ce\b|rm\b|ext)))(?:[ \t]*\r?\n)?/gm,
-      '\n'
-    )
+      '\n',
+    ),
   );
   for (let i = 0; i < 4; i++) {
     const next = processedText.replace(/\\\\([a-zA-Z]+)/g, '\\$1');
@@ -591,11 +592,14 @@ export function preprocessLatex(text: string): string {
   // `\nwhere`, `\nthe`, … — backslash-n glued to a prose word that is not a real n-command.
   processedText = processedText.replace(
     /\\n(?=[a-z])(?!(?:u|e|eq|abla|otin|ot|mid|ewline|olimits|onumber|ormalsize|ewcommand|geq|leq|gtr|less|subseteq|supseteq|sim|cong|prec|succ|parallel|exists|i|ni|vdash|Vdash|rightarrow|leftarrow|Rightarrow|Leftarrow|approx|equiv|atural|ewpage|oindent)(?![a-zA-Z]))/g,
-    '\n'
+    '\n',
   );
   // `\par` paragraph breaks and `\Statement II:` (backslash used as a separator) in stems.
   processedText = processedText.replace(/\\par\b/g, '\n');
-  processedText = processedText.replace(/\\(?=(?:Statement|Reason|Assertion|Column|List)\b)/g, '\n');
+  processedText = processedText.replace(
+    /\\(?=(?:Statement|Reason|Assertion|Column|List)\b)/g,
+    '\n',
+  );
   // A backslash directly before markdown bold (`\**Statement II:**`) is a separator, never LaTeX.
   processedText = processedText.replace(/\\+(?=\*\*)/g, '\n');
   // Control characters from broken imports break KaTeX ("Unexpected character") — drop them.
@@ -606,14 +610,14 @@ export function preprocessLatex(text: string): string {
   }
 
   // 1. PROTECTION PHASE: Handle common \ce arrows and AI artifacts manually
-  
+
   // Replace \ce{->} and variations with standard LaTeX Math arrows
   processedText = processedText.replace(/\\ce\s*\{\s*->\s*\}/gi, ' $\\rightarrow$ ');
   processedText = processedText.replace(/\\ce\s*\{\s*<-\s*\}/gi, ' $\\leftarrow$ ');
   processedText = processedText.replace(/\\ce\s*\{\s*<->\s*\}/gi, ' $\\leftrightarrow$ ');
   processedText = processedText.replace(/\\ce\s*\{\s*<=>\s*\}/gi, ' $\\rightleftharpoons$ ');
   processedText = processedText.replace(/\\ce\s*\{\s*=>\s*\}/gi, ' $\\Rightarrow$ ');
-  
+
   // Handle "Lazy" \ce usage (e.g., \ce -> without braces)
   processedText = processedText.replace(/\\ce\s*->/gi, ' $\\rightarrow$ ');
 
@@ -626,20 +630,23 @@ export function preprocessLatex(text: string): string {
   const textLikeParts = textLikeShield.parts;
 
   // Convert bare text arrows to LaTeX
-  processedText = processedText.replace(/([a-zA-Z0-9)])\s*(->|=>|-->|==>)\s*([a-zA-Z0-9(])/g, '$1 $\\rightarrow$ $3');
+  processedText = processedText.replace(
+    /([a-zA-Z0-9)])\s*(->|=>|-->|==>)\s*([a-zA-Z0-9(])/g,
+    '$1 $\\rightarrow$ $3',
+  );
 
   // --- SQUARE ROOT FIXES ---
   // Fix specific artifact where root renders as Coproduct (∐) or Amalg
   processedText = processedText.replace(/∐/g, '\\sqrt');
-  processedText = processedText.replace(/\\coprod/g, '\\sqrt'); 
-  
+  processedText = processedText.replace(/\\coprod/g, '\\sqrt');
+
   // Convert "sqrt(...)" or "sqrt{...}" without backslash to "\sqrt{...}"
   // Matches "sqrt" preceded by start-of-line or non-backslash character
   processedText = processedText.replace(/([^\\]|^)\bsqrt\s*(?=[({[])/g, '$1\\sqrt');
 
   // Handle "Lazy" roots using parentheses: \sqrt(x) -> \sqrt{x} (balanced for nested parens)
   processedText = convertBalancedSqrtParens(processedText);
-  
+
   // Handle Unicode Square Root: √x or √(x) -> \sqrt{x}
   processedText = processedText.replace(/√\s*\(([^)]+)\)/gi, '\\sqrt{$1}');
   processedText = processedText.replace(/√\s*([a-zA-Z0-9]+)/gi, '\\sqrt{$1}');
@@ -647,32 +654,38 @@ export function preprocessLatex(text: string): string {
   // --- FONT SIZE & SPACING STANDARDIZATION ---
   // Replace \frac with \dfrac to force full-size fractions
   processedText = processedText.replace(/\\frac/g, '\\dfrac');
-  
+
   // Ensure integrals and sums are display style for clarity
   processedText = processedText.replace(/\\int/g, '\\displaystyle\\int');
   processedText = processedText.replace(/\\sum/g, '\\displaystyle\\sum');
 
   // --- ISOTOPE / PRE-SCRIPT HANDLING ---
   // Matches _{1}^{2}H or ^{2}_{1}H patterns often used in physics/chemistry questions
-  processedText = processedText.replace(/_\{([^{}]+)\}\^\{([^{}]+)\}([A-Za-z]+)/g, '${}_{$1}^{$2}\\mathrm{$3}$');
-  processedText = processedText.replace(/\^\{([^{}]+)\}_\{([^{}]+)\}([A-Za-z]+)/g, '${}_{$2}^{$1}\\mathrm{$3}$');
+  processedText = processedText.replace(
+    /_\{([^{}]+)\}\^\{([^{}]+)\}([A-Za-z]+)/g,
+    '${}_{$1}^{$2}\\mathrm{$3}$',
+  );
+  processedText = processedText.replace(
+    /\^\{([^{}]+)\}_\{([^{}]+)\}([A-Za-z]+)/g,
+    '${}_{$2}^{$1}\\mathrm{$3}$',
+  );
 
   // --- FRACTION PARSING (Convert slash / to \dfrac) ---
   // Only convert if operands are distinct math tokens.
-  
+
   // 1. Parentheses groups: (a+b)/(c+d) -> \dfrac{a+b}{c+d} (balanced, so tan(theta) stays intact)
   processedText = convertBalancedParenSlashes(processedText);
-  
+
   // 2. Mixed: (group)/var or var/(group) where var is math-like
   processedText = processedText.replace(
-    /\(([^)]+)\)\s*\/\s*([a-zA-Z0-9\.]+(?:\^\{?[a-zA-Z0-9\+\-]+\}?)?)/g,
+    /\(([^)]+)\)\s*\/\s*([a-zA-Z0-9.]+(?:\^\{?[a-zA-Z0-9+-]+\}?)?)/g,
     (match, n, d) => {
       if (fractionOperandsContainInlineMath(n, d)) return match;
       return `\\dfrac{${n}}{${d}}`;
-    }
+    },
   );
   processedText = processedText.replace(
-    /([a-zA-Z0-9\.]+(?:\^\{?[a-zA-Z0-9\+\-]+\}?)?)\s*\/\s*\(([^)]+)\)/g,
+    /([a-zA-Z0-9.]+(?:\^\{?[a-zA-Z0-9+-]+\}?)?)\s*\/\s*\(([^)]+)\)/g,
     (match, n, d, offset) => {
       if (
         fractionOperandsContainInlineMath(n, d) ||
@@ -682,41 +695,50 @@ export function preprocessLatex(text: string): string {
         return match;
       }
       return `\\dfrac{${n}}{${d}}`;
-    }
+    },
   );
 
   // 3. Mixed with Sqrt or Greek
   // Handle things like \sqrt{3}/2 or \pi/4
-  processedText = processedText.replace(/(\\sqrt\{[^}]+\}|\\pi|\\omega|\\theta|\\alpha|\\beta)\s*\/\s*(\d+|[a-zA-Z])/g, '\\dfrac{$1}{$2}');
-  processedText = processedText.replace(/(\d+|[a-zA-Z])\s*\/\s*(\\sqrt\{[^}]+\}|\\pi|\\omega|\\theta|\\alpha|\\beta)/g, '\\dfrac{$1}{$2}');
+  processedText = processedText.replace(
+    /(\\sqrt\{[^}]+\}|\\pi|\\omega|\\theta|\\alpha|\\beta)\s*\/\s*(\d+|[a-zA-Z])/g,
+    '\\dfrac{$1}{$2}',
+  );
+  processedText = processedText.replace(
+    /(\d+|[a-zA-Z])\s*\/\s*(\\sqrt\{[^}]+\}|\\pi|\\omega|\\theta|\\alpha|\\beta)/g,
+    '\\dfrac{$1}{$2}',
+  );
 
   // 4. Variables, Numbers, Units
   // STRICTER REGEX:
   // Numerator/Denominator must be: digits OR single letter OR letter with exponent.
   // Excludes words > 1 char unless they are known units like 'cm', 'mm'.
   // Using negative lookahead/behind to skip URL protocols.
-  
-  const mathToken = `(?:\\d+(?:\\.\\d+)?|[a-zA-Z](?:\\^\\{?[a-zA-Z0-9\\+\\-]+\\}?)?)`; 
+
+  const mathToken = `(?:\\d+(?:\\.\\d+)?|[a-zA-Z](?:\\^\\{?[a-zA-Z0-9\\+\\-]+\\}?)?)`;
   // Pattern: token / token
   // We use a custom replacer to check if it's a word like "True/False"
-  processedText = processedText.replace(new RegExp(`(?<!http:|https:)(?<!\\w)(${mathToken})\\s*\\/\\s*(${mathToken})(?!\\w)`, 'g'), (match, n, d, offset) => {
+  processedText = processedText.replace(
+    new RegExp(`(?<!http:|https:)(?<!\\w)(${mathToken})\\s*\\/\\s*(${mathToken})(?!\\w)`, 'g'),
+    (match, n, d, offset) => {
       if (
-          fractionOperandsContainInlineMath(n, d) ||
-          hasUnclosedScriptGroupToken(n) ||
-          isInsideSimpleScriptGroup(processedText, offset) ||
-          isImmediatelyAfterScriptOperator(processedText, offset) ||
-          isPhysicsUnitSlash(n, d)
+        fractionOperandsContainInlineMath(n, d) ||
+        hasUnclosedScriptGroupToken(n) ||
+        isInsideSimpleScriptGroup(processedText, offset) ||
+        isImmediatelyAfterScriptOperator(processedText, offset) ||
+        isPhysicsUnitSlash(n, d)
       ) {
-          return match;
+        return match;
       }
       // Safety check: if numerator or denominator are simple words > 2 chars and no digits, ignore
       // e.g. "True/False", "High/Low", and SI compounds like mm/s
       const isWord = (s: string) => /^[a-zA-Z]{2,}$/.test(s);
       if (isWord(n) && isWord(d)) {
-          return match;
+        return match;
       }
       return `\\dfrac{${n}}{${d}}`;
-  });
+    },
+  );
 
   processedText = restoreTextLikeSegments(processedText, textLikeParts);
   processedText = restoreMhchemSegments(processedText, mhchemParts);
@@ -806,7 +828,8 @@ const BARE_LATEX_SYMBOL_CMDS = [
 ] as const;
 
 /** Text-mode bodies (`\text{ pm}`, `\mathrm{min}`) must keep their words; only math outside them is repaired. */
-const TEXT_MODE_BODY_RE = /\\(?:text|textrm|textbf|textit|mathrm|mathbf|mathit|mathsf|operatorname)\s*\{[^{}]*\}/g;
+const TEXT_MODE_BODY_RE =
+  /\\(?:text|textrm|textbf|textit|mathrm|mathbf|mathit|mathsf|operatorname)\s*\{[^{}]*\}/g;
 
 function restoreMissingLatexBackslashes(math: string): string {
   let s = String(math || '');
@@ -830,11 +853,11 @@ function restoreMissingLatexBackslashes(math: string): string {
   // Superscripts inside \mathrm{min^{-1}} do not render; hoist them.
   s = s.replace(
     /\\(mathrm|mathbf|text|textrm|textbf)\{([^{}]*?)\^\{([^{}]+)\}\}/g,
-    '\\$1{$2}^{$3}'
+    '\\$1{$2}^{$3}',
   );
   s = s.replace(
-    /\\(mathrm|mathbf|text|textrm|textbf)\{([^{}]*?)\^([A-Za-z0-9+\-]+)\}/g,
-    '\\$1{$2}^{$3}'
+    /\\(mathrm|mathbf|text|textrm|textbf)\{([^{}]*?)\^([A-Za-z0-9+-]+)\}/g,
+    '\\$1{$2}^{$3}',
   );
   return s;
 }
@@ -848,7 +871,9 @@ function tabularCellToKatex(cell: string): string {
   if (!c) return '';
   if (/^\\(?:hline|cline|toprule|midrule|bottomrule)/.test(c)) return c;
   const hasDollar = /\$/.test(c);
-  const looksProse = /[A-Za-z]{2,}\s+[A-Za-z]{2,}/.test(c.replace(/\$[^$]*\$/g, '')) || /^\(?[A-DI-Vivx1-9]+[.)]\s/.test(c);
+  const looksProse =
+    /[A-Za-z]{2,}\s+[A-Za-z]{2,}/.test(c.replace(/\$[^$]*\$/g, '')) ||
+    /^\(?[A-DI-Vivx1-9]+[.)]\s/.test(c);
   if (!hasDollar && !looksProse) return c;
   if (!hasDollar && /^\\(?:text|textbf|mathrm)\{/.test(c)) return c;
   const escapeText = (s: string) => s.replace(/([{}#%&])/g, '\\$1');
@@ -872,9 +897,7 @@ function latexEnvironmentToKatex(env: string): string {
   }
   const spec = m[3] || 'l';
   const body = m[4] || '';
-  const rows = body
-    .replace(/\\\\n(?=\s*(?:\(|\\|$))/g, '\\\\\n')
-    .split(/\\\\/g);
+  const rows = body.replace(/\\\\n(?=\s*(?:\(|\\|$))/g, '\\\\\n').split(/\\\\/g);
   const outRows = rows.map((row) => {
     const trimmed = row.trim();
     if (!trimmed) return '';
@@ -956,7 +979,7 @@ function transformDelimitedMathBodies(text: string, transform: (body: string) =>
 function looksLikeEnglishProseSentence(t: string): boolean {
   if (
     /\b(the|which|using|find|correct|depends|decreases|following|assertion|statement|what|where|when|along|particle|match|given|consider|regarding|how|many|block|projectile)\b/i.test(
-      t
+      t,
     )
   ) {
     return true;
@@ -983,14 +1006,14 @@ function wrapBareLatexSnippet(text: string): string {
 
 /**
  * Robust LaTeX and Math Parser for Academic Content.
- * Handles standard delimiters ($, $$, \[, \() and "Lazy LaTeX" 
+ * Handles standard delimiters ($, $$, \[, \() and "Lazy LaTeX"
  * where common commands like \sqrt, \frac, and exponents are not wrapped.
  */
 export const parsePseudoLatexAndMath = (text: string): string => {
   if (!text) return text;
 
   let processedText = wrapBareLatexSnippet(preprocessLatex(text));
-  
+
   // 2. COMPREHENSIVE REGEX for KaTeX detection.
   // Separated into:
   // - Environments ($$, \[)
@@ -999,8 +1022,9 @@ export const parsePseudoLatexAndMath = (text: string): string => {
   // - Lazy Scripts (x^2)
 
   // List of functions that typically require arguments {}
-  const funcs = 'sqrt|frac|dfrac|mathrm|mathbf|text|textbf|textit|underline|sum|int|lim|vec|hat|bar|over|binom';
-  
+  const funcs =
+    'sqrt|frac|dfrac|mathrm|mathbf|text|textbf|textit|underline|sum|int|lim|vec|hat|bar|over|binom';
+
   // List of standalone symbols (Greek, operators) that don't necessarily need arguments
   const symbols =
     'alpha|beta|gamma|delta|epsilon|varepsilon|zeta|eta|theta|vartheta|iota|kappa|lambda|mu|nu|xi|omicron|pi|varpi|rho|varrho|sigma|varsigma|tau|upsilon|phi|varphi|chi|psi|omega|Gamma|Delta|Theta|Lambda|Xi|Pi|Sigma|Upsilon|Phi|Psi|Omega|' +
@@ -1024,10 +1048,7 @@ export const parsePseudoLatexAndMath = (text: string): string => {
     let prevMerge = '';
     while (prevMerge !== processedText && mergeGuard < 48) {
       prevMerge = processedText;
-      processedText = processedText.replace(
-        /\$([^$\n]+)\r?\n[ \t]*([^$\n]*)\$/g,
-        '$$$1 $2$$'
-      );
+      processedText = processedText.replace(/\$([^$\n]+)\r?\n[ \t]*([^$\n]*)\$/g, '$$$1 $2$$');
       mergeGuard++;
     }
   }
@@ -1038,18 +1059,28 @@ export const parsePseudoLatexAndMath = (text: string): string => {
   const mathChemRegex = new RegExp(
     // 0. LaTeX environments stored bare in the stem (array/matrix/cases/aligned/tabular)
     '(\\\\begin\\{(array|tabular|matrix|pmatrix|bmatrix|vmatrix|Bmatrix|cases|aligned|align\\*?|gathered)\\}[\\s\\S]*?\\\\end\\{\\2\\}|' +
-    // 1. Explicit Math Environments (\ce uses full balanced braces — nested ^{2+} etc.)
-    '\\\\\\\[[\\s\\S]*?\\\\\\]|\\\\\\(.*?\\\\\\)|\\\\ce\\{' + balancedBraces + '\\}|\\$\\$[\\s\\S]*?\\$\\$|\\$[^$\\n]+?\\$|' +
-    // 2. Functions with braces (Depth 2 support)
-    // Matches \cmd{arg1}{arg2} or \cmd{arg1}
-    '\\\\(?:' + funcs + ')\\s*\\{' + balancedBraces + '\\}(?:\\s*\\{' + balancedBraces + '\\})?(?:\\s*[\\^_]\\s*(?:\\{[^{}]*\\}|[a-zA-Z0-9]))*|' +
-    // 3. Standalone symbols + optional subscript/superscript (\\omega_0 — \b after \\omega alone fails)
-    '\\\\(?:' + symbols + ')(?:_[a-zA-Z0-9]+|_\\{[^{}]+\\}|\\^[a-zA-Z0-9]+|\\^\\{[^{}]+\\})?\\b|' +
-    // 4. Lazy Sub/Superscripts (trailing check)
-    // Allows optional space around operator: x ^ 2
-    // Do not peel `s^2` off SI units like `m/s^2`.
-    '(?<![A-Za-z]\\/)(?<=[\\s\\w)\\]}.,:;+\\-*/=<>|]|^)[a-zA-Z0-9]*\\s*[\\^_]\\s*(?:\\{[a-zA-Z0-9+\\-]+\\}|[a-zA-Z0-9+\\-]+)(?=[\\s\\w)\\]}.,:;+\\-*/=<>|\\\\$]|$))',
-    'gs'
+      // 1. Explicit Math Environments (\ce uses full balanced braces — nested ^{2+} etc.)
+      '\\\\\\[[\\s\\S]*?\\\\\\]|\\\\\\(.*?\\\\\\)|\\\\ce\\{' +
+      balancedBraces +
+      '\\}|\\$\\$[\\s\\S]*?\\$\\$|\\$[^$\\n]+?\\$|' +
+      // 2. Functions with braces (Depth 2 support)
+      // Matches \cmd{arg1}{arg2} or \cmd{arg1}
+      '\\\\(?:' +
+      funcs +
+      ')\\s*\\{' +
+      balancedBraces +
+      '\\}(?:\\s*\\{' +
+      balancedBraces +
+      '\\})?(?:\\s*[\\^_]\\s*(?:\\{[^{}]*\\}|[a-zA-Z0-9]))*|' +
+      // 3. Standalone symbols + optional subscript/superscript (\\omega_0 — \b after \\omega alone fails)
+      '\\\\(?:' +
+      symbols +
+      ')(?:_[a-zA-Z0-9]+|_\\{[^{}]+\\}|\\^[a-zA-Z0-9]+|\\^\\{[^{}]+\\})?\\b|' +
+      // 4. Lazy Sub/Superscripts (trailing check)
+      // Allows optional space around operator: x ^ 2
+      // Do not peel `s^2` off SI units like `m/s^2`.
+      '(?<![A-Za-z]\\/)(?<=[\\s\\w)\\]}.,:;+\\-*/=<>|]|^)[a-zA-Z0-9]*\\s*[\\^_]\\s*(?:\\{[a-zA-Z0-9+\\-]+\\}|[a-zA-Z0-9+\\-]+)(?=[\\s\\w)\\]}.,:;+\\-*/=<>|\\\\$]|$))',
+    'gs',
   );
 
   processedText = processedText.replace(mathChemRegex, (match) => {
@@ -1092,7 +1123,7 @@ export const parsePseudoLatexAndMath = (text: string): string => {
 
     try {
       const renderedHtml = katex.renderToString(mathContent.trim(), {
-        throwOnError: false, 
+        throwOnError: false,
         errorColor: '#000000', // FORCE BLACK for errors (no red font in paper)
         displayMode: isDisplayMode,
         trust: true,
@@ -1117,13 +1148,13 @@ export const parsePseudoLatexAndMath = (text: string): string => {
       const renderedHtml = katex.renderToString(
         normalizeTriangleriangleTypo(match).replace(/\\triangleriangle/gi, '\\Delta'),
         {
-        throwOnError: false,
-        errorColor: '#000000',
-        displayMode: false,
-        trust: true,
-        strict: false,
-        macros: { ...KATEX_PAPER_MACROS },
-      }
+          throwOnError: false,
+          errorColor: '#000000',
+          displayMode: false,
+          trust: true,
+          strict: false,
+          macros: { ...KATEX_PAPER_MACROS },
+        },
       );
       renderedBlocks.push(renderedHtml);
       return ktxPlaceholder(renderedBlocks.length - 1);
@@ -1145,7 +1176,7 @@ export const parsePseudoLatexAndMath = (text: string): string => {
         (_s, ch: string) => {
           hadSentinel = true;
           return `\\text{@@KTX${ch.charCodeAt(0) - KTX_CODE0}@@}`;
-        }
+        },
       );
       let html = katex.renderToString(tex, {
         throwOnError: false,
@@ -1166,13 +1197,17 @@ export const parsePseudoLatexAndMath = (text: string): string => {
     }
   };
   const leftoverCmdWithArgs = new RegExp(
-    '\\\\(?:[a-zA-Z]+|[,;:!])(?:\\s*\\{' + balancedBraces + '\\})*(?:\\s*[\\^_]\\s*(?:\\{' + balancedBraces + '\\}|[a-zA-Z0-9]))*',
-    'g'
+    '\\\\(?:[a-zA-Z]+|[,;:!])(?:\\s*\\{' +
+      balancedBraces +
+      '\\})*(?:\\s*[\\^_]\\s*(?:\\{' +
+      balancedBraces +
+      '\\}|[a-zA-Z0-9]))*',
+    'g',
   );
   processedText = processedText.replace(leftoverCmdWithArgs, (m) => renderLeftover(m));
   processedText = processedText.replace(
-    new RegExp('([A-Za-z0-9)\\]]*)\\s*([\\^_])\\s*\\{(' + balancedBraces + ')\\}', 'g'),
-    (m, base: string, op: string, body: string) => renderLeftover(`${base}${op}{${body}}`)
+    new RegExp(`([A-Za-z0-9)\\]]*)\\s*([\\^_])\\s*\\{(${balancedBraces})\\}`, 'g'),
+    (m, base: string, op: string, body: string) => renderLeftover(`${base}${op}{${body}}`),
   );
 
   // 3. FALLBACK formatting for remaining text symbols (Outside of LaTeX blocks)
@@ -1188,7 +1223,7 @@ export const parsePseudoLatexAndMath = (text: string): string => {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#039;');
-    
+
   // Convert Markdown leftovers
   processedText = processedText.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
   processedText = processedText.replace(/\*(.*?)\*/g, '<i>$1</i>');
@@ -1207,7 +1242,10 @@ export const parsePseudoLatexAndMath = (text: string): string => {
     ktxSlotRe.lastIndex = 0;
   }
   // Absolute last line of defence: a sentinel that could not be resolved must never reach the DOM.
-  processedText = processedText.replace(new RegExp(`${KTX_START}[\\uE000-\\uF8FF]?${KTX_END}?`, 'g'), '');
+  processedText = processedText.replace(
+    new RegExp(`${KTX_START}[\\uE000-\\uF8FF]?${KTX_END}?`, 'g'),
+    '',
+  );
 
   return processedText;
 };
@@ -1356,7 +1394,14 @@ function sanitizeSafeHtmlTree(root: HTMLElement): void {
         if (n !== 'colspan' && n !== 'rowspan' && n !== 'class') el.removeAttribute(attr.name);
         return;
       }
-      if (tag === 'DIV' || tag === 'SPAN' || tag === 'P' || tag === 'TABLE' || tag === 'PRE' || tag === 'CODE') {
+      if (
+        tag === 'DIV' ||
+        tag === 'SPAN' ||
+        tag === 'P' ||
+        tag === 'TABLE' ||
+        tag === 'PRE' ||
+        tag === 'CODE'
+      ) {
         if (n === 'class') {
           // Keep only known utility classes (e.g. table-scroll)
           const allowed = (attr.value || '')
@@ -1370,7 +1415,7 @@ function sanitizeSafeHtmlTree(root: HTMLElement): void {
                 c === 'desc-flow' ||
                 c === 'desc-flow-box' ||
                 c === 'desc-flow-arrow' ||
-                c.startsWith('pyq-')
+                c.startsWith('pyq-'),
             )
             .join(' ');
           if (allowed) el.setAttribute('class', allowed);
@@ -1399,7 +1444,7 @@ function sanitizeSafeHtmlTree(root: HTMLElement): void {
       'bg-white',
       'text-[1em]',
       'leading-[inherit]',
-      'text-black'
+      'text-black',
     );
   });
   root.querySelectorAll('div.desc-flow-box').forEach((box) => {
@@ -1414,7 +1459,7 @@ function sanitizeSafeHtmlTree(root: HTMLElement): void {
       'text-[1em]',
       'font-normal',
       'leading-[inherit]',
-      'text-black'
+      'text-black',
     );
   });
   root.querySelectorAll('div.desc-flow-arrow').forEach((arrow) => {
@@ -1427,7 +1472,7 @@ function sanitizeSafeHtmlTree(root: HTMLElement): void {
       'bg-transparent',
       'text-[1em]',
       'leading-none',
-      'text-black'
+      'text-black',
     );
     if (!String(arrow.textContent || '').trim()) arrow.textContent = '↓';
   });
@@ -1454,7 +1499,7 @@ function sanitizeSafeHtmlTree(root: HTMLElement): void {
       '[&_th]:py-1',
       '[&_th]:font-bold',
       '[&_th]:text-left',
-      '[&_th]:text-black'
+      '[&_th]:text-black',
     );
     // Strip leftover tinted fills from model HTML
     table.querySelectorAll('td, th').forEach((cell) => {
@@ -1463,7 +1508,12 @@ function sanitizeSafeHtmlTree(root: HTMLElement): void {
       (cell as HTMLElement).classList.remove('bg-zinc-50', 'bg-muted', 'bg-gray-100');
     });
     const parent = table.parentElement;
-    if (parent && parent !== root && parent.tagName === 'DIV' && parent.classList.contains('table-scroll')) {
+    if (
+      parent &&
+      parent !== root &&
+      parent.tagName === 'DIV' &&
+      parent.classList.contains('table-scroll')
+    ) {
       return;
     }
     if (parent) {
@@ -1488,7 +1538,10 @@ export const parsePseudoLatexAndMathAllowSafeHtml = (text: string): string => {
     if (typeof DOMParser === 'undefined') {
       return parsePseudoLatexAndMathAllowTables(text);
     }
-    const doc = new DOMParser().parseFromString(`<div id="__mock_root__">${text}</div>`, 'text/html');
+    const doc = new DOMParser().parseFromString(
+      `<div id="__mock_root__">${text}</div>`,
+      'text/html',
+    );
     const root = doc.getElementById('__mock_root__');
     if (!root) return parsePseudoLatexAndMathAllowTables(text);
 
@@ -1502,7 +1555,7 @@ export const parsePseudoLatexAndMathAllowSafeHtml = (text: string): string => {
       const raw = node.textContent ?? '';
       if (!raw.trim()) continue;
       const parent = node.parentElement;
-      if (parent && parent.closest('script, style')) continue;
+      if (parent?.closest('script, style')) continue;
       const html = parsePseudoLatexAndMath(raw);
       const holder = doc.createElement('span');
       holder.innerHTML = html;
@@ -1521,7 +1574,10 @@ export const stripLatexAndMarkup = (text: string): string => {
   if (!text) return text;
   let strippedText = text;
   // Strip LaTeX blocks
-  strippedText = strippedText.replace(/(\\[.*?\\]|\\\(.*?\\\)|\\ce\{(?:[^{}]|{[^{}]*})*\}|\$\$.*?\$\$|\$.*?\$)/gs, '');
+  strippedText = strippedText.replace(
+    /(\\[.*?\\]|\\\(.*?\\\)|\\ce\{(?:[^{}]|{[^{}]*})*\}|\$\$.*?\$\$|\$.*?\$)/gs,
+    '',
+  );
   // Strip bare LaTeX commands
   strippedText = strippedText.replace(/\\[a-zA-Z]+\{.*?\}/g, '');
   // Strip Markdown

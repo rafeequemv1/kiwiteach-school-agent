@@ -89,7 +89,8 @@ export function docToText(doc: ToolDoc): string {
       case 'q':
         out.push(`${b.n}. ${b.text}${b.marks ? `  [${b.marks}]` : ''}`);
         (b.options || []).forEach((o, k) => out.push(`   (${OPTION_LETTERS[k]}) ${o}`));
-        for (let i = 0; i < (b.lines || 0); i += 1) out.push('   ______________________________________________');
+        for (let i = 0; i < (b.lines || 0); i += 1)
+          out.push('   ______________________________________________');
         out.push('');
         break;
       case 'table':
@@ -101,7 +102,8 @@ export function docToText(doc: ToolDoc): string {
         out.push('');
         break;
       case 'lines':
-        for (let i = 0; i < b.count; i += 1) out.push('______________________________________________');
+        for (let i = 0; i < b.count; i += 1)
+          out.push('______________________________________________');
         out.push('');
         break;
       case 'grid':
@@ -114,7 +116,10 @@ export function docToText(doc: ToolDoc): string {
         break;
     }
   }
-  return out.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+  return `${out
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()}\n`;
 }
 
 export function escapeHtml(s: string): string {
@@ -136,14 +141,18 @@ export function docToHtml(doc: ToolDoc): string {
         parts.push(`<h1 style="font-size:20pt;text-align:center;margin:0 0 4pt">${e(b.text)}</h1>`);
         break;
       case 'subtitle':
-        parts.push(`<p style="text-align:center;font-size:11pt;margin:0 0 10pt;color:#333">${e(b.text)}</p>`);
+        parts.push(
+          `<p style="text-align:center;font-size:11pt;margin:0 0 10pt;color:#333">${e(b.text)}</p>`,
+        );
         break;
       case 'h':
-        parts.push(`<h2 style="font-size:13pt;margin:14pt 0 6pt;border-bottom:1px solid #999">${e(b.text)}</h2>`);
+        parts.push(
+          `<h2 style="font-size:13pt;margin:14pt 0 6pt;border-bottom:1px solid #999">${e(b.text)}</h2>`,
+        );
         break;
       case 'p':
         parts.push(
-          `<p style="margin:0 0 6pt${b.bold ? ';font-weight:bold' : ''}${b.italic ? ';font-style:italic' : ''}">${e(b.text)}</p>`
+          `<p style="margin:0 0 6pt${b.bold ? ';font-weight:bold' : ''}${b.italic ? ';font-style:italic' : ''}">${e(b.text)}</p>`,
         );
         break;
       case 'note':
@@ -153,22 +162,27 @@ export function docToHtml(doc: ToolDoc): string {
         parts.push(
           `<p style="margin:0 0 8pt">${b.items
             .map(([l, v]) => `<b>${e(l)}:</b> ${v ? e(v) : '____________________'}`)
-            .join('&nbsp;&nbsp;&nbsp;&nbsp;')}</p>`
+            .join('&nbsp;&nbsp;&nbsp;&nbsp;')}</p>`,
         );
         break;
       case 'ul':
       case 'ol':
-        parts.push(`<${b.t} style="margin:0 0 8pt">${b.items.map((i) => `<li>${e(i)}</li>`).join('')}</${b.t}>`);
+        parts.push(
+          `<${b.t} style="margin:0 0 8pt">${b.items.map((i) => `<li>${e(i)}</li>`).join('')}</${b.t}>`,
+        );
         break;
       case 'q': {
         const opts = (b.options || [])
           .map((o, k) => `<div style="margin-left:18pt">(${OPTION_LETTERS[k]}) ${e(o)}</div>`)
           .join('');
-        const lines = Array.from({ length: b.lines || 0 }, () => '<div style="border-bottom:1px solid #999;height:18pt;margin-left:18pt"></div>').join('');
+        const lines = Array.from(
+          { length: b.lines || 0 },
+          () => '<div style="border-bottom:1px solid #999;height:18pt;margin-left:18pt"></div>',
+        ).join('');
         parts.push(
           `<div style="margin:0 0 9pt;page-break-inside:avoid"><div><b>${e(String(b.n))}.</b> ${e(b.text)}${
             b.marks ? `<span style="float:right">[${e(b.marks)}]</span>` : ''
-          }</div>${opts}${lines}</div>`
+          }</div>${opts}${lines}</div>`,
         );
         break;
       }
@@ -177,16 +191,27 @@ export function docToHtml(doc: ToolDoc): string {
           `<table style="border-collapse:collapse;width:100%;margin:0 0 10pt;font-size:10pt">${
             b.head.length
               ? `<thead><tr>${b.head
-                  .map((h) => `<th style="border:1px solid #666;padding:4pt;background:#eee;text-align:left">${e(h)}</th>`)
+                  .map(
+                    (h) =>
+                      `<th style="border:1px solid #666;padding:4pt;background:#eee;text-align:left">${e(h)}</th>`,
+                  )
                   .join('')}</tr></thead>`
               : ''
           }<tbody>${b.rows
-            .map((r) => `<tr>${r.map((c) => `<td style="border:1px solid #666;padding:4pt;vertical-align:top">${e(c)}</td>`).join('')}</tr>`)
-            .join('')}</tbody></table>`
+            .map(
+              (r) =>
+                `<tr>${r.map((c) => `<td style="border:1px solid #666;padding:4pt;vertical-align:top">${e(c)}</td>`).join('')}</tr>`,
+            )
+            .join('')}</tbody></table>`,
         );
         break;
       case 'lines':
-        parts.push(Array.from({ length: b.count }, () => '<div style="border-bottom:1px solid #999;height:20pt"></div>').join(''));
+        parts.push(
+          Array.from(
+            { length: b.count },
+            () => '<div style="border-bottom:1px solid #999;height:20pt"></div>',
+          ).join(''),
+        );
         break;
       case 'grid': {
         const w = Math.round(((b.cellMm ?? 14) * 72) / 25.4);
@@ -199,12 +224,16 @@ export function docToHtml(doc: ToolDoc): string {
                   .map(
                     (c, ci) =>
                       `<td style="border:1px solid #444;height:${h}pt;width:${w}pt;text-align:center;vertical-align:middle${
-                        b.dark?.[ri]?.[ci] ? ';background:#222' : b.shade?.[ri]?.[ci] ? ';background:#e8eaf3;font-weight:bold' : ''
-                      }">${b.corner?.[ri]?.[ci] ? `<sup style="font-size:7pt;float:left">${e(b.corner[ri][ci])}</sup>` : ''}${e(c).replace(/\n/g, '<br>')}</td>`
+                        b.dark?.[ri]?.[ci]
+                          ? ';background:#222'
+                          : b.shade?.[ri]?.[ci]
+                            ? ';background:#e8eaf3;font-weight:bold'
+                            : ''
+                      }">${b.corner?.[ri]?.[ci] ? `<sup style="font-size:7pt;float:left">${e(b.corner[ri][ci])}</sup>` : ''}${e(c).replace(/\n/g, '<br>')}</td>`,
                   )
-                  .join('')}</tr>`
+                  .join('')}</tr>`,
             )
-            .join('')}</table>`
+            .join('')}</table>`,
         );
         break;
       }
@@ -219,9 +248,9 @@ export function docToHtml(doc: ToolDoc): string {
 /** Full Word-compatible document (.doc opens in Word, Google Docs and LibreOffice). */
 export function docToWordHtml(doc: ToolDoc): string {
   return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${escapeHtml(
-    doc.filename
+    doc.filename,
   )}</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.35}@page{size:A4;margin:2cm}</style></head><body>${docToHtml(
-    doc
+    doc,
   )}</body></html>`;
 }
 
@@ -230,5 +259,7 @@ export function docTableToCsv(doc: ToolDoc): string | null {
   const table = doc.blocks.find((b): b is Extract<ToolBlock, { t: 'table' }> => b.t === 'table');
   if (!table) return null;
   const cell = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
-  return [...(table.head.length ? [table.head] : []), ...table.rows].map((r) => r.map((c) => cell(String(c))).join(',')).join('\r\n') + '\r\n';
+  return `${[...(table.head.length ? [table.head] : []), ...table.rows]
+    .map((r) => r.map((c) => cell(String(c))).join(','))
+    .join('\r\n')}\r\n`;
 }

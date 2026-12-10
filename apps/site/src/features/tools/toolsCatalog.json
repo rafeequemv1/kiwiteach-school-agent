@@ -16,12 +16,28 @@
       "keywords": "question paper generator, question paper maker, test paper maker, CBSE question paper format, exam paper template",
       "h1": "Free Question Paper Maker",
       "intro": "Set up your exam once: school header, time, maximum marks, sections and marks per question. KiwiTeach lays out a clean, numbered paper and a marks blueprint that adds up, ready to print or download as PDF or Word.",
-      "howTo": ["Fill in the school name, exam, class, subject, time and maximum marks.", "Set each section's question type, number of questions and marks; add internal choice if needed.", "Type or paste your questions (one per line) or leave blanks to write by hand, then download PDF or Word."],
+      "howTo": [
+        "Fill in the school name, exam, class, subject, time and maximum marks.",
+        "Set each section's question type, number of questions and marks; add internal choice if needed.",
+        "Type or paste your questions (one per line) or leave blanks to write by hand, then download PDF or Word."
+      ],
       "faq": [
-        ["How do I make a question paper quickly?", "Start from the default Class 10 blueprint (80 marks, sections A-E), change the sections to match your exam, paste your questions one per line and download. The blueprint checks that the marks add up to your maximum marks."],
-        ["Can I add internal choice like 'attempt any 3'?", "Yes. Set 'Attempt' for a section and the paper prints 'Attempt any 3 of 4', and the blueprint counts only the questions students must attempt."],
-        ["Can I type multiple choice options on one line?", "Yes. Write 'Question? (A) one (B) two (C) three (D) four' and the options are laid out underneath the question."],
-        ["Is it free and private?", "Yes. The paper is made in your browser and nothing is uploaded. Sign up only if you want KiwiTeach to pick questions from a question bank for you."]
+        [
+          "How do I make a question paper quickly?",
+          "Start from the default Class 10 blueprint (80 marks, sections A-E), change the sections to match your exam, paste your questions one per line and download. The blueprint checks that the marks add up to your maximum marks."
+        ],
+        [
+          "Can I add internal choice like 'attempt any 3'?",
+          "Yes. Set 'Attempt' for a section and the paper prints 'Attempt any 3 of 4', and the blueprint counts only the questions students must attempt."
+        ],
+        [
+          "Can I type multiple choice options on one line?",
+          "Yes. Write 'Question? (A) one (B) two (C) three (D) four' and the options are laid out underneath the question."
+        ],
+        [
+          "Is it free and private?",
+          "Yes. The paper is made in your browser and nothing is uploaded. Sign up only if you want KiwiTeach to pick questions from a question bank for you."
+        ]
       ],
       "related": ["multiple-choice-quiz-maker", "omr-sheet-generator", "rubric-generator"]
     },
@@ -34,12 +50,28 @@
       "keywords": "multiple choice quiz maker, MCQ generator, multiple choice question template, quiz maker for teachers, multiple choice test maker",
       "h1": "Free Multiple Choice Quiz Maker",
       "intro": "Type or paste your questions, mark the right answers and get a clean quiz paper plus an answer key page. Shuffle questions and options to make different sets for each row, or print blank multiple choice question templates.",
-      "howTo": ["Edit the sample questions or paste your own (question, options A-D and 'Answer: B').", "Choose marks per question, negative marking and whether to shuffle questions or options.", "Download the quiz with its answer key as PDF or Word, or print it."],
+      "howTo": [
+        "Edit the sample questions or paste your own (question, options A-D and 'Answer: B').",
+        "Choose marks per question, negative marking and whether to shuffle questions or options.",
+        "Download the quiz with its answer key as PDF or Word, or print it."
+      ],
       "faq": [
-        ["What format should pasted questions be in?", "Number each question, put options on the next line(s) as A) B) C) D), and add a line 'Answer: B'. You can also mark the right option with a star, like *C) Mars."],
-        ["Does shuffling keep the answer key correct?", "Yes. When questions or options are shuffled, the answer key is rebuilt for the new order. Click 'New shuffle' to make another set."],
-        ["Can I print blank multiple choice question templates?", "Yes. Switch to 'Blank template', choose how many questions and options, and download a printable template."],
-        ["Can students take the quiz online?", "Sign up for KiwiTeach to turn the same questions into a timed online test with automatic marking and class reports."]
+        [
+          "What format should pasted questions be in?",
+          "Number each question, put options on the next line(s) as A) B) C) D), and add a line 'Answer: B'. You can also mark the right option with a star, like *C) Mars."
+        ],
+        [
+          "Does shuffling keep the answer key correct?",
+          "Yes. When questions or options are shuffled, the answer key is rebuilt for the new order. Click 'New shuffle' to make another set."
+        ],
+        [
+          "Can I print blank multiple choice question templates?",
+          "Yes. Switch to 'Blank template', choose how many questions and options, and download a printable template."
+        ],
+        [
+          "Can students take the quiz online?",
+          "Sign up for KiwiTeach to turn the same questions into a timed online test with automatic marking and class reports."
+        ]
       ],
       "related": ["question-paper-generator", "omr-sheet-generator", "math-worksheet-generator"]
     },
@@ -52,14 +84,31 @@
       "keywords": "rubric generator, rubric maker, free rubric maker, grading rubric template, rubric for presentation, essay rubric",
       "h1": "Free Rubric Maker",
       "intro": "Pick the kind of task, choose 3, 4 or 5 levels and points, and edit the criteria. Every criterion comes with clear descriptors for each level, so you can grade fairly and students know what good work looks like.",
-      "howTo": ["Choose a template: essay, presentation, project, lab report, group work, poster, maths or reading.", "Set the number of levels, their names and maximum points; edit or add criteria and weights.", "Download the rubric as PDF, Word or CSV and share it with students before the task."],
+      "howTo": [
+        "Choose a template: essay, presentation, project, lab report, group work, poster, maths or reading.",
+        "Set the number of levels, their names and maximum points; edit or add criteria and weights.",
+        "Download the rubric as PDF, Word or CSV and share it with students before the task."
+      ],
       "faq": [
-        ["What is a rubric?", "A rubric is a scoring guide that lists the criteria for a task and describes what work looks like at each level, from beginning to excellent. It makes grading consistent and shows students how to improve."],
-        ["How many levels should a rubric have?", "Four levels (Excellent, Proficient, Developing, Beginning) work well for most tasks. Use three for quick checks and five when you need finer grading."],
-        ["Can I weight some criteria more than others?", "Yes. Set a weight on any criterion; the total points update automatically."],
+        [
+          "What is a rubric?",
+          "A rubric is a scoring guide that lists the criteria for a task and describes what work looks like at each level, from beginning to excellent. It makes grading consistent and shows students how to improve."
+        ],
+        [
+          "How many levels should a rubric have?",
+          "Four levels (Excellent, Proficient, Developing, Beginning) work well for most tasks. Use three for quick checks and five when you need finer grading."
+        ],
+        [
+          "Can I weight some criteria more than others?",
+          "Yes. Set a weight on any criterion; the total points update automatically."
+        ],
         ["Can I edit the descriptors?", "Yes, every descriptor can be edited before you download."]
       ],
-      "related": ["report-card-comments-generator", "lesson-plan-generator", "question-paper-generator"]
+      "related": [
+        "report-card-comments-generator",
+        "lesson-plan-generator",
+        "question-paper-generator"
+      ]
     },
     {
       "slug": "report-card-comments-generator",
@@ -70,12 +119,28 @@
       "keywords": "report card comments, report card comment generator, report comments for students, class comments, teacher comments examples",
       "h1": "Free Report Card Comment Generator",
       "intro": "Pick the subject, tone, strengths and next steps, then paste your class list with each student's level. You get a personal comment for every student, with alternatives to choose from, ready to copy into your report cards.",
-      "howTo": ["Choose the subject, tone and the strengths and areas to improve you want to mention.", "Paste your class list: one student per line, e.g. 'Riya, she, excellent'.", "Pick the version you like for each student, then copy or download as Word, PDF or CSV."],
+      "howTo": [
+        "Choose the subject, tone and the strengths and areas to improve you want to mention.",
+        "Paste your class list: one student per line, e.g. 'Riya, she, excellent'.",
+        "Pick the version you like for each student, then copy or download as Word, PDF or CSV."
+      ],
       "faq": [
-        ["How do I write a good report card comment?", "Start with how the student is doing overall, name one or two specific strengths, give one or two clear next steps and end on an encouraging note. The generator follows this structure for you."],
-        ["Can I write comments for the whole class at once?", "Yes. Paste one student per line with their pronoun and level (excellent, good, satisfactory or needs support)."],
-        ["Will every comment be the same?", "No. Openings, strengths and closing lines are varied for each student, and you get alternative versions to choose from."],
-        ["Is student data uploaded?", "No. Names stay in your browser; nothing is sent to a server."]
+        [
+          "How do I write a good report card comment?",
+          "Start with how the student is doing overall, name one or two specific strengths, give one or two clear next steps and end on an encouraging note. The generator follows this structure for you."
+        ],
+        [
+          "Can I write comments for the whole class at once?",
+          "Yes. Paste one student per line with their pronoun and level (excellent, good, satisfactory or needs support)."
+        ],
+        [
+          "Will every comment be the same?",
+          "No. Openings, strengths and closing lines are varied for each student, and you get alternative versions to choose from."
+        ],
+        [
+          "Is student data uploaded?",
+          "No. Names stay in your browser; nothing is sent to a server."
+        ]
       ],
       "related": ["rubric-generator", "lesson-plan-generator", "multiple-choice-quiz-maker"]
     },
@@ -88,12 +153,28 @@
       "keywords": "lesson plan generator, lesson plan maker, 5E lesson plan template, lesson planner free, create a lesson plan",
       "h1": "Free Lesson Plan Maker",
       "intro": "Enter your topic, class and lesson length, choose a teaching model and KiwiTeach builds a timed lesson flow with teacher and student activities, plus objectives, assessment, differentiation and homework you can edit.",
-      "howTo": ["Enter subject, class, topic and lesson length.", "Choose a model: 5E, direct instruction (I do, we do, you do) or inquiry; edit the objectives and materials.", "Download the plan as PDF or Word, or print it for your planner."],
+      "howTo": [
+        "Enter subject, class, topic and lesson length.",
+        "Choose a model: 5E, direct instruction (I do, we do, you do) or inquiry; edit the objectives and materials.",
+        "Download the plan as PDF or Word, or print it for your planner."
+      ],
       "faq": [
-        ["What is the 5E lesson plan model?", "5E stands for Engage, Explore, Explain, Elaborate and Evaluate. Students first get curious, then explore, then learn the explanation, apply it and finally check their understanding."],
-        ["How are the timings worked out?", "Each stage gets a share of the lesson that suits the model, rounded to whole minutes that add up exactly to your lesson length."],
-        ["Can I change the objectives?", "Yes. Suggested objectives are filled in from your topic; edit them or write your own, one per line."],
-        ["Can KiwiTeach write the full lesson content?", "Sign up to use the KiwiTeach assistant, which can draft explanations, examples, slides and a quiz for the same lesson."]
+        [
+          "What is the 5E lesson plan model?",
+          "5E stands for Engage, Explore, Explain, Elaborate and Evaluate. Students first get curious, then explore, then learn the explanation, apply it and finally check their understanding."
+        ],
+        [
+          "How are the timings worked out?",
+          "Each stage gets a share of the lesson that suits the model, rounded to whole minutes that add up exactly to your lesson length."
+        ],
+        [
+          "Can I change the objectives?",
+          "Yes. Suggested objectives are filled in from your topic; edit them or write your own, one per line."
+        ],
+        [
+          "Can KiwiTeach write the full lesson content?",
+          "Sign up to use the KiwiTeach assistant, which can draft explanations, examples, slides and a quiz for the same lesson."
+        ]
       ],
       "related": ["rubric-generator", "math-worksheet-generator", "question-paper-generator"]
     },
@@ -106,11 +187,24 @@
       "keywords": "math worksheet generator, worksheet generator, free worksheet maker, addition worksheets, multiplication worksheets, division worksheets",
       "h1": "Free Math Worksheet Generator",
       "intro": "Choose the operations, number range and how many problems, and get a neat practice sheet with an answer key on the next page. Click 'New set' for a fresh sheet with the same settings.",
-      "howTo": ["Pick addition, subtraction, multiplication and/or division.", "Set the number range, number of problems and columns.", "Download the worksheet with its answer key, or click 'New set' for more practice."],
+      "howTo": [
+        "Pick addition, subtraction, multiplication and/or division.",
+        "Set the number range, number of problems and columns.",
+        "Download the worksheet with its answer key, or click 'New set' for more practice."
+      ],
       "faq": [
-        ["Are division problems exact?", "Yes. Division problems always divide exactly, with no remainders and no division by zero."],
-        ["Can subtraction give negative answers?", "Only if you allow it. By default the larger number comes first."],
-        ["How do I make different sheets for each student?", "Click 'New set' to generate a different set of problems with the same settings."],
+        [
+          "Are division problems exact?",
+          "Yes. Division problems always divide exactly, with no remainders and no division by zero."
+        ],
+        [
+          "Can subtraction give negative answers?",
+          "Only if you allow it. By default the larger number comes first."
+        ],
+        [
+          "How do I make different sheets for each student?",
+          "Click 'New set' to generate a different set of problems with the same settings."
+        ],
         ["Is there an answer key?", "Yes, on its own page so you can print it separately."]
       ],
       "related": ["multiple-choice-quiz-maker", "question-paper-generator", "lesson-plan-generator"]
@@ -124,14 +218,31 @@
       "keywords": "OMR sheet generator, OMR sheet PDF, NEET OMR sheet, printable OMR sheet, OMR answer sheet",
       "h1": "Free OMR Sheet Generator",
       "intro": "Make a NEET-style OMR answer sheet with your school name and exam title, choose how many questions to use and download a print-ready PDF. Sheets are laid out for checking with the KiwiScan phone app.",
-      "howTo": ["Enter your school or coaching name and the exam title.", "Choose the number of questions (unused bubbles are greyed out).", "Download the PDF, print one per student, and check filled sheets with KiwiScan."],
+      "howTo": [
+        "Enter your school or coaching name and the exam title.",
+        "Choose the number of questions (unused bubbles are greyed out).",
+        "Download the PDF, print one per student, and check filled sheets with KiwiScan."
+      ],
       "faq": [
-        ["What size should I print OMR sheets on?", "Print on A4 paper at 100% scale (not 'fit to page') so the bubbles line up for scanning."],
-        ["How many questions does the sheet support?", "Up to 180 questions in the NEET-style layout. Questions after your chosen number are greyed out."],
-        ["How do I check OMR sheets?", "Use the KiwiScan app to scan filled sheets with your phone camera and get scores and class reports."],
+        [
+          "What size should I print OMR sheets on?",
+          "Print on A4 paper at 100% scale (not 'fit to page') so the bubbles line up for scanning."
+        ],
+        [
+          "How many questions does the sheet support?",
+          "Up to 180 questions in the NEET-style layout. Questions after your chosen number are greyed out."
+        ],
+        [
+          "How do I check OMR sheets?",
+          "Use the KiwiScan app to scan filled sheets with your phone camera and get scores and class reports."
+        ],
         ["Is it free?", "Yes. Download as many OMR sheets as you need."]
       ],
-      "related": ["question-paper-generator", "multiple-choice-quiz-maker", "math-worksheet-generator"]
+      "related": [
+        "question-paper-generator",
+        "multiple-choice-quiz-maker",
+        "math-worksheet-generator"
+      ]
     },
     {
       "slug": "hundred-chart",
@@ -165,11 +276,7 @@
           "Yes. It runs in your browser with no sign-up and no watermark beyond a small footer."
         ]
       ],
-      "related": [
-        "multiplication-tables",
-        "place-value-chart",
-        "ten-frames"
-      ]
+      "related": ["multiplication-tables", "place-value-chart", "ten-frames"]
     },
     {
       "slug": "multiplication-tables",
@@ -203,11 +310,7 @@
           "Click \"New set of questions\" for a new random sheet with the same settings."
         ]
       ],
-      "related": [
-        "math-worksheet-generator",
-        "hundred-chart",
-        "bingo-card-generator"
-      ]
+      "related": ["math-worksheet-generator", "hundred-chart", "bingo-card-generator"]
     },
     {
       "slug": "place-value-chart",
@@ -237,11 +340,7 @@
           "No. Commas and spaces are ignored, so 12,34,567 and 1,234,567 are both read as 1234567."
         ]
       ],
-      "related": [
-        "hundred-chart",
-        "math-worksheet-generator",
-        "multiplication-tables"
-      ]
+      "related": ["hundred-chart", "math-worksheet-generator", "multiplication-tables"]
     },
     {
       "slug": "ten-frames",
@@ -267,11 +366,7 @@
           "Yes. \"How many?\" worksheets add the answers on their own page."
         ]
       ],
-      "related": [
-        "hundred-chart",
-        "math-worksheet-generator",
-        "bingo-card-generator"
-      ]
+      "related": ["hundred-chart", "math-worksheet-generator", "bingo-card-generator"]
     },
     {
       "slug": "bingo-card-generator",
@@ -301,11 +396,7 @@
           "Put the answers on the cards and read the questions aloud from your own list. The caller sheet lists the items on the cards."
         ]
       ],
-      "related": [
-        "multiple-choice-quiz-maker",
-        "multiplication-tables",
-        "classroom-timer"
-      ]
+      "related": ["multiple-choice-quiz-maker", "multiplication-tables", "classroom-timer"]
     },
     {
       "slug": "classroom-timer",
@@ -330,16 +421,9 @@
           "Will it keep time if I switch tabs?",
           "Yes. The timer works from the clock, so it stays accurate even if the tab is in the background."
         ],
-        [
-          "Can I turn off the sound?",
-          "Yes. Untick \"Play a sound when time is up\"."
-        ]
+        ["Can I turn off the sound?", "Yes. Untick \"Play a sound when time is up\"."]
       ],
-      "related": [
-        "bingo-card-generator",
-        "lesson-plan-generator",
-        "question-paper-generator"
-      ]
+      "related": ["bingo-card-generator", "lesson-plan-generator", "question-paper-generator"]
     },
     {
       "slug": "word-search-maker",
@@ -369,11 +453,7 @@
           "Yes. Tick \"Add answer key page\" and the hidden words are shaded on a second page."
         ]
       ],
-      "related": [
-        "crossword-maker",
-        "flashcard-maker",
-        "bingo-card-generator"
-      ]
+      "related": ["crossword-maker", "flashcard-maker", "bingo-card-generator"]
     },
     {
       "slug": "crossword-maker",
@@ -394,20 +474,13 @@
           "Why was one of my words not placed?",
           "A word can only join the grid where it shares a letter with a word already placed. Add a word that links to it, or change the spelling of a related word."
         ],
-        [
-          "How many words can I use?",
-          "Ten to twenty words work best on one A4 page."
-        ],
+        ["How many words can I use?", "Ten to twenty words work best on one A4 page."],
         [
           "Can I use phrases?",
           "Yes, but spaces are removed, so \"food chain\" becomes FOODCHAIN. Say so in the clue if needed."
         ]
       ],
-      "related": [
-        "word-search-maker",
-        "flashcard-maker",
-        "multiple-choice-quiz-maker"
-      ]
+      "related": ["word-search-maker", "flashcard-maker", "multiple-choice-quiz-maker"]
     },
     {
       "slug": "certificate-maker",
@@ -437,11 +510,7 @@
           "Each certificate has signature lines for the date and two signatories, such as the class teacher and principal."
         ]
       ],
-      "related": [
-        "name-tag-maker",
-        "report-card-comments-generator",
-        "classroom-timer"
-      ]
+      "related": ["name-tag-maker", "report-card-comments-generator", "classroom-timer"]
     },
     {
       "slug": "name-tag-maker",
@@ -471,11 +540,7 @@
           "Only in your own browser, so it is there next time on the same device. Nothing is uploaded."
         ]
       ],
-      "related": [
-        "seating-chart-maker",
-        "certificate-maker",
-        "bingo-card-generator"
-      ]
+      "related": ["seating-chart-maker", "certificate-maker", "bingo-card-generator"]
     },
     {
       "slug": "seating-chart-maker",
@@ -505,11 +570,7 @@
           "The top of the chart is the front, next to the board and teacher's desk."
         ]
       ],
-      "related": [
-        "name-tag-maker",
-        "classroom-timer",
-        "certificate-maker"
-      ]
+      "related": ["name-tag-maker", "classroom-timer", "certificate-maker"]
     },
     {
       "slug": "flashcard-maker",
@@ -534,16 +595,9 @@
           "My printer only prints one side. What do I do?",
           "Untick double-sided, print the fronts and backs, then glue them back to back."
         ],
-        [
-          "How many cards fit on a page?",
-          "Eight cards per A4 page, each about 89 by 60 mm."
-        ]
+        ["How many cards fit on a page?", "Eight cards per A4 page, each about 89 by 60 mm."]
       ],
-      "related": [
-        "word-search-maker",
-        "crossword-maker",
-        "multiple-choice-quiz-maker"
-      ]
+      "related": ["word-search-maker", "crossword-maker", "multiple-choice-quiz-maker"]
     }
   ]
 }

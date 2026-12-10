@@ -21,7 +21,11 @@ export function normalizeOptionImageUrls(raw: unknown): OptionImageUrlMap {
   if (typeof raw === 'object') {
     const out: OptionImageUrlMap = {};
     Object.entries(raw as Record<string, unknown>).forEach(([key, value]) => {
-      const letter = 'ABCD'.indexOf(String(key || '').trim().toUpperCase());
+      const letter = 'ABCD'.indexOf(
+        String(key || '')
+          .trim()
+          .toUpperCase(),
+      );
       const n = Number(key);
       const normalizedKey =
         letter >= 0 ? String(letter) : Number.isInteger(n) && n >= 0 && n <= 25 ? String(n) : key;

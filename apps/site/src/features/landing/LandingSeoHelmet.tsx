@@ -1,8 +1,9 @@
-import React, { useMemo } from 'react';
+import type React from 'react';
+import { useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import {
-  getDefaultOgImageUrl,
   getAbsoluteSiteUrl,
+  getDefaultOgImageUrl,
   getSiteOrigin,
   HOME_DESCRIPTION,
   HOME_KEYWORDS,
@@ -10,12 +11,23 @@ import {
   SITE_NAME,
   SITE_TAGLINE,
 } from '../../seo/siteConfig';
-import { LANDING_CONTACT_EMAIL, LANDING_HOME_HERO_IMAGE, NEET_TEST_PREP_HERO_SLIDES } from './theme';
-import { pathForMarketingTab, pathForNeetPyqYear, pathForMockTests, type LandingMarketingTab } from './marketingRoutes';
+import {
+  type LandingMarketingTab,
+  pathForMarketingTab,
+  pathForMockTests,
+  pathForNeetPyqYear,
+} from './marketingRoutes';
 import { KIWISCAN_SEO, KIWITABLE_SEO, type ProductSeoPack } from './products/productContent';
+import {
+  LANDING_CONTACT_EMAIL,
+  LANDING_HOME_HERO_IMAGE,
+  NEET_TEST_PREP_HERO_SLIDES,
+} from './theme';
 
 /** Product pages: SEO pack + the category label used as the middle breadcrumb (`/omr-scanner/…`, `/school-timetable/…`). */
-const PRODUCT_SEO: Partial<Record<LandingMarketingTab, { pack: ProductSeoPack; parent: { name: string } }>> = {
+const PRODUCT_SEO: Partial<
+  Record<LandingMarketingTab, { pack: ProductSeoPack; parent: { name: string } }>
+> = {
   kiwiscan: { pack: KIWISCAN_SEO, parent: { name: 'OMR scanner' } },
   kiwitable: { pack: KIWITABLE_SEO, parent: { name: 'School timetable' } },
 };
@@ -238,7 +250,10 @@ export const LandingSeoHelmet: React.FC<LandingSeoHelmetProps> = ({
       { name: 'Pricing', url: getAbsoluteSiteUrl(pathForMarketingTab('pricing')) },
       { name: 'Blog', url: getAbsoluteSiteUrl(pathForMarketingTab('blog')) },
       { name: 'KiwiScan OMR scanner', url: getAbsoluteSiteUrl(pathForMarketingTab('kiwiscan')) },
-      { name: 'KiwiTable school timetable', url: getAbsoluteSiteUrl(pathForMarketingTab('kiwitable')) },
+      {
+        name: 'KiwiTable school timetable',
+        url: getAbsoluteSiteUrl(pathForMarketingTab('kiwitable')),
+      },
       { name: 'About Us', url: getAbsoluteSiteUrl(pathForMarketingTab('about')) },
       { name: 'Contact Us', url: getAbsoluteSiteUrl(pathForMarketingTab('contact')) },
       { name: 'Privacy Policy', url: getAbsoluteSiteUrl(pathForMarketingTab('privacy')) },
@@ -311,7 +326,12 @@ export const LandingSeoHelmet: React.FC<LandingSeoHelmetProps> = ({
         operatingSystem: 'Web',
         url: origin,
         description: HOME_DESCRIPTION,
-        offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR', availability: 'https://schema.org/InStock' },
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: 'INR',
+          availability: 'https://schema.org/InStock',
+        },
       },
       {
         '@type': 'WebPage',
@@ -356,9 +376,21 @@ export const LandingSeoHelmet: React.FC<LandingSeoHelmetProps> = ({
           '@type': 'BreadcrumbList',
           itemListElement: [
             { '@type': 'ListItem', position: 1, name: 'Home', item: `${origin}/` },
-            { '@type': 'ListItem', position: 2, name: 'NEET PYQ', item: getAbsoluteSiteUrl(pathForMarketingTab('neet')) },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: 'NEET PYQ',
+              item: getAbsoluteSiteUrl(pathForMarketingTab('neet')),
+            },
             ...(neetPyqYear
-              ? [{ '@type': 'ListItem', position: 3, name: pageName, item: getAbsoluteSiteUrl(pathForNeetPyqYear(neetPyqYear)) }]
+              ? [
+                  {
+                    '@type': 'ListItem',
+                    position: 3,
+                    name: pageName,
+                    item: getAbsoluteSiteUrl(pathForNeetPyqYear(neetPyqYear)),
+                  },
+                ]
               : []),
           ],
         },
@@ -370,7 +402,9 @@ export const LandingSeoHelmet: React.FC<LandingSeoHelmetProps> = ({
           url: pack.canonical,
           learningResourceType: 'Practice test',
           educationalLevel: 'Medical entrance exam',
-          teaches: neetPyqYear ? `NEET ${neetPyqYear} previous year questions` : 'NEET previous year questions',
+          teaches: neetPyqYear
+            ? `NEET ${neetPyqYear} previous year questions`
+            : 'NEET previous year questions',
           provider: { '@id': `${origin}/#organization` },
         },
         {
@@ -379,7 +413,9 @@ export const LandingSeoHelmet: React.FC<LandingSeoHelmetProps> = ({
           mainEntity: [
             {
               '@type': 'Question',
-              name: neetPyqYear ? `How can I attend the NEET ${neetPyqYear} PYQ test?` : 'How can I attend a NEET PYQ test?',
+              name: neetPyqYear
+                ? `How can I attend the NEET ${neetPyqYear} PYQ test?`
+                : 'How can I attend a NEET PYQ test?',
               acceptedAnswer: {
                 '@type': 'Answer',
                 text: neetPyqYear
@@ -404,7 +440,7 @@ export const LandingSeoHelmet: React.FC<LandingSeoHelmetProps> = ({
               },
             },
           ],
-        }
+        },
       );
     }
 
@@ -415,7 +451,12 @@ export const LandingSeoHelmet: React.FC<LandingSeoHelmetProps> = ({
           '@type': 'BreadcrumbList',
           itemListElement: [
             { '@type': 'ListItem', position: 1, name: 'Home', item: `${origin}/` },
-            { '@type': 'ListItem', position: 2, name: 'Mock tests', item: getAbsoluteSiteUrl(pathForMarketingTab('mock-tests')) },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: 'Mock tests',
+              item: getAbsoluteSiteUrl(pathForMarketingTab('mock-tests')),
+            },
             ...(mockDbSlug
               ? [
                   {
@@ -472,7 +513,7 @@ export const LandingSeoHelmet: React.FC<LandingSeoHelmetProps> = ({
               },
             },
           ],
-        }
+        },
       );
     }
 
@@ -485,23 +526,37 @@ export const LandingSeoHelmet: React.FC<LandingSeoHelmetProps> = ({
           '@type': 'BreadcrumbList',
           itemListElement: [
             { '@type': 'ListItem', position: 1, name: 'Home', item: `${origin}/` },
-            { '@type': 'ListItem', position: 2, name: productSeo.parent.name, item: pack.canonical },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: productSeo.parent.name,
+              item: pack.canonical,
+            },
             { '@type': 'ListItem', position: 3, name: productName, item: pack.canonical },
           ],
         },
         {
-          '@type': ['SoftwareApplication', activeTab === 'kiwiscan' ? 'MobileApplication' : 'WebApplication'],
+          '@type': [
+            'SoftwareApplication',
+            activeTab === 'kiwiscan' ? 'MobileApplication' : 'WebApplication',
+          ],
           '@id': `${pack.canonical}#software`,
           name: productName,
           alternateName: `${productName} by KiwiTeach`,
           url: pack.canonical,
           description: product.definition,
           applicationCategory: product.applicationCategory,
-          applicationSubCategory: activeTab === 'kiwiscan' ? 'OMR scanner' : 'School timetable management',
+          applicationSubCategory:
+            activeTab === 'kiwiscan' ? 'OMR scanner' : 'School timetable management',
           operatingSystem: product.operatingSystem,
           inLanguage: 'en-IN',
           isAccessibleForFree: true,
-          offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR', availability: 'https://schema.org/InStock' },
+          offers: {
+            '@type': 'Offer',
+            price: '0',
+            priceCurrency: 'INR',
+            availability: 'https://schema.org/InStock',
+          },
           areaServed: { '@type': 'Country', name: 'India' },
           audience: { '@type': 'EducationalAudience', educationalRole: 'teacher' },
           publisher: { '@id': `${origin}/#organization` },
@@ -516,7 +571,7 @@ export const LandingSeoHelmet: React.FC<LandingSeoHelmetProps> = ({
             name: f.question,
             acceptedAnswer: { '@type': 'Answer', text: f.answer },
           })),
-        }
+        },
       );
     }
 
@@ -537,7 +592,12 @@ export const LandingSeoHelmet: React.FC<LandingSeoHelmetProps> = ({
         <link rel="canonical" href={pack.canonical} />
         <link rel="alternate" hrefLang="en-IN" href={pack.canonical} />
         <link rel="alternate" hrefLang="x-default" href={pack.canonical} />
-        <link rel="alternate" type="text/plain" href={`${origin}/llms.txt`} title="KiwiTeach llms.txt" />
+        <link
+          rel="alternate"
+          type="text/plain"
+          href={`${origin}/llms.txt`}
+          title="KiwiTeach llms.txt"
+        />
         <meta name="application-name" content={SITE_NAME} />
         <meta name="author" content="KiwiTeach Learning" />
         <meta name="publisher" content="KiwiTeach Learning" />
@@ -557,16 +617,34 @@ export const LandingSeoHelmet: React.FC<LandingSeoHelmetProps> = ({
         <meta name="twitter:description" content={pack.description} />
         <meta name="twitter:image" content={ogImage} />
         <meta name="twitter:image:alt" content={pack.ogImageAlt} />
-        <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
-        <meta name="googlebot" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+        <meta
+          name="robots"
+          content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"
+        />
+        <meta
+          name="googlebot"
+          content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"
+        />
         {activeTab === 'home' ? (
-          <link rel="preload" href={`${origin}${LANDING_HOME_HERO_IMAGE}`} as="image" type="image/webp" />
+          <link
+            rel="preload"
+            href={`${origin}${LANDING_HOME_HERO_IMAGE}`}
+            as="image"
+            type="image/webp"
+          />
         ) : null}
         {activeTab === 'test-prep' ? (
-          <link rel="preload" href={`${origin}${NEET_TEST_PREP_HERO_SLIDES[0]}`} as="image" type="image/webp" />
+          <link
+            rel="preload"
+            href={`${origin}${NEET_TEST_PREP_HERO_SLIDES[0]}`}
+            as="image"
+            type="image/webp"
+          />
         ) : null}
       </Helmet>
-      {jsonLd ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} /> : null}
+      {jsonLd ? (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+      ) : null}
     </>
   );
 };

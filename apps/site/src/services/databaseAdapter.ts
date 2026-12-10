@@ -1,3 +1,4 @@
+import type { Question } from '../features/quiz/types';
 import {
   fetchPyqFilterOptions,
   fetchPyqPracticeQuestions,
@@ -7,7 +8,6 @@ import {
   type PyqPracticeRow,
   type PyqYearQuestionRow,
 } from './pyqRepository';
-import type { Question } from '../features/quiz/types';
 
 export type QuestionBankAccess = {
   fetchReplacementCandidates(input: {
@@ -48,4 +48,3 @@ export const supabaseDatabaseAdapter: AppDatabaseAdapter = {
     fetchYearQuestions: fetchPyqYearQuestions,
   },
 };
-

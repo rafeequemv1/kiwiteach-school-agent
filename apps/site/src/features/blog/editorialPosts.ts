@@ -3,8 +3,18 @@ import posts from './editorialPosts.json';
 import { fullArticleHtml } from './editorialSources.mjs';
 import type { BlogPost } from './types';
 
-export type EditorialSource = { title: string; publisher: string; url: string; date?: string; note?: string };
-type EditorialPost = Omit<BlogPost, 'content'> & { content: string; reviewed_at: string; sources: EditorialSource[] };
+export type EditorialSource = {
+  title: string;
+  publisher: string;
+  url: string;
+  date?: string;
+  note?: string;
+};
+type EditorialPost = Omit<BlogPost, 'content'> & {
+  content: string;
+  reviewed_at: string;
+  sources: EditorialSource[];
+};
 
 /**
  * Fact-checked articles kept in the repo (reviewable in pull requests). They are merged with
@@ -20,6 +30,6 @@ export const EDITORIAL_POSTS: BlogPost[] = (posts as EditorialPost[]).map((p) =>
 export function mergeWithEditorial(dbPosts: BlogPost[]): BlogPost[] {
   const seen = new Set(dbPosts.map((p) => p.slug));
   return [...dbPosts, ...EDITORIAL_POSTS.filter((p) => !seen.has(p.slug))].sort(
-    (a, b) => new Date(b.published_at || 0).getTime() - new Date(a.published_at || 0).getTime()
+    (a, b) => new Date(b.published_at || 0).getTime() - new Date(a.published_at || 0).getTime(),
   );
 }

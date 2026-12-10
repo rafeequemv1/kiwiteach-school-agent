@@ -1,5 +1,3 @@
-import React from 'react';
-import { motion } from 'motion/react';
 import {
   ArrowRight,
   BookOpenText,
@@ -10,6 +8,8 @@ import {
   ListChecks,
   Presentation,
 } from 'lucide-react';
+import { motion } from 'motion/react';
+import type React from 'react';
 import { LandingCtaButton } from './LandingCtaButton';
 
 const INK = '#063F40';
@@ -17,7 +17,12 @@ const TEAL = '#007A73';
 const LIME = '#C4EB68';
 const MINT = '#DFF3E5';
 
-const LOOP = { duration: 3.2, repeat: Infinity, repeatDelay: 0.9, ease: [0.22, 1, 0.36, 1] as const };
+const LOOP = {
+  duration: 3.2,
+  repeat: Infinity,
+  repeatDelay: 0.9,
+  ease: [0.22, 1, 0.36, 1] as const,
+};
 
 /* ------------------------------------------------------------------ */
 /* Mini previews — one per skill, each a small looping illustration.   */
@@ -26,8 +31,14 @@ const LOOP = { duration: 3.2, repeat: Infinity, repeatDelay: 0.9, ease: [0.22, 1
 function PresentationPreview() {
   return (
     <div className="relative h-full w-full">
-      <div className="absolute inset-x-5 top-4 h-[64%] rounded-md border border-[#dbe5e1] bg-white/60" aria-hidden />
-      <div className="absolute inset-x-3 top-2 h-[64%] rounded-md border border-[#dbe5e1] bg-white/85" aria-hidden />
+      <div
+        className="absolute inset-x-5 top-4 h-[64%] rounded-md border border-[#dbe5e1] bg-white/60"
+        aria-hidden
+      />
+      <div
+        className="absolute inset-x-3 top-2 h-[64%] rounded-md border border-[#dbe5e1] bg-white/85"
+        aria-hidden
+      />
       <div className="absolute inset-x-1 top-0 flex h-[70%] flex-col gap-1.5 rounded-md border border-[#cfdcd7] bg-white p-2.5 shadow-xs">
         <div className="h-1.5 w-1/2 rounded-full" style={{ background: INK }} />
         <div className="mt-0.5 grid flex-1 grid-cols-[1fr_auto] gap-2">
@@ -57,7 +68,13 @@ function PresentationPreview() {
             className="block h-[3px] w-4 rounded-full"
             style={{ background: '#cfdcd7' }}
             animate={{ background: ['#cfdcd7', INK, '#cfdcd7'] }}
-            transition={{ duration: 3.2, repeat: Infinity, repeatDelay: 0.9, delay: 0.3 + i * 0.6, times: [0, 0.2, 1] }}
+            transition={{
+              duration: 3.2,
+              repeat: Infinity,
+              repeatDelay: 0.9,
+              delay: 0.3 + i * 0.6,
+              times: [0, 0.2, 1],
+            }}
           />
         ))}
       </div>
@@ -127,7 +144,10 @@ function McqPreview() {
                   style={{ borderColor: '#b9cbc5', color: '#81908d' }}
                   animate={
                     filled
-                      ? { background: ['#ffffff', INK, INK, '#ffffff'], color: ['#81908d', '#ffffff', '#ffffff', '#81908d'] }
+                      ? {
+                          background: ['#ffffff', INK, INK, '#ffffff'],
+                          color: ['#81908d', '#ffffff', '#ffffff', '#81908d'],
+                        }
                       : undefined
                   }
                   transition={{ ...LOOP, delay: 0.3 + row * 0.35, times: [0, 0.25, 0.8, 1] }}
@@ -148,7 +168,10 @@ function DescriptivePreview() {
     <div className="h-full w-full rounded-md border border-[#cfdcd7] bg-white p-2.5 shadow-xs">
       <div className="flex items-center justify-between">
         <div className="h-1.5 w-1/2 rounded-full" style={{ background: INK }} />
-        <span className="rounded-sm px-1 text-[6px] font-extrabold" style={{ background: MINT, color: INK }}>
+        <span
+          className="rounded-sm px-1 text-[6px] font-extrabold"
+          style={{ background: MINT, color: INK }}
+        >
           5 marks
         </span>
       </div>
@@ -184,12 +207,19 @@ function LessonPlanPreview() {
     <div className="h-full w-full rounded-md border border-[#cfdcd7] bg-white p-2.5 shadow-xs">
       <div className="space-y-[6px]">
         {rows.map((r, i) => (
-          <div key={r.label} className="grid grid-cols-[34px_1fr_16px] items-center gap-1.5 text-[6px] font-bold">
+          <div
+            key={r.label}
+            className="grid grid-cols-[34px_1fr_16px] items-center gap-1.5 text-[6px] font-bold"
+          >
             <span className="text-[#5f706d]">{r.label}</span>
             <span className="h-[7px] overflow-hidden rounded-full bg-[#eef3f1]">
               <motion.span
                 className="block h-full rounded-full"
-                style={{ width: `${r.w * 100}%`, background: i === 1 ? TEAL : i === 2 ? LIME : '#b9d6cf', originX: 0 }}
+                style={{
+                  width: `${r.w * 100}%`,
+                  background: i === 1 ? TEAL : i === 2 ? LIME : '#b9d6cf',
+                  originX: 0,
+                }}
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: [0, 1, 1, 0] }}
                 transition={{ ...LOOP, delay: 0.15 + i * 0.15, times: [0, 0.3, 0.8, 1] }}
@@ -206,13 +236,24 @@ function LessonPlanPreview() {
 function FlashcardsPreview() {
   return (
     <div className="relative h-full w-full perspective-[400px]">
-      <div className="absolute left-1/2 top-1/2 h-[46px] w-[74px] translate-x-[-42%] translate-y-[-42%] rotate-6 rounded-md border border-[#dbe5e1] bg-white/70" aria-hidden />
-      <div className="absolute left-1/2 top-1/2 h-[46px] w-[74px] translate-x-[-46%] translate-y-[-46%] rotate-3 rounded-md border border-[#dbe5e1] bg-white/85" aria-hidden />
+      <div
+        className="absolute left-1/2 top-1/2 h-[46px] w-[74px] translate-x-[-42%] translate-y-[-42%] rotate-6 rounded-md border border-[#dbe5e1] bg-white/70"
+        aria-hidden
+      />
+      <div
+        className="absolute left-1/2 top-1/2 h-[46px] w-[74px] translate-x-[-46%] translate-y-[-46%] rotate-3 rounded-md border border-[#dbe5e1] bg-white/85"
+        aria-hidden
+      />
       <motion.div
         className="absolute left-1/2 top-1/2 h-[46px] w-[74px] rounded-md border border-[#cfdcd7] shadow-xs transform-3d"
         style={{ x: '-50%', y: '-50%' }}
         animate={{ rotateY: [0, 0, 180, 180, 360] }}
-        transition={{ duration: 4.2, repeat: Infinity, times: [0, 0.35, 0.5, 0.85, 1], ease: 'easeInOut' }}
+        transition={{
+          duration: 4.2,
+          repeat: Infinity,
+          times: [0, 0.35, 0.5, 0.85, 1],
+          ease: 'easeInOut',
+        }}
       >
         <div className="absolute inset-0 grid place-items-center rounded-md bg-white p-2 backface-hidden">
           <span className="text-[7px] font-extrabold" style={{ color: INK }}>
@@ -223,7 +264,9 @@ function FlashcardsPreview() {
           className="absolute inset-0 grid place-items-center rounded-md p-2 backface-hidden transform-[rotateY(180deg)]"
           style={{ background: INK }}
         >
-          <span className="text-center text-[7px] font-bold leading-tight text-white">V = I × R</span>
+          <span className="text-center text-[7px] font-bold leading-tight text-white">
+            V = I × R
+          </span>
         </div>
       </motion.div>
     </div>
@@ -252,8 +295,18 @@ function CalendarPreview() {
               animate={
                 isTest
                   ? {
-                      background: ['#f1f5f3', d === 18 ? LIME : TEAL, d === 18 ? LIME : TEAL, '#f1f5f3'],
-                      color: ['#81908d', d === 18 ? INK : '#ffffff', d === 18 ? INK : '#ffffff', '#81908d'],
+                      background: [
+                        '#f1f5f3',
+                        d === 18 ? LIME : TEAL,
+                        d === 18 ? LIME : TEAL,
+                        '#f1f5f3',
+                      ],
+                      color: [
+                        '#81908d',
+                        d === 18 ? INK : '#ffffff',
+                        d === 18 ? INK : '#ffffff',
+                        '#81908d',
+                      ],
                     }
                   : undefined
               }
@@ -344,11 +397,18 @@ type LandingSkillsSectionProps = {
 
 export function LandingSkillsSection({ onPrimaryCta }: LandingSkillsSectionProps) {
   return (
-    <section id="skills" className="scroll-mt-24 px-4 py-20 sm:px-6 md:py-28" style={{ background: '#EEF4F1' }}>
+    <section
+      id="skills"
+      className="scroll-mt-24 px-4 py-20 sm:px-6 md:py-28"
+      style={{ background: '#EEF4F1' }}
+    >
       <div className="mx-auto max-w-[1240px]">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-[760px]">
-            <div className="text-[11px] font-extrabold uppercase tracking-[0.14em]" style={{ color: TEAL }}>
+            <div
+              className="text-[11px] font-extrabold uppercase tracking-[0.14em]"
+              style={{ color: TEAL }}
+            >
               Skills
             </div>
             <h2
@@ -360,8 +420,9 @@ export function LandingSkillsSection({ onPrimaryCta }: LandingSkillsSectionProps
               Get the artefact.
             </h2>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-[#687875]">
-              Every skill is a small specialist inside the KiwiTeach agent. Mention one in the prompt and it returns a
-              finished, editable output built on your class context — not a wall of text.
+              Every skill is a small specialist inside the KiwiTeach agent. Mention one in the
+              prompt and it returns a finished, editable output built on your class context — not a
+              wall of text.
             </p>
           </div>
           <div className="shrink-0">
@@ -398,10 +459,16 @@ export function LandingSkillsSection({ onPrimaryCta }: LandingSkillsSectionProps
                   </code>
                 </div>
                 <div className="mt-3.5 flex items-center gap-2">
-                  <span className="grid size-7 shrink-0 place-items-center rounded-lg text-white" style={{ background: INK }}>
+                  <span
+                    className="grid size-7 shrink-0 place-items-center rounded-lg text-white"
+                    style={{ background: INK }}
+                  >
                     <Icon className="size-3.5" aria-hidden />
                   </span>
-                  <h3 className="text-[15px] font-extrabold tracking-[-0.02em]" style={{ color: INK }}>
+                  <h3
+                    className="text-[15px] font-extrabold tracking-[-0.02em]"
+                    style={{ color: INK }}
+                  >
                     {skill.label}
                   </h3>
                 </div>
@@ -411,14 +478,21 @@ export function LandingSkillsSection({ onPrimaryCta }: LandingSkillsSectionProps
           })}
           <li className="flex flex-col justify-between rounded-[20px] border border-dashed border-[#b9cbc5] p-4 text-[13px] leading-relaxed text-[#5f706d]">
             <div>
-              <span className="text-[11px] font-extrabold uppercase tracking-[0.12em]" style={{ color: TEAL }}>
+              <span
+                className="text-[11px] font-extrabold uppercase tracking-[0.12em]"
+                style={{ color: TEAL }}
+              >
                 Installable
               </span>
               <p className="mt-2">
-                Skills are installed per school. Turn on what your teachers need; new skills arrive without a new app.
+                Skills are installed per school. Turn on what your teachers need; new skills arrive
+                without a new app.
               </p>
             </div>
-            <span className="mt-3 inline-flex items-center gap-1 font-semibold" style={{ color: INK }}>
+            <span
+              className="mt-3 inline-flex items-center gap-1 font-semibold"
+              style={{ color: INK }}
+            >
               More skills coming
               <span className="block size-1.5 rounded-full" style={{ background: LIME }} />
             </span>

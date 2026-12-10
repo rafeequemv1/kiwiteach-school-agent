@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Clock } from 'lucide-react';
+import type React from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { landingTheme } from '../landing/theme';
 import { pathForMarketingTab } from '../landing/marketingRoutes';
+import { landingTheme } from '../landing/theme';
 import { fetchPublishedPosts } from './blogApi';
 import type { BlogPost } from './types';
 
@@ -74,9 +75,12 @@ const BlogIndexPage: React.FC<BlogIndexPageProps> = ({ onBack, onSelectPost }) =
         <div className="min-w-0 flex-1">
           <div className="mb-8 flex flex-col gap-4 border-b border-border/60 pb-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
-              <h1 className="font-heading text-3xl font-semibold tracking-tight text-foreground md:text-4xl">Journal</h1>
+              <h1 className="font-heading text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
+                Journal
+              </h1>
               <p className="mt-2 max-w-xl text-base leading-relaxed text-muted-foreground">
-                Long-form notes on assessment design, classroom rhythm, and thoughtful use of technology.
+                Long-form notes on assessment design, classroom rhythm, and thoughtful use of
+                technology.
               </p>
             </div>
             <Button
@@ -119,7 +123,10 @@ const BlogIndexPage: React.FC<BlogIndexPageProps> = ({ onBack, onSelectPost }) =
                             referrerPolicy="no-referrer"
                           />
                         ) : (
-                          <div className="h-full w-full" style={{ background: landingTheme.gradients.darkPanel }} />
+                          <div
+                            className="h-full w-full"
+                            style={{ background: landingTheme.gradients.darkPanel }}
+                          />
                         )}
                         <Badge
                           variant="secondary"
@@ -146,7 +153,9 @@ const BlogIndexPage: React.FC<BlogIndexPageProps> = ({ onBack, onSelectPost }) =
                           <p className="truncate text-[11px] font-semibold text-black">
                             {post.author_name || 'KiwiTeach'}
                           </p>
-                          <span className="shrink-0 text-[11px] font-semibold text-primary">Read more →</span>
+                          <span className="shrink-0 text-[11px] font-semibold text-primary">
+                            Read more →
+                          </span>
                         </div>
                       </CardContent>
                     </Card>
@@ -161,7 +170,9 @@ const BlogIndexPage: React.FC<BlogIndexPageProps> = ({ onBack, onSelectPost }) =
           <div className="md:sticky md:top-24">
             <Card className="border-border/80 shadow-xs">
               <CardContent className="p-4 sm:p-5">
-                <p className="text-[13px] font-bold uppercase tracking-wide text-black">Table of contents</p>
+                <p className="text-[13px] font-bold uppercase tracking-wide text-black">
+                  Table of contents
+                </p>
                 <div className="mt-3 flex flex-wrap gap-1.5 md:flex-col md:gap-1">
                   {categories.map((cat) => (
                     <button

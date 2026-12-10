@@ -1,12 +1,12 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
+import type { ToolInfo } from '../catalog';
 import { buildTenFrames, defaultTenFrameInput, type TenFrameInput } from '../generators/printables';
 import { newSeed } from '../generators/random';
-import { Group, NumberInput, Select, SmallButton } from '../ui/fields';
 import { DocPreview } from '../ui/DocPreview';
 import { ExportBar } from '../ui/ExportBar';
+import { Group, NumberInput, Select, SmallButton } from '../ui/fields';
 import { ToolShell } from '../ui/ToolShell';
 import { useSavedState } from '../ui/useSavedState';
-import type { ToolInfo } from '../catalog';
 
 export default function TenFrameTool({ tool }: { tool: ToolInfo }) {
   const [input, setInput, reset] = useSavedState<TenFrameInput>('ten-frames', defaultTenFrameInput);
@@ -24,7 +24,14 @@ export default function TenFrameTool({ tool }: { tool: ToolInfo }) {
           ['filled', '"How many?" worksheet with dots'],
         ]}
       />
-      <NumberInput id="tf-count" label="Number of frames" value={input.count} min={1} max={24} onChange={(v) => set({ count: v })} />
+      <NumberInput
+        id="tf-count"
+        label="Number of frames"
+        value={input.count}
+        min={1}
+        max={24}
+        onChange={(v) => set({ count: v })}
+      />
       {input.mode === 'filled' ? (
         <div>
           <SmallButton tone="primary" onClick={() => set({ seed: newSeed() })}>
@@ -34,5 +41,16 @@ export default function TenFrameTool({ tool }: { tool: ToolInfo }) {
       ) : null}
     </Group>
   );
-  return <ToolShell tool={tool} form={form} output={<><ExportBar doc={doc} /><DocPreview doc={doc} /></>} />;
+  return (
+    <ToolShell
+      tool={tool}
+      form={form}
+      output={
+        <>
+          <ExportBar doc={doc} />
+          <DocPreview doc={doc} />
+        </>
+      }
+    />
+  );
 }

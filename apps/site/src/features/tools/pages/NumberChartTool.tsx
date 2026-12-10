@@ -1,12 +1,16 @@
-import React, { useMemo } from 'react';
-import { buildNumberChart, defaultNumberChartInput, type NumberChartInput } from '../generators/printables';
+import { useMemo } from 'react';
+import type { ToolInfo } from '../catalog';
+import {
+  buildNumberChart,
+  defaultNumberChartInput,
+  type NumberChartInput,
+} from '../generators/printables';
 import { newSeed } from '../generators/random';
-import { Check, Group, NumberInput, Select, SmallButton, TextInput, grid3 } from '../ui/fields';
 import { DocPreview } from '../ui/DocPreview';
 import { ExportBar } from '../ui/ExportBar';
+import { Check, Group, grid3, NumberInput, Select, SmallButton, TextInput } from '../ui/fields';
 import { ToolShell } from '../ui/ToolShell';
 import { useSavedState } from '../ui/useSavedState';
-import type { ToolInfo } from '../catalog';
 
 const PRESETS: Array<[string, Partial<NumberChartInput>]> = [
   ['1-100', { start: 1, end: 100, columns: 10, title: 'Hundred Chart (1-100)' }],
@@ -16,7 +20,10 @@ const PRESETS: Array<[string, Partial<NumberChartInput>]> = [
 ];
 
 export default function NumberChartTool({ tool }: { tool: ToolInfo }) {
-  const [input, setInput, reset] = useSavedState<NumberChartInput>('number-chart', defaultNumberChartInput);
+  const [input, setInput, reset] = useSavedState<NumberChartInput>(
+    'number-chart',
+    defaultNumberChartInput,
+  );
   const set = (patch: Partial<NumberChartInput>) => setInput((p) => ({ ...p, ...patch }));
   const doc = useMemo(() => buildNumberChart(input), [input]);
   const form = (
@@ -28,11 +35,38 @@ export default function NumberChartTool({ tool }: { tool: ToolInfo }) {
           </SmallButton>
         ))}
       </div>
-      <TextInput id="nc-title" label="Title" value={input.title} onChange={(v) => set({ title: v })} />
+      <TextInput
+        id="nc-title"
+        label="Title"
+        value={input.title}
+        onChange={(v) => set({ title: v })}
+      />
       <div className={grid3}>
-        <NumberInput id="nc-start" label="Start" value={input.start} min={0} max={10000} onChange={(v) => set({ start: v })} />
-        <NumberInput id="nc-end" label="End" value={input.end} min={0} max={10400} onChange={(v) => set({ end: v })} hint="Up to 400 numbers." />
-        <NumberInput id="nc-cols" label="Columns" value={input.columns} min={2} max={15} onChange={(v) => set({ columns: v })} />
+        <NumberInput
+          id="nc-start"
+          label="Start"
+          value={input.start}
+          min={0}
+          max={10000}
+          onChange={(v) => set({ start: v })}
+        />
+        <NumberInput
+          id="nc-end"
+          label="End"
+          value={input.end}
+          min={0}
+          max={10400}
+          onChange={(v) => set({ end: v })}
+          hint="Up to 400 numbers."
+        />
+        <NumberInput
+          id="nc-cols"
+          label="Columns"
+          value={input.columns}
+          min={2}
+          max={15}
+          onChange={(v) => set({ columns: v })}
+        />
       </div>
       <Select
         id="nc-blanks"
@@ -48,9 +82,23 @@ export default function NumberChartTool({ tool }: { tool: ToolInfo }) {
         ]}
       />
       {input.blanks === 'random' ? (
-        <NumberInput id="nc-share" label="Percent blank" value={Math.round(input.blankShare * 100)} min={5} max={95} onChange={(v) => set({ blankShare: v / 100 })} />
+        <NumberInput
+          id="nc-share"
+          label="Percent blank"
+          value={Math.round(input.blankShare * 100)}
+          min={5}
+          max={95}
+          onChange={(v) => set({ blankShare: v / 100 })}
+        />
       ) : null}
-      {input.blanks !== 'none' ? <Check id="nc-key" label="Add answer key page" checked={input.includeAnswerKey} onChange={(v) => set({ includeAnswerKey: v })} /> : null}
+      {input.blanks !== 'none' ? (
+        <Check
+          id="nc-key"
+          label="Add answer key page"
+          checked={input.includeAnswerKey}
+          onChange={(v) => set({ includeAnswerKey: v })}
+        />
+      ) : null}
       {input.blanks === 'random' ? (
         <div>
           <SmallButton tone="primary" onClick={() => set({ seed: newSeed() })}>
@@ -60,5 +108,16 @@ export default function NumberChartTool({ tool }: { tool: ToolInfo }) {
       ) : null}
     </Group>
   );
-  return <ToolShell tool={tool} form={form} output={<><ExportBar doc={doc} /><DocPreview doc={doc} /></>} />;
+  return (
+    <ToolShell
+      tool={tool}
+      form={form}
+      output={
+        <>
+          <ExportBar doc={doc} />
+          <DocPreview doc={doc} />
+        </>
+      }
+    />
+  );
 }

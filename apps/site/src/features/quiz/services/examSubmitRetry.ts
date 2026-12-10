@@ -27,8 +27,13 @@ export const DEFAULT_GRACE_SECONDS = 30;
  * Random delay before a time-up auto-submit: up to a third of the grace window, max 10 s.
  * Leaves at least two thirds of the grace window for the request and its retries.
  */
-export function autoSubmitStaggerMs(graceSeconds: number | null | undefined, random: () => number = Math.random): number {
-  const grace = Number.isFinite(graceSeconds as number) ? Math.max(0, graceSeconds as number) : DEFAULT_GRACE_SECONDS;
+export function autoSubmitStaggerMs(
+  graceSeconds: number | null | undefined,
+  random: () => number = Math.random,
+): number {
+  const grace = Number.isFinite(graceSeconds as number)
+    ? Math.max(0, graceSeconds as number)
+    : DEFAULT_GRACE_SECONDS;
   const maxMs = Math.min(10_000, (grace * 1000) / 3);
   return Math.floor(Math.max(0, Math.min(1, random())) * maxMs);
 }
@@ -46,7 +51,10 @@ export type SubmitRetryOptions = {
 
 const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-export async function withSubmitRetry<T>(fn: () => Promise<T>, options: SubmitRetryOptions = {}): Promise<T> {
+export async function withSubmitRetry<T>(
+  fn: () => Promise<T>,
+  options: SubmitRetryOptions = {},
+): Promise<T> {
   const {
     deadlineMs = null,
     maxAttempts = 6,

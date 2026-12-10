@@ -1,5 +1,3 @@
-import React, { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
 import {
   CalendarCheck2,
   CalendarX2,
@@ -14,15 +12,10 @@ import {
   Users,
   Wand2,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import type React from 'react';
+import { useEffect, useState } from 'react';
 import { landingTheme } from '../theme/landingTheme';
-import {
-  KIWITABLE_ACCENT,
-  KIWITABLE_COMPARISON,
-  KIWITABLE_FAQS,
-  KIWITABLE_STATS,
-  KIWITABLE_STEPS,
-  type ProductFeature,
-} from './productContent';
 import {
   ComparisonTable,
   FaqSection,
@@ -32,13 +25,21 @@ import {
   KiwiTeachTileMark,
   ProductCtaBand,
   ProductHero,
+  type ProductPageAuthProps,
   RelatedProducts,
   Reveal,
   SectionHeading,
   StatStrip,
   StepsRow,
-  type ProductPageAuthProps,
 } from './ProductPageParts';
+import {
+  KIWITABLE_ACCENT,
+  KIWITABLE_COMPARISON,
+  KIWITABLE_FAQS,
+  KIWITABLE_STATS,
+  KIWITABLE_STEPS,
+  type ProductFeature,
+} from './productContent';
 
 /* ------------------------------------------------------------------ */
 /* Hero visual: a live-looking timetable where a teacher goes absent   */
@@ -79,7 +80,10 @@ function KiwiTableHeroVisual() {
   const phase = PHASES[phaseIdx];
 
   useEffect(() => {
-    const id = window.setTimeout(() => setPhaseIdx((i) => (i + 1) % PHASES.length), PHASE_MS[phase]);
+    const id = window.setTimeout(
+      () => setPhaseIdx((i) => (i + 1) % PHASES.length),
+      PHASE_MS[phase],
+    );
     return () => window.clearTimeout(id);
   }, [phase]);
 
@@ -94,8 +98,12 @@ function KiwiTableHeroVisual() {
           <div className="flex items-center gap-2.5">
             <KiwiTableLogoMark className="h-7 w-7" />
             <div>
-              <p className="text-[13px] font-semibold leading-none text-zinc-900">Monday · School view</p>
-              <p className="mt-1 text-[11px] leading-none text-zinc-500">St. Mary's HSS · 5 classes shown</p>
+              <p className="text-[13px] font-semibold leading-none text-zinc-900">
+                Monday · School view
+              </p>
+              <p className="mt-1 text-[11px] leading-none text-zinc-500">
+                St. Mary's HSS · 5 classes shown
+              </p>
             </div>
           </div>
           <AnimatePresence mode="wait">
@@ -182,7 +190,9 @@ function KiwiTableHeroVisual() {
         {/* Substitution panel */}
         <div className="mt-4 rounded-2xl border border-zinc-200 bg-zinc-50/70 p-3">
           <div className="flex items-center justify-between">
-            <p className="text-[12px] font-semibold text-zinc-900">Substitution · 4 periods to cover</p>
+            <p className="text-[12px] font-semibold text-zinc-900">
+              Substitution · 4 periods to cover
+            </p>
             <AnimatePresence mode="wait">
               <motion.p
                 key={phase}
@@ -220,12 +230,20 @@ function KiwiTableHeroVisual() {
                   >
                     {t.code}
                   </span>
-                  <span className="min-w-0 flex-1 truncate font-medium text-zinc-800">{t.name}</span>
+                  <span className="min-w-0 flex-1 truncate font-medium text-zinc-800">
+                    {t.name}
+                  </span>
                   <span className="hidden text-zinc-500 sm:inline">
                     lost {t.lost} · covers {t.covers}
                   </span>
-                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: LOAD_COLOR[t.load] }} aria-hidden />
-                  <span className={`w-14 text-right font-semibold ${t.free ? 'text-emerald-600' : 'text-zinc-400'}`}>
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{ backgroundColor: LOAD_COLOR[t.load] }}
+                    aria-hidden
+                  />
+                  <span
+                    className={`w-14 text-right font-semibold ${t.free ? 'text-emerald-600' : 'text-zinc-400'}`}
+                  >
                     {chosen ? 'Assigned' : t.free ? 'Free P1' : 'Busy'}
                   </span>
                 </motion.li>
@@ -248,7 +266,8 @@ function KiwiTableHeroVisual() {
           <p className="text-[11px] font-semibold text-zinc-900">MJ · My schedule</p>
         </div>
         <p className="mt-1.5 text-[11px] text-zinc-600">
-          New: <span className="font-semibold text-teal-700">P1 · 8A · Substitution</span> for RJ. Tap to view the class.
+          New: <span className="font-semibold text-teal-700">P1 · 8A · Substitution</span> for RJ.
+          Tap to view the class.
         </p>
       </motion.div>
     </div>
@@ -314,7 +333,12 @@ const FEATURES: readonly ProductFeature[] = [
   },
 ];
 
-const KiwiTablePage: React.FC<ProductPageAuthProps> = ({ isLoggedIn, onSignUpClick, onDashboardClick, onNavigate }) => {
+const KiwiTablePage: React.FC<ProductPageAuthProps> = ({
+  isLoggedIn,
+  onSignUpClick,
+  onDashboardClick,
+  onNavigate,
+}) => {
   const primary = isLoggedIn ? onDashboardClick : onSignUpClick;
   const primaryLabel = isLoggedIn ? 'Open dashboard' : 'Set up your school';
 
@@ -331,7 +355,12 @@ const KiwiTablePage: React.FC<ProductPageAuthProps> = ({ isLoggedIn, onSignUpCli
         title="The easy way to run your school’s"
         highlight="timetable, substitutions, and staff — end to end."
         description="Set up classes, subjects, and teachers once. KiwiTable generates a clash-free timetable, handles every morning’s substitutions fairly, and puts each teacher’s schedule on their phone. Built for principals, timetable in-charges, and school offices in India."
-        pills={['Clash-free generation', 'Fair daily substitution', 'Teacher app view', 'Excel & print exports']}
+        pills={[
+          'Clash-free generation',
+          'Fair daily substitution',
+          'Teacher app view',
+          'Excel & print exports',
+        ]}
         primaryLabel={primaryLabel}
         onPrimary={primary}
         secondaryLabel={isLoggedIn ? undefined : 'Talk to us'}
@@ -360,7 +389,10 @@ const KiwiTablePage: React.FC<ProductPageAuthProps> = ({ isLoggedIn, onSignUpCli
       </section>
 
       {/* How it works */}
-      <section className="border-y border-zinc-200/80 bg-zinc-50/60 px-4 py-14 md:px-6 md:py-20" aria-labelledby="kiwitable-how">
+      <section
+        className="border-y border-zinc-200/80 bg-zinc-50/60 px-4 py-14 md:px-6 md:py-20"
+        aria-labelledby="kiwitable-how"
+      >
         <div className="mx-auto max-w-7xl">
           <SectionHeading
             eyebrow="How it works"
@@ -386,7 +418,10 @@ const KiwiTablePage: React.FC<ProductPageAuthProps> = ({ isLoggedIn, onSignUpCli
       </section>
 
       {/* Substitution deep-dive */}
-      <section className="border-y border-zinc-200/80 bg-zinc-50/60 px-4 py-14 md:px-6 md:py-20" aria-labelledby="kiwitable-substitution">
+      <section
+        className="border-y border-zinc-200/80 bg-zinc-50/60 px-4 py-14 md:px-6 md:py-20"
+        aria-labelledby="kiwitable-substitution"
+      >
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-2 lg:items-center">
           <div>
             <SectionHeading
@@ -404,7 +439,11 @@ const KiwiTablePage: React.FC<ProductPageAuthProps> = ({ isLoggedIn, onSignUpCli
                 'Export the substitution register as Excel/CSV for records and adjustments.',
               ].map((line) => (
                 <li key={line} className="flex items-start gap-3">
-                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: KIWITABLE_ACCENT }} aria-hidden />
+                  <span
+                    className="mt-1.5 h-2 w-2 shrink-0 rounded-full"
+                    style={{ backgroundColor: KIWITABLE_ACCENT }}
+                    aria-hidden
+                  />
                   <span>{line}</span>
                 </li>
               ))}
@@ -413,11 +452,16 @@ const KiwiTablePage: React.FC<ProductPageAuthProps> = ({ isLoggedIn, onSignUpCli
           <Reveal>
             <div className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-[0_18px_40px_rgba(20,32,70,0.08)]">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl" style={{ backgroundColor: `${KIWITABLE_ACCENT}1a`, color: KIWITABLE_ACCENT }}>
+                <div
+                  className="flex h-10 w-10 items-center justify-center rounded-xl"
+                  style={{ backgroundColor: `${KIWITABLE_ACCENT}1a`, color: KIWITABLE_ACCENT }}
+                >
                   <Users className="h-5 w-5" aria-hidden />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-zinc-900">Priority = lost periods − covers</p>
+                  <p className="text-sm font-semibold text-zinc-900">
+                    Priority = lost periods − covers
+                  </p>
                   <p className="text-xs text-zinc-500">Recomputed every month, per teacher</p>
                 </div>
               </div>
@@ -428,16 +472,22 @@ const KiwiTablePage: React.FC<ProductPageAuthProps> = ({ isLoggedIn, onSignUpCli
                   { k: 'Priority', v: '+2', c: KIWITABLE_ACCENT },
                 ].map((cell) => (
                   <div key={cell.k} className="rounded-2xl border border-zinc-200 p-4">
-                    <dt className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">{cell.k}</dt>
-                    <dd className="mt-1 font-heading text-2xl font-semibold" style={{ color: cell.c }}>
+                    <dt className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                      {cell.k}
+                    </dt>
+                    <dd
+                      className="mt-1 font-heading text-2xl font-semibold"
+                      style={{ color: cell.c }}
+                    >
                       {cell.v}
                     </dd>
                   </div>
                 ))}
               </dl>
               <p className="mt-5 text-xs leading-relaxed text-zinc-500">
-                A teacher who lost three periods to a cancelled class and covered one is first in line; a teacher already at
-                their monthly target drops to the end. Blocked or excluded teachers never appear.
+                A teacher who lost three periods to a cancelled class and covered one is first in
+                line; a teacher already at their monthly target drops to the end. Blocked or
+                excluded teachers never appear.
               </p>
             </div>
           </Reveal>
@@ -463,9 +513,16 @@ const KiwiTablePage: React.FC<ProductPageAuthProps> = ({ isLoggedIn, onSignUpCli
       </section>
 
       {/* Audience */}
-      <section className="border-y border-zinc-200/80 bg-zinc-50/60 px-4 py-14 md:px-6 md:py-20" aria-labelledby="kiwitable-who">
+      <section
+        className="border-y border-zinc-200/80 bg-zinc-50/60 px-4 py-14 md:px-6 md:py-20"
+        aria-labelledby="kiwitable-who"
+      >
         <div className="mx-auto max-w-7xl">
-          <SectionHeading eyebrow="Who it is for" id="kiwitable-who" title="Built for the people who actually run the school day" />
+          <SectionHeading
+            eyebrow="Who it is for"
+            id="kiwitable-who"
+            title="Built for the people who actually run the school day"
+          />
           <ul className="mt-10 grid gap-4 md:grid-cols-3">
             {[
               {
@@ -494,7 +551,11 @@ const KiwiTablePage: React.FC<ProductPageAuthProps> = ({ isLoggedIn, onSignUpCli
 
       {/* FAQ */}
       <section className="px-4 py-14 md:px-6 md:py-20">
-        <FaqSection faqs={KIWITABLE_FAQS} id="kiwitable-faq" title="KiwiTable questions, answered" />
+        <FaqSection
+          faqs={KIWITABLE_FAQS}
+          id="kiwitable-faq"
+          title="KiwiTable questions, answered"
+        />
       </section>
 
       {/* CTA + related */}
@@ -515,19 +576,22 @@ const KiwiTablePage: React.FC<ProductPageAuthProps> = ({ isLoggedIn, onSignUpCli
               {
                 tab: 'kiwiscan',
                 name: 'KiwiScan',
-                description: 'OMR scanner app: print bubble sheets and grade a class set with your phone camera, offline.',
+                description:
+                  'OMR scanner app: print bubble sheets and grade a class set with your phone camera, offline.',
                 logo: <KiwiScanLogoMark />,
               },
               {
                 tab: 'features',
                 name: 'KiwiTeach platform',
-                description: 'AI lesson planning, NEET-style test generation, online exams, and student practice for schools and coaching centres.',
+                description:
+                  'AI lesson planning, NEET-style test generation, online exams, and student practice for schools and coaching centres.',
                 logo: <KiwiTeachTileMark />,
               },
               {
                 tab: 'test-prep',
                 name: 'NEET Test Prep',
-                description: 'Chapter-wise papers with your difficulty mix, delivered online or as print-ready sets.',
+                description:
+                  'Chapter-wise papers with your difficulty mix, delivered online or as print-ready sets.',
                 logo: <KiwiTeachTileMark />,
               },
             ]}

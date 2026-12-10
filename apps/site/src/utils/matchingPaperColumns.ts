@@ -4,7 +4,9 @@
 
 /** True for stored types `matching` / `match` (generated papers mix both). */
 export function isMatchingQuestionType(type: string | null | undefined): boolean {
-  const t = String(type || '').toLowerCase().trim();
+  const t = String(type || '')
+    .toLowerCase()
+    .trim();
   return t === 'matching' || t === 'match';
 }
 
@@ -32,8 +34,7 @@ export function matchingCellHasLeadingLabel(cell: string): boolean {
  * Require whitespace (or start) before "(" so oxidation states glued to names
  * — e.g. zincate(II), cobalt(III) — are not treated as list labels.
  */
-const ROMAN_LABEL_SPLIT =
-  /(?:^|(?<=\s))(?=\((?:iii|ii|iv|vi|ix|i{1,3}|v|x)\)(?:\s+|$))/i;
+const ROMAN_LABEL_SPLIT = /(?:^|(?<=\s))(?=\((?:iii|ii|iv|vi|ix|i{1,3}|v|x)\)(?:\s+|$))/i;
 /** Uppercase roman dots: `I. …` / `II. …` (KATTAR List-II style). */
 const UPPER_ROMAN_DOT_LABEL_SPLIT = /(?:^|\n)\s*(?=(?:IV|III|II|I)\.\s)/;
 /** Split before (b)–(d); space after the label is optional (PDF imports often run items together). */
@@ -56,7 +57,7 @@ function countMatchingRowLabels(text: string, kind: 'alpha' | 'roman'): number {
 /** If a stored cell holds multiple labelled items, split into one row per item. */
 function expandCollapsedMatchingColumn(
   items: string[],
-  labelKind: 'alpha' | 'roman' | 'pq' | 'numeric'
+  labelKind: 'alpha' | 'roman' | 'pq' | 'numeric',
 ): string[] {
   const out: string[] = [];
   for (const item of items) {
@@ -77,7 +78,7 @@ function findColumnHeaderIndex(
   text: string,
   prefix: 'Column' | 'List',
   label: string,
-  fromIndex = 0
+  fromIndex = 0,
 ): number {
   const re = columnHeaderRe(prefix, label, 'gi');
   re.lastIndex = fromIndex;
@@ -89,7 +90,7 @@ function findColumnHeaderIndex(
 function findAllColumnHeaderIndexes(
   text: string,
   prefix: 'Column' | 'List',
-  label: string
+  label: string,
 ): number[] {
   const re = columnHeaderRe(prefix, label, 'gi');
   const out: number[] = [];
@@ -101,7 +102,7 @@ function findAllColumnHeaderIndexes(
 /** Split list bodies on row labels only — avoids breaking on (en), (CO), etc. inside formulas. */
 function parseMatchingListItems(
   body: string,
-  labelKind: 'alpha' | 'roman' | 'pq' | 'numeric'
+  labelKind: 'alpha' | 'roman' | 'pq' | 'numeric',
 ): string[] {
   const text = (body || '').trim();
   if (!text) return [];
@@ -154,7 +155,7 @@ export function matchingColARowLabel(index: number, kind: 'alpha' | 'pq' = 'alph
 /** Fallback row label for column B cells. */
 export function matchingColBRowLabel(
   index: number,
-  kind: 'roman' | 'pq' | 'numeric' = 'numeric'
+  kind: 'roman' | 'pq' | 'numeric' = 'numeric',
 ): string {
   if (kind === 'roman') return ROMAN_ROW_SUFFIX[index] ?? String(index + 1);
   if (kind === 'numeric') return String(index + 1);
@@ -165,7 +166,7 @@ export function matchingColBRowLabel(
 export function matchingTableCellHtml(
   cell: string,
   fallbackLabel: string,
-  renderMath: (text: string) => string
+  renderMath: (text: string) => string,
 ): string {
   const trimmed = (cell || '').trim();
   if (!trimmed) return `(${fallbackLabel})`;
@@ -181,12 +182,16 @@ export function matchingPaperTableInnerHtml(
   headerRight: string,
   colALabelKind: 'alpha' | 'pq',
   colBLabelKind: 'roman' | 'numeric' | 'pq',
-  renderMath: (text: string) => string
+  renderMath: (text: string) => string,
 ): string {
   const rows = colA
     .map((ca, i) => {
       const left = matchingTableCellHtml(ca, matchingColARowLabel(i, colALabelKind), renderMath);
-      const right = matchingTableCellHtml(colB[i] || '', matchingColBRowLabel(i, colBLabelKind), renderMath);
+      const right = matchingTableCellHtml(
+        colB[i] || '',
+        matchingColBRowLabel(i, colBLabelKind),
+        renderMath,
+      );
       return `<tr style="border-bottom:${i === colA.length - 1 ? '0.7pt solid #888' : '0.35pt solid #e4e4e7'};"><td style="padding:1px 10px 2px 0;border:none;color:#000;vertical-align:top;">${left}</td><td style="padding:1px 10px 2px 0;border:none;color:#000;vertical-align:top;">${right}</td></tr>`;
     })
     .join('');
@@ -251,7 +256,10 @@ function inferMatchingHeaders(raw: string): { left: string; right: string } | nu
 
 /** Rays/CSV style: `1. Mustard --- (i) Zygomorphic …` */
 function extractInlineDashMatching(raw: string): ExtractedMatchingColumns | null {
-  const lines = raw.replace(/<br\s*\/?>/gi, '\n').split(/\r?\n/).map((l) => l.trim());
+  const lines = raw
+    .replace(/<br\s*\/?>/gi, '\n')
+    .split(/\r?\n/)
+    .map((l) => l.trim());
   const stemLines: string[] = [];
   const colA: string[] = [];
   const colB: string[] = [];
@@ -312,10 +320,12 @@ function isLatexTableHeaderRow(left: string, right: string): boolean {
  * that alpha-label expansion turns into phantom `(a) n` rows.
  */
 function normalizeLatexTabularRowBreaks(block: string): string {
-  return (block || '')
-    // `\\n` before the next row / rule / end — not `\\neq`, `\\nu`, etc.
-    .replace(/\\\\n(?=\s*(?:\(|\\(?:mid|top|bottom)rule\b|\\hline\b|\\end\b|$))/g, '\\\\\n')
-    .replace(/^n(?=\s*\()/gm, '');
+  return (
+    (block || '')
+      // `\\n` before the next row / rule / end — not `\\neq`, `\\nu`, etc.
+      .replace(/\\\\n(?=\s*(?:\(|\\(?:mid|top|bottom)rule\b|\\hline\b|\\end\b|$))/g, '\\\\\n')
+      .replace(/^n(?=\s*\()/gm, '')
+  );
 }
 
 /** Drop orphan cells left by bad `\\n` row breaks (lone "n"). */
@@ -328,8 +338,7 @@ function isOrphanLatexRowBreakArtifact(cell: string): boolean {
  * Keeps a readable form for display headers via inferMatchingHeaders.
  */
 function normalizeMatchingListHyphenHeaders(text: string): string {
-  return (text || '')
-    .replace(/\b(List|Column)-(I{1,3}|IV|V|VI{0,3}|X|A|B|1|2)\b/gi, '$1 $2');
+  return (text || '').replace(/\b(List|Column)-(I{1,3}|IV|V|VI{0,3}|X|A|B|1|2)\b/gi, '$1 $2');
 }
 
 /** GFM pipe table: | A. | left | I. | right | */
@@ -371,8 +380,7 @@ function extractMatchingFromMarkdownPipeTable(raw: string): ExtractedMatchingCol
   let headerRight = 'List II';
   const first = rows[0];
   const looksHeader =
-    /list|column/i.test(first.join(' ')) ||
-    first.every((c) => !c || /^(?:list|column)/i.test(c));
+    /list|column/i.test(first.join(' ')) || first.every((c) => !c || /^(?:list|column)/i.test(c));
   if (looksHeader) {
     const nonEmpty = first.filter(Boolean);
     if (nonEmpty[0]) headerLeft = nonEmpty[0].replace(/\s*\(.*?\)\s*$/, '').trim() || headerLeft;
@@ -430,7 +438,10 @@ function extractInterleavedListMatching(raw: string): ExtractedMatchingColumns |
   const headerRe = /\bList[- ]+I\b/i;
   const hm = headerRe.exec(t);
   if (!hm || hm.index === undefined) return null;
-  const stem = t.slice(0, hm.index).replace(/[:\s\u3000]+$/g, '').trim();
+  const stem = t
+    .slice(0, hm.index)
+    .replace(/[:\s\u3000]+$/g, '')
+    .trim();
   let body = t.slice(hm.index);
   // Prefer content before a second prose/markdown duplicate.
   const dup = body.search(/\n\s*List[- ]+I\b[\s\S]*?\bA\.\s/i);
@@ -487,7 +498,7 @@ function extractMatchingFromLatexTabular(raw: string): ExtractedMatchingColumns 
         r &&
         !/^\\(?:top|mid|bottom)rule$/i.test(r) &&
         !/^\\hline$/i.test(r) &&
-        !isOrphanLatexRowBreakArtifact(r)
+        !isOrphanLatexRowBreakArtifact(r),
     );
   const colA: string[] = [];
   const colB: string[] = [];
@@ -511,9 +522,10 @@ function extractMatchingFromLatexTabular(raw: string): ExtractedMatchingColumns 
     colB,
     headerLeft: headers.left,
     headerRight: headers.right,
-    colALabelKind: detectColALabelKind(aBlob) === 'pq' || /^[P-Z]\./.test(aBlob) || /^[pqrs]\./i.test(aBlob)
-      ? 'pq'
-      : detectColALabelKind(aBlob),
+    colALabelKind:
+      detectColALabelKind(aBlob) === 'pq' || /^[P-Z]\./.test(aBlob) || /^[pqrs]\./i.test(aBlob)
+        ? 'pq'
+        : detectColALabelKind(aBlob),
     colBLabelKind: detectColBLabelKind(bBlob),
   };
 }
@@ -539,7 +551,9 @@ function looksLikeMatchingColumnBody(text: string): boolean {
  * When the model puts Column A/B (or I/II) in the stem but omits columnA/columnB arrays or mis-tags type,
  * recover rows so the paper can still render a table.
  */
-export function extractMatchingColumnsFromQuestionText(raw: string): ExtractedMatchingColumns | null {
+export function extractMatchingColumnsFromQuestionText(
+  raw: string,
+): ExtractedMatchingColumns | null {
   let t = normalizeMatchingListHyphenHeaders((raw || '').replace(/<br\s*\/?>/gi, '\n').trim());
   if (!t) return null;
   t = t.replace(/\\n(?=\s*Column\s+[AB]\b)/gi, '\n');
@@ -558,7 +572,7 @@ export function extractMatchingColumnsFromQuestionText(raw: string): ExtractedMa
     labelA: string,
     labelB: string,
     headerLeft: string,
-    headerRight: string
+    headerRight: string,
   ): ExtractedMatchingColumns | null => {
     const stripLeadingCol = (label: string) =>
       new RegExp(`^[\\s\\r\\n]*${prefix}[-\\s]+${label}\\s*(?:\\([^)]*\\))?\\s*:?\\s*`, 'i');
@@ -579,29 +593,23 @@ export function extractMatchingColumnsFromQuestionText(raw: string): ExtractedMa
         .trim();
       const optLine = colBText.search(/\r?\n\s*\([1-9]\d?\)\s+\S/);
       if (optLine !== -1) colBText = colBText.slice(0, optLine).trim();
-      colBText = colBText
-        .replace(/\r?\n\s*Choose the correct match[\s\S]*$/i, '')
-        .trim();
+      colBText = colBText.replace(/\r?\n\s*Choose the correct match[\s\S]*$/i, '').trim();
       // Mid-sentence "Column I … Column II" yields prose — skip and try another header hit.
       if (!looksLikeMatchingColumnBody(colAText) || !looksLikeMatchingColumnBody(colBText)) {
         continue;
       }
       const colALabelKind = detectColALabelKind(colAText);
       const colBLabelKind = detectColBLabelKind(colBText);
-      const colA = parseMatchingListItems(
-        colAText,
-        colALabelKind === 'alpha' ? 'alpha' : 'pq'
-      );
+      const colA = parseMatchingListItems(colAText, colALabelKind === 'alpha' ? 'alpha' : 'pq');
       const colB = parseMatchingListItems(
         colBText,
-        colBLabelKind === 'roman'
-          ? 'roman'
-          : colBLabelKind === 'numeric'
-            ? 'numeric'
-            : 'pq'
+        colBLabelKind === 'roman' ? 'roman' : colBLabelKind === 'numeric' ? 'numeric' : 'pq',
       );
       if (colA.length === 0 || colB.length === 0) continue;
-      const stem = t.slice(0, idxA).replace(/[:\s\u3000]+$/g, '').trim();
+      const stem = t
+        .slice(0, idxA)
+        .replace(/[:\s\u3000]+$/g, '')
+        .trim();
       return { stem, colA, colB, headerLeft, headerRight, colALabelKind, colBLabelKind };
     }
     return null;
@@ -642,9 +650,7 @@ function matchingColumnsLookCorrupted(colA: string[], colB: string[], rawText: s
     cells.some((c) => {
       const t = (c || '').trim();
       return (
-        /^_\d+\}/.test(t) ||
-        /^\}\]/.test(t) ||
-        (/\$\\?\[?\\mathrm\{/.test(t) && !/\}\]/.test(t))
+        /^_\d+\}/.test(t) || /^\}\]/.test(t) || (/\$\\?\[?\\mathrm\{/.test(t) && !/\}\]/.test(t))
       );
     })
   ) {
@@ -674,16 +680,16 @@ function finalizeMatchingColumns(
   colA: string[],
   colB: string[],
   colALabelKind: 'alpha' | 'pq',
-  colBLabelKind: 'roman' | 'numeric' | 'pq'
+  colBLabelKind: 'roman' | 'numeric' | 'pq',
 ): { colA: string[]; colB: string[] } {
   const aKind = colALabelKind === 'alpha' ? 'alpha' : 'pq';
   const bKind =
     colBLabelKind === 'roman' ? 'roman' : colBLabelKind === 'numeric' ? 'numeric' : 'pq';
   const expandedA = expandCollapsedMatchingColumn(colA, aKind).filter(
-    (c) => !isOrphanLatexRowBreakArtifact(c)
+    (c) => !isOrphanLatexRowBreakArtifact(c),
   );
   const expandedB = expandCollapsedMatchingColumn(colB, bKind).filter(
-    (c) => !isOrphanLatexRowBreakArtifact(c)
+    (c) => !isOrphanLatexRowBreakArtifact(c),
   );
   const n = Math.max(expandedA.length, expandedB.length);
   return {
@@ -705,21 +711,24 @@ export function resolveMatchingPaperColumns(q: {
   const inferredHeaders = inferMatchingHeaders(rawText);
   const extracted = extractMatchingColumnsFromQuestionText(rawText);
   if (fromA?.length && fromB?.length && !matchingColumnsLookCorrupted(fromA, fromB, rawText)) {
-    const colALabelKind = fromA.some((c) =>
-      /^\$?\([a-d]\)/i.test((c || '').trim()) || /^[A-D]\.\s/.test((c || '').trim())
+    const colALabelKind = fromA.some(
+      (c) => /^\$?\([a-d]\)/i.test((c || '').trim()) || /^[A-D]\.\s/.test((c || '').trim()),
     )
       ? 'alpha'
-      : fromA.some((c) => /^\$?\([P-Z]\)/.test((c || '').trim()) || /^[P-Z]\.\s/.test((c || '').trim()))
+      : fromA.some(
+            (c) => /^\$?\([P-Z]\)/.test((c || '').trim()) || /^[P-Z]\.\s/.test((c || '').trim()),
+          )
         ? 'pq'
         : 'alpha'; // NEET default: A–D (not P/Q/R/S)
     // Prefer numeric (1)(2)(3)(4) over roman — IUPAC names often contain (II)/(III).
-    const colBLabelKind = fromB.some((c) =>
-      /^\$?\([1-9]\d?\)/.test((c || '').trim()) || /^[1-9]\d?\.\s/.test((c || '').trim())
+    const colBLabelKind = fromB.some(
+      (c) => /^\$?\([1-9]\d?\)/.test((c || '').trim()) || /^[1-9]\d?\.\s/.test((c || '').trim()),
     )
       ? 'numeric'
-      : fromB.some((c) =>
-            /^\$?\((?:iii|ii|iv|vi|ix|i{1,3}|v|x)\)(?:\s|$)/i.test((c || '').trim()) ||
-            /^(?:IV|III|II|I|iv|iii|ii|i)\.\s/.test((c || '').trim())
+      : fromB.some(
+            (c) =>
+              /^\$?\((?:iii|ii|iv|vi|ix|i{1,3}|v|x)\)(?:\s|$)/i.test((c || '').trim()) ||
+              /^(?:IV|III|II|I|iv|iii|ii|i)\.\s/.test((c || '').trim()),
           )
         ? 'roman'
         : 'numeric'; // NEET default: 1–4
@@ -739,7 +748,7 @@ export function resolveMatchingPaperColumns(q: {
     extracted.colA,
     extracted.colB,
     extracted.colALabelKind,
-    extracted.colBLabelKind
+    extracted.colBLabelKind,
   );
   return {
     colA,
@@ -753,14 +762,16 @@ export function resolveMatchingPaperColumns(q: {
 }
 
 /** Fill missing or corrupted columnA/columnB on loaded test rows from stem text. */
-export function hydrateQuestionMatchingColumns<T extends {
-  text?: string;
-  type?: string;
-  columnA?: string[];
-  columnB?: string[];
-  column_a?: string[];
-  column_b?: string[];
-}>(q: T): T {
+export function hydrateQuestionMatchingColumns<
+  T extends {
+    text?: string;
+    type?: string;
+    columnA?: string[];
+    columnB?: string[];
+    column_a?: string[];
+    column_b?: string[];
+  },
+>(q: T): T {
   const fromA = q.columnA || q.column_a;
   const fromB = q.columnB || q.column_b;
   const looksMatching =

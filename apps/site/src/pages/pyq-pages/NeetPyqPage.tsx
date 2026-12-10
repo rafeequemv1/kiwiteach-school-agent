@@ -1,11 +1,12 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ClipboardList, LockKeyhole, Play } from 'lucide-react';
+import type React from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
-import InteractiveQuizSession from '../../features/quiz/components/InteractiveQuizSession';
-import type { Question, QuestionType } from '../../features/quiz/types';
 import { LandingCtaButton } from '../../features/landing/LandingCtaButton';
 import { pathForNeetPyqYear } from '../../features/landing/marketingRoutes';
 import { landingTheme } from '../../features/landing/theme';
+import InteractiveQuizSession from '../../features/quiz/components/InteractiveQuizSession';
+import type { Question, QuestionType } from '../../features/quiz/types';
 import { supabaseDatabaseAdapter } from '../../services/databaseAdapter';
 
 interface NeetPyqPageProps {
@@ -53,11 +54,17 @@ function getOptions(row: PyqRow): string[] {
 }
 
 function answerIndex(row: PyqRow, optionCount: number): number {
-  if (typeof row.correct_index === 'number' && row.correct_index >= 0 && row.correct_index < optionCount) {
+  if (
+    typeof row.correct_index === 'number' &&
+    row.correct_index >= 0 &&
+    row.correct_index < optionCount
+  ) {
     return row.correct_index;
   }
 
-  const answer = String(row.correct_answer ?? '').trim().toUpperCase();
+  const answer = String(row.correct_answer ?? '')
+    .trim()
+    .toUpperCase();
   const byLetter: Record<string, number> = { A: 0, B: 1, C: 2, D: 3 };
   if (answer in byLetter && byLetter[answer] < optionCount) return byLetter[answer];
   return 0;
@@ -128,7 +135,12 @@ function pyqRowToQuestion(row: PyqRow): Question | null {
   };
 }
 
-const NeetPyqPage: React.FC<NeetPyqPageProps> = ({ isLoggedIn, onLoginClick, selectedYear = null, onYearSelect }) => {
+const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
+  isLoggedIn,
+  onLoginClick,
+  selectedYear = null,
+  onYearSelect,
+}) => {
   const [yearCounts, setYearCounts] = useState<Record<number, number>>({});
   const [loadingCounts, setLoadingCounts] = useState(false);
   const [startingYear, setStartingYear] = useState<number | null>(null);
@@ -163,7 +175,7 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({ isLoggedIn, onLoginClick, sel
 
   const availableYears = useMemo(
     () => PYQ_YEARS.filter((year) => (yearCounts[year] || 0) > 0),
-    [yearCounts]
+    [yearCounts],
   );
 
   const startYearTest = useCallback(
@@ -179,7 +191,9 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({ isLoggedIn, onLoginClick, sel
       setSession(null);
 
       try {
-        const questions = sortRowsInPaperOrder(await supabaseDatabaseAdapter.pyq.fetchYearQuestions(year, 300))
+        const questions = sortRowsInPaperOrder(
+          await supabaseDatabaseAdapter.pyq.fetchYearQuestions(year, 300),
+        )
           .map(pyqRowToQuestion)
           .filter((q): q is Question => q != null);
 
@@ -195,7 +209,7 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({ isLoggedIn, onLoginClick, sel
         setStartingYear(null);
       }
     },
-    [isLoggedIn, onLoginClick, onYearSelect]
+    [isLoggedIn, onLoginClick, onYearSelect],
   );
 
   const pageTitle = selectedYear
@@ -240,7 +254,10 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({ isLoggedIn, onLoginClick, sel
         className="relative overflow-hidden border-b border-border px-4 pb-12 pt-32 md:px-6 md:pb-16 md:pt-28"
         style={{ background: landingTheme.gradients.testPrepHero }}
       >
-        <div className="pointer-events-none absolute inset-0 opacity-100" style={{ background: landingTheme.gradients.neetHeroWash }} />
+        <div
+          className="pointer-events-none absolute inset-0 opacity-100"
+          style={{ background: landingTheme.gradients.neetHeroWash }}
+        />
         <div className="absolute right-0 top-1/2 h-128 w-lg -translate-y-1/2 translate-x-1/3 rounded-full bg-cyan-400/20 blur-[110px]" />
         <div className="relative z-10 mx-auto max-w-5xl text-center">
           <Badge
@@ -252,14 +269,18 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({ isLoggedIn, onLoginClick, sel
           <h1 className="mt-6 font-heading text-4xl font-semibold tracking-tight text-white md:text-6xl">
             {pageTitle}
           </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-white/75 md:text-lg">{pageSubtitle}</p>
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-white/75 md:text-lg">
+            {pageSubtitle}
+          </p>
           {!isLoggedIn ? (
             <div className="mx-auto mt-8 max-w-md rounded-2xl border border-white/15 bg-white/10 p-4 text-left text-sm text-white/80 backdrop-blur-sm">
               <div className="flex gap-3">
                 <LockKeyhole className="mt-0.5 size-5 shrink-0 text-[#f2c44e]" aria-hidden />
                 <div>
                   <p className="font-semibold text-white">Sign in to attend a PYQ test.</p>
-                  <p className="mt-1 text-white/65">Past papers are free for students with a KiwiTeach account.</p>
+                  <p className="mt-1 text-white/65">
+                    Past papers are free for students with a KiwiTeach account.
+                  </p>
                   <LandingCtaButton className="mt-4 h-9! px-5! text-sm!" onClick={onLoginClick}>
                     Sign in to start
                   </LandingCtaButton>
@@ -274,7 +295,9 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({ isLoggedIn, onLoginClick, sel
         <div className="mx-auto max-w-6xl">
           <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Breadcrumb years</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Breadcrumb years
+              </p>
               <h2 className="mt-2 font-heading text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
                 NEET PYQ list from 2011 to 2026
               </h2>
@@ -298,80 +321,85 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({ isLoggedIn, onLoginClick, sel
 
           <nav aria-label="NEET PYQ year list">
             <ul className="grid list-none grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {PYQ_YEARS.map((year) => {
-              const count = yearCounts[year] || 0;
-              const hasQuestions = count > 0;
-              const comingSoon = !loadingCounts && Object.keys(yearCounts).length > 0 && !hasQuestions;
-              const loadingThisYear = startingYear === year;
-              return (
-                <li
-                  key={year}
-                  className={`flex min-h-44 flex-col rounded-2xl border bg-white p-5 shadow-xs ${
-                    comingSoon
-                      ? 'border-border opacity-80'
-                      : selectedYear === year
-                        ? 'border-black'
-                        : 'border-border'
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-100 text-black">
-                      <ClipboardList className="size-4" aria-hidden />
+              {PYQ_YEARS.map((year) => {
+                const count = yearCounts[year] || 0;
+                const hasQuestions = count > 0;
+                const comingSoon =
+                  !loadingCounts && Object.keys(yearCounts).length > 0 && !hasQuestions;
+                const loadingThisYear = startingYear === year;
+                return (
+                  <li
+                    key={year}
+                    className={`flex min-h-44 flex-col rounded-2xl border bg-white p-5 shadow-xs ${
+                      comingSoon
+                        ? 'border-border opacity-80'
+                        : selectedYear === year
+                          ? 'border-black'
+                          : 'border-border'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-100 text-black">
+                        <ClipboardList className="size-4" aria-hidden />
+                      </div>
+                      {comingSoon ? (
+                        <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-black/70">
+                          Coming soon
+                        </span>
+                      ) : null}
                     </div>
+                    <h3 className="mt-4 font-heading text-xl font-semibold text-black">
+                      {comingSoon ? (
+                        <span>NEET {year} PYQ</span>
+                      ) : (
+                        <a
+                          href={pathForNeetPyqYear(year)}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            void startYearTest(year);
+                          }}
+                          aria-current={selectedYear === year ? 'page' : undefined}
+                          className="no-underline transition-colors hover:text-primary"
+                        >
+                          NEET {year} PYQ
+                        </a>
+                      )}
+                    </h3>
+                    <p className="mt-1.5 flex-1 text-sm leading-relaxed text-zinc-600">
+                      {comingSoon
+                        ? 'Questions for this year are not uploaded yet. Check back soon.'
+                        : isLoggedIn
+                          ? hasQuestions
+                            ? `${count} uploaded question${count === 1 ? '' : 's'} ready to attend.`
+                            : 'Checking availability…'
+                          : 'Sign in to attend this previous-year paper online.'}
+                    </p>
                     {comingSoon ? (
-                      <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-black/70">
-                        Coming soon
-                      </span>
-                    ) : null}
-                  </div>
-                  <h3 className="mt-4 font-heading text-xl font-semibold text-black">
-                    {comingSoon ? (
-                      <span>NEET {year} PYQ</span>
-                    ) : (
-                      <a
-                        href={pathForNeetPyqYear(year)}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          void startYearTest(year);
-                        }}
-                        aria-current={selectedYear === year ? 'page' : undefined}
-                        className="no-underline transition-colors hover:text-primary"
+                      <button
+                        type="button"
+                        disabled
+                        className="mt-4 inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-full border border-border bg-zinc-100 px-4 py-2 text-sm font-semibold text-zinc-500"
                       >
-                        NEET {year} PYQ
-                      </a>
+                        Coming soon
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => void startYearTest(year)}
+                        disabled={loadingThisYear || startingYear != null}
+                        className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-zinc-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 disabled:cursor-wait disabled:opacity-60"
+                      >
+                        <Play className="size-3.5" aria-hidden />
+                        {loadingThisYear
+                          ? 'Loading paper...'
+                          : isLoggedIn
+                            ? `Attend ${year} test`
+                            : 'Sign in to start'}
+                      </button>
                     )}
-                  </h3>
-                  <p className="mt-1.5 flex-1 text-sm leading-relaxed text-zinc-600">
-                    {comingSoon
-                      ? 'Questions for this year are not uploaded yet. Check back soon.'
-                      : isLoggedIn
-                        ? hasQuestions
-                          ? `${count} uploaded question${count === 1 ? '' : 's'} ready to attend.`
-                          : 'Checking availability…'
-                        : 'Sign in to attend this previous-year paper online.'}
-                  </p>
-                  {comingSoon ? (
-                    <button
-                      type="button"
-                      disabled
-                      className="mt-4 inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-full border border-border bg-zinc-100 px-4 py-2 text-sm font-semibold text-zinc-500"
-                    >
-                      Coming soon
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => void startYearTest(year)}
-                      disabled={loadingThisYear || startingYear != null}
-                      className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-zinc-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 disabled:cursor-wait disabled:opacity-60"
-                    >
-                      <Play className="size-3.5" aria-hidden />
-                      {loadingThisYear ? 'Loading paper...' : isLoggedIn ? `Attend ${year} test` : 'Sign in to start'}
-                    </button>
-                  )}
-                </li>
-              );
-            })}
+                  </li>
+                );
+              })}
             </ul>
           </nav>
         </div>

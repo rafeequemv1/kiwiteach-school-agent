@@ -215,7 +215,8 @@ export const KIWITABLE_FAQS: readonly ProductFaq[] = [
       'Class-wise and teacher-wise timetables as Excel-style grids or a flat CSV with period timings, plus a substitution register for any day or month. Everything downloads from the Print page.',
   },
   {
-    question: 'Does KiwiTable handle multiple buildings, lunch breaks, and different period timings?',
+    question:
+      'Does KiwiTable handle multiple buildings, lunch breaks, and different period timings?',
     answer:
       'Yes. Settings hold period start times, lunch start and end, building or block names, and monthly load targets per teacher. Primary, high school, and higher secondary sections can be managed together and filtered separately during substitution.',
   },
@@ -268,7 +269,11 @@ export const KIWITABLE_STEPS: readonly ProductStep[] = [
 ];
 
 export const KIWITABLE_STATS: readonly ProductStat[] = [
-  { label: 'Generation', value: '3 checks', hint: 'Anti-conflict · balanced looping · staff optima' },
+  {
+    label: 'Generation',
+    value: '3 checks',
+    hint: 'Anti-conflict · balanced looping · staff optima',
+  },
   { label: 'Substitution', value: 'Fair by design', hint: 'Lost periods − covers priority' },
   { label: 'Views', value: 'School · class · teacher', hint: 'Same data, right lens' },
   { label: 'Exports', value: 'Excel · CSV · print', hint: 'Grids and registers' },

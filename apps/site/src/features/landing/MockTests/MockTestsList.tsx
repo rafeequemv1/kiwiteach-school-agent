@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Clock, Lock, Loader2 } from 'lucide-react';
+import { ArrowLeft, Clock, Loader2, Lock } from 'lucide-react';
+import type React from 'react';
+import { useEffect, useState } from 'react';
 import {
-  getB2cMockDatabaseBySlug,
-  listB2cMockTests,
   type B2cMockDatabase,
   type B2cMockTest,
+  getB2cMockDatabaseBySlug,
+  listB2cMockTests,
 } from '../../../services/b2cMockTests';
 import { pathForMockTests } from '../marketingRoutes';
 
@@ -76,7 +77,9 @@ export const MockTestsList: React.FC<Props> = ({ dbSlug, onBack, onSelectTest })
         ) : null}
 
         {error ? (
-          <p className="mt-8 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>
+          <p className="mt-8 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            {error}
+          </p>
         ) : null}
 
         {!loading && !error ? (
@@ -107,7 +110,9 @@ export const MockTestsList: React.FC<Props> = ({ dbSlug, onBack, onSelectTest })
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="font-heading text-lg font-semibold text-foreground">{test.title}</h2>
+                        <h2 className="font-heading text-lg font-semibold text-foreground">
+                          {test.title}
+                        </h2>
                         <span
                           className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                             paid ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'
@@ -126,7 +131,8 @@ export const MockTestsList: React.FC<Props> = ({ dbSlug, onBack, onSelectTest })
                         </span>
                         <span>{test.question_count} questions</span>
                         <span>
-                          Marks +{test.marks_correct} / {test.marks_wrong} / {test.marks_unattempted}
+                          Marks +{test.marks_correct} / {test.marks_wrong} /{' '}
+                          {test.marks_unattempted}
                         </span>
                       </div>
                     </div>

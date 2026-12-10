@@ -1,4 +1,3 @@
-import React from 'react';
 import { BookOpen, ClipboardCheck, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
@@ -65,9 +64,13 @@ function StepImagePlaceholder({ stepNum, label }: { stepNum: string; label: stri
       role="img"
       aria-label={`Placeholder image for step ${stepNum}: ${label}`}
     >
-      <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Image placeholder</span>
+      <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        Image placeholder
+      </span>
       <span className="font-heading text-sm font-semibold text-foreground">{label}</span>
-      <span className="text-xs text-muted-foreground">Step {stepNum} — replace in code when ready</span>
+      <span className="text-xs text-muted-foreground">
+        Step {stepNum} — replace in code when ready
+      </span>
     </div>
   );
 }
@@ -113,7 +116,10 @@ export function LandingHowItWorksSection({ sectionId = 'how-it-works' }: { secti
     >
       <div className="mx-auto max-w-5xl">
         <div className="mx-auto mb-14 max-w-2xl text-center md:mb-16">
-          <Badge variant="outline" className="mb-4 gap-1.5 px-3 py-1 text-[11px] font-medium uppercase tracking-wider">
+          <Badge
+            variant="outline"
+            className="mb-4 gap-1.5 px-3 py-1 text-[11px] font-medium uppercase tracking-wider"
+          >
             <Sparkles className="size-3" aria-hidden />
             Your NEET prep workflow
           </Badge>
@@ -121,13 +127,13 @@ export function LandingHowItWorksSection({ sectionId = 'how-it-works' }: { secti
             id="landing-how-it-works-heading"
             className="font-heading text-3xl font-semibold tracking-tight text-foreground md:text-4xl"
           >
-            From &ldquo;what we taught this week&rdquo; to a <LandingKeywordLine>mock</LandingKeywordLine> they can sit
-            tomorrow
+            From &ldquo;what we taught this week&rdquo; to a{' '}
+            <LandingKeywordLine>mock</LandingKeywordLine> they can sit tomorrow
           </h2>
           <p className="mt-3 text-base text-muted-foreground md:text-lg">
-            You&apos;re not short on dedication. You&apos;re short on hours. KiwiTeach removes the busywork between your lesson
-            plan and a paper that actually feels like NEET: syllabus-true, difficulty-controlled, ready to run online or in
-            the hall.
+            You&apos;re not short on dedication. You&apos;re short on hours. KiwiTeach removes the
+            busywork between your lesson plan and a paper that actually feels like NEET:
+            syllabus-true, difficulty-controlled, ready to run online or in the hall.
           </p>
         </div>
 
@@ -174,7 +180,9 @@ export function LandingHowItWorksSection({ sectionId = 'how-it-works' }: { secti
                       <h3 className="font-heading text-xl font-semibold tracking-tight text-foreground md:text-2xl">
                         {s.title}
                       </h3>
-                      <p className="text-sm leading-relaxed text-muted-foreground md:text-base">{s.description}</p>
+                      <p className="text-sm leading-relaxed text-muted-foreground md:text-base">
+                        {s.description}
+                      </p>
                     </div>
                   </div>
                 </li>
@@ -193,25 +201,37 @@ export function LandingHowItWorksSection({ sectionId = 'how-it-works' }: { secti
                 One place to steer the batch, not ten tabs and a folder of PDFs
               </h3>
               <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-                See what you&apos;re running at a glance: which topics are in today&apos;s set, how hard you&apos;ve set the
-                paper, and whether the next mock is ready to push to class. Built for teachers who&apos;d rather coach
-                students than chase files.
+                See what you&apos;re running at a glance: which topics are in today&apos;s set, how
+                hard you&apos;ve set the paper, and whether the next mock is ready to push to class.
+                Built for teachers who&apos;d rather coach students than chase files.
               </p>
               <ul className="mt-6 space-y-3 text-sm text-foreground">
                 <li className="flex gap-2">
-                  <span className="mt-0.5 font-semibold" style={{ color: landingTheme.colors.accentWarm }}>
+                  <span
+                    className="mt-0.5 font-semibold"
+                    style={{ color: landingTheme.colors.accentWarm }}
+                  >
                     ✓
                   </span>
                   <span>Batch and paper in one view: assign or print without re-formatting.</span>
                 </li>
                 <li className="flex gap-2">
-                  <span className="mt-0.5 font-semibold" style={{ color: landingTheme.colors.accentWarm }}>
+                  <span
+                    className="mt-0.5 font-semibold"
+                    style={{ color: landingTheme.colors.accentWarm }}
+                  >
                     ✓
                   </span>
-                  <span>Syllabus filters so &ldquo;NEET prep&rdquo; stays tied to what you actually taught.</span>
+                  <span>
+                    Syllabus filters so &ldquo;NEET prep&rdquo; stays tied to what you actually
+                    taught.
+                  </span>
                 </li>
                 <li className="flex gap-2">
-                  <span className="mt-0.5 font-semibold" style={{ color: landingTheme.colors.accentWarm }}>
+                  <span
+                    className="mt-0.5 font-semibold"
+                    style={{ color: landingTheme.colors.accentWarm }}
+                  >
                     ✓
                   </span>
                   <span>Less admin, more teaching: the painkiller for crowded prep seasons.</span>

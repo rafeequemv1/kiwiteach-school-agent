@@ -1,7 +1,7 @@
-import React from 'react';
+import type React from 'react';
+import MockTestAttempt from './MockTestAttempt';
 import MockTestsHub from './MockTestsHub';
 import MockTestsList from './MockTestsList';
-import MockTestAttempt from './MockTestAttempt';
 
 type Props = {
   dbSlug: string | null;

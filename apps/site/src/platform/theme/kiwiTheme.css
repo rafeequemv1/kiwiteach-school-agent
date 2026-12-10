@@ -10,7 +10,7 @@
  */
 
 :root,
-[data-theme='light'] {
+[data-theme="light"] {
   color-scheme: light;
 
   --kiwi-bg: #f4f4f5;
@@ -52,7 +52,7 @@
 }
 
 .dark,
-[data-theme='dark'] {
+[data-theme="dark"] {
   color-scheme: dark;
 
   /* One charcoal for canvas + sidebar (no dual-tone strip) */
@@ -128,7 +128,7 @@
 }
 
 .dark .kiwi-app-sidebar .kiwi-text-faint,
-.dark .kiwi-app-sidebar [class*='uppercase'] {
+.dark .kiwi-app-sidebar [class*="uppercase"] {
   color: rgba(255, 255, 255, 0.72) !important;
 }
 
@@ -247,7 +247,10 @@
   font-size: 10px;
   font-weight: 600;
   line-height: 1.2;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .kiwi-chat-user {
@@ -537,8 +540,8 @@
 }
 
 .dark .kiwi-admin .bg-gradient-to-b,
-.dark .kiwi-admin [class*='from-zinc-50'],
-.dark .kiwi-admin [class*='to-white'] {
+.dark .kiwi-admin [class*="from-zinc-50"],
+.dark .kiwi-admin [class*="to-white"] {
   background-image: none !important;
   background-color: var(--kiwi-surface) !important;
 }

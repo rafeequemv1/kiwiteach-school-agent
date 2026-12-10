@@ -1,5 +1,3 @@
-import React from 'react';
-
 /** Update hrefs when official profiles go live. */
 const SOCIAL = [
   {

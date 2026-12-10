@@ -4,7 +4,12 @@ import { pick, randInt, seededRandom } from './random';
 export type MathOp = 'add' | 'sub' | 'mul' | 'div';
 
 export const OP_SYMBOL: Record<MathOp, string> = { add: '+', sub: '−', mul: '×', div: '÷' };
-export const OP_LABEL: Record<MathOp, string> = { add: 'Addition', sub: 'Subtraction', mul: 'Multiplication', div: 'Division' };
+export const OP_LABEL: Record<MathOp, string> = {
+  add: 'Addition',
+  sub: 'Subtraction',
+  mul: 'Multiplication',
+  div: 'Division',
+};
 
 export type MathWorksheetInput = {
   title: string;
@@ -21,7 +26,17 @@ export type MathWorksheetInput = {
 export type MathProblem = { a: number; b: number; op: MathOp; answer: number; text: string };
 
 export function defaultMathWorksheetInput(): MathWorksheetInput {
-  return { title: 'Practice Worksheet', ops: ['add', 'sub'], min: 10, max: 99, count: 30, columns: 3, allowNegative: false, includeAnswerKey: true, seed: 2027 };
+  return {
+    title: 'Practice Worksheet',
+    ops: ['add', 'sub'],
+    min: 10,
+    max: 99,
+    count: 30,
+    columns: 3,
+    allowNegative: false,
+    includeAnswerKey: true,
+    seed: 2027,
+  };
 }
 
 export function makeProblems(input: MathWorksheetInput): MathProblem[] {
@@ -59,19 +74,37 @@ export function buildMathWorksheet(input: MathWorksheetInput): ToolDoc {
   const grid = (cell: (p: MathProblem, i: number) => string): string[][] => {
     const rows: string[][] = [];
     for (let i = 0; i < problems.length; i += cols) {
-      rows.push(Array.from({ length: cols }, (_, k) => (problems[i + k] ? cell(problems[i + k], i + k) : '')));
+      rows.push(
+        Array.from({ length: cols }, (_, k) =>
+          problems[i + k] ? cell(problems[i + k], i + k) : '',
+        ),
+      );
     }
     return rows;
   };
   const head: string[] = [];
   const blocks: ToolBlock[] = [
     { t: 'title', text: input.title.trim() || 'Math Worksheet' },
-    { t: 'subtitle', text: `${input.ops.map((o) => OP_LABEL[o]).join(', ')}  |  Numbers ${Math.min(input.min, input.max)}-${Math.max(input.min, input.max)}  |  ${problems.length} problems` },
-    { t: 'fields', items: [['Name', ''], ['Date', ''], ['Score', `____ / ${problems.length}`]] },
+    {
+      t: 'subtitle',
+      text: `${input.ops.map((o) => OP_LABEL[o]).join(', ')}  |  Numbers ${Math.min(input.min, input.max)}-${Math.max(input.min, input.max)}  |  ${problems.length} problems`,
+    },
+    {
+      t: 'fields',
+      items: [
+        ['Name', ''],
+        ['Date', ''],
+        ['Score', `____ / ${problems.length}`],
+      ],
+    },
     { t: 'table', head, rows: grid((p, i) => `${i + 1})  ${p.text} ______`) },
   ];
   if (input.includeAnswerKey) {
-    blocks.push({ t: 'break' }, { t: 'title', text: 'Answer Key' }, { t: 'table', head, rows: grid((p, i) => `${i + 1})  ${p.text} ${p.answer}`) });
+    blocks.push(
+      { t: 'break' },
+      { t: 'title', text: 'Answer Key' },
+      { t: 'table', head, rows: grid((p, i) => `${i + 1})  ${p.text} ${p.answer}`) },
+    );
   }
   return { filename: safeFilename(input.title, 'math-worksheet'), blocks };
 }

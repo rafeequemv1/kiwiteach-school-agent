@@ -1,6 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import type React from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
@@ -30,7 +38,12 @@ const GOOGLE_ERRORS: Record<string, string> = {
 /** Same rule as the server: only a path on this site. */
 function returnPath(): string {
   const value = new URLSearchParams(window.location.search).get('return');
-  if (!value?.startsWith('/') || value.startsWith('//') || value.includes('\\') || value.length > 512) {
+  if (
+    !value?.startsWith('/') ||
+    value.startsWith('//') ||
+    value.includes('\\') ||
+    value.length > 512
+  ) {
     return APP_PATH;
   }
   return value;
@@ -45,7 +58,8 @@ function takeRedirectError(): string | null {
   return GOOGLE_ERRORS[code] ?? 'Sign-in did not work. Please try again.';
 }
 
-const message = (err: unknown) => (err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+const message = (err: unknown) =>
+  err instanceof Error ? err.message : 'Something went wrong. Please try again.';
 
 const SignInPage: React.FC<{ initialMode: Mode }> = ({ initialMode }) => {
   const [mode, setMode] = useState<Mode>(initialMode);
@@ -98,7 +112,10 @@ const SignInPage: React.FC<{ initialMode: Mode }> = ({ initialMode }) => {
     setLoading(true);
     setError(null);
     try {
-      await kiwiApi('/api/auth/email/verify', { method: 'POST', body: JSON.stringify({ email, code }) });
+      await kiwiApi('/api/auth/email/verify', {
+        method: 'POST',
+        body: JSON.stringify({ email, code }),
+      });
       if (mode === 'signup') {
         // Best effort: the app asks again if this did not save.
         await kiwiApi('/api/me/account-type', {
@@ -133,7 +150,10 @@ const SignInPage: React.FC<{ initialMode: Mode }> = ({ initialMode }) => {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-linear-to-br from-teal-50/50 via-[#f5f6fb] to-indigo-50/40 p-4 font-sans">
       <div className="mb-5 flex flex-col items-center gap-2.5 text-center">
-        <KiwiTeachLogoMark className="h-10 w-10 rounded-[11px] opacity-[0.92] shadow-xs ring-1 ring-black/4" decorative />
+        <KiwiTeachLogoMark
+          className="h-10 w-10 rounded-[11px] opacity-[0.92] shadow-xs ring-1 ring-black/4"
+          decorative
+        />
         <p className="text-[13px] font-medium tracking-tight text-zinc-500">
           Welcome to <span className="text-zinc-800">KiwiTeach</span>
         </p>
@@ -142,19 +162,27 @@ const SignInPage: React.FC<{ initialMode: Mode }> = ({ initialMode }) => {
         size="sm"
         className={cn(
           'w-full max-w-[360px] overflow-hidden shadow-md',
-          signup ? 'ring-2 ring-teal-400/30 shadow-[0_12px_40px_-12px_rgba(20,180,160,0.35)]' : 'ring-1 ring-zinc-200/80',
+          signup
+            ? 'ring-2 ring-teal-400/30 shadow-[0_12px_40px_-12px_rgba(20,180,160,0.35)]'
+            : 'ring-1 ring-zinc-200/80',
         )}
       >
         <CardHeader
           className={cn(
             'space-y-1 border-b pb-3',
-            signup ? 'border-teal-200/50 bg-linear-to-br from-teal-50/95 via-white to-indigo-50/40' : 'border-border/60',
+            signup
+              ? 'border-teal-200/50 bg-linear-to-br from-teal-50/95 via-white to-indigo-50/40'
+              : 'border-border/60',
           )}
         >
           <div className="flex items-start justify-between gap-2">
             <div>
               <CardTitle
-                className={cn('text-base', signup && 'bg-linear-to-r from-teal-700 to-indigo-800 bg-clip-text text-transparent')}
+                className={cn(
+                  'text-base',
+                  signup &&
+                    'bg-linear-to-r from-teal-700 to-indigo-800 bg-clip-text text-transparent',
+                )}
               >
                 {title}
               </CardTitle>
@@ -276,7 +304,11 @@ const SignInPage: React.FC<{ initialMode: Mode }> = ({ initialMode }) => {
               type="submit"
               disabled={loading}
               className="h-9 w-full border-0 text-sm font-medium text-white shadow-xs hover:opacity-95"
-              style={signup ? { background: landingTheme.gradients.button } : { backgroundColor: landingTheme.colors.navy }}
+              style={
+                signup
+                  ? { background: landingTheme.gradients.button }
+                  : { backgroundColor: landingTheme.colors.navy }
+              }
             >
               {loading ? (
                 <span className="inline-flex items-center gap-2">
@@ -284,7 +316,11 @@ const SignInPage: React.FC<{ initialMode: Mode }> = ({ initialMode }) => {
                   Please wait
                 </span>
               ) : step === 'code' ? (
-                signup ? 'Create account' : 'Sign in'
+                signup ? (
+                  'Create account'
+                ) : (
+                  'Sign in'
+                )
               ) : (
                 'Email me a code'
               )}

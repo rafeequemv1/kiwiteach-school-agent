@@ -30,7 +30,7 @@ type State = { error: Error | null };
 export function isChunkLoadError(error: unknown): boolean {
   const msg = String((error as { message?: unknown })?.message ?? error ?? '');
   return /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Loading chunk [\w-]+ failed/i.test(
-    msg
+    msg,
   );
 }
 
@@ -46,7 +46,11 @@ export class ErrorBoundary extends React.Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo): void {
-    console.error(`[ErrorBoundary:${this.props.label ?? this.props.variant ?? 'app'}]`, error, info.componentStack);
+    console.error(
+      `[ErrorBoundary:${this.props.label ?? this.props.variant ?? 'app'}]`,
+      error,
+      info.componentStack,
+    );
   }
 
   componentDidUpdate(prevProps: Props): void {
@@ -99,7 +103,10 @@ export class ErrorBoundary extends React.Component<Props, State> {
     );
 
     const card = (
-      <div role="alert" className="mx-4 max-w-md rounded-2xl border border-zinc-200 bg-white p-6 text-center shadow-xs">
+      <div
+        role="alert"
+        className="mx-4 max-w-md rounded-2xl border border-zinc-200 bg-white p-6 text-center shadow-xs"
+      >
         <h2 className="text-base font-bold text-zinc-900">{title}</h2>
         <p className="mt-2 text-sm text-zinc-600">{body}</p>
         {buttons}
@@ -107,9 +114,15 @@ export class ErrorBoundary extends React.Component<Props, State> {
     );
 
     if (variant === 'pane') {
-      return <div className="flex min-h-0 flex-1 items-center justify-center bg-zinc-50 py-16">{card}</div>;
+      return (
+        <div className="flex min-h-0 flex-1 items-center justify-center bg-zinc-50 py-16">
+          {card}
+        </div>
+      );
     }
-    return <div className="fixed inset-0 z-300 flex items-center justify-center bg-zinc-50">{card}</div>;
+    return (
+      <div className="fixed inset-0 z-300 flex items-center justify-center bg-zinc-50">{card}</div>
+    );
   }
 }
 
