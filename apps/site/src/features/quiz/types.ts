@@ -1,4 +1,3 @@
-import '../../types';
 import React from 'react';
 import type { QuestionBankStudentBatchFilter } from '../../services/questionBankStudentBatch';
 import type { OptionImageUrlMap } from '../../utils/optionImageUrls';

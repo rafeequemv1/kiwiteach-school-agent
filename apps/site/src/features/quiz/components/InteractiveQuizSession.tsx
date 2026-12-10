@@ -1,5 +1,5 @@
+import { ArrowRight as ArrowRightIcon, Bookmark as BookmarkIcon, Check as CheckIcon, CheckCheck as CheckCheckIcon, Clock as ClockIcon, Map as MapIcon, School as SchoolIcon, User as UserIcon, X as XIcon } from 'lucide-react';
 
-import '../../../types';
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { Question } from '../types';
 import { parsePseudoLatexAndMathAllowTables } from '../../../utils/latexParser';
@@ -1088,7 +1088,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
                 {!embedded && (
                   <>
                     <div className="flex h-8 w-8 shrink-0 items-center justify-center border border-white/30 bg-white text-blue-950 sm:h-9 sm:w-9">
-                      <iconify-icon icon="mdi:school-outline" width="19" />
+                      <SchoolIcon size={19} aria-hidden />
                     </div>
                     <div className="min-w-0">
                       <h1 className="truncate text-[10px] font-bold uppercase leading-none tracking-[0.18em] text-white sm:text-xs">
@@ -1120,7 +1120,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
                           }`
                     }
                 >
-                    {!embedded && <iconify-icon icon="mdi:clock-outline" width="15" />}
+                    {!embedded && <ClockIcon size={15} aria-hidden />}
                     {!embedded && <span className="hidden text-[8px] font-bold uppercase tracking-widest text-blue-800 sm:inline">Time Left</span>}
                     <span className={embedded ? '' : 'font-mono text-xs font-black leading-none sm:text-sm'}>{formatTime(timeLeft)}</span>
                 </div>
@@ -1162,7 +1162,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
                 )}
                 {!embedded && (
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-white/30 bg-blue-900 text-white">
-                    <iconify-icon icon="mdi:account" width="17" />
+                    <UserIcon size={17} aria-hidden />
                   </div>
                 )}
             </div>
@@ -1233,7 +1233,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
                           onClick={() => setQuestionMapOpen(true)}
                           className="flex items-center gap-1.5 rounded-sm border border-blue-900 bg-white px-2.5 py-1.5 text-[8.5px] font-black uppercase tracking-widest text-blue-900 shadow-sm transition-all hover:bg-blue-50 lg:hidden"
                       >
-                          <iconify-icon icon="mdi:map-outline" width="18" />
+                          <MapIcon size={18} aria-hidden />
                           Map
                       </button>
                     )}
@@ -1365,11 +1365,11 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
                                             </div>
                                             {isSelected && !embedded && (
                                                 <div className="animate-fade-in rounded-full bg-blue-900 p-1.5">
-                                                    <iconify-icon icon="mdi:check" className="block text-lg text-white sm:text-xl" />
+                                                    <CheckIcon size={18} className="block text-lg text-white sm:text-xl" aria-hidden />
                                                 </div>
                                             )}
                                             {isSelected && embedded && (
-                                              <iconify-icon icon="mdi:check" className="shrink-0 text-blue-900" width="18" />
+                                              <CheckIcon size={18} className="shrink-0 text-blue-900" aria-hidden />
                                             )}
                                         </label>
                                     );
@@ -1394,7 +1394,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
                                   embedded ? 'px-2 py-1.5 text-[9px]' : 'rounded-sm px-3 py-2 text-[8.5px] font-black tracking-widest sm:px-4 sm:py-2.5 sm:text-[9px]'
                                 }`}
                             >
-                                <iconify-icon icon="mdi:bookmark-outline" className="text-base text-violet-700 sm:text-lg" />
+                                <BookmarkIcon size={16} className="text-base text-violet-700 sm:text-lg" aria-hidden />
                                 <span className="max-[360px]:sr-only">Mark for Review</span>
                                 <span className="hidden max-[360px]:inline">Mark</span>
                             </button>
@@ -1419,7 +1419,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
                                 }`}
                             >
                                 Save & Next{' '}
-                                <iconify-icon icon="mdi:arrow-right" className="transition-transform group-hover:translate-x-1" />
+                                <ArrowRightIcon size={18} className="transition-transform group-hover:translate-x-1" aria-hidden />
                             </button>
                             <button
                                 type="button"
@@ -1430,7 +1430,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
                                   embedded ? 'rounded-lg py-2 text-[10px] font-semibold uppercase' : 'rounded-sm py-2.5 text-[9px] font-black uppercase tracking-[0.15em] shadow-sm'
                                 }`}
                             >
-                                <iconify-icon icon="mdi:check-all" className="text-base" />
+                                <CheckCheckIcon size={16} className="text-base" aria-hidden />
                                 Submit Test
                             </button>
                         </div>
@@ -1457,7 +1457,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
                         onClick={handleSubmit}
                         className="flex w-full items-center justify-center gap-2 rounded-sm bg-emerald-700 py-3 text-[9px] font-black uppercase tracking-[0.18em] text-white shadow-sm transition-all hover:bg-emerald-800 active:scale-95"
                     >
-                        <iconify-icon icon="mdi:check-all" className="text-lg" />
+                        <CheckCheckIcon size={18} className="text-lg" aria-hidden />
                         Submit Test
                     </button>
                 </div>
@@ -1492,7 +1492,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
                             onClick={() => setQuestionMapOpen(false)}
                             aria-label="Close"
                         >
-                            <iconify-icon icon="mdi:close" width="22" />
+                            <XIcon size={22} aria-hidden />
                         </button>
                     </div>
                     <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
@@ -1506,7 +1506,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
                             onClick={handleSubmit}
                             className="flex w-full items-center justify-center gap-2 rounded-sm bg-emerald-700 py-3.5 text-[10px] font-black uppercase tracking-[0.2em] text-white shadow-sm active:scale-[0.99]"
                         >
-                            <iconify-icon icon="mdi:check-all" className="text-lg" />
+                            <CheckCheckIcon size={18} className="text-lg" aria-hidden />
                             Submit Test
                         </button>
                     </div>

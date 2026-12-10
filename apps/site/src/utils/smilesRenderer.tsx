@@ -1,6 +1,25 @@
 
 import React, { useEffect, useRef } from 'react';
 
+/** smiles-drawer 2.0.1, served from this site; loaded the first time a molecule is drawn. */
+const SMILES_DRAWER_SRC = '/vendor/smiles-drawer-2.0.1.min.js';
+let smilesDrawer: Promise<any> | null = null;
+function loadSmilesDrawer(): Promise<any> {
+  smilesDrawer ??= new Promise((resolve, reject) => {
+    const existing = (window as any).SmiDrawer;
+    if (existing) return resolve(existing);
+    const script = document.createElement('script');
+    script.src = SMILES_DRAWER_SRC;
+    script.onload = () => ((window as any).SmiDrawer ? resolve((window as any).SmiDrawer) : reject(new Error('missing')));
+    script.onerror = () => {
+      smilesDrawer = null;
+      reject(new Error('load failed'));
+    };
+    document.head.appendChild(script);
+  });
+  return smilesDrawer;
+}
+
 interface SmilesRendererProps {
   smiles: string;
   width?: number;
@@ -19,13 +38,9 @@ const SmilesRenderer: React.FC<SmilesRendererProps> = ({
   useEffect(() => {
     if (!canvasRef.current || !smiles) return;
 
-    // Check if SmiDrawer is available from index.html script
-    const SmiDrawer = (window as any).SmiDrawer;
-    if (!SmiDrawer) {
-      console.warn('SmilesDrawer not loaded');
-      return;
-    }
-
+    let cancelled = false;
+    loadSmilesDrawer().then((SmiDrawer) => {
+    if (cancelled || !canvasRef.current) return;
     try {
       const options = {
         width,
@@ -42,6 +57,10 @@ const SmilesRenderer: React.FC<SmilesRendererProps> = ({
     } catch (err) {
       console.error('Error drawing SMILES:', err);
     }
+    }).catch(() => console.warn('SmilesDrawer could not load'));
+    return () => {
+      cancelled = true;
+    };
   }, [smiles, width, height, theme]);
 
   if (!smiles) return null;

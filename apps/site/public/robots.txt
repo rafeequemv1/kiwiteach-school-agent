@@ -2,10 +2,12 @@
 User-agent: *
 Allow: /
 
-# Public marketing URLs resolve via Vercel rewrites. Keep private app/API
-# surfaces out of search results while allowing all public pages.
+# Keep the signed-in app, the API and sign-in pages out of search results.
 Disallow: /api/
+Disallow: /app
 Disallow: /dashboard/
+Disallow: /login
+Disallow: /signup
 
 Sitemap: https://www.kiwiteach.com/sitemap.xml
 LLMs: https://www.kiwiteach.com/llms.txt

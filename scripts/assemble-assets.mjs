@@ -21,20 +21,23 @@ cpSync(web, path.join(out, 'app'), { recursive: true });
 
 // The website keeps the policy it had on Vercel: it loads analytics, fonts,
 // icons and a chat widget from other hosts. The app allows only itself.
+// The public site: its own files, plus Google Analytics and Piqo analytics.
+// Inline scripts stay allowed for the analytics snippets and JSON-LD in the
+// pre-rendered pages; nothing may use eval.
 const SITE_CSP = [
   "default-src 'self'",
   "base-uri 'self'",
   "object-src 'none'",
   "frame-ancestors 'self'",
   "form-action 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://piqo.app https://code.iconify.design https://unpkg.com https://cdnjs.cloudflare.com https://app.charla.com",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://esm.sh",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.googletagmanager.com https://piqo.app",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "img-src 'self' data: blob: https:",
-  "font-src 'self' data: https:",
-  "connect-src 'self' data: https: wss:",
-  "frame-src 'self' https://app.charla.com",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://piqo.app",
+  "frame-src 'self'",
   "worker-src 'self' blob:",
-  "media-src 'self' blob: data: https:",
+  "media-src 'self' blob: data:",
   "manifest-src 'self'",
   'upgrade-insecure-requests',
 ].join('; ');

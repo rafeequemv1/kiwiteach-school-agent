@@ -33,7 +33,6 @@ function manualChunks(id: string): string | undefined {
   if (normalized.includes('/node_modules/react/') || normalized.includes('/node_modules/react-dom/')) {
     return 'vendor-react';
   }
-  if (normalized.includes('/node_modules/jspdf/')) return 'vendor-pdf-export';
   if (normalized.includes('/node_modules/katex/')) return 'vendor-math';
   if (normalized.includes('/node_modules/motion/')) return 'vendor-motion';
   if (normalized.includes('/node_modules/lucide-react/')) return 'vendor-icons';

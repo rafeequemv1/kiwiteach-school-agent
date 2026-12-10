@@ -1,5 +1,6 @@
 
 import katex from 'katex';
+import 'katex/dist/katex.min.css';
 /** ESM entry — must match `katex` package import (not UMD `dist/contrib/mhchem.js` or \\ce never registers). */
 import 'katex/contrib/mhchem';
 
