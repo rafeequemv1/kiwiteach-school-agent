@@ -23,11 +23,23 @@ const FILE_CACHE = 'public, max-age=86400, stale-while-revalidate=604800';
 
 /** Non-API paths the Worker answers: the app's deep links and moved files. */
 export const staticRoutes = new Hono<AppEnv>()
-  // The app is a single page: any /app/... path that is not a file gets its page.
+  // The app is a single page: /app/<section>/... gets the app's page, files come from the build.
+  // (Asking the assets for a missing path would answer with the website's home page, because the
+  // site is a single-page app too, so pages and files are told apart by name.)
   .get(`${APP_PATH}/*`, async (c) => {
+    const name = c.req.path.split('/').pop() ?? '';
+    if (!name.includes('.')) {
+      return c.env.ASSETS.fetch(new Request(new URL(APP_PATH, c.req.url), c.req.raw));
+    }
     const asset = await c.env.ASSETS.fetch(c.req.raw);
-    if (asset.status !== 404) return asset;
-    return c.env.ASSETS.fetch(new Request(new URL(APP_PATH, c.req.url), c.req.raw));
+    if (asset.headers.get('content-type')?.startsWith('text/html')) return c.text('Not found', 404);
+    return asset;
+  })
+  // The old app lived at /dashboard/<section>; the same sections now live at /app/<section>.
+  .get('/dashboard', (c) => c.redirect(APP_PATH, 301))
+  .get('/dashboard/*', (c) => {
+    const url = new URL(c.req.url);
+    return c.redirect(`${APP_PATH}${url.pathname.slice('/dashboard'.length)}${url.search}`, 301);
   })
   .get('/files/:bucket/*', async (c) => {
     const bucket = c.req.param('bucket');

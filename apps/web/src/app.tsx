@@ -1,7 +1,7 @@
 import { ChooseAccountType } from './features/auth/choose-account-type';
 import { ToSignIn } from './features/auth/to-sign-in';
 import { useMe } from './features/auth/use-me';
-import { Home } from './features/schools/home';
+import { AppShell } from './features/shell/app-shell';
 import { t } from './i18n';
 import { isSignedOut } from './lib/api';
 import { CenteredMessage, QuietButton } from './ui';
@@ -23,5 +23,5 @@ export function App() {
     );
   }
   if (me.data.user.accountType === null) return <ChooseAccountType />;
-  return <Home me={me.data} />;
+  return <AppShell me={me.data} />;
 }

@@ -80,12 +80,12 @@ export function CreateSchoolForm() {
           {create.isPending ? t('createSchool.creating') : t('createSchool.submit')}
         </Button>
         {create.isSuccess && (
-          <p role="status" className="text-kiwi-800 dark:text-kiwi-300">
+          <p role="status" className="text-emerald-700 dark:text-emerald-400">
             {t('createSchool.created', { name: create.data.school.name })}
           </p>
         )}
         {failure && (
-          <p role="alert" className="text-red-700 dark:text-red-400">
+          <p role="alert" className="text-kiwi-danger">
             {failure}
           </p>
         )}

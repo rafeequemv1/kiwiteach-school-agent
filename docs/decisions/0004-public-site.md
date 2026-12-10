@@ -37,7 +37,8 @@ tenant guard: reads need no pin, every write is refused.
 `scripts/assemble-assets.mjs` puts them in one `dist/` (site at the root, app
 under `/app`), with a `_headers` file: the old site's security headers for the
 site, and the app's stricter ones for `/app/*`. The Worker runs first only for
-`/api/*`, `/app/*` and `/files/*`; everything else is a static file. Sign-in
+`/api/*`, `/app/*`, `/files/*` and the old `/dashboard/*` addresses (redirected
+to the same section under `/app`); everything else is a static file. Sign-in
 returns people to `/app`. The old `/login` and `/signup` addresses forward
 there.
 

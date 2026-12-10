@@ -164,7 +164,19 @@ async function main() {
       await page
         .getByRole('button', { name: /teacher/i })
         .first()
-        .waitFor();
+        .click();
+      await page.waitForURL(/\/app\/ai-chat$/);
+    });
+
+    await check('app sections open from the sidebar and by address', async () => {
+      await page.getByRole('link', { name: 'Class Tests' }).click();
+      await page.waitForURL(/\/app\/paper-tests$/);
+      await page.getByRole('heading', { name: 'Class Tests' }).waitFor();
+      await page.goto(`${worker.base}/app/reports`);
+      await page.getByRole('heading', { name: 'Reports' }).waitFor();
+      await page.goto(`${worker.base}/dashboard/students`);
+      await page.waitForURL(/\/app\/students$/);
+      await page.getByRole('heading', { name: 'Students' }).waitFor();
     });
   } finally {
     await browser.close();

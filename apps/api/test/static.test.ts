@@ -35,3 +35,19 @@ describe('moved files', () => {
     }
   });
 });
+
+describe('old app addresses', () => {
+  it('sends /dashboard/<section> to the same section under /app', async () => {
+    const cases: [string, string][] = [
+      ['/dashboard', '/app'],
+      ['/dashboard/paper-tests', '/app/paper-tests'],
+      ['/dashboard/mock-tests?x=1', '/app/mock-tests?x=1'],
+    ];
+    for (const [from, to] of cases) {
+      const res = await call(from);
+      expect(res.status, from).toBe(301);
+      const location = new URL(res.headers.get('location') ?? '', 'https://example.com');
+      expect(location.pathname + location.search, from).toBe(to);
+    }
+  });
+});

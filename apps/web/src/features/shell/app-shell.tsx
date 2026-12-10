@@ -1,0 +1,127 @@
+import type { ResponseOf, routes } from '@kiwiteach/shared';
+import { Menu } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { t } from '../../i18n';
+import { Overview } from '../schools/overview';
+import { ComingSoon } from './coming-soon';
+import { pathForSection, sectionFromPath, usePath } from './route';
+import { canOpen, homeSection, SECTIONS, type SectionId } from './sections';
+import { Sidebar } from './sidebar';
+
+type Me = ResponseOf<typeof routes.me>;
+
+const COLLAPSED_KEY = 'kiwi_sidebar_collapsed';
+
+function readCollapsed(): boolean {
+  try {
+    return localStorage.getItem(COLLAPSED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** The signed-in app: the old dashboard's frame, with each section at /app/<section>. */
+export function AppShell({ me }: { me: Me }) {
+  const accountType = me.user.accountType ?? 'teacher';
+  const schoolAdmin = me.schools.some((s) => s.role === 'owner' || s.role === 'admin');
+  const [path, navigate] = usePath();
+  const requested = sectionFromPath(path);
+  const active =
+    requested && canOpen(requested, accountType, schoolAdmin)
+      ? requested
+      : homeSection(accountType);
+  const [collapsed, setCollapsed] = useState(readCollapsed);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  // /app, an unknown section, or one this person cannot open: show their home at its own address.
+  useEffect(() => {
+    if (requested !== active) navigate(pathForSection(active), { replace: true });
+  }, [requested, active, navigate]);
+
+  useEffect(() => {
+    document.title = `${t(SECTIONS[active].title)} · ${t('app.name')}`;
+  }, [active]);
+
+  // Ctrl K / Cmd K starts a new chat, as in the old app.
+  useEffect(() => {
+    if (accountType !== 'teacher') return;
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        navigate(pathForSection('ai-chat'));
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [accountType, navigate]);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setDrawerOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [drawerOpen]);
+
+  function open(id: SectionId) {
+    navigate(pathForSection(id));
+    setDrawerOpen(false);
+  }
+
+  function toggleCollapsed() {
+    setCollapsed((was) => {
+      try {
+        localStorage.setItem(COLLAPSED_KEY, was ? '0' : '1');
+      } catch {
+        // Not remembered; fine.
+      }
+      return !was;
+    });
+  }
+
+  const sidebarProps = { me, active, onOpen: open, onToggleCollapsed: toggleCollapsed };
+
+  return (
+    <div className="flex h-dvh min-h-0 bg-kiwi-bg">
+      <div className="hidden h-full lg:block">
+        <Sidebar {...sidebarProps} collapsed={collapsed} drawer={false} onClose={() => undefined} />
+      </div>
+
+      {drawerOpen && (
+        <div className="fixed inset-0 z-40 lg:hidden">
+          <button
+            type="button"
+            aria-label={t('shell.closeMenu')}
+            className="absolute inset-0 bg-black/30"
+            onClick={() => setDrawerOpen(false)}
+          />
+          <div className="relative h-full w-fit shadow-xl">
+            <Sidebar
+              {...sidebarProps}
+              collapsed={false}
+              drawer
+              onClose={() => setDrawerOpen(false)}
+            />
+          </div>
+        </div>
+      )}
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex shrink-0 items-center gap-3 border-kiwi-border border-b bg-kiwi-sidebar px-3 py-2 lg:hidden">
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            aria-label={t('shell.openMenu')}
+            aria-expanded={drawerOpen}
+            className="inline-flex size-10 items-center justify-center rounded-xl border border-kiwi-border hover:bg-kiwi-hover"
+          >
+            <Menu aria-hidden="true" className="size-5" />
+          </button>
+          <span className="truncate font-semibold text-[15px]">{t(SECTIONS[active].title)}</span>
+        </header>
+        <main className="min-h-0 flex-1 overflow-y-auto">
+          {active === 'overview' ? <Overview me={me} /> : <ComingSoon section={SECTIONS[active]} />}
+        </main>
+      </div>
+    </div>
+  );
+}

@@ -22,7 +22,7 @@ export function ChooseAccountType() {
       <Logo />
       <div className="grid gap-1">
         <h1 className="text-xl font-semibold">{t('accountType.title')}</h1>
-        <p className="text-sm text-stone-600 dark:text-stone-400">{t('accountType.subtitle')}</p>
+        <p className="text-sm text-kiwi-muted">{t('accountType.subtitle')}</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         {CHOICES.map((choice) => (
@@ -31,15 +31,15 @@ export function ChooseAccountType() {
             type="button"
             disabled={choose.isPending}
             onClick={() => choose.mutate(choice.type)}
-            className="grid gap-1 rounded-xl border-2 border-stone-200 bg-white p-4 text-left hover:border-kiwi-500 focus-visible:outline-2 focus-visible:outline-kiwi-600 focus-visible:outline-offset-2 disabled:opacity-60 dark:border-stone-700 dark:bg-stone-900"
+            className="grid gap-1 rounded-xl border-2 border-kiwi-border bg-kiwi-surface p-4 text-left hover:border-brand-500 focus-visible:outline-2 focus-visible:outline-brand-500 focus-visible:outline-offset-2 disabled:opacity-60"
           >
             <span className="font-semibold">{t(choice.title)}</span>
-            <span className="text-sm text-stone-600 dark:text-stone-400">{t(choice.hint)}</span>
+            <span className="text-sm text-kiwi-muted">{t(choice.hint)}</span>
           </button>
         ))}
       </div>
       {choose.isError && (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
+        <p role="alert" className="text-sm text-kiwi-danger">
           {t('error.generic')}
         </p>
       )}

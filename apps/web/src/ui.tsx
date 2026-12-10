@@ -14,7 +14,7 @@ export function Logo() {
 export function Button({ className = '', ...props }: ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
-      className={`rounded-lg bg-kiwi-700 px-4 py-2.5 font-medium text-white hover:bg-kiwi-800 focus-visible:outline-2 focus-visible:outline-kiwi-700 focus-visible:outline-offset-2 disabled:opacity-60 ${className}`}
+      className={`rounded-lg bg-brand-500 px-4 py-2.5 font-medium text-white hover:bg-brand-600 focus-visible:outline-2 focus-visible:outline-brand-600 focus-visible:outline-offset-2 disabled:opacity-60 ${className}`}
       {...props}
     />
   );
@@ -23,7 +23,7 @@ export function Button({ className = '', ...props }: ButtonHTMLAttributes<HTMLBu
 export function QuietButton({ className = '', ...props }: ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
-      className={`shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-200 focus-visible:outline-2 focus-visible:outline-kiwi-700 dark:text-stone-300 dark:hover:bg-stone-800 ${className}`}
+      className={`shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-kiwi-text-2 hover:bg-kiwi-hover focus-visible:outline-2 focus-visible:outline-brand-600 ${className}`}
       {...props}
     />
   );
@@ -50,16 +50,16 @@ export function Field({ label, hint, errors = [], ...input }: FieldProps) {
         id={id}
         aria-invalid={errors.length > 0 || undefined}
         aria-describedby={describedBy || undefined}
-        className="rounded-lg border border-stone-300 bg-white px-3 py-2.5 focus-visible:border-kiwi-600 focus-visible:outline-2 focus-visible:outline-kiwi-600 aria-invalid:border-red-600 dark:border-stone-700 dark:bg-stone-900"
+        className="rounded-lg border border-kiwi-border-strong bg-kiwi-surface px-3 py-2.5 focus-visible:border-brand-500 focus-visible:outline-2 focus-visible:outline-brand-500 aria-invalid:border-kiwi-danger"
         {...input}
       />
       {hint && (
-        <p id={hintId} className="text-sm text-stone-600 dark:text-stone-400">
+        <p id={hintId} className="text-sm text-kiwi-muted">
           {hint}
         </p>
       )}
       {errors.length > 0 && (
-        <p id={errorId} className="text-sm text-red-700 dark:text-red-400">
+        <p id={errorId} className="text-sm text-kiwi-danger">
           {errors.join(' ')}
         </p>
       )}
@@ -69,7 +69,7 @@ export function Field({ label, hint, errors = [], ...input }: FieldProps) {
 
 export function CenteredMessage({ children }: { children: ReactNode }) {
   return (
-    <main className="grid min-h-dvh place-items-center px-4 text-center text-stone-600 dark:text-stone-400">
+    <main className="grid min-h-dvh place-items-center px-4 text-center text-kiwi-muted">
       <div role="status">{children}</div>
     </main>
   );

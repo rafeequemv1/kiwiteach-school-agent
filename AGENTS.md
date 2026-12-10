@@ -9,7 +9,7 @@ one is enforced by a test, a lint script or CI. Read
 | Path              | What it is                                                                     |
 | ----------------- | ------------------------------------------------------------------------------ |
 | `apps/api`        | Cloudflare Worker: Hono API under `/api/*`, sign-in, and it serves the web app |
-| `apps/web`        | React app at `/app` (Vite, Tailwind). Talks only to `/api` on its own origin   |
+| `apps/web`        | React app at `/app` (Vite, Tailwind). Talks only to `/api` on its own origin. The old dashboard's sections live at `/app/<section>` (`features/shell/sections.ts`); one not rebuilt yet shows a coming-soon page |
 | `apps/site`       | Public site at `/`, imported as-is from the old app (see decision 0004)        |
 | `packages/shared` | The API contract (zod schemas, routes), roles and permissions, `callApi`       |
 | `packages/db`     | D1 migrations, table types, the tenant guard, `createDb`                       |

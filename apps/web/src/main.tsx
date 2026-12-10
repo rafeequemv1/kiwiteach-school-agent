@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app';
+import { applyTheme, initialTheme } from './features/shell/theme';
 import { shouldRetry } from './lib/api';
 import './styles.css';
 
@@ -11,6 +12,9 @@ const queryClient = new QueryClient({
     mutations: { retry: false },
   },
 });
+
+// Before the first paint, so a dark-theme user never sees a white flash.
+applyTheme(initialTheme());
 
 const root = document.getElementById('root');
 if (!root) throw new Error('index.html has no #root element');
