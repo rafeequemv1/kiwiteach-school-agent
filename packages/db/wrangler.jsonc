@@ -1,0 +1,16 @@
+// Test-only Worker config: gives the db package's tests a local D1 database.
+// Nothing here is deployed; the app's real config is apps/api/wrangler.jsonc.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "kiwiteach-db-tests",
+  "compatibility_date": "2026-11-20",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "kiwiteach-db-tests",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

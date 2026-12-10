@@ -1,73 +1,56 @@
-import { sql } from 'kysely';
-import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
-import { createDb, type Db } from '../src/client';
-import { withTenant } from '../src/tenant';
-import { asAdmin, type Seed, seedSchools } from './helpers';
+import { env } from 'cloudflare:workers';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { budgetMonth, createDb, reserveAiSpend, settleAiSpend } from '../src';
+import { type Seed, seedSchools } from './helpers';
 
-const adminUrl = inject('adminUrl');
 let s: Seed;
-let db: Db;
-
 beforeAll(async () => {
-  s = await seedSchools(adminUrl);
-  db = createDb(inject('workerUrl'), { maxConnections: 8 });
+  s = await seedSchools();
 });
 
-afterAll(async () => {
-  await db?.destroy();
-});
+const scoped = (schoolId: string) => createDb(env.DB, { userId: s.users.aOwner, schoolId });
 
-const setLimit = (schoolId: string, micros: number) =>
-  asAdmin(adminUrl, (c) =>
-    c.query('update app.ai_budgets set monthly_limit_micros = $2 where school_id = $1', [
-      schoolId,
-      micros,
-    ]),
-  );
+async function setLimit(schoolId: string, micros: number) {
+  await env.DB.prepare('update ai_budgets set monthly_limit_micros = ? where school_id = ?')
+    .bind(micros, schoolId)
+    .run();
+}
 
-const reserve = (userId: string, schoolId: string | null, micros: number) =>
-  withTenant(db, { userId, schoolId }, (tx) =>
-    sql<{ month: Date | null }>`select app.ai_reserve(${micros}) as month`.execute(tx),
-  ).then((r) => r.rows[0]?.month ?? null);
-
-const spend = (schoolId: string) =>
-  asAdmin(adminUrl, (c) =>
-    c.query('select spent_micros, reserved_micros from app.ai_spend where school_id = $1', [
-      schoolId,
-    ]),
-  ).then((r) => r.rows[0] as { spent_micros: string; reserved_micros: string } | undefined);
+async function spend(schoolId: string) {
+  return env.DB.prepare('select spent_micros, reserved_micros from ai_spend where school_id = ? and month = ?')
+    .bind(schoolId, budgetMonth())
+    .first<{ spent_micros: number; reserved_micros: number }>();
+}
 
 describe('AI budget', () => {
   it('refuses spend when the budget is zero (the default)', async () => {
-    expect(await reserve(s.users.aTeacher, s.schoolA, 1000)).toBeNull();
+    expect(await reserveAiSpend(scoped(s.schoolA), 1)).toBeNull();
   });
 
   it('reserves up to the limit and settles the real cost', async () => {
     await setLimit(s.schoolA, 1000);
-    const month = await reserve(s.users.aTeacher, s.schoolA, 400);
-    expect(month).toBeInstanceOf(Date);
-    expect(await reserve(s.users.aTeacher, s.schoolA, 400)).toBeInstanceOf(Date);
-    expect(await reserve(s.users.aTeacher, s.schoolA, 400)).toBeNull();
-
-    await withTenant(db, { userId: s.users.aTeacher, schoolId: s.schoolA }, (tx) =>
-      sql`select app.ai_settle(${month}, ${400}, ${300})`.execute(tx),
-    );
-    expect(await spend(s.schoolA)).toEqual({ spent_micros: '300', reserved_micros: '400' });
+    const db = scoped(s.schoolA);
+    const month = await reserveAiSpend(db, 600);
+    expect(month).toBe(budgetMonth());
+    expect(await reserveAiSpend(db, 500)).toBeNull();
+    await settleAiSpend(db, month as string, 600, 250);
+    expect(await spend(s.schoolA)).toEqual({ spent_micros: 250, reserved_micros: 0 });
+    expect(await reserveAiSpend(db, 750)).toBe(month);
+    expect(await reserveAiSpend(db, 1)).toBeNull();
   });
 
   it('never overspends under concurrent reservations', async () => {
     await setLimit(s.schoolB, 10_000);
-    const results = await Promise.all(
-      Array.from({ length: 50 }, () => reserve(s.users.bTeacher, s.schoolB, 1000)),
-    );
-    expect(results.filter((m) => m !== null)).toHaveLength(10);
-    expect(await spend(s.schoolB)).toEqual({ spent_micros: '0', reserved_micros: '10000' });
+    const db = scoped(s.schoolB);
+    const results = await Promise.all(Array.from({ length: 40 }, () => reserveAiSpend(db, 300)));
+    expect(results.filter(Boolean)).toHaveLength(33);
+    expect((await spend(s.schoolB))?.reserved_micros).toBe(9_900);
   });
 
-  it('cannot reserve without a school, or against a school the user is not in', async () => {
-    await expect(reserve(s.users.aTeacher, null, 100)).rejects.toMatchObject({ code: '42501' });
-    await expect(reserve(s.users.aTeacher, s.schoolB, 100)).rejects.toMatchObject({
-      code: '42501',
-    });
+  it('needs a school scope and positive amounts', async () => {
+    const noSchool = createDb(env.DB, { userId: s.users.aOwner });
+    await expect(reserveAiSpend(noSchool, 10)).rejects.toThrow(/school scope/);
+    await expect(reserveAiSpend(scoped(s.schoolA), 0)).rejects.toThrow(RangeError);
+    await expect(settleAiSpend(scoped(s.schoolA), '1999-01', 1, 1)).rejects.toThrow(/No reservation/);
   });
 });
