@@ -1,0 +1,218 @@
+import {
+  getAbsoluteSiteUrl,
+  HOME_DESCRIPTION,
+  HOME_KEYWORDS,
+  SITE_NAME,
+  SITE_TAGLINE,
+} from '../../seo/siteConfig';
+import {
+  type LandingMarketingTab,
+  pathForMarketingTab,
+  pathForMockTests,
+  pathForNeetPyqYear,
+} from './marketingRoutes';
+import { KIWISCAN_SEO, KIWITABLE_SEO, type ProductSeoPack } from './products/productContent';
+
+/** Product pages: SEO pack + the category label used as the middle breadcrumb (`/omr-scanner/…`, `/school-timetable/…`). */
+export const PRODUCT_SEO: Partial<
+  Record<LandingMarketingTab, { pack: ProductSeoPack; parent: { name: string } }>
+> = {
+  kiwiscan: { pack: KIWISCAN_SEO, parent: { name: 'OMR scanner' } },
+  kiwitable: { pack: KIWITABLE_SEO, parent: { name: 'School timetable' } },
+};
+
+const NEET_DESCRIPTION =
+  'NEET previous year question practice for 2011-2026: choose a PYQ year and attend the paper online with KiwiTeach.';
+
+const TEST_PREP_DESCRIPTION =
+  'For teachers who run test series: pick chapters, balance difficulty, generate papers fast, and run secure online exams or print-ready sets for your NEET batch.';
+
+const PRICING_DESCRIPTION =
+  'Simple KiwiTeach plans for teachers and teams: test generation, online exams, and question workflows. Pay only for what your classroom needs.';
+
+const BLOG_INDEX_DESCRIPTION =
+  'KiwiTeach journal: ideas for assessment design, classroom rhythm, AI-assisted quiz workflows, and GEO-friendly teaching notes for educators.';
+
+const PRIVACY_DESCRIPTION =
+  'How KiwiTeach collects, uses, and protects data for schools and teachers in India. Draft policy — replace with counsel-approved text before relying on it.';
+
+const TERMS_DESCRIPTION =
+  'Terms of use for the KiwiTeach teaching, assessment, and exam platform. Draft terms — replace with counsel-approved text before relying on them.';
+
+const ABOUT_DESCRIPTION =
+  'Learn about KiwiTeach, the AI teaching platform for lesson planning, assessments, NEET practice, and student feedback.';
+
+const CONTACT_DESCRIPTION =
+  'Contact KiwiTeach for product support, school onboarding, partnerships, billing, and institute enquiries.';
+
+const TEAM_DESCRIPTION =
+  'Meet the KiwiTeach team and authors behind practical AI teaching, assessment, and NEET preparation resources.';
+
+const EDITORIAL_DESCRIPTION =
+  'KiwiTeach editorial guidelines for accurate, useful, human-reviewed education content and AI-assisted teaching resources.';
+
+const FEATURES_DESCRIPTION =
+  'See what KiwiTeach does for teachers, students, and schools: lesson planning, test creation, online exams, mock practice, OMR, and student mobile app — in plain language.';
+
+const MOCK_TESTS_DESCRIPTION =
+  'Take free NEET and IISER mock tests online on KiwiTeach. Preview three questions as a guest, sign up to finish the paper, use +4/−1 marking, and save your report. Paid mocks coming soon for aspirants across India.';
+
+const HTML_SITEMAP_DESCRIPTION =
+  'Browse the public KiwiTeach HTML sitemap for product, NEET PYQ, company, policy, and editorial pages.';
+
+/** Title, description, keywords and canonical URL for a marketing tab (null for blog posts). */
+export function buildLandingSeoPack(
+  activeTab: LandingMarketingTab,
+  neetPyqYear: number | null,
+  mockDbSlug: string | null,
+  mockTestId: string | null,
+) {
+  if (activeTab === 'blog-post') {
+    return null;
+  }
+  const abs = (path: string) => getAbsoluteSiteUrl(path);
+
+  switch (activeTab) {
+    case 'neet':
+      if (neetPyqYear) {
+        return {
+          title: `NEET ${neetPyqYear} PYQ online test | ${SITE_NAME}`,
+          description: `Attend the NEET ${neetPyqYear} previous year question paper online with MCQ practice and answer review on KiwiTeach.`,
+          keywords: `${HOME_KEYWORDS}, NEET ${neetPyqYear} PYQ, NEET ${neetPyqYear} question paper, NEET previous year paper, NEET online test`,
+          canonical: abs(pathForNeetPyqYear(neetPyqYear)),
+          ogImageAlt: `KiwiTeach NEET ${neetPyqYear} previous-year question practice`,
+        };
+      }
+      return {
+        title: `NEET PYQ 2011-2026 practice | ${SITE_NAME}`,
+        description: NEET_DESCRIPTION,
+        keywords: `${HOME_KEYWORDS}, NEET PYQ, previous year questions, medical entrance, botany, zoology, biology, chemistry, physics`,
+        canonical: abs(pathForMarketingTab('neet')),
+        ogImageAlt: 'KiwiTeach NEET previous-year questions practice for teachers in India',
+      };
+    case 'test-prep':
+      return {
+        title: `NEET test prep & mock papers for teachers | ${SITE_NAME}`,
+        description: TEST_PREP_DESCRIPTION,
+        keywords: `${HOME_KEYWORDS}, NEET test prep, coaching centre, exam software`,
+        canonical: abs(pathForMarketingTab('test-prep')),
+        ogImageAlt: 'NEET test prep and mock papers for coaching centres — KiwiTeach',
+      };
+    case 'mock-tests':
+      return {
+        title: mockTestId
+          ? `${mockDbSlug?.toUpperCase() ?? 'Mock'} · ${mockTestId.replace(/-/g, ' ')} | ${SITE_NAME}`
+          : mockDbSlug
+            ? `${mockDbSlug.toUpperCase()} mock tests free online | ${SITE_NAME}`
+            : `Free NEET & IISER mock tests online | ${SITE_NAME}`,
+        description: MOCK_TESTS_DESCRIPTION,
+        keywords: `${HOME_KEYWORDS}, NEET mock test free online, IISER mock test, free mock test India, online entrance exam practice, KiwiTeach mock tests, IAT mock test`,
+        canonical: abs(pathForMockTests(mockDbSlug, mockTestId)),
+        ogImageAlt: 'KiwiTeach free NEET and IISER mock tests for students in India',
+      };
+    case 'features':
+      return {
+        title: `Features & capabilities | ${SITE_NAME}`,
+        description: FEATURES_DESCRIPTION,
+        keywords: `${HOME_KEYWORDS}, features, online exam software, NEET mock tests, OMR, question bank, student mobile app`,
+        canonical: abs(pathForMarketingTab('features')),
+        ogImageAlt: 'KiwiTeach platform features for teachers, students, and institutes',
+      };
+    case 'pricing':
+      return {
+        title: `Pricing & plans | ${SITE_NAME}`,
+        description: PRICING_DESCRIPTION,
+        keywords: `${HOME_KEYWORDS}, pricing, B2B education SaaS, institute software`,
+        canonical: abs(pathForMarketingTab('pricing')),
+        ogImageAlt: 'KiwiTeach pricing for teachers and institutes',
+      };
+    case 'blog':
+      return {
+        title: `Journal & teaching ideas | ${SITE_NAME}`,
+        description: BLOG_INDEX_DESCRIPTION,
+        keywords: `${HOME_KEYWORDS}, teacher blog, assessment design, AI quizzes, FAQ, classroom technology`,
+        canonical: abs(pathForMarketingTab('blog')),
+        ogImageAlt: 'KiwiTeach journal — teaching and assessment ideas',
+      };
+    case 'privacy':
+      return {
+        title: `Privacy policy | ${SITE_NAME}`,
+        description: PRIVACY_DESCRIPTION,
+        keywords: `${HOME_KEYWORDS}, privacy policy, data protection, schools India`,
+        canonical: abs(pathForMarketingTab('privacy')),
+        ogImageAlt: 'KiwiTeach privacy policy',
+      };
+    case 'terms':
+      return {
+        title: `Terms of service | ${SITE_NAME}`,
+        description: TERMS_DESCRIPTION,
+        keywords: `${HOME_KEYWORDS}, terms of service, user agreement`,
+        canonical: abs(pathForMarketingTab('terms')),
+        ogImageAlt: 'KiwiTeach terms of service',
+      };
+    case 'about':
+      return {
+        title: `About Us | ${SITE_NAME}`,
+        description: ABOUT_DESCRIPTION,
+        keywords: `${HOME_KEYWORDS}, about KiwiTeach, education company, AI for teachers`,
+        canonical: abs(pathForMarketingTab('about')),
+        ogImageAlt: 'About KiwiTeach',
+      };
+    case 'contact':
+      return {
+        title: `Contact Us | ${SITE_NAME}`,
+        description: CONTACT_DESCRIPTION,
+        keywords: `${HOME_KEYWORDS}, contact KiwiTeach, school onboarding, product support`,
+        canonical: abs(pathForMarketingTab('contact')),
+        ogImageAlt: 'Contact KiwiTeach',
+      };
+    case 'team':
+      return {
+        title: `Authors and Team | ${SITE_NAME}`,
+        description: TEAM_DESCRIPTION,
+        keywords: `${HOME_KEYWORDS}, KiwiTeach team, education authors, teacher resources`,
+        canonical: abs(pathForMarketingTab('team')),
+        ogImageAlt: 'KiwiTeach authors and team',
+      };
+    case 'editorial':
+      return {
+        title: `Editorial Guidelines | ${SITE_NAME}`,
+        description: EDITORIAL_DESCRIPTION,
+        keywords: `${HOME_KEYWORDS}, editorial guidelines, education content, AI writing policy`,
+        canonical: abs(pathForMarketingTab('editorial')),
+        ogImageAlt: 'KiwiTeach editorial guidelines',
+      };
+    case 'html-sitemap':
+      return {
+        title: `HTML Sitemap | ${SITE_NAME}`,
+        description: HTML_SITEMAP_DESCRIPTION,
+        keywords: `${HOME_KEYWORDS}, HTML sitemap, KiwiTeach pages, site links`,
+        canonical: abs(pathForMarketingTab('html-sitemap')),
+        ogImageAlt: 'KiwiTeach HTML sitemap',
+      };
+    case 'tools':
+      // Free tools set their own title, description, canonical and schema (features/tools/ToolsApp).
+      return null;
+    case 'kiwiscan':
+    case 'kiwitable': {
+      const product = activeTab === 'kiwiscan' ? KIWISCAN_SEO : KIWITABLE_SEO;
+      return {
+        title: `${product.title} | ${SITE_NAME}`,
+        description: product.description,
+        keywords: product.keywords,
+        canonical: abs(pathForMarketingTab(activeTab)),
+        ogImageAlt: product.ogImageAlt,
+      };
+    }
+    default:
+      return {
+        title: `${SITE_NAME} | ${SITE_TAGLINE}`,
+        description: HOME_DESCRIPTION,
+        keywords: HOME_KEYWORDS,
+        canonical: abs(pathForMarketingTab('home')),
+        ogImageAlt: 'KiwiTeach — AI tools for teachers, lesson plans, and NEET exam prep',
+      };
+  }
+}
+
+export type LandingSeoPack = NonNullable<ReturnType<typeof buildLandingSeoPack>>;

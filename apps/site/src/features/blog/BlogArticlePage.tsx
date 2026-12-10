@@ -1,20 +1,19 @@
 import { ArrowLeft } from 'lucide-react';
 import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
-import { Helmet } from 'react-helmet-async';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { pathForMarketingTab } from '../landing/marketingRoutes';
 import { landingTheme } from '../landing/theme';
+import { BlogArticleAside } from './BlogArticleAside';
 import { fetchPostBySlug, fetchPublishedPosts } from './blogApi';
+import { BlogArticleHelmet, buildBlogStructuredData } from './blogArticleSeo';
 import {
   defaultBlogCanonicalPath,
   getAbsoluteSiteUrl,
   getDefaultOgImageUrl,
   getSiteOrigin,
   normalizeCanonicalPath,
-  PRODUCTION_SITE_ORIGIN,
 } from './siteUrl';
 import type { BlogFaqItem, BlogPost } from './types';
 
@@ -127,70 +126,7 @@ const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug, onBack, onSelec
     return { canonical, title, description, image, path };
   }, [post]);
 
-  const structuredData = useMemo(() => {
-    if (!post || !seo?.canonical) return null;
-    const origin = getSiteOrigin();
-    const imageUrls = [post.og_image_url, post.cover_image_url]
-      .map((u) => (u || '').trim())
-      .filter(Boolean);
-    const site = origin || PRODUCTION_SITE_ORIGIN;
-    const blogPosting: Record<string, unknown> = {
-      '@type': 'BlogPosting',
-      headline: post.title,
-      description: seo.description,
-      datePublished: post.published_at || undefined,
-      author: {
-        '@type': 'Organization',
-        name: post.author_name || 'KiwiTeach',
-      },
-      publisher: {
-        '@type': 'Organization',
-        name: 'KiwiTeach',
-        url: site,
-        logo: { '@type': 'ImageObject', url: `${site}/favicon.svg` },
-      },
-      mainEntityOfPage: {
-        '@type': 'WebPage',
-        '@id': seo.canonical,
-      },
-    };
-    const resolvedImages = imageUrls.map((u) =>
-      u.startsWith('http') ? u : origin ? `${origin}${u.startsWith('/') ? u : `/${u}`}` : u,
-    );
-    const abs = (u: string) =>
-      u.startsWith('http') ? u : `${site}${u.startsWith('/') ? u : `/${u}`}`;
-    const figures = (post.images || []).map((im) => ({
-      '@type': 'ImageObject',
-      contentUrl: abs(im.src),
-      url: abs(im.src),
-      caption: im.caption,
-      description: im.alt,
-      width: im.width,
-      height: im.height,
-    }));
-    blogPosting.image =
-      resolvedImages.length || figures.length
-        ? [...resolvedImages, ...figures]
-        : [getDefaultOgImageUrl()];
-    const graph: Record<string, unknown>[] = [blogPosting];
-    if (faqs.length > 0) {
-      graph.push({
-        '@type': 'FAQPage',
-        mainEntity: faqs.map((f) => ({
-          '@type': 'Question',
-          name: f.question,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: f.answer,
-          },
-        })),
-      });
-    }
-    return JSON.stringify({
-      '@context': 'https://schema.org',
-      '@graph': graph,
-    });
-  }, [post, seo, faqs]);
+  const structuredData = useMemo(() => buildBlogStructuredData(post, seo, faqs), [post, seo, faqs]);
 
   const toc = useMemo(() => {
     if (!post?.content)
@@ -283,51 +219,7 @@ const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug, onBack, onSelec
 
   return (
     <article className="min-h-screen bg-muted/30 px-4 pb-24 pt-20 sm:px-6 sm:pt-24">
-      {seo && (
-        <Helmet>
-          <title>{seo.title}</title>
-          <meta name="description" content={seo.description} />
-          {post.keywords ? <meta name="keywords" content={post.keywords} /> : null}
-          <link rel="canonical" href={seo.canonical} />
-          <link rel="alternate" hrefLang="en-IN" href={seo.canonical} />
-          <link rel="alternate" hrefLang="x-default" href={seo.canonical} />
-          <link
-            rel="alternate"
-            type="text/plain"
-            href={`${getSiteOrigin() || PRODUCTION_SITE_ORIGIN}/llms.txt`}
-            title="KiwiTeach llms.txt"
-          />
-          <meta name="application-name" content="KiwiTeach" />
-          <meta name="author" content={post.author_name || 'KiwiTeach Learning'} />
-          <meta name="publisher" content="KiwiTeach Learning" />
-          <meta name="language" content="en-IN" />
-          <meta property="og:site_name" content="KiwiTeach" />
-          <meta property="og:type" content="article" />
-          <meta property="og:title" content={seo.title} />
-          <meta property="og:description" content={seo.description} />
-          <meta property="og:url" content={seo.canonical} />
-          <meta property="og:image" content={seo.image} />
-          <meta property="og:image:width" content="1200" />
-          <meta property="og:image:height" content="630" />
-          <meta property="og:locale" content="en_IN" />
-          {post.published_at ? (
-            <meta property="article:published_time" content={post.published_at} />
-          ) : null}
-          {post.category ? <meta property="article:section" content={post.category} /> : null}
-          <meta name="twitter:card" content="summary_large_image" />
-          <meta name="twitter:title" content={seo.title} />
-          <meta name="twitter:description" content={seo.description} />
-          <meta name="twitter:image" content={seo.image} />
-          <meta
-            name="robots"
-            content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"
-          />
-          <meta
-            name="googlebot"
-            content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"
-          />
-        </Helmet>
-      )}
+      <BlogArticleHelmet seo={seo} post={post} />
       {structuredData ? (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
       ) : null}
@@ -421,93 +313,13 @@ const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug, onBack, onSelec
             ) : null}
           </div>
 
-          <aside className="w-full shrink-0 lg:sticky lg:top-24 lg:w-[min(100%,16.5rem)]">
-            <div className="rounded-xl border border-border/80 bg-white p-4 shadow-xs sm:p-5">
-              <p className="text-[13px] font-bold uppercase tracking-wide text-black">
-                Table of contents
-              </p>
-              <nav
-                className="mt-3 max-h-[min(50vh,22rem)] space-y-0.5 overflow-y-auto pr-1 lg:max-h-[min(42vh,22rem)]"
-                aria-label="Article sections"
-              >
-                {tocAllItems.length === 0 ? (
-                  <p className="text-sm text-zinc-600">No sections detected.</p>
-                ) : (
-                  tocAllItems.map((item) => {
-                    const active = activeTocId === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => scrollToId(item.id)}
-                        className={`block w-full border-l-2 py-1.5 text-left text-[15px] font-semibold leading-snug transition-colors ${
-                          item.level === 3 ? 'pl-4' : 'pl-2.5'
-                        } ${
-                          active
-                            ? 'border-black text-black'
-                            : 'border-transparent text-black/80 hover:border-zinc-300 hover:text-black'
-                        }`}
-                      >
-                        {item.text}
-                      </button>
-                    );
-                  })
-                )}
-              </nav>
-            </div>
-            <div className="mt-6">
-              <p className="text-[13px] font-bold uppercase tracking-wide text-black">Read next</p>
-              <div className="mt-3 space-y-3">
-                {relatedPosts.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">No related articles found.</p>
-                ) : (
-                  relatedPosts.map((p) => (
-                    <a
-                      key={p.id}
-                      href={pathForMarketingTab('blog-post', p.slug)}
-                      className="block no-underline"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        onSelectPost?.(p.slug);
-                      }}
-                    >
-                      <Card className="cursor-pointer border-border/80 transition-colors hover:bg-muted/50">
-                        <CardContent className="p-3">
-                          <div className="flex items-start gap-3">
-                            <div className="h-[54px] w-[54px] shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
-                              {p.cover_image_url ? (
-                                <img
-                                  src={p.cover_image_url}
-                                  alt=""
-                                  loading="lazy"
-                                  decoding="async"
-                                  className="h-full w-full object-cover"
-                                  referrerPolicy="no-referrer"
-                                />
-                              ) : null}
-                            </div>
-                            <div className="min-w-0 text-left">
-                              <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                                {p.category}
-                              </p>
-                              <p className="mt-1 line-clamp-2 text-sm font-semibold text-foreground">
-                                {p.title}
-                              </p>
-                              {p.excerpt ? (
-                                <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-                                  {p.excerpt}
-                                </p>
-                              ) : null}
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </a>
-                  ))
-                )}
-              </div>
-            </div>
-          </aside>
+          <BlogArticleAside
+            tocAllItems={tocAllItems}
+            activeTocId={activeTocId}
+            scrollToId={scrollToId}
+            relatedPosts={relatedPosts}
+            onSelectPost={onSelectPost}
+          />
         </div>
       </div>
     </article>
