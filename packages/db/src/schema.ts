@@ -1,6 +1,6 @@
 import type { Generated } from 'kysely';
-import { PAPER_PRINT_COLUMNS, type PaperPrintDB } from './schema-paper-print';
 import { BILLING_COLUMNS, type BillingDB } from './schema-billing';
+import { PAPER_PRINT_COLUMNS, type PaperPrintDB } from './schema-paper-print';
 import {
   type ChaptersTable,
   CLASS_TEST_COLUMNS,
