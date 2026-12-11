@@ -3,6 +3,7 @@ import { t } from '../../i18n';
 import { failureText } from '../review/errors';
 import { ConfirmButton } from '../students/confirm-button';
 import { AiUsage } from './ai-usage';
+import { SeatWarning } from './billing-tab';
 import { Card, SectionHead } from './box';
 import { RenameSchool, StaffCode } from './school-admin';
 import { SchoolAudit } from './school-audit';
@@ -87,6 +88,7 @@ export function TeamTab({ me, school }: { me: Me; school: School | null }) {
       <SectionHead title={t('wsSettings.nav.team')} subtitle={t('wsSettings.teamSub')} />
       {school ? (
         <>
+          <SeatWarning key={`w${school.id}`} schoolId={school.id} />
           <SchoolInvites key={`i${school.id}`} schoolId={school.id} actor={school.role} />
           <StaffCode key={`c${school.id}`} schoolId={school.id} />
           <SchoolMembers key={`m${school.id}`} me={me} school={school} />

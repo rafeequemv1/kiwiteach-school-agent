@@ -4,6 +4,7 @@ import {
   Building2,
   Cable,
   CircleUserRound,
+  CreditCard,
   Database,
   Gauge,
   type LucideIcon,
@@ -24,6 +25,7 @@ export type SettingsTab =
   | 'skills'
   | 'memory'
   | 'allowance'
+  | 'billing'
   | 'mcp';
 
 export interface TabInfo {
@@ -41,6 +43,7 @@ const ALL: TabInfo[] = [
   { id: 'skills', label: 'wsSettings.nav.skills', icon: Puzzle },
   { id: 'memory', label: 'wsSettings.nav.memory', icon: Brain },
   { id: 'allowance', label: 'wsSettings.nav.allowance', icon: Gauge },
+  { id: 'billing', label: 'wsSettings.nav.billing', icon: CreditCard },
   { id: 'mcp', label: 'wsSettings.nav.mcp', icon: Cable },
 ];
 
