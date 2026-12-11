@@ -3,6 +3,7 @@ import { enExams } from './en-exams';
 import { enMock } from './en-mock';
 import { enSettings } from './en-settings';
 import { enSettingsExtras } from './en-settings-extras';
+import { enSkills } from './en-skills';
 import { enStudents } from './en-students';
 
 /** Every string the UI shows. Add a language by copying this file with the same keys. */
@@ -264,6 +265,7 @@ export const en = {
   ...enSettings,
   ...enMock,
   ...enSettingsExtras,
+  ...enSkills,
 } as const;
 
 export type MessageKey = keyof typeof en;

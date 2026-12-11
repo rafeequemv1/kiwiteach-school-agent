@@ -1,8 +1,10 @@
-import { ArrowUp, BookOpen, Square, X } from 'lucide-react';
+import { ArrowUp, BookOpen, Puzzle, Square, X } from 'lucide-react';
 import { type FormEvent, type KeyboardEvent, useRef, useState } from 'react';
 import { t } from '../../i18n';
 import { ChapterPicker } from '../question-bank/chapter-picker';
 import { useBankChapters } from '../question-bank/use-bank';
+import { pathForSection, usePath } from '../shell/route';
+import { useSkills } from '../skills/use-skills';
 
 export interface PickedChapter {
   id: string;
@@ -20,6 +22,8 @@ export function Composer({
   chapter,
   onChapter,
   chapterLocked,
+  skillId,
+  onSkill,
 }: {
   schoolId: string;
   text: string;
@@ -31,6 +35,9 @@ export function Composer({
   onChapter: (chapter: PickedChapter | null) => void;
   /** An existing chat keeps the chapter it started with. */
   chapterLocked: boolean;
+  /** The skill used for the next answer; null for none. */
+  skillId: string | null;
+  onSkill: (skillId: string | null) => void;
 }) {
   const [picking, setPicking] = useState(false);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -106,6 +113,7 @@ export function Composer({
               </button>
             )
           )}
+          <SkillPicker skillId={skillId} onSkill={onSkill} />
           {busy ? (
             <button
               type="button"
@@ -166,5 +174,50 @@ function ChapterPanel({
         />
       )}
     </section>
+  );
+}
+
+/** Switches one of the teacher's skills on for the chat, or links to make one. */
+function SkillPicker({
+  skillId,
+  onSkill,
+}: {
+  skillId: string | null;
+  onSkill: (skillId: string | null) => void;
+}) {
+  const skills = useSkills();
+  const [, navigate] = usePath();
+  const list = skills.data?.skills ?? [];
+  if (skills.isPending || skills.isError) return null;
+  if (list.length === 0) {
+    return (
+      <button
+        type="button"
+        onClick={() => navigate(pathForSection('skills'))}
+        className="inline-flex items-center gap-1 rounded-full border border-kiwi-border px-2.5 py-1 text-kiwi-text-2 text-xs hover:bg-kiwi-hover"
+      >
+        <Puzzle aria-hidden="true" className="size-3.5" />
+        {t('chat.manageSkills')}
+      </button>
+    );
+  }
+  const known = skillId !== null && list.some((s) => s.id === skillId);
+  return (
+    <label className="inline-flex min-w-0 items-center gap-1 rounded-full border border-kiwi-border py-0.5 pr-1 pl-2.5 text-kiwi-text-2 text-xs focus-within:border-brand-500">
+      <Puzzle aria-hidden="true" className="size-3.5 shrink-0" />
+      <span className="sr-only">{t('chat.skill')}</span>
+      <select
+        value={known ? (skillId ?? '') : ''}
+        onChange={(e) => onSkill(e.target.value || null)}
+        className="min-w-0 max-w-40 truncate bg-transparent py-0.5 outline-none"
+      >
+        <option value="">{t('chat.noSkill')}</option>
+        {list.map((s) => (
+          <option key={s.id} value={s.id}>
+            {s.name}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }

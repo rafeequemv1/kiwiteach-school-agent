@@ -1,5 +1,6 @@
 import * as z from 'zod';
 import { aiChatRoutes } from './ai-chat';
+import { aiSkillRoutes } from './ai-skills';
 import { classTestRoutes } from './class-tests';
 import { mockTestRoutes } from './mock-tests';
 import { onlineExamRoutes } from './online-exams';
@@ -281,6 +282,7 @@ export const routes = {
   ...onlineExamRoutes,
   ...studentRoutes,
   ...aiChatRoutes,
+  ...aiSkillRoutes,
   ...settingsRoutes,
   ...mockTestRoutes,
   ...settingsExtraRoutes,

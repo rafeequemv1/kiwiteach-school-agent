@@ -19,6 +19,7 @@ import { QuestionBank } from '../question-bank/question-bank';
 import { Reports } from '../reports/reports';
 import { Overview } from '../schools/overview';
 import { Settings } from '../settings/settings';
+import { Skills } from '../skills/skills';
 import { Students } from '../students/students';
 import { ComingSoon } from './coming-soon';
 import { pathForSection, sectionFromPath, usePath } from './route';
@@ -189,6 +190,8 @@ export function AppShell({ me }: { me: Me }) {
             <QuestionBank me={me} />
           ) : active === 'mock-tests' ? (
             <MockTests />
+          ) : active === 'skills' ? (
+            <Skills />
           ) : active === 'settings' ? (
             <Settings me={me} />
           ) : active === 'admin' ? (

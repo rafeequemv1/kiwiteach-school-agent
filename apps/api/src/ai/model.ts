@@ -131,9 +131,14 @@ const fakeModel: ChatModel = {
   id: 'fake',
   async *stream(turns) {
     const question = turns.at(-1)?.content ?? '';
-    const grounded = turns.some((t) => t.role === 'system' && t.content.includes('[C1]'));
+    const system = turns.find((t) => t.role === 'system')?.content ?? '';
+    const grounded = system.includes('[C1]');
+    const skill = /\nSkill: (.+)\n/.exec(system)?.[1];
+    const notes = (/<memory>\n([\s\S]*?)\n<\/memory>/.exec(system)?.[1] ?? '').split('\n');
     const reply = `**Answer.** You asked: ${question.slice(0, 80)}. The area is $\\pi r^2$.${
       grounded ? ' This is in the chapter [C1].' : ''
+    }${skill ? ` Using the skill ${skill}.` : ''}${
+      notes[0] ? ` I remember ${notes.length} note${notes.length === 1 ? '' : 's'}.` : ''
     }`;
     for (let i = 0; i < reply.length; i += 12) {
       yield reply.slice(i, i + 12);

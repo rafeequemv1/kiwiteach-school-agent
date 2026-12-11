@@ -3,7 +3,7 @@ import type { SmokeContext } from './online-exam';
 /**
  * Smoke checks for the AI chat, with the fake model: a teacher asks a
  * question, the answer streams in with its maths rendered, and the chat is in
- * the sidebar after a reload.
+ * the sidebar after a reload; skills and memory reach the answer.
  */
 export async function aiChatChecks(ctx: SmokeContext) {
   const { page, base, check } = ctx;
@@ -27,5 +27,20 @@ export async function aiChatChecks(ctx: SmokeContext) {
     await page.getByRole('button', { name: 'Delete' }).click();
     await page.getByRole('button', { name: 'Delete' }).last().click();
     await page.getByRole('heading', { name: 'What are we teaching today?' }).waitFor();
+  });
+
+  await check('a teacher adds skills and a memory note and uses a skill in a chat', async () => {
+    await page.goto(`${base}/app/skills`);
+    await page.getByRole('button', { name: 'Add example skills' }).click();
+    await page.getByText('Explain simply').waitFor();
+    await page.getByLabel('New note').fill('I teach Class 9 Science (CBSE).');
+    await page.getByRole('button', { name: 'Remember' }).click();
+    await page.getByText('I teach Class 9 Science (CBSE).').waitFor();
+    await page.goto(`${base}/app/ai-chat`);
+    await page.getByLabel('Skill').selectOption({ label: 'Lesson plan' });
+    await page.getByLabel('Your question').fill('Plan a lesson on atoms');
+    await page.keyboard.press('Enter');
+    await page.getByText('Using the skill Lesson plan.').waitFor();
+    await page.getByText('I remember 1 note.').waitFor();
   });
 }

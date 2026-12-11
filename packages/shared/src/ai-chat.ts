@@ -17,6 +17,8 @@ export const ChatSummary = z.object({
   title: z.string(),
   chapterId: z.string().nullable(),
   pinned: z.boolean(),
+  /** The skill the chat uses, if any (see ai-skills.ts). */
+  skillId: z.string().nullable().default(null),
   updatedAt: z.number(),
 });
 export type ChatSummary = z.infer<typeof ChatSummary>;
@@ -50,6 +52,8 @@ export const AskBody = z.strictObject({
   question: z.string().trim().min(1).max(MAX_QUESTION_CHARS),
   /** Ground a new chat in this question bank chapter (ignored for an existing chat). */
   chapterId: z.string().min(1).max(64).nullable().optional(),
+  /** Use this skill from now on in the chat; null switches the skill off. */
+  skillId: z.uuid().nullable().optional(),
 });
 export type AskBody = z.input<typeof AskBody>;
 

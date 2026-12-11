@@ -48,6 +48,8 @@ export function Conversation({
   const [text, setText] = useState('');
   const [chapter, setChapter] = useState<PickedChapter | null>(null);
   const [info, setInfo] = useState<ChatInfo | null>(null);
+  // undefined: keep the skill the chat already has.
+  const [pickedSkill, setPickedSkill] = useState<string | null | undefined>(undefined);
   const abort = useRef<AbortController | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
 
@@ -69,6 +71,7 @@ export function Conversation({
         }
       : null);
   const busy = streaming !== null;
+  const skillId = pickedSkill !== undefined ? pickedSkill : (loaded.data?.chat.skillId ?? null);
 
   useEffect(() => {
     bottom.current?.scrollIntoView({ block: 'end' });
@@ -92,7 +95,11 @@ export function Conversation({
       await askChat(
         schoolId,
         chatId,
-        { question, chapterId: messages.length === 0 ? (chapter?.id ?? null) : undefined },
+        {
+          question,
+          chapterId: messages.length === 0 ? (chapter?.id ?? null) : undefined,
+          skillId,
+        },
         (e) => {
           if (e.type === 'chat') {
             accepted = true;
@@ -195,6 +202,8 @@ export function Conversation({
           chapter={shown?.chapterName ? { id: '', name: shown.chapterName } : chapter}
           onChapter={setChapter}
           chapterLocked={messages.length > 0 || busy}
+          skillId={skillId}
+          onSkill={setPickedSkill}
         />
         <p className="text-center text-[11px] text-kiwi-muted">{t('chat.disclaimer')}</p>
       </div>
