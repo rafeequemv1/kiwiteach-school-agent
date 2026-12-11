@@ -1,6 +1,5 @@
 import { constraintOf, type TenantDb } from '@kiwiteach/db';
 import {
-  type Answers,
   CreateExamBody,
   ExamParams,
   type ExamSummary,
@@ -10,10 +9,12 @@ import {
   SchoolParams,
 } from '@kiwiteach/shared';
 import { Hono } from 'hono';
+import { sql } from 'kysely';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { EXAM_COLUMNS, type ExamRow, newExamCode, now } from '../exams/exam-info';
 import { deletePaper, getKey, getPaper, putPaper, splitPaper } from '../exams/paper-store';
+import { questionTally, studentResults } from '../exams/results';
 import { inChunks } from '../lib/chunks';
 import { creatorNames, loadTest } from '../lib/class-test';
 import { inSchool } from '../lib/tenant';
@@ -51,6 +52,9 @@ function summary(
     classIds: classes.get(e.id) ?? [],
     started: Number(e.started),
     submitted: Number(e.submitted),
+    maxAttempts: e.max_attempts,
+    requireFullscreen: e.require_fullscreen === 1,
+    violationLimit: e.violation_limit,
   };
 }
 
@@ -61,8 +65,11 @@ function examsWithCounts(db: TenantDb, schoolId: string) {
     .leftJoin('exam_attempts as a', 'a.exam_id', 'e.id')
     .select((eb) => [
       ...EXAM_COLUMNS,
-      eb.fn.count<number>('a.user_id').as('started'),
-      eb.fn.count<number>('a.submitted_at').as('submitted'),
+      // Students, not attempts: a retake is the same student again.
+      eb.fn.count<number>('a.user_id').distinct().as('started'),
+      sql<number>`count(distinct case when ${eb.ref('a.submitted_at')} is not null then ${eb.ref('a.user_id')} end)`.as(
+        'submitted',
+      ),
     ])
     .where('e.school_id', '=', schoolId)
     .groupBy('e.id');
@@ -186,6 +193,9 @@ export const onlineExamRoutes = new Hono<AppEnv>()
                 shuffle: body.shuffle ? 1 : 0,
                 results: body.results,
                 question_count: gradable.length,
+                max_attempts: body.maxAttempts,
+                require_fullscreen: body.requireFullscreen ? 1 : 0,
+                violation_limit: body.violationLimit,
               })
               .execute();
             if (classIds.length > 0) {
@@ -224,8 +234,6 @@ export const onlineExamRoutes = new Hono<AppEnv>()
           .selectAll('a')
           .where('e.school_id', '=', schoolId)
           .where('e.id', '=', examId)
-          .orderBy('a.score', 'desc')
-          .orderBy('a.started_at')
           .execute(),
         getPaper(c.env, examId),
         getKey(c.env, examId),
@@ -261,30 +269,10 @@ export const onlineExamRoutes = new Hono<AppEnv>()
         .orderBy('s.name')
         .limit(2000)
         .execute();
-      const tally = new Map<string, { answered: number; correct: number }>();
-      for (const a of attempts) {
-        if (!a.answers) continue;
-        for (const [id, chosen] of Object.entries(JSON.parse(a.answers) as Answers)) {
-          const t = tally.get(id) ?? { answered: 0, correct: 0 };
-          t.answered++;
-          if (key?.answers[id] === chosen) t.correct++;
-          tally.set(id, t);
-        }
-      }
+      const tally = questionTally(attempts, key?.answers);
       return {
         exam,
-        students: attempts.map((a) => ({
-          studentName: a.student_name,
-          status: a.status,
-          startedAt: a.started_at,
-          deadline: a.deadline,
-          submittedAt: a.submitted_at,
-          submittedBy: a.submitted_by,
-          score: a.score,
-          correct: a.correct_count,
-          wrong: a.wrong_count,
-          unattempted: a.unattempted_count,
-        })),
+        students: studentResults(attempts),
         notStarted: notStarted.map((n) => ({
           name: n.name,
           rollNumber: n.roll_number,

@@ -15,7 +15,7 @@ export function CodeGate({
 }: {
   code: string;
   onTake: () => void;
-  onReview: () => void;
+  onReview: (attempt?: number) => void;
   onBack: () => void;
 }) {
   const lookup = useCodeLookup(code);

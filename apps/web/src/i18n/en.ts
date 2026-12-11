@@ -3,6 +3,7 @@ import { enChat } from './en-chat';
 import { enExams } from './en-exams';
 import { enMade } from './en-made';
 import { enMock } from './en-mock';
+import { enPractice } from './en-practice';
 import { enSettings } from './en-settings';
 import { enSettingsExtras } from './en-settings-extras';
 import { enSkills } from './en-skills';
@@ -274,6 +275,7 @@ export const en = {
   ...enWsSettings,
   ...enWsStudents,
   ...enWsTests,
+  ...enPractice,
   ...enWsOverview,
   ...enSettings,
   ...enMock,
