@@ -161,6 +161,33 @@ describe('class tests', () => {
     expect((await callAs(teacher, path)).status).toBe(404);
   });
 
+  it('builds and edits a long test (D1 takes only 100 values per statement)', async () => {
+    const bulk = Array.from({ length: 120 }, () => id());
+    await env.DB.batch(
+      bulk.map((q, i) =>
+        env.DB.prepare(
+          `insert into question_bank_neet (id, chapter_id, question_text, options, correct_index, difficulty,
+             created_at, source, option_image_urls, visual_type, sample_key, student_batch,
+             figure_high_density, concept_index, stem_image_urls, figure_layout, tags)
+           values (?, ?, ?, '["a","b","c","d"]', 0, 'Easy', '2026', 'test', '{}', 'none', 0.5, 'regular', 0, 1,
+             '{}', 'auto', '[]')`,
+        ).bind(q, other, `Wave question ${i + 1}`),
+      ),
+    );
+    const long = await create({ name: 'Long', chapters: [{ chapterId: other, count: 100 }] });
+    expect(long.status).toBe(201);
+    expect(long.body.test.questions).toHaveLength(100);
+    const target = long.body.test.questions[50]?.id;
+    const swapped = await callAs<One>(
+      teacher,
+      `${tests}/${long.body.test.id}/questions/${target}/replace`,
+      { method: 'POST' },
+    );
+    expect(swapped.status).toBe(200);
+    expect(new Set(swapped.body.test.questions.map((q) => q.id)).size).toBe(100);
+    expect(swapped.body.test.questions.map((q) => q.id)).not.toContain(target);
+  });
+
   it('keeps tests inside their school', async () => {
     const mine = await create({ name: 'Private', chapters: [{ chapterId: chapter, count: 1 }] });
     const other = await callAs(

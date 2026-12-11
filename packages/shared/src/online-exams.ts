@@ -1,0 +1,256 @@
+import * as z from 'zod';
+import type { RouteSpec } from './contract';
+import { BankQuestion } from './question-bank';
+
+/**
+ * Online exams: a school publishes a class test as a timed exam and shares its
+ * code; students join with the code and take it in the browser. Answers are
+ * graded on the server, and the answer key never reaches a student before
+ * their result is released.
+ */
+
+/** Exam codes avoid look-alike characters (no I, L, O, 0, 1). */
+export const EXAM_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+export const EXAM_CODE_LENGTH = 10;
+export const ExamCode = z.string().regex(/^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{10}$/);
+
+/** "k7q2-m9x4 tp" → "K7Q2M9X4TP". Use it on what a student types. */
+export function normalizeExamCode(input: string): string {
+  return input.toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+
+/** "K7Q2M9X4TP" → "K7Q2M-9X4TP", for showing and sharing. */
+export function formatExamCode(code: string): string {
+  return `${code.slice(0, 5)}-${code.slice(5)}`;
+}
+
+export const RESULTS_RELEASE = ['on_submit', 'after_close'] as const;
+export const ResultsRelease = z.enum(RESULTS_RELEASE);
+export type ResultsRelease = z.infer<typeof ResultsRelease>;
+
+/** Most questions one exam may have. */
+export const MAX_EXAM_QUESTIONS = 300;
+
+const Ok = z.object({ ok: z.literal(true) });
+const Seconds = z.number().int().min(0);
+
+// Teachers
+
+export const CreateExamBody = z
+  .strictObject({
+    testId: z.uuid(),
+    name: z.string().trim().min(1).max(200),
+    /** Unix seconds. */
+    opensAt: Seconds,
+    closesAt: Seconds,
+    durationMinutes: z.number().int().min(5).max(300),
+    marksCorrect: z.number().int().min(1).max(10),
+    marksWrong: z.number().int().min(0).max(10),
+    /** Give each student the questions in their own order. */
+    shuffle: z.boolean(),
+    results: ResultsRelease,
+  })
+  .refine((b) => b.closesAt > b.opensAt, {
+    path: ['closesAt'],
+    message: 'The exam must close after it opens.',
+  });
+
+export const ExamParams = z.object({ schoolId: z.uuid(), examId: z.uuid() });
+
+export const ExamSummary = z.object({
+  id: z.string(),
+  name: z.string(),
+  code: z.string(),
+  testId: z.string().nullable(),
+  opensAt: z.number(),
+  closesAt: z.number(),
+  durationMinutes: z.number(),
+  marksCorrect: z.number(),
+  marksWrong: z.number(),
+  shuffle: z.boolean(),
+  results: ResultsRelease,
+  questionCount: z.number(),
+  maxScore: z.number(),
+  createdBy: z.string().nullable(),
+  createdAt: z.number(),
+  /** Students who started, and who have been graded. */
+  started: z.number(),
+  submitted: z.number(),
+});
+export type ExamSummary = z.infer<typeof ExamSummary>;
+export const ExamsResponse = z.object({ exams: z.array(ExamSummary) });
+export const CreateExamResponse = z.object({
+  exam: ExamSummary,
+  /** Questions of the class test left out because they have no answer key. */
+  skipped: z.number(),
+});
+
+export const StudentResult = z.object({
+  studentName: z.string(),
+  status: z.enum(['in_progress', 'submitted']),
+  startedAt: z.number(),
+  deadline: z.number(),
+  submittedAt: z.number().nullable(),
+  submittedBy: z.enum(['student', 'time']).nullable(),
+  score: z.number().nullable(),
+  correct: z.number().nullable(),
+  wrong: z.number().nullable(),
+  unattempted: z.number().nullable(),
+});
+export type StudentResult = z.infer<typeof StudentResult>;
+
+export const QuestionStat = z.object({
+  questionId: z.string(),
+  /** 1-based, in the exam's own order. */
+  number: z.number(),
+  questionText: z.string(),
+  answered: z.number(),
+  correct: z.number(),
+});
+export type QuestionStat = z.infer<typeof QuestionStat>;
+
+export const ExamResultsResponse = z.object({
+  exam: ExamSummary,
+  students: z.array(StudentResult),
+  questions: z.array(QuestionStat),
+});
+
+// Students
+
+export const CodeParams = z.object({ code: ExamCode });
+export const AttemptParams = z.object({ examId: z.uuid() });
+
+export const ExamInfo = z.object({
+  id: z.string(),
+  code: z.string(),
+  name: z.string(),
+  schoolName: z.string(),
+  opensAt: z.number(),
+  closesAt: z.number(),
+  durationMinutes: z.number(),
+  questionCount: z.number(),
+  maxScore: z.number(),
+  marksCorrect: z.number(),
+  marksWrong: z.number(),
+  results: ResultsRelease,
+});
+export type ExamInfo = z.infer<typeof ExamInfo>;
+
+export const ExamScore = z.object({
+  score: z.number(),
+  maxScore: z.number(),
+  correct: z.number(),
+  wrong: z.number(),
+  unattempted: z.number(),
+});
+export type ExamScore = z.infer<typeof ExamScore>;
+
+export const AttemptStatus = z.object({
+  status: z.enum(['in_progress', 'submitted']),
+  startedAt: z.number(),
+  deadline: z.number(),
+  submittedAt: z.number().nullable(),
+  /** Null until the exam's results are released. */
+  result: ExamScore.nullable(),
+});
+export type AttemptStatus = z.infer<typeof AttemptStatus>;
+
+export const ExamLobbyResponse = z.object({
+  exam: ExamInfo,
+  attempt: AttemptStatus.nullable(),
+  /** Server time, Unix seconds, so the browser can correct its clock. */
+  now: z.number(),
+});
+
+/** A question as a student sees it during the exam: no answer, no explanation. */
+export const PaperQuestion = BankQuestion.omit({
+  correctIndex: true,
+  explanation: true,
+  topicTag: true,
+});
+export type PaperQuestion = z.infer<typeof PaperQuestion>;
+
+/** Question id → chosen option index. */
+export const Answers = z.record(z.string().min(1).max(64), z.number().int().min(0).max(9));
+export type Answers = z.infer<typeof Answers>;
+
+export const ExamSessionResponse = z.object({
+  exam: ExamInfo,
+  attempt: AttemptStatus,
+  /** In this student's order. Empty once the attempt is submitted. */
+  questions: z.array(PaperQuestion),
+  answers: Answers,
+  now: z.number(),
+});
+export type ExamSessionResponse = z.infer<typeof ExamSessionResponse>;
+
+export const SaveAnswersBody = z.strictObject({
+  answers: Answers.refine((a) => Object.keys(a).length <= MAX_EXAM_QUESTIONS),
+});
+export const SaveAnswersResponse = z.object({ savedAt: z.number(), deadline: z.number() });
+
+export const MyExam = z.object({
+  exam: ExamInfo,
+  attempt: AttemptStatus,
+});
+export const MyExamsResponse = z.object({ exams: z.array(MyExam), now: z.number() });
+
+export const ReviewQuestion = BankQuestion.extend({ chosen: z.number().nullable() });
+export type ReviewQuestion = z.infer<typeof ReviewQuestion>;
+export const ExamReviewResponse = z.object({
+  exam: ExamInfo,
+  result: ExamScore,
+  questions: z.array(ReviewQuestion),
+});
+
+export const onlineExamRoutes = {
+  onlineExams: {
+    method: 'GET',
+    path: '/api/schools/:schoolId/online-exams',
+    response: ExamsResponse,
+  },
+  createExam: {
+    method: 'POST',
+    path: '/api/schools/:schoolId/online-exams',
+    body: CreateExamBody,
+    response: CreateExamResponse,
+  },
+  examResults: {
+    method: 'GET',
+    path: '/api/schools/:schoolId/online-exams/:examId',
+    response: ExamResultsResponse,
+  },
+  deleteExam: {
+    method: 'DELETE',
+    path: '/api/schools/:schoolId/online-exams/:examId',
+    response: Ok,
+  },
+  myExams: { method: 'GET', path: '/api/online-tests', response: MyExamsResponse },
+  examLobby: { method: 'GET', path: '/api/online-tests/:code', response: ExamLobbyResponse },
+  startExam: {
+    method: 'POST',
+    path: '/api/online-tests/:code/start',
+    response: ExamSessionResponse,
+  },
+  examSession: {
+    method: 'GET',
+    path: '/api/online-tests/:code/session',
+    response: ExamSessionResponse,
+  },
+  examReview: {
+    method: 'GET',
+    path: '/api/online-tests/:code/review',
+    response: ExamReviewResponse,
+  },
+  saveAnswers: {
+    method: 'POST',
+    path: '/api/online-tests/attempts/:examId/answers',
+    body: SaveAnswersBody,
+    response: SaveAnswersResponse,
+  },
+  submitExam: {
+    method: 'POST',
+    path: '/api/online-tests/attempts/:examId/submit',
+    response: AttemptStatus,
+  },
+} as const satisfies Record<string, RouteSpec>;

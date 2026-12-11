@@ -15,6 +15,8 @@ import { sameOrigin } from './middleware/same-origin';
 import { classTestRoutes } from './routes/class-tests';
 import { contentRoutes } from './routes/content';
 import { meRoutes } from './routes/me';
+import { onlineExamRoutes } from './routes/online-exams';
+import { onlineTestRoutes } from './routes/online-tests';
 import { questionBankRoutes } from './routes/question-bank';
 import { questionReportRoutes } from './routes/question-reports';
 import { reviewRoutes } from './routes/review';
@@ -54,6 +56,8 @@ app.route('/', reviewAdminRoutes);
 app.route('/', reviewPayoutRoutes);
 app.route('/', questionReportRoutes);
 app.route('/', classTestRoutes);
+app.route('/', onlineExamRoutes);
+app.route('/', onlineTestRoutes);
 app.route('/', contentRoutes);
 app.route('/', staticRoutes);
 

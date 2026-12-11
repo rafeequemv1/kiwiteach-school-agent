@@ -1,0 +1,112 @@
+import type { ExamAttemptsTable, OnlineExamsTable, TenantDb } from '@kiwiteach/db';
+import {
+  type AttemptStatus,
+  EXAM_CODE_ALPHABET,
+  EXAM_CODE_LENGTH,
+  type ExamInfo,
+} from '@kiwiteach/shared';
+import type { Selectable } from 'kysely';
+import type { Bindings } from '../env';
+import { ApiError } from '../errors';
+import { randomBelow } from './grade';
+
+/** Reading online exams and attempts, shared by the teacher and student routes. */
+
+export type ExamRow = Selectable<OnlineExamsTable>;
+export type AttemptRow = Selectable<ExamAttemptsTable>;
+
+export const EXAM_COLUMNS = [
+  'e.id',
+  'e.school_id',
+  'e.created_by',
+  'e.test_id',
+  'e.name',
+  'e.school_name',
+  'e.code',
+  'e.opens_at',
+  'e.closes_at',
+  'e.duration_minutes',
+  'e.marks_correct',
+  'e.marks_wrong',
+  'e.shuffle',
+  'e.results',
+  'e.question_count',
+  'e.created_at',
+] as const;
+
+export const now = () => Math.floor(Date.now() / 1000);
+
+export function newExamCode(): string {
+  let code = '';
+  for (let i = 0; i < EXAM_CODE_LENGTH; i++) {
+    code += EXAM_CODE_ALPHABET[randomBelow(EXAM_CODE_ALPHABET.length)];
+  }
+  return code;
+}
+
+export function examInfo(e: ExamRow): ExamInfo {
+  return {
+    id: e.id,
+    code: e.code,
+    name: e.name,
+    schoolName: e.school_name,
+    opensAt: e.opens_at,
+    closesAt: e.closes_at,
+    durationMinutes: e.duration_minutes,
+    questionCount: e.question_count,
+    maxScore: e.question_count * e.marks_correct,
+    marksCorrect: e.marks_correct,
+    marksWrong: e.marks_wrong,
+    results: e.results,
+  };
+}
+
+/** Results show on submit, or once the window has closed, as the teacher chose. */
+export function resultsReleased(e: ExamRow, t = now()): boolean {
+  return e.results === 'on_submit' || t >= e.closes_at;
+}
+
+export function attemptStatus(e: ExamRow, a: AttemptRow): AttemptStatus {
+  const graded = a.status === 'submitted' && a.score !== null;
+  return {
+    status: a.status,
+    startedAt: a.started_at,
+    deadline: a.deadline,
+    submittedAt: a.submitted_at,
+    result:
+      graded && resultsReleased(e)
+        ? {
+            score: a.score ?? 0,
+            maxScore: e.question_count * e.marks_correct,
+            correct: a.correct_count ?? 0,
+            wrong: a.wrong_count ?? 0,
+            unattempted: a.unattempted_count ?? 0,
+          }
+        : null,
+  };
+}
+
+/** The exam with this code (any signed-in user who knows it may read it), or 404. */
+export async function examByCode(db: TenantDb, code: string): Promise<ExamRow> {
+  const exam = await db.query
+    .selectFrom('online_exams as e')
+    .select(EXAM_COLUMNS)
+    .where('e.code', '=', code)
+    .executeTakeFirst();
+  if (!exam) throw new ApiError(404, 'exam_not_found', 'No exam has that code.');
+  return exam;
+}
+
+export async function myAttempt(db: TenantDb, examId: string): Promise<AttemptRow | undefined> {
+  return db.query
+    .selectFrom('exam_attempts')
+    .selectAll()
+    .where('exam_id', '=', examId)
+    .where('user_id', '=', db.scope.userId)
+    .executeTakeFirst();
+}
+
+/** This student's attempt object for this exam. */
+export function attemptObject(env: Bindings, examId: string, userId: string) {
+  return env.EXAM_ATTEMPT.get(env.EXAM_ATTEMPT.idFromName(`${examId}:${userId}`));
+}

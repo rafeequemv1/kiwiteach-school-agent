@@ -1,5 +1,6 @@
 import * as z from 'zod';
 import { classTestRoutes } from './class-tests';
+import { onlineExamRoutes } from './online-exams';
 import { BankChaptersResponse, BankQuestionsQuery, BankQuestionsResponse } from './question-bank';
 import {
   EditReviewBody,
@@ -268,6 +269,7 @@ export const routes = {
     response: PayoutResponse,
   },
   ...classTestRoutes,
+  ...onlineExamRoutes,
 } as const satisfies Record<string, RouteSpec>;
 
 export type Routes = typeof routes;

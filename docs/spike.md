@@ -62,3 +62,11 @@ The isolation result is the point. The speed numbers are not a forecast of
 production: the Worker, its local D1 and the load generator shared one
 4-core container. At 16 in flight the same machine gave a p50 of 40 ms.
 Measure real latency from India once the first deploy exists.
+
+## Online exams under load
+
+`pnpm --filter @kiwiteach/api exam-load` (EXAMS, STUDENTS, SAVES to change the
+load) publishes several exams and has every student start, autosave and submit
+at the same moment. It checks every score against the student's last saved
+answers and every teacher's counts. See
+[decision 0008](decisions/0008-online-exams.md) for a run.

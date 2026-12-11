@@ -9,7 +9,13 @@ import {
 import { Hono } from 'hono';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
-import { bank, creatorNames, loadTest, pickQuestions } from '../lib/class-test';
+import {
+  bank,
+  creatorNames,
+  insertTestQuestions,
+  loadTest,
+  pickQuestions,
+} from '../lib/class-test';
 import { inSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
 
@@ -108,14 +114,7 @@ export const classTestRoutes = new Hono<AppEnv>()
             created_by: userId,
             name: body.name,
           }),
-          db.query.insertInto('class_test_questions').values(
-            picked.map((questionId, position) => ({
-              test_id: testId,
-              school_id: schoolId,
-              question_id: questionId,
-              position,
-            })),
-          ),
+          ...insertTestQuestions(db, schoolId, testId, picked),
         ]);
         return { test: await loadTest(db, schoolId, testId), shortfalls };
       });
@@ -181,7 +180,7 @@ export const classTestRoutes = new Hono<AppEnv>()
         db,
         schoolId,
         { chapterId: old.chapterId, count: 1, difficulty: old.difficulty },
-        current.questions.map((q) => q.id),
+        testId,
       );
       if (!next) {
         throw new ApiError(409, 'no_replacement', 'No other question in this chapter fits.');

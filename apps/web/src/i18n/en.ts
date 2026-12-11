@@ -1,3 +1,5 @@
+import { enExams } from './en-exams';
+
 /** Every string the UI shows. Add a language by copying this file with the same keys. */
 export const en = {
   'app.name': 'KiwiTeach',
@@ -31,6 +33,7 @@ export const en = {
   'accountType.teacher': 'I am a teacher',
   'accountType.teacherHint': 'Tests, question bank, classes and the AI assistant.',
   'common.retry': 'Try again',
+  'common.cancel': 'Cancel',
   'common.unavailable': 'KiwiTeach is not reachable right now.',
   'shell.teacherWorkspace': 'Teacher workspace',
   'shell.studentWorkspace': 'Student workspace',
@@ -250,6 +253,7 @@ export const en = {
   'link.omrSheet': 'OMR sheet generator (free tool)',
   'link.neetPyq': 'NEET previous year papers',
   'link.mockTests': 'Free mock tests',
+  ...enExams,
 } as const;
 
 export type MessageKey = keyof typeof en;

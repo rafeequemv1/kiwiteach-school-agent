@@ -46,6 +46,13 @@
   // Files moved from Supabase Storage, under <old bucket>/<old path>.
   "r2_buckets": [{ "binding": "FILES", "bucket_name": "kiwiteach-files" }],
 
+  // One object per online exam attempt (src/exams/attempt.ts): autosaves,
+  // the deadline and grading live there, so simultaneous exams scale out.
+  "durable_objects": {
+    "bindings": [{ "name": "EXAM_ATTEMPT", "class_name": "ExamAttempt" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ExamAttempt"] }],
+
   // Sign-in codes. Only this sender address may be used.
   "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["login@kiwiteach.com"] }],
 
