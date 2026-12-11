@@ -1,0 +1,30 @@
+/**
+ * Whether a question is about the school's own data, so the model is offered
+ * tools. Tool steps are not streamed, so a plain teaching question ("explain
+ * osmosis") keeps the streamed answer; a question that names the school's
+ * things (tests, exams, classes, students, the bank) goes through the agent
+ * loop, where the model still decides whether to call a tool. English and
+ * common Hinglish words, like the old app's intent check.
+ */
+const SCHOOL_DATA =
+  /\b(question ?bank|bank|chapters?|class ?tests?|tests?|papers?|online ?exams?|exams?|calendar|schedul\w*|publish\w*|scheduled|classes|class ?\d{1,2}\s?[a-z]?\b|sections?|students?|roll ?(no|number)s?|reports?|results?|scores?|marks|accuracy|weak(est)?|strong(est)?|toppers?|average|performance|revis\w+|how many|kitne|kitna|banao|bana ?do|dikhao|dikha ?do|batao|bata ?do|kaun|kab)\b/i;
+
+export function wantsTools(question: string): boolean {
+  return SCHOOL_DATA.test(question);
+}
+
+/** Now in Indian time, e.g. "2026-12-11 15:04 (Fri)", for the agent's prompt. */
+export function istNow(at = Date.now()): string {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    weekday: 'short',
+    hour12: false,
+  }).formatToParts(new Date(at));
+  const p = (type: Intl.DateTimeFormatPartTypes) => parts.find((x) => x.type === type)?.value;
+  return `${p('year')}-${p('month')}-${p('day')} ${p('hour')}:${p('minute')} (${p('weekday')})`;
+}

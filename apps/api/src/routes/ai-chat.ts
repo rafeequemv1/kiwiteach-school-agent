@@ -1,5 +1,6 @@
 import {
   AI_CHAT_ASK_PATH,
+  ApproveBody,
   AskBody,
   ChatParams,
   ChatPatch,
@@ -8,7 +9,8 @@ import {
 } from '@kiwiteach/shared';
 import { Hono } from 'hono';
 import { ask } from '../ai/ask';
-import { CHAT_COLUMNS, loadChapter, loadChat, toSummary } from '../ai/chat-db';
+import { CHAT_COLUMNS, loadChapter, loadChat, readMeta, toSummary } from '../ai/chat-db';
+import { runApproval } from '../ai/tools';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { inSchool } from '../lib/tenant';
@@ -49,24 +51,38 @@ export const aiChatRoutes = new Hono<AppEnv>()
       const chapter = chat.chapter_id ? await loadChapter(db, schoolId, chat.chapter_id) : null;
       const messages = await db.query
         .selectFrom('ai_messages')
-        .select(['id', 'role', 'content', 'stopped', 'created_at'])
+        .select(['id', 'role', 'content', 'stopped', 'created_at', 'meta'])
         .where('user_id', '=', userId)
         .where('chat_id', '=', chatId)
         .orderBy('id', 'desc')
         .limit(MAX_MESSAGES)
         .execute();
-      return { chat, chapterName: chapter?.name ?? null, messages: messages.reverse() };
+      const approved = await db.query
+        .selectFrom('ai_tool_approvals')
+        .select(['key', 'result'])
+        .where('user_id', '=', userId)
+        .where('chat_id', '=', chatId)
+        .limit(200)
+        .execute();
+      return { chat, chapterName: chapter?.name ?? null, messages: messages.reverse(), approved };
     });
-    return c.json({
-      chat: { ...toSummary(result.chat), chapterName: result.chapterName },
-      messages: result.messages.map((m) => ({
-        id: m.id,
-        role: m.role,
-        content: m.content,
-        stopped: m.stopped === 1,
-        createdAt: m.created_at,
-      })),
-    });
+    return c.json(
+      routes.chat.response.parse({
+        chat: { ...toSummary(result.chat), chapterName: result.chapterName },
+        messages: result.messages.map((m) => ({
+          id: m.id,
+          role: m.role,
+          content: m.content,
+          stopped: m.stopped === 1,
+          createdAt: m.created_at,
+          meta: readMeta(m.meta),
+        })),
+        approved: result.approved.map((a) => ({
+          key: a.key,
+          result: a.result ? JSON.parse(a.result) : null,
+        })),
+      }),
+    );
   })
   .patch(
     routes.updateChat.path,
@@ -106,4 +122,14 @@ export const aiChatRoutes = new Hono<AppEnv>()
   })
   .post(AI_CHAT_ASK_PATH, validate('param', ChatParams), validate('json', AskBody), (c) =>
     ask(c, c.req.valid('param'), c.req.valid('json')),
+  )
+  .post(
+    routes.approveTool.path,
+    validate('param', ChatParams),
+    validate('json', ApproveBody),
+    async (c) => {
+      const { schoolId, chatId } = c.req.valid('param');
+      const result = await runApproval(c, schoolId, chatId, c.req.valid('json').token);
+      return c.json(routes.approveTool.response.parse({ result }));
+    },
   );

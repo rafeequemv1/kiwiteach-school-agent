@@ -180,4 +180,5 @@ export const RULES: Readonly<Record<string, Rule>> = {
   ai_messages: { user: ['user_id'], keys: ['id', 'chat_id', 'user_id'] },
   ai_skills: { user: ['user_id'], keys: ['id', 'user_id'] },
   ai_memories: { user: ['user_id'], keys: ['id', 'user_id'] },
+  ai_tool_approvals: { user: ['user_id'], keys: ['key', 'chat_id', 'school_id', 'user_id'] },
 };
