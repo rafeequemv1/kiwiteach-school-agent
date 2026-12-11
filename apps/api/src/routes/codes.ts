@@ -1,6 +1,6 @@
 import { constraintOf, type TenantDb } from '@kiwiteach/db';
 import { CodeParams, routes } from '@kiwiteach/shared';
-import { Hono } from 'hono';
+import { type Context, Hono } from 'hono';
 import type { AppEnv, AuthUser } from '../env';
 import { ApiError } from '../errors';
 import { EXAM_COLUMNS, examInfo, now } from '../exams/exam-info';
@@ -8,8 +8,8 @@ import { asUser, joiningSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
 
 /**
- * Codes students type: an online exam's code, or a class's join code. One box
- * takes both. Joining a class makes the student a member of its school and
+ * Codes people type: an online exam's code, a class's join code, or a
+ * school's staff code (teachers joining the school). One box takes all three. Joining a class makes the student a member of its school and
  * puts their account on the class roster, so exams set for the class appear
  * for them and their results reach the school's reports.
  */
@@ -20,6 +20,53 @@ async function classByCode(db: TenantDb, code: string) {
     .select(['id', 'school_id', 'name'])
     .where('join_code', '=', code)
     .executeTakeFirst();
+}
+
+async function schoolByStaffCode(db: TenantDb, code: string) {
+  const row = await db.query
+    .selectFrom('schools')
+    .select('id')
+    .where('staff_code', '=', code)
+    .executeTakeFirst();
+  return row && { staffSchool: row.id };
+}
+
+async function memberRole(db: TenantDb, schoolId: string, userId: string) {
+  const row = await db.query
+    .selectFrom('memberships')
+    .select('role')
+    .where('school_id', '=', schoolId)
+    .where('user_id', '=', userId)
+    .executeTakeFirst();
+  return row?.role;
+}
+
+/** Makes a teacher account a teacher of the school; members keep their role. */
+async function joinStaff(c: Context<AppEnv>, schoolId: string) {
+  const user = c.var.user;
+  if (user.accountType === 'student') {
+    throw new ApiError(403, 'teachers_only', 'Only teacher accounts can join with a staff code.');
+  }
+  return joiningSchool(c, schoolId, async (db) => {
+    if (!(await memberRole(db, schoolId, user.id))) {
+      await db.query
+        .insertInto('memberships')
+        .values({ school_id: schoolId, user_id: user.id, role: 'teacher' })
+        .onConflict((oc) => oc.doNothing())
+        .execute();
+      await db.query
+        .insertInto('audit_log')
+        .values({
+          school_id: schoolId,
+          actor_id: user.id,
+          action: 'member.join_staff',
+          target: user.id,
+          request_id: c.var.requestId,
+        })
+        .execute();
+    }
+    return { className: null, schoolName: await schoolName(db, schoolId) };
+  });
 }
 
 async function schoolName(db: TenantDb, schoolId: string) {
@@ -83,10 +130,19 @@ export const codeRoutes = new Hono<AppEnv>()
         .where('code', '=', code)
         .executeTakeFirst();
       if (exam) return { kind: 'exam' as const };
-      return classByCode(db, code);
+      return (await classByCode(db, code)) ?? schoolByStaffCode(db, code);
     });
     if (!found) throw new ApiError(404, 'code_not_found', 'No test or class has that code.');
     if ('kind' in found) return c.json(routes.lookupCode.response.parse(found));
+    if ('staffSchool' in found) {
+      const schoolId = found.staffSchool;
+      const staff = await joiningSchool(c, schoolId, async (db) => ({
+        kind: 'staff' as const,
+        schoolName: await schoolName(db, schoolId),
+        joined: (await memberRole(db, schoolId, userId)) !== undefined,
+      }));
+      return c.json(routes.lookupCode.response.parse(staff));
+    }
     const body = await joiningSchool(c, found.school_id, async (db) => {
       const mine = await db.query
         .selectFrom('school_students')
@@ -107,17 +163,17 @@ export const codeRoutes = new Hono<AppEnv>()
   .post(routes.joinClass.path, validate('param', CodeParams), async (c) => {
     const { code } = c.req.valid('param');
     const user = c.var.user;
-    const found = await asUser(c, (db) => classByCode(db, code));
+    const found = await asUser(
+      c,
+      async (db) => (await classByCode(db, code)) ?? schoolByStaffCode(db, code),
+    );
     if (!found) throw new ApiError(404, 'code_not_found', 'No class has that code.');
+    if ('staffSchool' in found) {
+      return c.json(routes.joinClass.response.parse(await joinStaff(c, found.staffSchool)));
+    }
     const body = await joiningSchool(c, found.school_id, async (db) => {
-      const member = await db.query
-        .selectFrom('memberships')
-        .select('role')
-        .where('school_id', '=', found.school_id)
-        .where('user_id', '=', user.id)
-        .executeTakeFirst();
       // Staff who join their own class keep their role.
-      if (!member) {
+      if (!(await memberRole(db, found.school_id, user.id))) {
         await db.query
           .insertInto('memberships')
           .values({ school_id: found.school_id, user_id: user.id, role: 'student' })

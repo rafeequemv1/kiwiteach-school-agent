@@ -59,6 +59,18 @@ export async function endSession(c: Ctx): Promise<void> {
   deleteCookie(c, SESSION_COOKIE, { prefix: 'host', path: '/', secure: true });
 }
 
+/** Signs the user out everywhere except this browser; returns how many sessions ended. */
+export async function endOtherSessions(c: Ctx): Promise<number> {
+  const token = getCookie(c, SESSION_COOKIE, 'host');
+  if (!token || token.length > MAX_TOKEN_LENGTH) return 0;
+  const result = await createAuthDb(c.env.DB)
+    .query.deleteFrom('sessions')
+    .where('user_id', '=', c.var.user.id)
+    .where('token_hash', '!=', await sha256Hex(token))
+    .executeTakeFirst();
+  return Number(result.numDeletedRows);
+}
+
 /** Requires a valid session and sets `c.var.user`. Answers 401 otherwise. */
 export const requireSession = createMiddleware<AppEnv>(async (c, next) => {
   const token = getCookie(c, SESSION_COOKIE, 'host');

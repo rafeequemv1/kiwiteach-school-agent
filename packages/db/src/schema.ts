@@ -64,6 +64,7 @@ export interface SchoolsTable {
   slug: string;
   created_by: string;
   created_at: Generated<number>;
+  staff_code: string | null;
 }
 
 export interface MembershipsTable {
@@ -256,7 +257,7 @@ export const TABLE_COLUMNS = {
   user_identities: ['provider', 'subject', 'user_id', 'created_at'],
   email_codes: ['email', 'code_hash', 'attempts', 'expires_at', 'created_at', 'send_day', 'sends'],
   sessions: ['token_hash', 'user_id', 'created_at', 'refreshed_at', 'expires_at'],
-  schools: ['id', 'name', 'slug', 'created_by', 'created_at'],
+  schools: ['id', 'name', 'slug', 'created_by', 'created_at', 'staff_code'],
   memberships: ['school_id', 'user_id', 'role', 'status', 'created_at'],
   audit_log: [
     'id',

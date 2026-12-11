@@ -27,6 +27,7 @@ import {
   ResolveReviewResponse,
 } from './review-admin';
 import { ROLES } from './roles';
+import { settingsRoutes } from './settings';
 import { studentRoutes } from './students';
 
 /**
@@ -274,6 +275,7 @@ export const routes = {
   ...onlineExamRoutes,
   ...studentRoutes,
   ...aiChatRoutes,
+  ...settingsRoutes,
 } as const satisfies Record<string, RouteSpec>;
 
 export type Routes = typeof routes;

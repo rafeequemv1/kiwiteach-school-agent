@@ -52,14 +52,23 @@ export const RULES: Readonly<Record<string, Rule>> = {
     school: ['id'],
     user: ['created_by'],
     via: [{ column: 'id', through: 'memberships', throughColumn: 'school_id' }],
-    // Operators see which school sent a question report.
+    // A teacher finds the school they are joining by its staff code.
+    secret: ['staff_code'],
+    // Operators see every school (question reports, budgets, grants).
     platformRead: ['operator'],
     keys: ['id', 'created_by'],
   },
-  memberships: { school: ['school_id'], user: ['user_id'], keys: ['school_id', 'user_id'] },
-  audit_log: SCHOOL_OWNED,
-  ai_budgets: SCHOOL_OWNED,
-  ai_spend: SCHOOL_OWNED,
+  memberships: {
+    school: ['school_id'],
+    user: ['user_id'],
+    platformRead: ['operator'],
+    keys: ['school_id', 'user_id'],
+  },
+  // Operators note the changes they make to a school (its AI allowance, banks).
+  audit_log: { ...SCHOOL_OWNED, platformWrite: ['operator'] },
+  // Operators set each school's AI allowance; schools only read theirs.
+  ai_budgets: { ...SCHOOL_OWNED, platformRead: ['operator'], platformWrite: ['operator'] },
+  ai_spend: { ...SCHOOL_OWNED, platformRead: ['operator'] },
   ai_usage: SCHOOL_OWNED,
   pyq_questions_neet: PUBLIC_CONTENT,
   b2c_mock_databases: PUBLIC_CONTENT,
@@ -67,7 +76,13 @@ export const RULES: Readonly<Record<string, Rule>> = {
   b2c_mock_test_questions: PUBLIC_CONTENT,
   b2c_mock_test_reports: { user: ['user_id'], keys: ['id', 'user_id', 'mock_test_id'] },
   // Which collections each school may use: granted by operators, never by the API.
-  question_bank_grants: { school: ['school_id'], readOnly: true, keys: ['school_id', 'kb_id'] },
+  question_bank_grants: {
+    school: ['school_id'],
+    readOnly: true,
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
+    keys: ['school_id', 'kb_id'],
+  },
   // View: the grants plus the catalog collections every school may use.
   school_question_banks: { school: ['school_id'], readOnly: true, keys: ['school_id', 'kb_id'] },
   knowledge_bases: licensed('id', 'school_question_banks', 'kb_id'),
@@ -78,7 +93,14 @@ export const RULES: Readonly<Record<string, Rule>> = {
     platformWrite: STAFF,
     keys: ['id'],
   },
-  platform_roles: { user: ['user_id'], readOnly: true, platformRead: ['operator'], keys: [] },
+  // Operators grant and take away staff roles.
+  platform_roles: {
+    user: ['user_id'],
+    readOnly: true,
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
+    keys: [],
+  },
   // A reviewer writes only their own marks; every reviewer sees which questions are taken.
   question_review_marks: {
     user: ['reviewer_id'],

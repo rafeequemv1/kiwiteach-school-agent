@@ -2,6 +2,7 @@ import type { ResponseOf, routes } from '@kiwiteach/shared';
 import { Menu } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { t } from '../../i18n';
+import { Admin } from '../admin/admin';
 import { AiChat } from '../ai-chat/ai-chat';
 import { ChatRecents } from '../ai-chat/chat-recents';
 import { ClassTests } from '../class-tests/class-tests';
@@ -14,6 +15,7 @@ import { TAKE_PATH, takeTarget } from '../online-tests/paths';
 import { QuestionBank } from '../question-bank/question-bank';
 import { Reports } from '../reports/reports';
 import { Overview } from '../schools/overview';
+import { Settings } from '../settings/settings';
 import { Students } from '../students/students';
 import { ComingSoon } from './coming-soon';
 import { pathForSection, sectionFromPath, usePath } from './route';
@@ -35,13 +37,11 @@ function readCollapsed(): boolean {
 /** The signed-in app: the old dashboard's frame, with each section at /app/<section>. */
 export function AppShell({ me }: { me: Me }) {
   const accountType = me.user.accountType ?? 'teacher';
-  const schoolAdmin = me.schools.some((s) => s.role === 'owner' || s.role === 'admin');
+  const operator = me.platformRoles.includes('operator');
   const [path, navigate] = usePath();
   const requested = sectionFromPath(path);
   const active =
-    requested && canOpen(requested, accountType, schoolAdmin)
-      ? requested
-      : homeSection(accountType);
+    requested && canOpen(requested, accountType, operator) ? requested : homeSection(accountType);
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -173,6 +173,10 @@ export function AppShell({ me }: { me: Me }) {
             <Reports me={me} />
           ) : active === 'question-bank-review' ? (
             <QuestionBank me={me} />
+          ) : active === 'settings' ? (
+            <Settings me={me} />
+          ) : active === 'admin' ? (
+            <Admin />
           ) : (
             <ComingSoon section={SECTIONS[active]} />
           )}

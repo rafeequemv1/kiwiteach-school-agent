@@ -15,6 +15,7 @@ import { chromium, type Page } from 'playwright';
 import { startWorker, wrangler } from '../spike/worker';
 import { aiChatChecks } from './ai-chat';
 import { onlineExamChecks } from './online-exam';
+import { settingsChecks } from './settings';
 import { studentChecks } from './students';
 
 const NOW = '2026-01-01T00:00:00Z';
@@ -331,6 +332,7 @@ async function main() {
     const studentContext = await onlineExamChecks(smoke);
     await studentChecks(smoke, studentContext);
     await aiChatChecks(smoke);
+    await settingsChecks(smoke);
   } finally {
     await browser.close();
     worker.child.kill();

@@ -38,7 +38,7 @@ export function Sidebar({
   const accountType = me.user.accountType ?? 'teacher';
   const teacher = accountType === 'teacher';
   const narrow = collapsed && !drawer;
-  const canAdmin = me.schools.some((s) => s.role === 'owner' || s.role === 'admin');
+  const canAdmin = me.platformRoles.includes('operator');
   const workspaceName = me.schools[0]?.name ?? t('app.name');
 
   return (
