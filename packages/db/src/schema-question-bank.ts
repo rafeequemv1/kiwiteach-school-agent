@@ -1,6 +1,11 @@
 import type { Generated } from 'kysely';
 import type { PlatformRole } from './guard';
 import { AI_CHAT_COLUMNS, type AiChatDB } from './schema-ai-chat';
+import {
+  CLASS_TEST_WORKFLOW_COLUMNS,
+  type ClassTestStatus,
+  type ClassTestWorkflowDB,
+} from './schema-class-test-workflow';
 import { ONLINE_EXAM_COLUMNS, type OnlineExamDB } from './schema-online-exams';
 import { SCHOOL_EXTRAS_COLUMNS, type SchoolExtrasDB } from './schema-schools';
 
@@ -245,6 +250,9 @@ export interface ClassTestsTable {
   name: string;
   created_at: Generated<number>;
   updated_at: Generated<number>;
+  folder_id: string | null;
+  status: Generated<ClassTestStatus>;
+  scheduled_on: string | null;
 }
 
 export interface ClassTestQuestionsTable {
@@ -256,7 +264,7 @@ export interface ClassTestQuestionsTable {
 
 /** Tables for teachers' question reports and class tests (part of DB). */
 /** Tables added after the question bank: class tests, online exams, the AI chat. */
-export interface ClassTestDB extends OnlineExamDB, AiChatDB, SchoolExtrasDB {
+export interface ClassTestDB extends OnlineExamDB, AiChatDB, SchoolExtrasDB, ClassTestWorkflowDB {
   question_flags: QuestionFlagsTable;
   class_tests: ClassTestsTable;
   class_test_questions: ClassTestQuestionsTable;
@@ -264,9 +272,20 @@ export interface ClassTestDB extends OnlineExamDB, AiChatDB, SchoolExtrasDB {
 
 export const CLASS_TEST_COLUMNS = {
   question_flags: ['school_id', 'question_id', 'reason', 'flagged_by', 'created_at'],
-  class_tests: ['id', 'school_id', 'created_by', 'name', 'created_at', 'updated_at'],
+  class_tests: [
+    'id',
+    'school_id',
+    'created_by',
+    'name',
+    'created_at',
+    'updated_at',
+    'folder_id',
+    'status',
+    'scheduled_on',
+  ],
   class_test_questions: ['test_id', 'school_id', 'question_id', 'position'],
   ...ONLINE_EXAM_COLUMNS,
   ...AI_CHAT_COLUMNS,
   ...SCHOOL_EXTRAS_COLUMNS,
+  ...CLASS_TEST_WORKFLOW_COLUMNS,
 } as const;

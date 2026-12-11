@@ -1,5 +1,6 @@
 export * from './ai-chat';
 export * from './ai-skills';
+export * from './class-test-workflow';
 export * from './class-tests';
 export * from './client';
 export * from './contract';

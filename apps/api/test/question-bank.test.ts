@@ -142,7 +142,7 @@ describe('GET question bank questions', () => {
       questionsPath(seed.schoolB, `chapterId=${chapter.licensed}`),
     );
     expect(status).toBe(200);
-    expect(body).toEqual({ questions: [], total: 0, nextCursor: null, reports: {} });
+    expect(body).toEqual({ questions: [], total: 0, nextCursor: null, reports: {}, used: [] });
   });
 
   it('refuses a bad cursor and a missing chapter', async () => {

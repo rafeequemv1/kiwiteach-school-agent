@@ -1,28 +1,34 @@
 import {
   CreateTestBody,
-  RenameTestBody,
+  MoveTestsBody,
   routes,
   SchoolParams,
   TestParams,
-  TestQuestionParams,
+  UpdateTestBody,
 } from '@kiwiteach/shared';
 import { Hono } from 'hono';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
+import { chunk, inChunks } from '../lib/chunks';
 import {
   bank,
   creatorNames,
   insertTestQuestions,
   loadTest,
-  pickQuestions,
+  TEST_COLUMNS,
+  testClasses,
+  testSummary,
 } from '../lib/class-test';
+import { checkClasses, checkFolder, checkQuestions, setClassRows } from '../lib/class-test-checks';
+import { candidates, choose, poolSize } from '../lib/class-test-pick';
 import { inSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
 
 /**
- * Class tests: a school's teachers build a paper from chosen chapters, then
- * replace or remove questions. Every school member with 'tests.write' sees
- * the school's tests.
+ * Class tests: a school's teachers build a paper from chosen chapters and
+ * hand-picked questions, file it in a folder, set its status, date and
+ * classes, and duplicate it. Every school member with 'tests.write' sees the
+ * school's tests. Editing the questions is in class-test-questions.ts.
  */
 
 const now = () => Math.floor(Date.now() / 1000);
@@ -34,11 +40,7 @@ export const classTestRoutes = new Hono<AppEnv>()
       const rows = await db.query
         .selectFrom('class_tests as t')
         .select((eb) => [
-          't.id',
-          't.name',
-          't.created_by',
-          't.created_at',
-          't.updated_at',
+          ...TEST_COLUMNS.map((col) => `t.${col}` as const),
           eb
             .selectFrom('class_test_questions as q')
             .select((sub) => sub.fn.countAll<number>().as('n'))
@@ -48,21 +50,21 @@ export const classTestRoutes = new Hono<AppEnv>()
         ])
         .where('t.school_id', '=', schoolId)
         .orderBy('t.updated_at', 'desc')
-        .limit(200)
+        .limit(500)
         .execute();
-      const names = await creatorNames(
-        db,
-        schoolId,
-        rows.map((r) => r.created_by),
-      );
-      return rows.map((r) => ({
-        id: r.id,
-        name: r.name,
-        questionCount: Number(r.questionCount ?? 0),
-        createdBy: names.get(r.created_by) ?? null,
-        createdAt: r.created_at,
-        updatedAt: r.updated_at,
-      }));
+      const [names, classes] = await Promise.all([
+        creatorNames(
+          db,
+          schoolId,
+          rows.map((r) => r.created_by),
+        ),
+        testClasses(
+          db,
+          schoolId,
+          rows.map((r) => r.id),
+        ),
+      ]);
+      return rows.map((r) => testSummary(r, Number(r.questionCount ?? 0), names, classes));
     });
     return c.json(routes.classTests.response.parse({ tests }));
   })
@@ -82,18 +84,39 @@ export const classTestRoutes = new Hono<AppEnv>()
       }
       const userId = c.var.user.id;
       const result = await inSchool(c, schoolId, 'tests.write', async (db) => {
-        const chapters = await bank(db, schoolId)
-          .select(['c.id', 'c.name'])
-          .where('c.id', 'in', chapterIds)
-          .execute();
+        const chapters =
+          chapterIds.length === 0
+            ? []
+            : await bank(db, schoolId)
+                .select(['c.id', 'c.name'])
+                .where('c.id', 'in', chapterIds)
+                .execute();
         const names = new Map(chapters.map((ch) => [ch.id, ch.name]));
         if (names.size !== chapterIds.length) {
           throw new ApiError(404, 'chapter_not_found', 'One of those chapters is not available.');
         }
-        const picked: string[] = [];
+        const manual = [...new Set(body.questionIds)];
+        const [classIds] = await Promise.all([
+          checkClasses(db, schoolId, body.classIds ?? []),
+          checkFolder(db, schoolId, body.folderId ?? null),
+          checkQuestions(db, schoolId, manual),
+        ]);
+        const pools = await Promise.all(
+          body.chapters.map((pick) =>
+            candidates(db, schoolId, {
+              chapterId: pick.chapterId,
+              difficulty: pick.difficulty,
+              topics: pick.topics,
+              limit: poolSize(pick.count),
+            }),
+          ),
+        );
+        const picked = [...manual];
+        const taken = new Set(manual);
         const shortfalls: { chapterName: string; wanted: number; found: number }[] = [];
-        for (const pick of body.chapters) {
-          const ids = await pickQuestions(db, schoolId, pick);
+        body.chapters.forEach((pick, i) => {
+          const pool = (pools[i] ?? []).filter((q) => !taken.has(q.id));
+          const ids = choose(pool, pick);
           if (ids.length < pick.count) {
             shortfalls.push({
               chapterName: names.get(pick.chapterId) ?? '',
@@ -101,20 +124,26 @@ export const classTestRoutes = new Hono<AppEnv>()
               found: ids.length,
             });
           }
+          for (const id of ids) taken.add(id);
           picked.push(...ids);
-        }
+        });
         if (picked.length === 0) {
           throw new ApiError(409, 'no_questions', 'No questions match those choices.');
         }
         const testId = crypto.randomUUID();
+        const scheduledOn = body.scheduledOn ?? null;
         await db.batch([
           db.query.insertInto('class_tests').values({
             id: testId,
             school_id: schoolId,
             created_by: userId,
             name: body.name,
+            folder_id: body.folderId ?? null,
+            status: body.status ?? (scheduledOn ? 'scheduled' : 'ready'),
+            scheduled_on: scheduledOn,
           }),
           ...insertTestQuestions(db, schoolId, testId, picked),
+          ...setClassRows(db, schoolId, testId, classIds).slice(1),
         ]);
         return { test: await loadTest(db, schoolId, testId), shortfalls };
       });
@@ -131,20 +160,101 @@ export const classTestRoutes = new Hono<AppEnv>()
   .patch(
     routes.renameTest.path,
     validate('param', TestParams),
-    validate('json', RenameTestBody),
+    validate('json', UpdateTestBody),
     async (c) => {
       const { schoolId, testId } = c.req.valid('param');
-      const { name } = c.req.valid('json');
+      const { name, status, scheduledOn, folderId, classIds } = c.req.valid('json');
       const test = await inSchool(c, schoolId, 'tests.write', async (db) => {
-        await db.query
-          .updateTable('class_tests')
-          .set({ name, updated_at: now() })
+        const found = await db.query
+          .selectFrom('class_tests')
+          .select('id')
           .where('school_id', '=', schoolId)
           .where('id', '=', testId)
-          .execute();
+          .executeTakeFirst();
+        if (!found) throw new ApiError(404, 'test_not_found', 'Test not found.');
+        if (folderId !== undefined) await checkFolder(db, schoolId, folderId);
+        const classes = classIds && (await checkClasses(db, schoolId, classIds));
+        await db.batch([
+          db.query
+            .updateTable('class_tests')
+            .set({
+              updated_at: now(),
+              ...(name !== undefined && { name }),
+              ...(status !== undefined && { status }),
+              ...(scheduledOn !== undefined && { scheduled_on: scheduledOn }),
+              ...(folderId !== undefined && { folder_id: folderId }),
+            })
+            .where('school_id', '=', schoolId)
+            .where('id', '=', testId),
+          ...(classes ? setClassRows(db, schoolId, testId, classes) : []),
+        ]);
         return loadTest(db, schoolId, testId);
       });
       return c.json(routes.renameTest.response.parse({ test, shortfalls: [] }));
+    },
+  )
+
+  .post(routes.duplicateTest.path, validate('param', TestParams), async (c) => {
+    const { schoolId, testId } = c.req.valid('param');
+    const userId = c.var.user.id;
+    const test = await inSchool(c, schoolId, 'tests.write', async (db) => {
+      const from = await loadTest(db, schoolId, testId);
+      const copyId = crypto.randomUUID();
+      const suffix = ' (copy)';
+      await db.batch([
+        db.query.insertInto('class_tests').values({
+          id: copyId,
+          school_id: schoolId,
+          created_by: userId,
+          name: from.name.slice(0, 200 - suffix.length) + suffix,
+          folder_id: from.folderId,
+          status: 'draft',
+          scheduled_on: null,
+        }),
+        ...insertTestQuestions(
+          db,
+          schoolId,
+          copyId,
+          from.questions.map((q) => q.id),
+        ),
+        ...setClassRows(db, schoolId, copyId, from.classIds).slice(1),
+      ]);
+      return loadTest(db, schoolId, copyId);
+    });
+    return c.json(routes.duplicateTest.response.parse({ test, shortfalls: [] }), 201);
+  })
+
+  .post(
+    routes.moveTests.path,
+    validate('param', SchoolParams),
+    validate('json', MoveTestsBody),
+    async (c) => {
+      const { schoolId } = c.req.valid('param');
+      const { testIds, folderId } = c.req.valid('json');
+      const ids = [...new Set(testIds)];
+      await inSchool(c, schoolId, 'tests.write', async (db) => {
+        await checkFolder(db, schoolId, folderId);
+        const found = await inChunks(ids, (part) =>
+          db.query
+            .selectFrom('class_tests')
+            .select('id')
+            .where('school_id', '=', schoolId)
+            .where('id', 'in', part)
+            .execute(),
+        );
+        if (found.length !== ids.length)
+          throw new ApiError(404, 'test_not_found', 'Test not found.');
+        await db.batch(
+          chunk(ids).map((part) =>
+            db.query
+              .updateTable('class_tests')
+              .set({ folder_id: folderId })
+              .where('school_id', '=', schoolId)
+              .where('id', 'in', part),
+          ),
+        );
+      });
+      return c.json({ ok: true as const });
     },
   )
 
@@ -161,70 +271,4 @@ export const classTestRoutes = new Hono<AppEnv>()
       }
     });
     return c.json({ ok: true as const });
-  })
-
-  .post(routes.replaceTestQuestion.path, validate('param', TestQuestionParams), async (c) => {
-    const { schoolId, testId, questionId } = c.req.valid('param');
-    const test = await inSchool(c, schoolId, 'tests.write', async (db) => {
-      const current = await loadTest(db, schoolId, testId);
-      const old = current.questions.find((q) => q.id === questionId);
-      const slot = await db.query
-        .selectFrom('class_test_questions')
-        .select('position')
-        .where('school_id', '=', schoolId)
-        .where('test_id', '=', testId)
-        .where('question_id', '=', questionId)
-        .executeTakeFirst();
-      if (!old || !slot) throw new ApiError(404, 'question_not_found', 'Question not found.');
-      const [next] = await pickQuestions(
-        db,
-        schoolId,
-        { chapterId: old.chapterId, count: 1, difficulty: old.difficulty },
-        testId,
-      );
-      if (!next) {
-        throw new ApiError(409, 'no_replacement', 'No other question in this chapter fits.');
-      }
-      await db.batch([
-        db.query
-          .deleteFrom('class_test_questions')
-          .where('school_id', '=', schoolId)
-          .where('test_id', '=', testId)
-          .where('question_id', '=', questionId),
-        db.query.insertInto('class_test_questions').values({
-          test_id: testId,
-          school_id: schoolId,
-          question_id: next,
-          position: slot.position,
-        }),
-        db.query
-          .updateTable('class_tests')
-          .set({ updated_at: now() })
-          .where('school_id', '=', schoolId)
-          .where('id', '=', testId),
-      ]);
-      return loadTest(db, schoolId, testId);
-    });
-    return c.json(routes.replaceTestQuestion.response.parse({ test, shortfalls: [] }));
-  })
-
-  .delete(routes.removeTestQuestion.path, validate('param', TestQuestionParams), async (c) => {
-    const { schoolId, testId, questionId } = c.req.valid('param');
-    const test = await inSchool(c, schoolId, 'tests.write', async (db) => {
-      await loadTest(db, schoolId, testId);
-      await db.batch([
-        db.query
-          .deleteFrom('class_test_questions')
-          .where('school_id', '=', schoolId)
-          .where('test_id', '=', testId)
-          .where('question_id', '=', questionId),
-        db.query
-          .updateTable('class_tests')
-          .set({ updated_at: now() })
-          .where('school_id', '=', schoolId)
-          .where('id', '=', testId),
-      ]);
-      return loadTest(db, schoolId, testId);
-    });
-    return c.json(routes.removeTestQuestion.response.parse({ test, shortfalls: [] }));
   });

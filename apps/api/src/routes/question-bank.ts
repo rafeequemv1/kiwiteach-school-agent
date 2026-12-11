@@ -66,47 +66,64 @@ export const questionBankRoutes = new Hono<AppEnv>()
     validate('query', BankQuestionsQuery),
     async (c) => {
       const { schoolId } = c.req.valid('param');
-      const { chapterId, difficulty, kind, figure, limit, cursor } = c.req.valid('query');
+      const { chapterId, difficulty, kind, figure, q, topic, limit, cursor } = c.req.valid('query');
       const after = cursor === undefined ? null : decodeCursor(cursor, QuestionCursor);
-      const { rows, total, flags } = await inSchool(c, schoolId, 'questions.read', async (db) => {
-        let filtered = bank(db, schoolId)
-          .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
-          .where('c.id', '=', chapterId);
-        if (difficulty) filtered = filtered.where('q.difficulty', '=', difficulty);
-        if (kind) filtered = filtered.where('q.question_type', 'in', [...QUESTION_KINDS[kind]]);
-        if (figure) {
-          filtered = filtered.where((eb) =>
-            eb.or([
-              eb('q.figure_url', 'is not', null),
-              eb('q.stem_image_urls', 'not in', ['{}', '[]']),
-              eb('q.option_image_urls', 'not in', ['{}', '[]']),
-            ]),
-          );
-        }
-        let page = filtered
-          .select(QUESTION_COLUMNS)
-          .orderBy('q.created_at')
-          .orderBy('q.id')
-          .limit(limit + 1);
-        if (after) {
-          page = page.where(sql<boolean>`(q.created_at, q.id) > (${after[0]}, ${after[1]})`);
-        }
-        const count = filtered
-          .select((eb) => eb.fn.countAll<number>().as('n'))
-          .executeTakeFirstOrThrow();
-        const [rows, counted] = await Promise.all([page.execute(), count]);
-        const ids = rows.map((r) => r.id);
-        const flags =
-          ids.length === 0
-            ? []
-            : await db.query
-                .selectFrom('question_flags')
-                .select(['question_id', 'reason'])
-                .where('school_id', '=', schoolId)
-                .where('question_id', 'in', ids)
-                .execute();
-        return { rows, total: counted.n, flags };
-      });
+      const { rows, total, flags, used } = await inSchool(
+        c,
+        schoolId,
+        'questions.read',
+        async (db) => {
+          let filtered = bank(db, schoolId)
+            .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
+            .where('c.id', '=', chapterId);
+          if (difficulty) filtered = filtered.where('q.difficulty', '=', difficulty);
+          if (topic) filtered = filtered.where('q.topic_tag', '=', topic);
+          // A % or _ in the words matches any text, which is harmless here.
+          if (q) filtered = filtered.where('q.question_text', 'like', `%${q}%`);
+          if (kind) filtered = filtered.where('q.question_type', 'in', [...QUESTION_KINDS[kind]]);
+          if (figure) {
+            filtered = filtered.where((eb) =>
+              eb.or([
+                eb('q.figure_url', 'is not', null),
+                eb('q.stem_image_urls', 'not in', ['{}', '[]']),
+                eb('q.option_image_urls', 'not in', ['{}', '[]']),
+              ]),
+            );
+          }
+          let page = filtered
+            .select(QUESTION_COLUMNS)
+            .orderBy('q.created_at')
+            .orderBy('q.id')
+            .limit(limit + 1);
+          if (after) {
+            page = page.where(sql<boolean>`(q.created_at, q.id) > (${after[0]}, ${after[1]})`);
+          }
+          const count = filtered
+            .select((eb) => eb.fn.countAll<number>().as('n'))
+            .executeTakeFirstOrThrow();
+          const [rows, counted] = await Promise.all([page.execute(), count]);
+          const ids = rows.map((r) => r.id);
+          const [flags, used] =
+            ids.length === 0
+              ? [[], []]
+              : await Promise.all([
+                  db.query
+                    .selectFrom('question_flags')
+                    .select(['question_id', 'reason'])
+                    .where('school_id', '=', schoolId)
+                    .where('question_id', 'in', ids)
+                    .execute(),
+                  db.query
+                    .selectFrom('class_test_questions')
+                    .select('question_id')
+                    .distinct()
+                    .where('school_id', '=', schoolId)
+                    .where('question_id', 'in', ids)
+                    .execute(),
+                ]);
+          return { rows, total: counted.n, flags, used: used.map((u) => u.question_id) };
+        },
+      );
       const shown = rows.slice(0, limit);
       const last = shown.at(-1);
       const nextCursor =
@@ -114,6 +131,8 @@ export const questionBankRoutes = new Hono<AppEnv>()
       const questions = shown.map(toBankQuestion);
       const reports: Record<string, string[]> = {};
       for (const f of flags) reports[f.question_id] = [...(reports[f.question_id] ?? []), f.reason];
-      return c.json(routes.bankQuestions.response.parse({ questions, total, nextCursor, reports }));
+      return c.json(
+        routes.bankQuestions.response.parse({ questions, total, nextCursor, reports, used }),
+      );
     },
   );
