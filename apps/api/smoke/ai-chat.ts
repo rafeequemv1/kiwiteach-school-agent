@@ -41,7 +41,9 @@ export async function aiChatChecks(ctx: SmokeContext) {
   await check('a teacher adds skills and a memory note and uses a skill in a chat', async () => {
     await page.goto(`${base}/app/skills`);
     await page.getByRole('button', { name: 'Add example skills' }).click();
+    await page.getByRole('button', { name: 'Add example skills' }).waitFor({ state: 'detached' });
     await page.getByText('Explain simply').waitFor();
+    await page.getByRole('button', { name: 'Memory', exact: true }).click();
     await page.getByLabel('New note').fill('I teach Class 9 Science (CBSE).');
     await page.getByRole('button', { name: 'Remember' }).click();
     await page.getByText('I teach Class 9 Science (CBSE).').waitFor();

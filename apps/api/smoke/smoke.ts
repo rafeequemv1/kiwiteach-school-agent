@@ -299,7 +299,7 @@ async function main() {
 
     await check('a class test is built, skips the reported question, and prints', async () => {
       await page.goto(`${worker.base}/app/paper-tests`);
-      await page.getByText('No class tests yet', { exact: false }).waitFor();
+      await page.getByText('No tests yet', { exact: false }).waitFor();
       await page.getByRole('button', { name: 'New test' }).first().click();
       await page.getByLabel('Test name').fill('Smoke unit test');
       await page.getByRole('button', { name: new RegExp(BANK_CHAPTER) }).click();
@@ -320,7 +320,7 @@ async function main() {
       await page.getByRole('button', { name: 'All tests' }).click();
       await page.getByRole('button', { name: 'Delete test' }).click();
       await page.getByRole('button', { name: 'Yes, delete it' }).click();
-      await page.getByText('No class tests yet', { exact: false }).waitFor();
+      await page.getByText('No tests yet', { exact: false }).waitFor();
     });
 
     const smoke = {

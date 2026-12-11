@@ -4,7 +4,7 @@ import { t } from '../../i18n';
 import { Button, Field, QuietButton } from '../../ui';
 import { SELECT } from '../question-bank/chapter-picker';
 import { failureText } from '../review/errors';
-import { Card } from './card';
+import { Card } from './box';
 import {
   useAcceptInvite,
   useCancelInvite,

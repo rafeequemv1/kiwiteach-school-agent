@@ -1,2 +1,31 @@
 /** Strings for the students section's old-app layout. Spread into en.ts. */
-export const enWsStudents = {} as const;
+export const enWsStudents = {
+  'ws.students.title': 'Student directory',
+  'ws.students.subtitle': 'Enrollment, profiles, and import',
+  'ws.students.grid': 'Grid',
+  'ws.students.details': 'Details',
+  'ws.students.bulkImport': 'Bulk import',
+  'ws.students.filters': 'Filters',
+  'ws.students.search': 'Search by name, roll no. or email…',
+  'ws.students.campus': 'Campus',
+  'ws.students.class': 'Class',
+  'ws.students.allClasses': 'All classes',
+  'ws.students.panel': 'Students',
+  'ws.students.loading': 'Loading directory…',
+  'ws.students.emptyTitle': 'No students yet',
+  'ws.students.emptyBody': 'Add students individually or import a CSV to build your roster.',
+  'ws.students.importCsv': 'Import CSV',
+  'ws.students.noMatch': 'No students match this filter',
+  'ws.students.clearFilters': 'Clear filters',
+  'ws.students.col.name': 'Student name',
+  'ws.students.showing': 'Showing {count} students',
+  'ws.students.close': 'Close',
+  'ws.students.importTitle': 'Bulk student import',
+  'ws.students.importBody':
+    'Download the template, fill it in Excel or Sheets, then upload or paste it. Check the rows below, then import. Match student emails to their login for online exams.',
+  'ws.students.downloadTemplate': 'Download CSV template',
+  'ws.students.uploadCsv': 'Upload CSV',
+  'ws.students.columns': 'Columns (header row optional)',
+  'ws.students.uploadFailed': 'We could not read that file.',
+  'ws.students.saveStudent': 'Save student',
+} as const;

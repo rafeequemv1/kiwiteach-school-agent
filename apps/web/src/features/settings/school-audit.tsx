@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { type MessageKey, t } from '../../i18n';
 import { QuietButton } from '../../ui';
 import { failureText } from '../review/errors';
-import { Card } from './card';
+import { Card } from './box';
 import { useAuditLog } from './use-settings-extras';
 
 const KNOWN = new Set([

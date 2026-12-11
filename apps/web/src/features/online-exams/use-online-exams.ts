@@ -1,5 +1,5 @@
 import { type CreateExamBody, routes } from '@kiwiteach/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import type * as z from 'zod';
 import { api } from '../../lib/api';
 
@@ -9,6 +9,17 @@ export function useOnlineExams(schoolId: string) {
   return useQuery({
     queryKey: ['online-exams', schoolId],
     queryFn: ({ signal }) => api(routes.onlineExams, { params: { schoolId }, signal }),
+  });
+}
+
+/** Every listed school's online tests at once, for the explorer's "All" filter. */
+export function useAllOnlineExams(schoolIds: string[]) {
+  return useQueries({
+    queries: schoolIds.map((schoolId) => ({
+      queryKey: ['online-exams', schoolId],
+      queryFn: ({ signal }: { signal: AbortSignal }) =>
+        api(routes.onlineExams, { params: { schoolId }, signal }),
+    })),
   });
 }
 
@@ -45,5 +56,14 @@ export function useDeleteExam(schoolId: string) {
   return useMutation({
     mutationFn: (examId: string) => api(routes.deleteExam, { params: { schoolId, examId } }),
     onSuccess: () => client.invalidateQueries({ queryKey: ['online-exams', schoolId] }),
+  });
+}
+
+/** Delete an online test of any of the person's schools (the explorer's bulk delete). */
+export function useDeleteSchoolExam() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { schoolId: string; examId: string }) => api(routes.deleteExam, { params: v }),
+    onSuccess: (_, v) => client.invalidateQueries({ queryKey: ['online-exams', v.schoolId] }),
   });
 }

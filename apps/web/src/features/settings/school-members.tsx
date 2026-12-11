@@ -4,7 +4,7 @@ import { Button, QuietButton } from '../../ui';
 import { SELECT } from '../question-bank/chapter-picker';
 import { failureText } from '../review/errors';
 import { ConfirmButton } from '../students/confirm-button';
-import { Card } from './card';
+import { Card } from './box';
 import { useMembers, useRemoveMember, useSetMemberRole } from './use-settings';
 import { useSetMemberStatus } from './use-settings-extras';
 

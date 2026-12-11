@@ -4,7 +4,7 @@ import { t } from '../../i18n';
 import { Button, Field, QuietButton } from '../../ui';
 import { failureText } from '../review/errors';
 import { ConfirmButton } from '../students/confirm-button';
-import { Card } from './card';
+import { Card } from './box';
 import {
   logoUrl,
   useDeleteSchool,
