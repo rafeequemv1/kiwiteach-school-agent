@@ -75,6 +75,7 @@ describe('callApi', () => {
         accountType: null,
       },
       schools: [],
+      platformRoles: [],
     };
     await expect(callApi(routes.me, { fetch: fakeFetch(200, me) })).resolves.toEqual(me);
     await expect(callApi(routes.me, { fetch: fakeFetch(200, { nope: true }) })).rejects.toThrow();

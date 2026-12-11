@@ -1,5 +1,5 @@
 import { createDb, type TenantDb } from '@kiwiteach/db';
-import { can, type Permission, type Role } from '@kiwiteach/shared';
+import { can, type Permission, type PlatformRole, type Role } from '@kiwiteach/shared';
 import type { Context } from 'hono';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
@@ -55,4 +55,32 @@ export function forNewSchool<T>(
   fn: (db: TenantDb) => Promise<T>,
 ): Promise<T> {
   return fn(createDb(c.env.DB, { userId: c.var.user.id, schoolId }));
+}
+
+/** The signed-in user's platform roles (reviewer, operator), read through the guard. */
+export async function platformRolesOf(c: Ctx): Promise<PlatformRole[]> {
+  const userId = c.var.user.id;
+  const rows = await createDb(c.env.DB, { userId })
+    .query.selectFrom('platform_roles')
+    .select('role')
+    .where('user_id', '=', userId)
+    .execute();
+  return rows.map((r) => r.role);
+}
+
+/**
+ * Database access as KiwiTeach staff, outside any school. Answers 403 unless
+ * the user holds one of `allowed`; the guard then lets the roles they hold
+ * read the bank and the review marks (see guard-rules.ts).
+ */
+export async function asPlatform<T>(
+  c: Ctx,
+  allowed: readonly PlatformRole[],
+  fn: (db: TenantDb, roles: PlatformRole[]) => Promise<T>,
+): Promise<T> {
+  const roles = await platformRolesOf(c);
+  if (!roles.some((r) => allowed.includes(r))) {
+    throw new ApiError(403, 'forbidden', 'Only question reviewers can do that.');
+  }
+  return fn(createDb(c.env.DB, { userId: c.var.user.id, platform: roles }), roles);
 }

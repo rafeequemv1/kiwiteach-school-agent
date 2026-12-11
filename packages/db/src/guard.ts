@@ -7,6 +7,7 @@ import type {
   RootOperationNode,
   UnknownRow,
 } from 'kysely';
+import { RULES, type Rule } from './guard-rules';
 
 /**
  * Tenant guard: D1 has no row-level security, so every query the API sends
@@ -23,78 +24,27 @@ import type {
  * and nobody may write it through the API. The question bank is licensed: a
  * question is readable only through its chapter, a collection the school may
  * use (school_question_banks, pinned to the school), and nobody writes it here.
+ * Platform staff (reviewers, operators: platform_roles) are not in any school:
+ * their scope lets them read the whole bank and every review mark, write
+ * their own marks, and correct questions; operators may write any mark.
  * Key columns can never be updated. Raw SQL statements, unknown tables and
  * the sign-in tables are refused outright. The rules are deliberately strict:
  * a query the guard cannot prove safe fails, loudly, in tests.
  */
 
+export type PlatformRole = 'reviewer' | 'operator';
+
 export interface TenantScope {
   userId: string;
   /** Set only after the user's membership and permission were checked. */
   schoolId?: string;
+  /** Set only after the user's platform roles were read from platform_roles. */
+  platform?: readonly PlatformRole[];
 }
 
 export class TenantGuardError extends Error {
   override name = 'TenantGuardError';
 }
-
-interface Via {
-  column: string;
-  through: string;
-  throughColumn: string;
-}
-
-interface Rule {
-  school?: readonly string[];
-  user?: readonly string[];
-  via?: readonly Via[];
-  /** Readable by everyone, writable by no one (shared exam content). */
-  public?: true;
-  /** Never written through the API (licensed content, grants made by operators). */
-  readOnly?: true;
-  /** Columns that identify the owner; never updatable. */
-  keys: readonly string[];
-}
-
-const SCHOOL_OWNED: Rule = { school: ['school_id'], keys: ['school_id'] };
-const PUBLIC_CONTENT: Rule = { public: true, keys: [] };
-/** Question bank content: readable only through a collection the school may use. */
-const licensed = (column: string, through: string, throughColumn: string): Rule => ({
-  via: [{ column, through, throughColumn }],
-  readOnly: true,
-  keys: [],
-});
-
-const RULES: Readonly<Record<string, Rule>> = {
-  users: {
-    user: ['id'],
-    via: [{ column: 'id', through: 'memberships', throughColumn: 'user_id' }],
-    keys: ['id', 'email'],
-  },
-  schools: {
-    school: ['id'],
-    user: ['created_by'],
-    via: [{ column: 'id', through: 'memberships', throughColumn: 'school_id' }],
-    keys: ['id', 'created_by'],
-  },
-  memberships: { school: ['school_id'], user: ['user_id'], keys: ['school_id', 'user_id'] },
-  audit_log: SCHOOL_OWNED,
-  ai_budgets: SCHOOL_OWNED,
-  ai_spend: SCHOOL_OWNED,
-  ai_usage: SCHOOL_OWNED,
-  pyq_questions_neet: PUBLIC_CONTENT,
-  b2c_mock_databases: PUBLIC_CONTENT,
-  b2c_mock_tests: PUBLIC_CONTENT,
-  b2c_mock_test_questions: PUBLIC_CONTENT,
-  b2c_mock_test_reports: { user: ['user_id'], keys: ['id', 'user_id', 'mock_test_id'] },
-  // Which collections each school may use: granted by operators, never by the API.
-  question_bank_grants: { school: ['school_id'], readOnly: true, keys: ['school_id', 'kb_id'] },
-  // View: the grants plus the catalog collections every school may use.
-  school_question_banks: { school: ['school_id'], readOnly: true, keys: ['school_id', 'kb_id'] },
-  knowledge_bases: licensed('id', 'school_question_banks', 'kb_id'),
-  chapters: licensed('kb_id', 'school_question_banks', 'kb_id'),
-  question_bank_neet: licensed('chapter_id', 'chapters', 'id'),
-};
 
 const QUERY_KINDS = new Set([
   'SelectQueryNode',
@@ -190,6 +140,10 @@ function isEquals(node: AnyNode): boolean {
 class Checker {
   constructor(private readonly scope: TenantScope) {}
 
+  private platform(roles: readonly PlatformRole[] | undefined): boolean {
+    return (roles ?? []).some((r) => this.scope.platform?.includes(r));
+  }
+
   /** The scope values a source may be pinned to, by column. */
   private pins(rule: Rule, write: boolean): [string, string][] {
     const { schoolId, userId } = this.scope;
@@ -249,10 +203,17 @@ class Checker {
       return;
     }
     const sources = sourcesOf(query);
-    const shared = sources.find((s) => s.rule.public || s.rule.readOnly);
+    const shared = sources.find(
+      (s) => (s.rule.public || s.rule.readOnly) && !(write && this.platform(s.rule.platformWrite)),
+    );
     if (write && shared) throw new TenantGuardError(`"${shared.table}" is read-only.`);
     const pinned = new Set(
-      sources.filter((s) => s.rule.public || this.pinnedDirectly(s, sources.length, write)),
+      sources.filter(
+        (s) =>
+          s.rule.public ||
+          this.platform(write ? s.rule.platformWrite : s.rule.platformRead) ||
+          this.pinnedDirectly(s, sources.length, write),
+      ),
     );
     // Reads may chain: a row pinned through a row that is itself pinned through another.
     for (let grew = !write; grew; ) {
@@ -290,7 +251,8 @@ class Checker {
     if (target === 'derived') throw new TenantGuardError('Unsupported insert target.');
     const rule = RULES[target.table];
     if (!rule) throw new TenantGuardError(`Table "${target.table}" is not reachable from the API.`);
-    if (rule.public || rule.readOnly) {
+    const platformWrite = this.platform(rule.platformWrite);
+    if ((rule.public || rule.readOnly) && !platformWrite) {
       throw new TenantGuardError(`"${target.table}" is read-only.`);
     }
     const columns = ((query.columns as AnyNode[] | undefined) ?? []).map((c) =>
@@ -306,7 +268,9 @@ class Checker {
         row.kind === 'PrimitiveValueListNode'
           ? (row.values as unknown[])
           : (row.values as AnyNode[]).map((v) => (v.kind === 'ValueNode' ? v.value : v));
-      const ok = pins.some(([column, expected]) => cells[columns.indexOf(column)] === expected);
+      const ok =
+        platformWrite ||
+        pins.some(([column, expected]) => cells[columns.indexOf(column)] === expected);
       if (!ok) {
         throw new TenantGuardError(`Insert into "${target.table}" is not limited to this school.`);
       }

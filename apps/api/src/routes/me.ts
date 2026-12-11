@@ -1,7 +1,7 @@
 import { AccountTypeBody, routes } from '@kiwiteach/shared';
 import { Hono } from 'hono';
 import type { AppEnv } from '../env';
-import { asUser } from '../lib/tenant';
+import { asUser, platformRolesOf } from '../lib/tenant';
 import { validate } from '../lib/validate';
 
 const MAX_SCHOOLS = 100;
@@ -22,7 +22,8 @@ export const meRoutes = new Hono<AppEnv>()
         .limit(MAX_SCHOOLS)
         .execute(),
     );
-    return c.json(routes.me.response.parse({ user, schools }));
+    const platformRoles = await platformRolesOf(c);
+    return c.json(routes.me.response.parse({ user, schools, platformRoles }));
   })
   /** Student or teacher; people can change it later. */
   .patch(routes.setAccountType.path, validate('json', AccountTypeBody), async (c) => {

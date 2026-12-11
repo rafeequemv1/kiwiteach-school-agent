@@ -1,4 +1,5 @@
 import type { Generated } from 'kysely';
+import type { PlatformRole } from './guard';
 
 // The question bank (migrations/0002_content.sql and 0004_question_bank.sql).
 // Content columns are as moved from Supabase: ids UUID text, times ISO-8601
@@ -150,4 +151,59 @@ export const QUESTION_BANK_COLUMNS = {
     'tags',
   ],
   question_bank_grants: ['school_id', 'kb_id', 'created_at'],
+} as const;
+
+export interface PlatformRolesTable {
+  user_id: string;
+  role: PlatformRole;
+  created_at: Generated<number>;
+}
+
+export interface QuestionReviewMarksTable {
+  id: string;
+  question_id: string;
+  reviewer_id: string;
+  mark_wrong: Generated<number>;
+  mark_out_of_syllabus: Generated<number>;
+  mark_latex_issue: Generated<number>;
+  mark_figure_issue: Generated<number>;
+  mark_choices_issue: Generated<number>;
+  mark_wrong_answer_key: Generated<number>;
+  mark_looks_good: Generated<number>;
+  notes: string | null;
+  quality_rating: number | null;
+  difficulty: 'Easy' | 'Medium' | 'Hard' | null;
+  review_started_at: number | null;
+  review_duration_ms: number | null;
+  admin_status: Generated<'open' | 'approved' | 'dismissed'>;
+  admin_reviewed_at: number | null;
+  admin_reviewed_by: string | null;
+  created_at: Generated<number>;
+  updated_at: Generated<number>;
+}
+
+export const REVIEW_COLUMNS = {
+  platform_roles: ['user_id', 'role', 'created_at'],
+  question_review_marks: [
+    'id',
+    'question_id',
+    'reviewer_id',
+    'mark_wrong',
+    'mark_out_of_syllabus',
+    'mark_latex_issue',
+    'mark_figure_issue',
+    'mark_choices_issue',
+    'mark_wrong_answer_key',
+    'mark_looks_good',
+    'notes',
+    'quality_rating',
+    'difficulty',
+    'review_started_at',
+    'review_duration_ms',
+    'admin_status',
+    'admin_reviewed_at',
+    'admin_reviewed_by',
+    'created_at',
+    'updated_at',
+  ],
 } as const;

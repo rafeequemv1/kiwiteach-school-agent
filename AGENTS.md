@@ -33,11 +33,13 @@ pnpm --filter @kiwiteach/api spike   # 10,000-request isolation test
    They hand you a database limited by the tenant guard to the signed-in user
    and, after the membership and permission check, one school. Nothing else
    may call `createDb` or touch `env.DB` (`scripts/check-boundaries.mjs`).
+   Work outside any school (question review) uses `asPlatform()`, which
+   checks the user's platform roles (decision 0006).
 2. **Every query on a school-owned table filters by `school_id = <this school>`**
    (or, for reads, the user's own rows). The guard refuses anything else at
    runtime, so a missing filter fails your tests, not production.
 3. **New tables:** add them to `packages/db/src/schema.ts` (types and
-   `TABLE_COLUMNS`) and to the guard's `RULES` in `guard.ts`. A table the
+   `TABLE_COLUMNS`) and to the guard's `RULES` in `guard-rules.ts`. A table the
    guard does not know cannot be queried. Use `STRICT`, checks that match
    the contract, and foreign keys.
 4. **Migrations are append-only.** Never edit one that has been applied;

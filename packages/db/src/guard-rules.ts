@@ -1,0 +1,80 @@
+import type { PlatformRole } from './guard';
+
+/** Who may reach each table through the API. See guard.ts for how rules are proved. */
+
+export interface Via {
+  column: string;
+  through: string;
+  throughColumn: string;
+}
+
+export interface Rule {
+  school?: readonly string[];
+  user?: readonly string[];
+  via?: readonly Via[];
+  /** Readable by everyone, writable by no one (shared exam content). */
+  public?: true;
+  /** Never written through the API (licensed content, grants made by operators). */
+  readOnly?: true;
+  /** Platform roles that may read every row, without a pin. */
+  platformRead?: readonly PlatformRole[];
+  /** Platform roles that may write any row (the route checks anything finer). */
+  platformWrite?: readonly PlatformRole[];
+  /** Columns that identify the owner; never updatable. */
+  keys: readonly string[];
+}
+
+const SCHOOL_OWNED: Rule = { school: ['school_id'], keys: ['school_id'] };
+const PUBLIC_CONTENT: Rule = { public: true, keys: [] };
+/** Question bank content: readable only through a collection the school may use. */
+const STAFF: readonly PlatformRole[] = ['reviewer', 'operator'];
+const licensed = (column: string, through: string, throughColumn: string): Rule => ({
+  via: [{ column, through, throughColumn }],
+  readOnly: true,
+  platformRead: STAFF,
+  keys: [],
+});
+
+export const RULES: Readonly<Record<string, Rule>> = {
+  users: {
+    user: ['id'],
+    via: [{ column: 'id', through: 'memberships', throughColumn: 'user_id' }],
+    keys: ['id', 'email'],
+  },
+  schools: {
+    school: ['id'],
+    user: ['created_by'],
+    via: [{ column: 'id', through: 'memberships', throughColumn: 'school_id' }],
+    keys: ['id', 'created_by'],
+  },
+  memberships: { school: ['school_id'], user: ['user_id'], keys: ['school_id', 'user_id'] },
+  audit_log: SCHOOL_OWNED,
+  ai_budgets: SCHOOL_OWNED,
+  ai_spend: SCHOOL_OWNED,
+  ai_usage: SCHOOL_OWNED,
+  pyq_questions_neet: PUBLIC_CONTENT,
+  b2c_mock_databases: PUBLIC_CONTENT,
+  b2c_mock_tests: PUBLIC_CONTENT,
+  b2c_mock_test_questions: PUBLIC_CONTENT,
+  b2c_mock_test_reports: { user: ['user_id'], keys: ['id', 'user_id', 'mock_test_id'] },
+  // Which collections each school may use: granted by operators, never by the API.
+  question_bank_grants: { school: ['school_id'], readOnly: true, keys: ['school_id', 'kb_id'] },
+  // View: the grants plus the catalog collections every school may use.
+  school_question_banks: { school: ['school_id'], readOnly: true, keys: ['school_id', 'kb_id'] },
+  knowledge_bases: licensed('id', 'school_question_banks', 'kb_id'),
+  chapters: licensed('kb_id', 'school_question_banks', 'kb_id'),
+  // Reviewers correct the questions they reviewed (the route checks which).
+  question_bank_neet: {
+    ...licensed('chapter_id', 'chapters', 'id'),
+    platformWrite: STAFF,
+    keys: ['id'],
+  },
+  platform_roles: { user: ['user_id'], readOnly: true, platformRead: ['operator'], keys: [] },
+  // A reviewer writes only their own marks; every reviewer sees which questions are taken.
+  question_review_marks: {
+    user: ['reviewer_id'],
+    platformRead: STAFF,
+    platformWrite: ['operator'],
+    keys: ['id', 'question_id', 'reviewer_id'],
+  },
+};

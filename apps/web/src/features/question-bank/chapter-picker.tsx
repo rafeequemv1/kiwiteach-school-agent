@@ -16,14 +16,17 @@ const distinct = (values: (string | null)[]) =>
   );
 
 /** The old reviewer's left column: set, class and subject, then the chapter list with counts. */
-export function ChapterPicker({
+export function ChapterPicker<C extends Chapter>({
   bank,
   chapterId,
   onPick,
+  count = (c) => c.questionCount,
 }: {
-  bank: Bank;
+  bank: { collections: Bank['collections']; chapters: C[] };
   chapterId: string | null;
-  onPick: (chapter: Chapter) => void;
+  onPick: (chapter: C) => void;
+  /** The number shown beside each chapter; the question count unless given. */
+  count?: (chapter: C) => number;
 }) {
   const [collection, setCollection] = useState(bank.collections[0]?.id ?? '');
   const [className, setClassName] = useState('');
@@ -127,9 +130,7 @@ export function ChapterPicker({
                 <span className="block text-[11px] text-kiwi-muted">{c.subjectName}</span>
               )}
             </span>
-            <span className="shrink-0 text-[11px] text-kiwi-muted tabular-nums">
-              {c.questionCount}
-            </span>
+            <span className="shrink-0 text-[11px] text-kiwi-muted tabular-nums">{count(c)}</span>
           </button>
         ))}
       </nav>
