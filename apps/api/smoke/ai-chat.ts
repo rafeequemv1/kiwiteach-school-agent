@@ -12,7 +12,7 @@ const GREETING = /^(Morning|Afternoon|Evening), /;
 async function pickSkill(page: SmokeContext['page'], name: string) {
   await page.getByRole('button', { name: 'Add attachments and sources' }).click();
   await page.getByRole('menuitem', { name: /^Skills/ }).click();
-  await page.getByRole('menuitem', { name, exact: true }).click();
+  await page.getByRole('menuitemradio', { name, exact: true }).click();
 }
 export async function aiChatChecks(ctx: SmokeContext) {
   const { page, base, check } = ctx;

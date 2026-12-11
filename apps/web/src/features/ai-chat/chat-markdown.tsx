@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode, useMemo } from 'react';
+import { Fragment, memo, type ReactNode, useMemo } from 'react';
 import { MathText } from '../question-bank/math';
 import { Made } from './made/made-card';
 import { type Block, type Inline, parseBlocks, parseInline } from './markdown';
@@ -17,7 +17,18 @@ export function ChatMarkdown({ text }: { text: string }) {
 
 const HEADING_CLASS = { 1: 'text-lg', 2: 'text-base', 3: 'text-[15px]' } as const;
 
-function BlockView({ block: b }: { block: Block }): ReactNode {
+/**
+ * While an answer streams, its text is parsed again on every token, but only the
+ * last block changes: blocks with the same content skip rendering (and KaTeX).
+ */
+const BlockView = memo(
+  function BlockView({ block }: { block: Block }): ReactNode {
+    return renderBlock(block);
+  },
+  (a, b) => a.block === b.block || JSON.stringify(a.block) === JSON.stringify(b.block),
+);
+
+function renderBlock(b: Block): ReactNode {
   switch (b.kind) {
     case 'heading': {
       const cls = `mt-1 font-semibold ${HEADING_CLASS[b.level]}`;
@@ -99,10 +110,11 @@ function BlockView({ block: b }: { block: Block }): ReactNode {
 }
 
 function Lines({ text }: { text: string }) {
-  return text.split('\n').map((line, i) => (
+  const lines = useMemo(() => text.split('\n').map((line) => parseInline(line)), [text]);
+  return lines.map((items, i) => (
     <Fragment key={i}>
       {i > 0 && <br />}
-      <Inlines items={parseInline(line)} />
+      <Inlines items={items} />
     </Fragment>
   ));
 }

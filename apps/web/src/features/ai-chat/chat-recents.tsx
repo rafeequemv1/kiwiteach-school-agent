@@ -2,6 +2,7 @@ import type { ResponseOf, routes } from '@kiwiteach/shared';
 import { MessageSquare, Pin, Search } from 'lucide-react';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { type MessageKey, t } from '../../i18n';
+import { failureText } from '../review/errors';
 import { usePath } from '../shell/route';
 import { staffSchools } from '../students/school-picker';
 import { ChatOptions } from './chat-options';
@@ -126,6 +127,7 @@ export function ChatRecents({ me, onOpened }: { me: Me; onOpened: () => void }) 
                     schoolId={schoolId}
                     chat={c}
                     onRename={() => {
+                      update.reset();
                       setTitle(c.title);
                       setRenaming(c.id);
                     }}
@@ -133,6 +135,11 @@ export function ChatRecents({ me, onOpened }: { me: Me; onOpened: () => void }) 
                       if (active) navigate(CHAT_PATH);
                     }}
                   />
+                )}
+                {update.error && update.variables?.chatId === c.id && (
+                  <p role="alert" className="px-2 pb-1 text-[11px] text-kiwi-danger">
+                    {failureText(update.error)}
+                  </p>
                 )}
               </li>
             );

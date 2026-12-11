@@ -1,4 +1,4 @@
-import { Hono } from 'hono';
+import { type Context, Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { except } from 'hono/combine';
 import { HTTPException } from 'hono/http-exception';
@@ -44,14 +44,22 @@ const MAX_BODY_BYTES = 64 * 1024;
 
 export const app = new Hono<AppEnv>();
 
+/** The logo upload takes a larger body and sets its own limit (routes/school-extras.ts). */
+const isLogoUpload = (c: Context<AppEnv>) =>
+  c.req.method === 'PUT' && /^\/api\/schools\/[^/]+\/logo$/.test(c.req.path);
+
 app.use(
   '/api/*',
   requestContext,
   secureHeaders(),
-  bodyLimit({
-    maxSize: MAX_BODY_BYTES,
-    onError: (c) => errorResponse(c, new ApiError(413, 'payload_too_large', 'Request too large.')),
-  }),
+  except(
+    isLogoUpload,
+    bodyLimit({
+      maxSize: MAX_BODY_BYTES,
+      onError: (c) =>
+        errorResponse(c, new ApiError(413, 'payload_too_large', 'Request too large.')),
+    }),
+  ),
   sameOrigin,
 );
 app.use('/api/*', except(PUBLIC_ROUTES, requireSession, rateLimitByUser));

@@ -1,5 +1,5 @@
 import { ApiCallError } from '@kiwiteach/shared';
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { t } from '../../i18n';
 import { Button, CenteredMessage } from '../../ui';
 import { usePath } from '../shell/route';
@@ -97,9 +97,10 @@ export function Conversation({
         4,
     ),
   });
-  const composer = (variant: 'hero' | 'dock') => (
+  const hero = empty && !paneOpen;
+  const composer = (
     <Composer
-      variant={variant}
+      variant={hero ? 'hero' : 'dock'}
       schoolId={schoolId}
       text={c.text}
       onText={c.setText}
@@ -120,14 +121,18 @@ export function Conversation({
       <div className="relative flex h-full min-h-0 w-full overflow-hidden bg-kiwi-bg">
         <PaneToggle open={paneOpen} onToggle={() => pane.setOpen(!paneOpen)} />
         <section
-          className={`flex h-full min-h-0 w-full flex-col overflow-hidden ${paneOpen ? 'lg:w-[42%] lg:min-w-[20rem] lg:shrink-0 lg:border-kiwi-border lg:border-r' : ''}`}
+          className={`flex h-full min-h-0 w-full flex-col overflow-hidden ${hero ? 'justify-center' : ''} ${paneOpen ? 'lg:w-[42%] lg:min-w-[20rem] lg:shrink-0 lg:border-kiwi-border lg:border-r' : ''}`}
         >
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pt-12 pb-3 sm:px-4 sm:pt-14">
+          <div
+            className={`min-h-0 overflow-y-auto overscroll-contain px-3 pt-12 sm:px-4 sm:pt-14 ${hero ? 'shrink' : 'flex-1 pb-3'}`}
+          >
             <div
-              className={`mx-auto flex min-h-full w-full max-w-3xl flex-col gap-3 ${empty ? 'justify-center' : ''}`}
+              className={`mx-auto flex w-full max-w-3xl flex-col gap-3 ${hero ? '' : 'min-h-full'} ${empty ? 'justify-center' : ''}`}
             >
               {empty ? (
-                <div className="flex flex-1 flex-col items-center justify-center px-3 py-10 text-center sm:px-6 sm:py-16">
+                <div
+                  className={`flex flex-1 flex-col items-center justify-center px-3 text-center sm:px-6 ${hero ? 'pt-10 sm:pt-16' : 'py-10 sm:py-16'}`}
+                >
                   <div className="mb-6 flex items-center gap-2.5 sm:mb-8">
                     <span className="flex size-9 items-center justify-center rounded-full text-amber-600">
                       <Glyph size={18}>{GLYPHS.sun}</Glyph>
@@ -136,14 +141,6 @@ export function Conversation({
                       {greeting(firstName)}
                     </h1>
                   </div>
-                  {!paneOpen && (
-                    <>
-                      {composer('hero')}
-                      <div className="mt-2 flex justify-center">
-                        <ContextMeter usage={usage} placement="below" />
-                      </div>
-                    </>
-                  )}
                 </div>
               ) : (
                 c.messages.map((m) => <Bubble key={m.key} msg={m} />)
@@ -166,9 +163,24 @@ export function Conversation({
               <div ref={bottom} className="h-px shrink-0" />
             </div>
           </div>
-          {(!empty || paneOpen) && (
-            <div className="z-10 shrink-0 border-kiwi-border border-t bg-kiwi-surface px-3 py-3 sm:px-4 sm:py-3.5">
-              <div className="mx-auto w-full max-w-3xl">
+          {/* The composer stays one element in one place: under the greeting on an
+              empty chat, docked at the bottom once it starts. Remounting it would
+              drop the focus and stop dictation. */}
+          <div
+            className={
+              hero
+                ? 'shrink-0 px-3 pb-10 sm:px-4 sm:pb-16'
+                : 'z-10 shrink-0 border-kiwi-border border-t bg-kiwi-surface px-3 py-3 sm:px-4 sm:py-3.5'
+            }
+          >
+            <div
+              className={
+                hero
+                  ? 'mx-auto flex w-full max-w-3xl flex-col items-center px-3 text-center sm:px-6'
+                  : 'mx-auto w-full max-w-3xl'
+              }
+            >
+              {!hero && (
                 <div className="mb-1.5 flex flex-nowrap items-center justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-2">
                     <ContextMeter usage={usage} placement="above" />
@@ -192,10 +204,15 @@ export function Conversation({
                     </button>
                   </div>
                 </div>
-                {composer('dock')}
-              </div>
+              )}
+              {composer}
+              {hero && (
+                <div className="mt-2 flex justify-center">
+                  <ContextMeter usage={usage} placement="below" />
+                </div>
+              )}
             </div>
-          )}
+          </div>
         </section>
         {wide &&
           (paneOpen ? (
@@ -218,7 +235,8 @@ export function Conversation({
 const SMALL =
   'rounded-md border border-kiwi-border bg-kiwi-surface px-2 py-0.5 font-medium text-[11px] text-kiwi-text-2 hover:bg-kiwi-hover';
 
-function Bubble({ msg }: { msg: Msg }) {
+/** Memoised so a streaming answer re-renders only the live bubble, not every past one. */
+const Bubble = memo(function Bubble({ msg }: { msg: Msg }) {
   if (msg.role === 'user') {
     return (
       <div className="ml-8 whitespace-pre-wrap rounded-2xl rounded-br-md bg-kiwi-chat-user px-3.5 py-2.5 text-[12px] text-kiwi-text leading-relaxed sm:text-[13px]">
@@ -240,4 +258,4 @@ function Bubble({ msg }: { msg: Msg }) {
       {msg.stopped && <p className="text-kiwi-muted text-xs">{t('chat.stopped')}</p>}
     </div>
   );
-}
+});

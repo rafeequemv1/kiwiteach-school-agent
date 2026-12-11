@@ -1,21 +1,17 @@
 import { type AnswerFormat, ApiCallError } from '@kiwiteach/shared';
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { errorMessage, t } from '../../i18n';
 import { failureText } from '../review/errors';
 import { usePath } from '../shell/route';
 import { useSkills } from '../skills/use-skills';
 import type { AgentSkill } from './agent/composer-menu';
 import type { PickedChapter } from './composer';
+import { type LocalMsg, type Msg, nextPlace, visibleMessages } from './messages';
 import { chatPath } from './paths';
 import { askChat, useChat } from './use-chats';
 
-export interface Msg {
-  key: string;
-  role: 'user' | 'assistant';
-  content: string;
-  stopped: boolean;
-}
+export type { Msg };
 
 /** "@slides Atoms" or "@mindmap Atoms" typed in full: the format, and the question without it. */
 export function leadingFormat(question: string): { format: AnswerFormat | null; rest: string } {
@@ -35,7 +31,8 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
   const [startedHere, setStartedHere] = useState(false);
   const loaded = useChat(schoolId, chatId, saved && !startedHere);
   const skills = useSkills();
-  const [local, setLocal] = useState<Msg[]>([]);
+  // Sent here and not yet in the fetched history (all of a chat started here).
+  const [local, setLocal] = useState<LocalMsg[]>([]);
   const [streaming, setStreaming] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [text, setText] = useState('');
@@ -46,14 +43,18 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
   const abort = useRef<AbortController | null>(null);
   useEffect(() => () => abort.current?.abort(), []);
 
-  const history: Msg[] =
-    loaded.data?.messages.map((m) => ({
-      key: `s${m.id}`,
-      role: m.role,
-      content: m.content,
-      stopped: m.stopped,
-    })) ?? [];
-  const messages = [...history, ...local];
+  const fetched = loaded.data?.messages;
+  const history = useMemo<Msg[]>(
+    () =>
+      fetched?.map((m) => ({
+        key: `s${m.id}`,
+        role: m.role,
+        content: m.content,
+        stopped: m.stopped,
+      })) ?? [],
+    [fetched],
+  );
+  const messages = useMemo(() => visibleMessages(history, local), [history, local]);
   const busy = streaming !== null;
   const savedSkillId = loaded.data?.chat.skillId ?? null;
   const savedSkill = skills.data?.skills.find((s) => s.id === savedSkillId);
@@ -77,7 +78,14 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
     if (!saved) setStartedHere(true);
     setText('');
     setError(null);
-    const asked: Msg = { key: `q${Date.now()}`, role: 'user', content: typed, stopped: false };
+    const at = nextPlace(history, local);
+    const asked: LocalMsg = {
+      key: `q${Date.now()}`,
+      role: 'user',
+      content: typed,
+      stopped: false,
+      at,
+    };
     setLocal((l) => [...l, asked]);
     setStreaming('');
     const controller = new AbortController();
@@ -126,7 +134,7 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
     if (answer) {
       setLocal((l) => [
         ...l,
-        { key: `a${Date.now()}`, role: 'assistant', content: answer, stopped },
+        { key: `a${Date.now()}`, role: 'assistant', content: answer, stopped, at: at + 1 },
       ]);
       onAnswer?.(answer);
     }

@@ -13,6 +13,7 @@ import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { EXAM_COLUMNS, type ExamRow, newExamCode, now } from '../exams/exam-info';
 import { deletePaper, getKey, getPaper, putPaper, splitPaper } from '../exams/paper-store';
+import { inChunks } from '../lib/chunks';
 import { creatorNames, loadTest } from '../lib/class-test';
 import { inSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
@@ -73,12 +74,17 @@ async function withNames(db: TenantDb, schoolId: string, rows: Counted[]) {
       schoolId,
       rows.map((r) => r.created_by),
     ),
-    db.query
-      .selectFrom('exam_classes')
-      .select(['exam_id', 'class_id'])
-      .where('school_id', '=', schoolId)
-      .limit(10_000)
-      .execute(),
+    // Only the links of these exams; the primary key (exam_id, class_id) serves it.
+    inChunks(
+      rows.map((r) => r.id),
+      (part) =>
+        db.query
+          .selectFrom('exam_classes')
+          .select(['exam_id', 'class_id'])
+          .where('school_id', '=', schoolId)
+          .where('exam_id', 'in', part)
+          .execute(),
+    ),
   ]);
   const classes = new Map<string, string[]>();
   for (const l of links) classes.set(l.exam_id, [...(classes.get(l.exam_id) ?? []), l.class_id]);

@@ -1,6 +1,7 @@
 import type { ResponseOf, routes } from '@kiwiteach/shared';
 import { ChevronLeft, ChevronRight, Flag } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Dialog } from '../../dialog';
 import { t } from '../../i18n';
 import { Button, QuietButton } from '../../ui';
 import { clock } from '../online-tests/exam-runner';
@@ -171,13 +172,14 @@ export function MockRunner({
         </aside>
       </div>
       {(confirming || timeUp || submit.isPending) && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4">
-          <div
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="mock-submit-title"
-            className="grid w-full max-w-sm gap-4 rounded-2xl bg-kiwi-surface p-5 shadow-xl"
-          >
+        <Dialog
+          role="alertdialog"
+          labelledBy="mock-submit-title"
+          onClose={() => {
+            if (!timeUp && !submit.isPending) setConfirming(false);
+          }}
+        >
+          <div className="grid w-full max-w-sm gap-4 rounded-2xl bg-kiwi-surface p-5 shadow-xl">
             <p id="mock-submit-title" className="font-medium">
               {submit.isPending
                 ? t('take.submitting')
@@ -201,7 +203,7 @@ export function MockRunner({
               </div>
             )}
           </div>
-        </div>
+        </Dialog>
       )}
     </div>
   );

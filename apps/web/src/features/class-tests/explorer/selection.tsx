@@ -1,6 +1,6 @@
 import { CheckSquare, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
-import { createPortal } from 'react-dom';
+import { Dialog } from '../../../dialog';
 import { t } from '../../../i18n';
 import type { ExplorerItem } from './types';
 
@@ -67,56 +67,54 @@ export function SelectionBar({
         <X aria-hidden="true" className="size-3.5" />
         {t('wsTests.clear')}
       </button>
-      {confirming &&
-        createPortal(
-          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/35 p-4 backdrop-blur-sm">
-            <div
-              role="alertdialog"
-              aria-modal="true"
-              aria-labelledby="delete-tests-title"
-              className="w-full max-w-sm rounded-2xl border border-kiwi-border bg-kiwi-surface p-6 text-kiwi-text shadow-raised"
-            >
-              <h3 id="delete-tests-title" className="font-semibold text-[17px]">
-                {picked.length === 1
-                  ? t('wsTests.deleteOne')
-                  : t('wsTests.deleteMany', { count: picked.length })}
-              </h3>
-              <p className="mt-2 text-[14px] text-kiwi-muted">
-                {t('wsTests.deleteBody', {
-                  names:
-                    names.join(', ') +
-                    (picked.length > 4
-                      ? t('wsTests.deleteMore', { count: picked.length - 4 })
-                      : ''),
-                })}
+      {confirming && (
+        <Dialog
+          role="alertdialog"
+          labelledBy="delete-tests-title"
+          onClose={() => {
+            if (!busy) setConfirming(false);
+          }}
+          backdrop="backdrop:bg-black/35 backdrop:backdrop-blur-sm"
+        >
+          <div className="w-full max-w-sm rounded-2xl border border-kiwi-border bg-kiwi-surface p-6 text-kiwi-text shadow-raised">
+            <h3 id="delete-tests-title" className="font-semibold text-[17px]">
+              {picked.length === 1
+                ? t('wsTests.deleteOne')
+                : t('wsTests.deleteMany', { count: picked.length })}
+            </h3>
+            <p className="mt-2 text-[14px] text-kiwi-muted">
+              {t('wsTests.deleteBody', {
+                names:
+                  names.join(', ') +
+                  (picked.length > 4 ? t('wsTests.deleteMore', { count: picked.length - 4 }) : ''),
+              })}
+            </p>
+            {failed && (
+              <p role="alert" className="mt-2 text-kiwi-danger text-sm">
+                {t('wsTests.deleteFailed')}
               </p>
-              {failed && (
-                <p role="alert" className="mt-2 text-kiwi-danger text-sm">
-                  {t('wsTests.deleteFailed')}
-                </p>
-              )}
-              <div className="mt-6 flex justify-end gap-2">
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => setConfirming(false)}
-                  className="rounded-full px-4 py-2 font-medium text-[15px] text-kiwi-text-2 hover:bg-kiwi-hover disabled:opacity-50"
-                >
-                  {t('wsTests.cancel')}
-                </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => void remove()}
-                  className="rounded-full bg-red-600 px-5 py-2 font-semibold text-[15px] text-white hover:bg-red-700 disabled:opacity-50"
-                >
-                  {busy ? t('wsTests.deleting') : t('wsTests.delete')}
-                </button>
-              </div>
+            )}
+            <div className="mt-6 flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => setConfirming(false)}
+                className="rounded-full px-4 py-2 font-medium text-[15px] text-kiwi-text-2 hover:bg-kiwi-hover disabled:opacity-50"
+              >
+                {t('wsTests.cancel')}
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void remove()}
+                className="rounded-full bg-red-600 px-5 py-2 font-semibold text-[15px] text-white hover:bg-red-700 disabled:opacity-50"
+              >
+                {busy ? t('wsTests.deleting') : t('wsTests.delete')}
+              </button>
             </div>
-          </div>,
-          document.body,
-        )}
+          </div>
+        </Dialog>
+      )}
     </div>
   );
 }

@@ -33,7 +33,18 @@ export function useDictation(onText: (spoken: string) => void) {
   latest.current = onText;
   const Ctor = ctor();
 
-  useEffect(() => () => rec.current?.stop(), []);
+  // Leaving: stop listening without calling back into an unmounted component.
+  useEffect(
+    () => () => {
+      const r = rec.current;
+      if (!r) return;
+      r.onresult = null;
+      r.onend = null;
+      r.onerror = null;
+      r.stop();
+    },
+    [],
+  );
 
   const toggle = () => {
     if (!Ctor) return;
