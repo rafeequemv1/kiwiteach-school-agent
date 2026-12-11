@@ -2,6 +2,7 @@ import { type BankQuestion, DIFFICULTIES } from '@kiwiteach/shared';
 import { type FormEvent, useState } from 'react';
 import { t } from '../../i18n';
 import { Button, QuietButton } from '../../ui';
+import { AiSuggest } from './ai-suggest';
 import { failureText } from './errors';
 import {
   correctionOf,
@@ -23,6 +24,7 @@ export function QuestionEdit({
 }) {
   const [fields, setFields] = useState(() => questionDraftOf(question));
   const [difficulty, setDifficulty] = useState(question.difficulty ?? '');
+  const [topic, setTopic] = useState(question.topicTag ?? '');
   const edit = useAdminEditQuestion();
 
   function save(e: FormEvent) {
@@ -34,6 +36,7 @@ export function QuestionEdit({
         body: {
           ...correctionOf(question, fields),
           ...(changed && { difficulty: difficulty as Difficulty }),
+          ...(topic.trim() !== (question.topicTag ?? '') && { topicTag: topic.trim() }),
         },
       },
       { onSuccess: onClose },
@@ -47,6 +50,22 @@ export function QuestionEdit({
       className="grid gap-4 rounded-2xl border border-kiwi-border bg-kiwi-surface p-4 sm:p-5"
     >
       <QuestionFields question={question} draft={fields} onChange={setFields} />
+      <AiSuggest
+        questionId={question.id}
+        onUse={(s) => {
+          if (s.explanation) setFields((f) => ({ ...f, explanation: s.explanation ?? '' }));
+          if (s.difficulty) setDifficulty(s.difficulty);
+          if (s.topic) setTopic(s.topic);
+        }}
+      />
+      <label className="flex items-center gap-2 font-medium text-kiwi-muted text-xs">
+        {t('content.topic')}
+        <input
+          value={topic}
+          onChange={(e) => setTopic(e.target.value)}
+          className="min-w-0 flex-1 rounded-lg border border-kiwi-border bg-kiwi-surface px-3 py-1 text-kiwi-text text-sm"
+        />
+      </label>
       <label className="flex items-center gap-2 font-medium text-kiwi-muted text-xs">
         {t('review.difficulty')}
         <select
