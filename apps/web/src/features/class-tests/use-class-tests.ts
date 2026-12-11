@@ -1,4 +1,10 @@
-import { type CreateTestBody, type ResponseOf, routes } from '@kiwiteach/shared';
+import {
+  type CreateTestBody,
+  type ReplaceQuery,
+  type ResponseOf,
+  routes,
+  type UpdateTestBody,
+} from '@kiwiteach/shared';
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import type * as z from 'zod';
 import { api } from '../../lib/api';
@@ -54,9 +60,47 @@ export function useRenameTest(schoolId: string, testId: string) {
   );
 }
 
+/** Name, status, date, folder or classes of any test of the school. */
+export function useUpdateTest(schoolId: string) {
+  return useTestChange(
+    schoolId,
+    ({ testId, ...body }: { testId: string } & z.input<typeof UpdateTestBody>) =>
+      api(routes.renameTest, { params: { schoolId, testId }, body }),
+  );
+}
+
+export function useDuplicateTest(schoolId: string) {
+  return useTestChange(schoolId, (testId: string) =>
+    api(routes.duplicateTest, { params: { schoolId, testId } }),
+  );
+}
+
+export function useMoveTests(schoolId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { testIds: string[]; folderId: string | null }) =>
+      api(routes.moveTests, { params: { schoolId }, body }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['class-tests', schoolId] }),
+  });
+}
+
+export type ReplaceOptions = z.input<typeof ReplaceQuery>;
+
 export function useReplaceQuestion(schoolId: string, testId: string) {
-  return useTestChange(schoolId, (questionId: string) =>
-    api(routes.replaceTestQuestion, { params: { schoolId, testId, questionId } }),
+  return useTestChange(
+    schoolId,
+    ({ questionId, options = {} }: { questionId: string; options?: ReplaceOptions }) =>
+      api(routes.replaceTestQuestion, {
+        params: { schoolId, testId, questionId },
+        query: options,
+      }),
+  );
+}
+
+/** The paper's whole question list, in order (reorder, add, undo, redo). */
+export function useSetQuestions(schoolId: string, testId: string) {
+  return useTestChange(schoolId, (questionIds: string[]) =>
+    api(routes.setTestQuestions, { params: { schoolId, testId }, body: { questionIds } }),
   );
 }
 

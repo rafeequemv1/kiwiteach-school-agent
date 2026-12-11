@@ -44,7 +44,9 @@ export function CalendarView({
   const byDay = useMemo(() => {
     const map = new Map<string, ExplorerItem[]>();
     for (const item of items) {
-      const key = ymd(new Date(item.date * 1000));
+      const date = item.calendarDate === undefined ? item.date : item.calendarDate;
+      if (date === null) continue;
+      const key = ymd(new Date(date * 1000));
       map.set(key, [...(map.get(key) ?? []), item]);
     }
     return map;

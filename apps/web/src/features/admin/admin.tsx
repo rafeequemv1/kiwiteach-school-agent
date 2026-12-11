@@ -5,12 +5,13 @@ import { Button, QuietButton } from '../../ui';
 import { failureText } from '../review/errors';
 import { Card } from '../settings/card';
 import { pathForSection, usePath } from '../shell/route';
+import { AdminBlueprints } from './admin-blueprints';
 import { AdminMockTests, AdminOverview } from './admin-extras';
 import { AdminSchools } from './admin-schools';
 import { useAdminUsers, useSetRoles } from './use-admin';
 
-type Tab = 'overview' | 'schools' | 'users' | 'mock';
-const TABS: Tab[] = ['overview', 'schools', 'users', 'mock'];
+type Tab = 'overview' | 'schools' | 'users' | 'mock' | 'blueprints';
+const TABS: Tab[] = ['overview', 'schools', 'users', 'mock', 'blueprints'];
 
 /** The platform admin pages, for KiwiTeach operators. */
 export function Admin() {
@@ -43,6 +44,8 @@ export function Admin() {
         <AdminSchools />
       ) : tab === 'users' ? (
         <StaffRoles />
+      ) : tab === 'blueprints' ? (
+        <AdminBlueprints />
       ) : (
         <AdminMockTests />
       )}

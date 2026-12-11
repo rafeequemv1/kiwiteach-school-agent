@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { t } from '../../../i18n';
 import { PILL, PILL_ACTIVE } from './types';
 
@@ -16,6 +17,7 @@ export function ExplorerFilters({
   classId,
   onClass,
   classesLinked,
+  children,
 }: {
   schools: Named[];
   school: string;
@@ -26,6 +28,8 @@ export function ExplorerFilters({
   onClass: (id: string | null) => void;
   /** False when these tests have no classes: the chips show but cannot filter. */
   classesLinked: boolean;
+  /** More filters below the classes (the folder tree). */
+  children?: ReactNode;
 }) {
   const chip = (active: boolean) =>
     `max-w-[160px] truncate rounded-full px-3 py-1 font-medium text-[12px] transition-colors ${
@@ -95,6 +99,7 @@ export function ExplorerFilters({
             </div>
           )}
         </div>
+        {children}
       </div>
     </aside>
   );

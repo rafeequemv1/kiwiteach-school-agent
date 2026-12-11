@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { t } from '../../../i18n';
 import { type ExplorerItem, PILL_WARN } from './types';
 
@@ -9,6 +10,10 @@ export type ViewProps = {
   selected: Set<string>;
   onToggle: (id: string) => void;
   onOpen: (item: ExplorerItem) => void;
+  /** Rows and cards can be dragged onto folders or board columns. */
+  draggable?: boolean;
+  /** The ⋮ menu on each test. */
+  actions?: (item: ExplorerItem) => ReactNode;
 };
 
 /** "Class · Institute": the classes a test is set for, or the school alone. */

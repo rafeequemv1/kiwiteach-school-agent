@@ -1,4 +1,4 @@
-import { CheckSquare, Trash2, X } from 'lucide-react';
+import { CheckSquare, FolderInput, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { Dialog } from '../../../dialog';
 import { t } from '../../../i18n';
@@ -16,6 +16,7 @@ export function SelectionBar({
   onDelete,
   deletable = true,
   deniedText,
+  onMove,
 }: {
   picked: ExplorerItem[];
   allVisibleSelected: boolean;
@@ -26,6 +27,8 @@ export function SelectionBar({
   deletable?: boolean;
   /** Why not, shown in place of Delete. */
   deniedText?: string;
+  /** "Move to folder…", for tests that have folders. */
+  onMove?: () => void;
 }) {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -50,6 +53,16 @@ export function SelectionBar({
       <span className="font-medium text-sky-900 text-sm dark:text-sky-100">
         {t('wsTests.selected', { count: picked.length })}
       </span>
+      {onMove && (
+        <button
+          type="button"
+          onClick={onMove}
+          className="inline-flex h-8 items-center gap-1.5 rounded-md bg-zinc-900 px-3 font-medium text-white text-xs hover:bg-zinc-800 dark:bg-white dark:text-zinc-900"
+        >
+          <FolderInput aria-hidden="true" className="size-3.5" />
+          {t('folders.moveToFolder')}
+        </button>
+      )}
       {deletable ? (
         <button
           type="button"
