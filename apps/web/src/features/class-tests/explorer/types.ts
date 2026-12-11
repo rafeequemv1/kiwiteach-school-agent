@@ -18,7 +18,46 @@ export type ExplorerItem = {
   statusLabel: string;
   /** The date in the date column and on the calendar, Unix seconds. */
   date: number;
+  /** The calendar's date when it differs from `date`; null keeps it off the calendar. */
+  calendarDate?: number | null;
+  /** The folder it is filed in, for tests that have folders. */
+  folderId?: string | null;
 };
+
+/** A folder of one school's tests. */
+export type ExplorerFolder = {
+  id: string;
+  schoolId: string;
+  name: string;
+  parentId: string | null;
+};
+
+/** Folder support: Class Tests have folders, Online Tests do not. */
+export type FolderActions = {
+  folders: ExplorerFolder[];
+  create: (schoolId: string, name: string, parentId: string | null) => Promise<unknown>;
+  rename: (folder: ExplorerFolder, name: string) => Promise<unknown>;
+  remove: (folder: ExplorerFolder) => Promise<unknown>;
+  move: (items: ExplorerItem[], folderId: string | null) => Promise<unknown>;
+};
+
+/** Which tests the folder column shows: all, the unfiled ones, or one folder's. */
+export type FolderFilter = 'all' | 'unfiled' | string;
+
+const DRAG_TYPE = 'application/x-kiwi-test';
+
+/** A test card or row being dragged onto a folder or a board column. */
+export function setDragItem(e: { dataTransfer: DataTransfer }, id: string) {
+  e.dataTransfer.setData(DRAG_TYPE, id);
+  e.dataTransfer.effectAllowed = 'move';
+}
+
+export function dragItemId(e: { dataTransfer: DataTransfer }): string | null {
+  return e.dataTransfer.getData(DRAG_TYPE) || null;
+}
+
+export const isItemDrag = (e: { dataTransfer: DataTransfer }) =>
+  e.dataTransfer.types.includes(DRAG_TYPE);
 
 export type BoardColumn = { key: string; label: string };
 

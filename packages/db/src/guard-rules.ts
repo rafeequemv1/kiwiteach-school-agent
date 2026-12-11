@@ -159,6 +159,10 @@ export const RULES: Readonly<Record<string, Rule>> = {
   school_paper_settings: SCHOOL_OWNED,
   class_test_layouts: { school: ['school_id'], keys: ['test_id', 'school_id'] },
   class_test_variants: { school: ['school_id'], keys: ['test_id', 'school_id'] },
+  class_test_folders: { school: ['school_id'], keys: ['id', 'school_id', 'created_by'] },
+  class_test_classes: { school: ['school_id'], keys: ['test_id', 'class_id', 'school_id'] },
+  // Exam blueprints: KiwiTeach's, read by every school's teachers.
+  exam_blueprints: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['id'] },
   // Teachers manage their school's exams; a student reads one by its code, or
   // through their own attempt.
   online_exams: {

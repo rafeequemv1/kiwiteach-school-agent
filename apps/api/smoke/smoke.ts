@@ -18,6 +18,7 @@ import { startWorker, wrangler } from '../spike/worker';
 import { aiAgentChecks } from './ai-agent';
 import { aiChatChecks } from './ai-chat';
 import { billingChecks, billingVars } from './billing';
+import { classTestWorkflowChecks } from './class-test-workflow';
 import { contentToolChecks } from './content-tools';
 import { mockTestChecks } from './mock-tests';
 import { onlineExamChecks } from './online-exam';
@@ -346,6 +347,7 @@ async function main() {
     await mockTestChecks(smoke);
     await paperPrintChecks(smoke);
     await contentToolChecks(smoke);
+    await classTestWorkflowChecks(smoke);
     // SMOKE_HOLD=<file>: keep the app running with this data and save the
     // signed-in session there, for screenshots and manual checks.
     const hold = process.env.SMOKE_HOLD;

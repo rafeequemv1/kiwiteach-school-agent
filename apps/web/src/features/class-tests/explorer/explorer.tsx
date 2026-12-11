@@ -7,9 +7,18 @@ import { PAGE } from '../../../workspace';
 import { BoardView } from './board-view';
 import { CalendarView } from './calendar-view';
 import { ExplorerFilters } from './filters';
+import { NewFolderDialog } from './folder-dialog';
+import { FolderTree } from './folder-tree';
 import { DetailsView, IconsView } from './list-views';
+import { MoveDialog } from './move-dialog';
 import { SelectionBar } from './selection';
-import { type BoardColumn, type ExplorerItem, useViewMode } from './types';
+import {
+  type BoardColumn,
+  type ExplorerItem,
+  type FolderActions,
+  type FolderFilter,
+  useViewMode,
+} from './types';
 import { ViewToggle } from './view-toggle';
 
 type Named = { id: string; name: string };
@@ -54,12 +63,16 @@ export function TestExplorer({
   dateHeader,
   calendarNote,
   classesLinked,
+  folders,
+  rowActions,
+  onBoardDrop,
 }: {
   viewKey: string;
   title: string;
   subtitle: string;
   newLabel: string;
-  onNew: (schoolId: string) => void;
+  /** New test, in the folder being shown when there is one. */
+  onNew: (schoolId: string, folderId: string | null) => void;
   schools: Named[];
   items: ExplorerItem[];
   status: 'pending' | 'error' | 'success';
@@ -75,12 +88,21 @@ export function TestExplorer({
   dateHeader: string;
   calendarNote: string;
   classesLinked: boolean;
+  /** Folders, for tests that have them (the "New folder" button stays off without). */
+  folders?: FolderActions;
+  /** The ⋮ menu on each test. */
+  rowActions?: (item: ExplorerItem) => ReactNode;
+  /** A card dropped on a board column. */
+  onBoardDrop?: (item: ExplorerItem, status: string) => void;
 }) {
   const [savedMode, setMode] = useViewMode(viewKey);
   const mode = savedMode === 'kanban' && !board ? 'list' : savedMode;
   const [school, setSchool] = useState('all');
   const [classId, setClassId] = useState<string | null>(null);
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
+  const [folder, setFolder] = useState<FolderFilter>('all');
+  const [newFolder, setNewFolder] = useState(false);
+  const [moving, setMoving] = useState<ExplorerItem[] | null>(null);
 
   const classQueries = useAllClasses(schools);
   const schoolNames = useMemo(() => new Map(schools.map((s) => [s.id, s.name])), [schools]);
@@ -89,10 +111,14 @@ export function TestExplorer({
   const schoolIndex = schools.findIndex((s) => s.id === school);
   const schoolClasses = schoolIndex >= 0 ? classQueries[schoolIndex] : undefined;
 
-  const visible = items.filter(
+  const inSchoolAndClass = items.filter(
     (i) =>
       (school === 'all' || i.schoolId === school) &&
       (!classesLinked || !classId || (i.classIds ?? []).includes(classId)),
+  );
+  const visible = inSchoolAndClass.filter(
+    (i) =>
+      !folders || folder === 'all' || (folder === 'unfiled' ? !i.folderId : i.folderId === folder),
   );
   const picked = visible.filter((i) => selected.has(i.id));
   const allVisibleSelected = visible.length > 0 && picked.length === visible.length;
@@ -110,7 +136,14 @@ export function TestExplorer({
     setSchool(id);
     setClassId(null);
     setSelected(new Set());
+    const current = folders?.folders.find((f) => f.id === folder);
+    if (current && id !== 'all' && current.schoolId !== id) setFolder('all');
   };
+  const chooseFolder = (next: FolderFilter) => {
+    setFolder(next);
+    setSelected(new Set());
+  };
+  const currentFolder = folders?.folders.find((f) => f.id === folder);
 
   const viewProps = {
     items: visible,
@@ -119,8 +152,10 @@ export function TestExplorer({
     selected,
     onToggle: toggle,
     onOpen,
+    draggable: !!folders || !!onBoardDrop,
+    actions: rowActions,
   };
-  const filtered = school !== 'all' || classId !== null;
+  const filtered = school !== 'all' || classId !== null || (!!folders && folder !== 'all');
   const listy = mode === 'icons' || mode === 'list';
 
   let body: ReactNode;
@@ -146,8 +181,9 @@ export function TestExplorer({
         onToggleAll={toggleAll}
       />
     );
-  } else if (mode === 'kanban' && board) body = <BoardView {...viewProps} columns={board} />;
-  else body = <CalendarView items={visible} note={calendarNote} onOpen={onOpen} />;
+  } else if (mode === 'kanban' && board) {
+    body = <BoardView {...viewProps} columns={board} onDrop={onBoardDrop} />;
+  } else body = <CalendarView items={visible} note={calendarNote} onOpen={onOpen} />;
 
   return (
     <div className={PAGE}>
@@ -161,16 +197,27 @@ export function TestExplorer({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => onNew(school !== 'all' ? school : (schools[0]?.id ?? ''))}
+                onClick={() =>
+                  onNew(
+                    currentFolder?.schoolId ?? (school !== 'all' ? school : (schools[0]?.id ?? '')),
+                    currentFolder?.id ?? null,
+                  )
+                }
                 className={NEW_BUTTON}
               >
                 {newLabel}
               </button>
-              <span title={t('wsTests.noFolders')}>
-                <button type="button" disabled className={FOLDER_BUTTON}>
+              {folders ? (
+                <button type="button" onClick={() => setNewFolder(true)} className={FOLDER_BUTTON}>
                   {t('wsTests.newFolder')}
                 </button>
-              </span>
+              ) : (
+                <span title={t('wsTests.noFolders')}>
+                  <button type="button" disabled className={FOLDER_BUTTON}>
+                    {t('wsTests.newFolder')}
+                  </button>
+                </span>
+              )}
             </div>
             <div className="mx-auto">
               <ViewToggle mode={mode} onChange={setMode} boardDisabled={!board} />
@@ -189,7 +236,18 @@ export function TestExplorer({
           classId={classId}
           onClass={setClassId}
           classesLinked={classesLinked}
-        />
+        >
+          {folders && (
+            <FolderTree
+              actions={folders}
+              schools={schools}
+              school={school}
+              items={inSchoolAndClass}
+              filter={folder}
+              onFilter={chooseFolder}
+            />
+          )}
+        </ExplorerFilters>
         <div
           className={`flex min-h-0 flex-1 flex-col ${listy ? 'overflow-y-auto' : 'overflow-hidden'}`}
         >
@@ -202,6 +260,7 @@ export function TestExplorer({
               onDelete={onDelete}
               deletable={!canDelete || picked.every(canDelete)}
               deniedText={deleteDenied}
+              onMove={folders ? () => setMoving(picked) : undefined}
             />
           )}
           {listy || status !== 'success' ? (
@@ -215,6 +274,24 @@ export function TestExplorer({
           )}
         </div>
       </div>
+      {folders && newFolder && (
+        <NewFolderDialog
+          schools={school === 'all' ? schools : schools.filter((s) => s.id === school)}
+          schoolId={currentFolder?.schoolId ?? (school !== 'all' ? school : (schools[0]?.id ?? ''))}
+          parentId={currentFolder?.id ?? null}
+          folders={folders.folders}
+          onCreate={folders.create}
+          onClose={() => setNewFolder(false)}
+        />
+      )}
+      {folders && moving && (
+        <MoveDialog
+          picked={moving}
+          actions={folders}
+          onDone={() => setSelected(new Set())}
+          onClose={() => setMoving(null)}
+        />
+      )}
     </div>
   );
 }

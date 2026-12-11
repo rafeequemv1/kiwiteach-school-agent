@@ -10,6 +10,7 @@ import { MemoryPanel } from '../skills/memory-panel';
 import { SkillsPanel } from '../skills/skills-panel';
 import { BillingTab } from './billing-tab';
 import { SectionHead, Unavailable } from './box';
+import { DatabaseTab } from './database-tab';
 import { ProfileTab } from './profile-tab';
 import { AllowanceTab, BrandingTab, InstitutesTab, TeamTab } from './school-tabs';
 import { pathForTab, type SettingsTab, type TabInfo, tabFromPath, tabsFor } from './tabs';
@@ -192,7 +193,7 @@ function Content({ tab, me, school }: { tab: SettingsTab; me: Me; school: School
     case 'billing':
       return <BillingTab school={school} />;
     case 'database':
-      return <Soon title={t('wsSettings.nav.database')} text={t('wsSettings.databaseSoon')} />;
+      return <DatabaseTab me={me} />;
     case 'mcp':
       return <Soon title={t('wsSettings.nav.mcp')} text={t('wsSettings.mcpSoon')} />;
   }

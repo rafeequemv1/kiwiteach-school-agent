@@ -48,6 +48,10 @@ export const BankQuestionsQuery = z.object({
   kind: QuestionKindSchema.exclude(['other']).optional(),
   /** Only questions with a figure or picture options. */
   figure: z.stringbool().optional(),
+  /** Words in the question text. */
+  q: z.string().trim().min(2).max(100).optional(),
+  /** Only questions with this topic tag. */
+  topic: z.string().min(1).max(200).optional(),
   limit: z.coerce.number<number>().int().min(1).max(50).default(20),
   cursor: z.string().max(512).optional(),
 });
@@ -80,4 +84,6 @@ export const BankQuestionsResponse = z.object({
   /** Questions matching the filters, across all pages. */
   total: z.number(),
   nextCursor: z.string().nullable(),
+  /** Questions on this page that one of the school's class tests already uses. */
+  used: z.array(z.string()).default([]),
 });

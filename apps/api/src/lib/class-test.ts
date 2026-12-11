@@ -1,5 +1,4 @@
 import type { TenantDb } from '@kiwiteach/db';
-import { sql } from 'kysely';
 import { ApiError } from '../errors';
 import { QUESTION_COLUMNS, toBankQuestion } from './bank-question';
 import { inChunks } from './chunks';
@@ -72,12 +71,12 @@ export async function pickQuestions(
 export async function loadTest(db: TenantDb, schoolId: string, testId: string) {
   const test = await db.query
     .selectFrom('class_tests')
-    .select(['id', 'name', 'created_by', 'created_at', 'updated_at'])
+    .select(TEST_COLUMNS)
     .where('school_id', '=', schoolId)
     .where('id', '=', testId)
     .executeTakeFirst();
   if (!test) throw new ApiError(404, 'test_not_found', 'Test not found.');
-  const [rows, names] = await Promise.all([
+  const [rows, names, classes] = await Promise.all([
     bank(db, schoolId)
       .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
       .innerJoin('class_test_questions as t', 't.question_id', 'q.id')
@@ -87,20 +86,77 @@ export async function loadTest(db: TenantDb, schoolId: string, testId: string) {
       .orderBy('t.position')
       .execute(),
     creatorNames(db, schoolId, [test.created_by]),
+    testClasses(db, schoolId, [testId]),
   ]);
   return {
-    id: test.id,
-    name: test.name,
-    questionCount: rows.length,
-    createdBy: names.get(test.created_by) ?? null,
-    createdAt: test.created_at,
-    updatedAt: test.updated_at,
+    ...testSummary(test, rows.length, names, classes),
     questions: rows.map((r) => ({
       ...toBankQuestion(r),
       chapterName: r.chapter_name,
       subjectName: r.subject_name,
     })),
   };
+}
+
+export const TEST_COLUMNS = [
+  'id',
+  'name',
+  'created_by',
+  'created_at',
+  'updated_at',
+  'folder_id',
+  'status',
+  'scheduled_on',
+] as const;
+
+interface TestRow {
+  id: string;
+  name: string;
+  created_by: string;
+  created_at: number;
+  updated_at: number;
+  folder_id: string | null;
+  status: 'draft' | 'ready' | 'scheduled' | 'done';
+  scheduled_on: string | null;
+}
+
+/** A class_tests row as the contract's ClassTestSummary. */
+export function testSummary(
+  t: TestRow,
+  questionCount: number,
+  names: Map<string, string | null>,
+  classes: Map<string, string[]>,
+) {
+  return {
+    id: t.id,
+    name: t.name,
+    questionCount,
+    createdBy: names.get(t.created_by) ?? null,
+    createdAt: t.created_at,
+    updatedAt: t.updated_at,
+    folderId: t.folder_id,
+    status: t.status,
+    scheduledOn: t.scheduled_on,
+    classIds: classes.get(t.id) ?? [],
+  };
+}
+
+/** The classes each of these tests is set for, by test id. */
+export async function testClasses(db: TenantDb, schoolId: string, testIds: string[]) {
+  const rows =
+    testIds.length === 0
+      ? []
+      : await inChunks(testIds, (part) =>
+          db.query
+            .selectFrom('class_test_classes')
+            .select(['test_id', 'class_id'])
+            .where('school_id', '=', schoolId)
+            .where('test_id', 'in', part)
+            .execute(),
+        );
+  const map = new Map<string, string[]>();
+  for (const r of rows) map.set(r.test_id, [...(map.get(r.test_id) ?? []), r.class_id]);
+  return map;
 }
 
 /** Display names of school members, by user id. */

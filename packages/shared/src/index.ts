@@ -2,6 +2,7 @@ export * from './ai-agent';
 export * from './ai-chat';
 export * from './ai-skills';
 export * from './billing';
+export * from './class-test-workflow';
 export * from './class-tests';
 export * from './client';
 export * from './content-admin';

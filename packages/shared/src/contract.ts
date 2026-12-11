@@ -2,6 +2,7 @@ import * as z from 'zod';
 import { aiChatRoutes } from './ai-chat';
 import { aiSkillRoutes } from './ai-skills';
 import { billingRoutes } from './billing';
+import { classTestWorkflowRoutes } from './class-test-workflow';
 import { classTestRoutes } from './class-tests';
 import { contentAdminRoutes } from './content-admin';
 import { contentToolRoutes } from './content-tools';
@@ -320,6 +321,7 @@ export const routes = {
     response: PayoutResponse,
   },
   ...classTestRoutes,
+  ...classTestWorkflowRoutes,
   ...onlineExamRoutes,
   ...studentRoutes,
   ...aiChatRoutes,

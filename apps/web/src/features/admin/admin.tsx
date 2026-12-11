@@ -6,12 +6,13 @@ import { failureText } from '../review/errors';
 import { Card } from '../settings/card';
 import { pathForSection, usePath } from '../shell/route';
 import { AdminBilling } from './admin-billing';
+import { AdminBlueprints } from './admin-blueprints';
 import { AdminMockTests, AdminOverview } from './admin-extras';
 import { AdminSchools } from './admin-schools';
 import { useAdminUsers, useSetRoles } from './use-admin';
 
-type Tab = 'overview' | 'schools' | 'billing' | 'users' | 'mock';
-const TABS: Tab[] = ['overview', 'schools', 'billing', 'users', 'mock'];
+type Tab = 'overview' | 'schools' | 'billing' | 'users' | 'mock' | 'blueprints';
+const TABS: Tab[] = ['overview', 'schools', 'billing', 'users', 'mock', 'blueprints'];
 
 /** The platform admin pages, for KiwiTeach operators. */
 export function Admin() {
@@ -46,6 +47,8 @@ export function Admin() {
         <AdminBilling />
       ) : tab === 'users' ? (
         <StaffRoles />
+      ) : tab === 'blueprints' ? (
+        <AdminBlueprints />
       ) : (
         <AdminMockTests />
       )}
