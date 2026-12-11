@@ -36,7 +36,7 @@ export interface AiToolApprovalsTable {
   chat_id: string;
   school_id: string;
   user_id: string;
-  tool: 'create_class_test' | 'publish_online_exam';
+  tool: 'create_class_test' | 'publish_online_exam' | 'schedule_class_test';
   result: string | null;
   created_at: Generated<number>;
 }

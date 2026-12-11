@@ -2,7 +2,7 @@ import * as z from 'zod';
 import { examsWithCounts, withNames } from '../../exams/create-exam';
 import { now } from '../../exams/exam-info';
 import { loadTest } from '../../lib/class-test';
-import { ist, readTool, shortStem } from './types';
+import { ist, istDay, readTool, shortStem } from './types';
 
 /** Class tests and online exams: listing them, one test's contents, and the exam calendar. */
 
@@ -163,12 +163,30 @@ export const listOnlineExams = readTool({
   },
 });
 
+/** Class tests given a date (class-test workflow) within these days, in date order. */
+async function scheduledTests(
+  t: Parameters<typeof listClassTests.run>[0],
+  from: string,
+  to: string,
+) {
+  const rows = await t.db.query
+    .selectFrom('class_tests')
+    .select(['id', 'name', 'scheduled_on', 'status'])
+    .where('school_id', '=', t.schoolId)
+    .where('scheduled_on', '>=', from)
+    .where('scheduled_on', '<=', to)
+    .orderBy('scheduled_on')
+    .limit(MAX_TESTS)
+    .execute();
+  return rows.map((r) => ({ testId: r.id, name: r.name, date: r.scheduled_on, status: r.status }));
+}
+
 export const examCalendar = readTool({
   name: 'exam_calendar',
   kind: 'read',
   permission: 'tests.write',
   description:
-    'The exam calendar: online exams that are open or open in the next days (default 14), in date order. Use it for "what is scheduled this week" questions.',
+    'The test calendar: class tests scheduled on a day and online exams that are open or open in the next days (default 14), in date order. Use it for "what is scheduled this week" questions.',
   parameters: {
     type: 'object',
     properties: { days: { type: 'integer', minimum: 1, maximum: 60 } },
@@ -177,6 +195,11 @@ export const examCalendar = readTool({
   async run(t, { days }) {
     const at = now();
     const data = await examRows(t, { from: at, to: at + days * 86_400, desc: false });
-    return { count: data.exams.length, detail: null, data: { days, ...data } };
+    const classTests = await scheduledTests(t, istDay(at), istDay(at + days * 86_400));
+    return {
+      count: data.exams.length + classTests.length,
+      detail: null,
+      data: { days, today: istDay(at), classTests, ...data },
+    };
   },
 });

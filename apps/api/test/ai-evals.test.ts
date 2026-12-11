@@ -1,7 +1,7 @@
 import { AgentToolName } from '@kiwiteach/shared';
 import { describe, expect, it } from 'vitest';
 import { CASES, type EvalCase } from '../evals/cases';
-import { hasArg, hasTable, scoreCase, summarise } from '../evals/score';
+import { fenceItems, hasArg, hasTable, scoreCase, summarise } from '../evals/score';
 import type { StepResult } from '../src/ai/tool-calls';
 
 /** The eval harness's scoring (the evals themselves need Workers AI; see evals/run.ts). */
@@ -96,5 +96,27 @@ describe('scoreCase', () => {
     ]);
     expect(s).toMatchObject({ passed: 1, total: 2, rate: 0.5 });
     expect(s.failures.map((f) => f.id)).toEqual(['b']);
+  });
+
+  it('counts the items of the drawn skill blocks', () => {
+    const cards = '```flashcards\n# T\nQ: a\nA: b\n\nQ: c\nA: d\n```';
+    expect(fenceItems(cards, 'flashcards')).toBe(2);
+    expect(
+      fenceItems(
+        '```lessonplan\n## Activities\n- 5 min | Warm-up | x\n- 30 min | Main | y',
+        'lessonplan',
+      ),
+    ).toBe(2);
+    expect(fenceItems('```descriptive\n1. [2] Why?\nAnswer: x\n2. [5] How?', 'descriptive')).toBe(
+      2,
+    );
+    expect(fenceItems('no block', 'flashcards')).toBeNull();
+    const c = byId('flashcards');
+    expect(scoreCase(c, { first: says('Here.') }).reasons).toEqual(['no flashcards block']);
+    expect(scoreCase(c, { first: says(cards) }).reasons).toEqual(['flashcards block has 2 items']);
+    // A drawn format is never offered tools, even for words like "test" or "bana do".
+    expect(scoreCase(byId('descriptive-hinglish'), { first: says('x') }).reasons).not.toContain(
+      'router: tools offered for a plain question',
+    );
   });
 });

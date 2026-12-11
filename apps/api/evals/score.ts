@@ -1,6 +1,6 @@
-import { wantsTools } from '../src/ai/intent';
+import { usesTools } from '../src/ai/intent';
 import type { StepResult } from '../src/ai/tool-calls';
-import type { EvalCase } from './cases';
+import { type EvalCase, formatOf } from './cases';
 
 /** Scoring for the agent evals: pure, so it is unit-tested (test/ai-evals.test.ts). */
 
@@ -31,9 +31,23 @@ export function hasArg(args: Record<string, unknown>, key: string, value: string
 
 export const hasTable = (text: string) => /^\s*\|.*\|\s*$/m.test(text) && /\|\s*:?-{3,}/.test(text);
 
+/** Lines that count as one item of each drawn block: a card, an activity, a question. */
+const ITEM: Record<string, RegExp> = {
+  flashcards: /^\s*(?:\d+[.)]\s*)?(?:q|front)\s*:/gim,
+  lessonplan: /^\s*[-*]\s*\d+\s*min/gim,
+  descriptive: /^\s*(?:q\s*)?\d+[.)]\s+\S/gim,
+};
+
+/** How many items the answer's first ```lang block holds, or null without one. */
+export function fenceItems(text: string, lang: string): number | null {
+  const m = new RegExp(`\`\`\`${lang}[^\\n]*\\n([\\s\\S]*?)(?:\`\`\`|$)`, 'i').exec(text);
+  if (!m) return null;
+  return (m[1] ?? '').match(ITEM[lang] ?? /^$/g)?.length ?? 0;
+}
+
 export function scoreCase(c: EvalCase, run: CaseRun): CaseScore {
   const reasons: string[] = [];
-  const routed = wantsTools(c.prompt);
+  const routed = usesTools(c.prompt, formatOf(c));
   if (c.tool !== null && !routed) reasons.push('router: tools not offered');
   if (c.tool === null && routed) reasons.push('router: tools offered for a plain question');
 
@@ -69,6 +83,12 @@ export function scoreCase(c: EvalCase, run: CaseRun): CaseScore {
       }
       for (const r of c.answer.excludes ?? []) {
         if (r.test(text)) reasons.push(`should not match ${r}`);
+      }
+      const fence = c.answer.fence;
+      if (fence) {
+        const items = fenceItems(text, fence.lang);
+        if (items === null) reasons.push(`no ${fence.lang} block`);
+        else if (items < fence.min) reasons.push(`${fence.lang} block has ${items} items`);
       }
     }
   }

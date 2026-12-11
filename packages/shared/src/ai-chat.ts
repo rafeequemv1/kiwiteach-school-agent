@@ -1,5 +1,6 @@
 import * as z from 'zod';
 import { AgentEvents, ApproveBody, ApprovedCard, ApproveResponse, MessageMeta } from './ai-agent';
+import { ANSWER_FORMATS } from './ai-formats';
 import type { RouteSpec } from './contract';
 
 /**
@@ -58,8 +59,12 @@ export const AskBody = z.strictObject({
   chapterId: z.string().min(1).max(64).nullable().optional(),
   /** Use this skill from now on in the chat; null switches the skill off. */
   skillId: z.uuid().nullable().optional(),
-  /** What to make: an ordinary answer, a slide deck or a mind map (drawn by the app). */
-  format: z.enum(['answer', 'slides', 'mindmap']).optional(),
+  /**
+   * What to make: an ordinary answer, or a block the app draws (slides, a mind
+   * map, flash cards, a lesson plan, a descriptive paper), or the calendar
+   * (the agent's calendar tools). See ai-formats.ts.
+   */
+  format: z.enum(ANSWER_FORMATS).optional(),
 });
 export type AnswerFormat = NonNullable<z.infer<typeof AskBody>['format']>;
 export type AskBody = z.input<typeof AskBody>;

@@ -10,6 +10,7 @@ import { loadChat } from '../chat-db';
 import type { ToolCall, ToolSpec } from '../tool-calls';
 import { listChapters, searchQuestions } from './bank';
 import { classSummary, listClasses, listStudents, studentSummary, topicAccuracy } from './people';
+import { scheduleClassTestTool } from './schedule';
 import { examCalendar, getClassTest, listClassTests, listOnlineExams } from './tests';
 import type { AgentTool, WriteTool } from './types';
 import { createClassTestTool, publishOnlineExamTool } from './write';
@@ -29,6 +30,7 @@ export const TOOLS: readonly AgentTool[] = [
   topicAccuracy,
   createClassTestTool,
   publishOnlineExamTool,
+  scheduleClassTestTool,
 ];
 
 export const TOOL_SPECS: ToolSpec[] = TOOLS.map((t) => ({
@@ -213,7 +215,7 @@ export async function runApproval(
       .where('user_id', '=', userId)
       .where('key', '=', payload.k)
       .execute();
-    const target = result.kind === 'class_test' ? result.testId : result.examId;
+    const target = result.kind === 'online_exam' ? result.examId : result.testId;
     await audit(db, ids, tool.name, { ok: true, approval: 'approved' }, target);
     return result;
   });

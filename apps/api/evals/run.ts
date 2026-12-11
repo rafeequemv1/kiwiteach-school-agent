@@ -10,7 +10,7 @@
  * the first step should call the expected tool with the expected arguments;
  * with a canned tool result, the next step should answer well.
  */
-import { istNow, wantsTools } from '../src/ai/intent';
+import { istNow, usesTools } from '../src/ai/intent';
 import { DEFAULT_MODEL } from '../src/ai/model';
 import { buildTurns } from '../src/ai/prompt';
 import {
@@ -22,7 +22,7 @@ import {
   type WireTurn,
 } from '../src/ai/tool-calls';
 import { TOOL_SPECS } from '../src/ai/tools';
-import { CASES, type EvalCase } from './cases';
+import { CASES, type EvalCase, formatOf } from './cases';
 import { type CaseScore, scoreCase, summarise } from './score';
 
 const account = process.env.CLOUDFLARE_ACCOUNT_ID;
@@ -40,7 +40,7 @@ async function step(turns: WireTurn[], tools: boolean): Promise<StepResult> {
       body: JSON.stringify({
         messages: toWorkersMessages(turns),
         ...(tools && { tools: toWorkersTools(TOOL_SPECS) }),
-        max_tokens: 1200,
+        max_tokens: 2000,
         temperature: 0.2,
       }),
     },
@@ -55,8 +55,9 @@ async function step(turns: WireTurn[], tools: boolean): Promise<StepResult> {
 }
 
 async function runCase(c: EvalCase): Promise<CaseScore> {
-  const routed = wantsTools(c.prompt);
-  const turns: WireTurn[] = buildTurns([], c.prompt, null, undefined, 'answer', {
+  const format = formatOf(c);
+  const routed = usesTools(c.prompt, format);
+  const turns: WireTurn[] = buildTurns([], c.prompt, null, undefined, format, {
     agentNow: routed ? istNow() : null,
   });
   if (c.before) {
