@@ -226,3 +226,40 @@ export const REVIEW_COLUMNS = {
     'updated_at',
   ],
 } as const;
+
+export interface QuestionFlagsTable {
+  school_id: string;
+  question_id: string;
+  reason: 'out_of_syllabus' | 'incorrect_figure';
+  flagged_by: string;
+  created_at: Generated<number>;
+}
+
+export interface ClassTestsTable {
+  id: string;
+  school_id: string;
+  created_by: string;
+  name: string;
+  created_at: Generated<number>;
+  updated_at: Generated<number>;
+}
+
+export interface ClassTestQuestionsTable {
+  test_id: string;
+  school_id: string;
+  question_id: string;
+  position: number;
+}
+
+/** Tables for teachers' question reports and class tests (part of DB). */
+export interface ClassTestDB {
+  question_flags: QuestionFlagsTable;
+  class_tests: ClassTestsTable;
+  class_test_questions: ClassTestQuestionsTable;
+}
+
+export const CLASS_TEST_COLUMNS = {
+  question_flags: ['school_id', 'question_id', 'reason', 'flagged_by', 'created_at'],
+  class_tests: ['id', 'school_id', 'created_by', 'name', 'created_at', 'updated_at'],
+  class_test_questions: ['test_id', 'school_id', 'question_id', 'position'],
+} as const;

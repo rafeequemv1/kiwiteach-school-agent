@@ -47,6 +47,8 @@ export const RULES: Readonly<Record<string, Rule>> = {
     school: ['id'],
     user: ['created_by'],
     via: [{ column: 'id', through: 'memberships', throughColumn: 'school_id' }],
+    // Operators see which school sent a question report.
+    platformRead: ['operator'],
     keys: ['id', 'created_by'],
   },
   memberships: { school: ['school_id'], user: ['user_id'], keys: ['school_id', 'user_id'] },
@@ -87,4 +89,13 @@ export const RULES: Readonly<Record<string, Rule>> = {
     platformWrite: ['operator'],
     keys: ['id', 'reviewer_id', 'paid_by'],
   },
+  // A school's reports on bank questions; operators see and dismiss all of them.
+  question_flags: {
+    school: ['school_id'],
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
+    keys: ['school_id', 'question_id', 'reason', 'flagged_by'],
+  },
+  class_tests: { school: ['school_id'], keys: ['id', 'school_id', 'created_by'] },
+  class_test_questions: { school: ['school_id'], keys: ['test_id', 'school_id'] },
 };

@@ -7,7 +7,7 @@ import {
 } from '@kiwiteach/questions/matching';
 import { optionImageUrlsAt } from '@kiwiteach/questions/option-images';
 import type { BankQuestion } from '@kiwiteach/shared';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { t } from '../../i18n';
 import { MathText, renderMath } from './math';
 
@@ -16,7 +16,22 @@ const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 const PILL = 'rounded-full border border-kiwi-border px-2 py-0.5 text-[11px] text-kiwi-muted';
 
 /** One question as the old reviewer preview showed it: stem, figures, options, answer. */
-export function QuestionCard({ question, number }: { question: BankQuestion; number: number }) {
+export function QuestionCard({
+  question,
+  number,
+  answers = true,
+  tags = true,
+  footer,
+}: {
+  question: BankQuestion;
+  number: number;
+  /** Mark the correct option and offer the explanation (off for a question paper). */
+  answers?: boolean;
+  /** Show kind, difficulty and topic (off on a printed paper). */
+  tags?: boolean;
+  /** Actions under the question. */
+  footer?: ReactNode;
+}) {
   const [explain, setExplain] = useState(false);
   const matching =
     question.kind === 'matching'
@@ -39,9 +54,11 @@ export function QuestionCard({ question, number }: { question: BankQuestion; num
     >
       <header className="flex flex-wrap items-center gap-2">
         <span className="font-semibold text-kiwi-muted text-xs">{number}.</span>
-        <span className={PILL}>{t(`bank.kind.${question.kind}`)}</span>
-        {question.difficulty && <span className={PILL}>{question.difficulty}</span>}
-        {question.topicTag && <span className={`${PILL} truncate`}>{question.topicTag}</span>}
+        {tags && <span className={PILL}>{t(`bank.kind.${question.kind}`)}</span>}
+        {tags && question.difficulty && <span className={PILL}>{question.difficulty}</span>}
+        {tags && question.topicTag && (
+          <span className={`${PILL} truncate`}>{question.topicTag}</span>
+        )}
       </header>
 
       <div className="overflow-x-auto text-[15px] leading-relaxed">
@@ -102,7 +119,7 @@ export function QuestionCard({ question, number }: { question: BankQuestion; num
       {question.options.length > 0 && (
         <ol className="grid gap-1.5 sm:grid-cols-2">
           {question.options.map((option, i) => {
-            const correct = i === question.correctIndex;
+            const correct = answers && i === question.correctIndex;
             const images = optionImageUrlsAt(question.optionImageUrls, i);
             return (
               <li
@@ -132,7 +149,7 @@ export function QuestionCard({ question, number }: { question: BankQuestion; num
         </ol>
       )}
 
-      {question.explanation && (
+      {answers && question.explanation && (
         <div className="grid gap-2">
           <button
             type="button"
@@ -149,6 +166,7 @@ export function QuestionCard({ question, number }: { question: BankQuestion; num
           )}
         </div>
       )}
+      {footer}
     </article>
   );
 }

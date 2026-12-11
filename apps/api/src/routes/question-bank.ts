@@ -68,7 +68,7 @@ export const questionBankRoutes = new Hono<AppEnv>()
       const { schoolId } = c.req.valid('param');
       const { chapterId, difficulty, kind, figure, limit, cursor } = c.req.valid('query');
       const after = cursor === undefined ? null : decodeCursor(cursor, QuestionCursor);
-      const { rows, total } = await inSchool(c, schoolId, 'questions.read', async (db) => {
+      const { rows, total, flags } = await inSchool(c, schoolId, 'questions.read', async (db) => {
         let filtered = bank(db, schoolId)
           .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
           .where('c.id', '=', chapterId);
@@ -95,13 +95,25 @@ export const questionBankRoutes = new Hono<AppEnv>()
           .select((eb) => eb.fn.countAll<number>().as('n'))
           .executeTakeFirstOrThrow();
         const [rows, counted] = await Promise.all([page.execute(), count]);
-        return { rows, total: counted.n };
+        const ids = rows.map((r) => r.id);
+        const flags =
+          ids.length === 0
+            ? []
+            : await db.query
+                .selectFrom('question_flags')
+                .select(['question_id', 'reason'])
+                .where('school_id', '=', schoolId)
+                .where('question_id', 'in', ids)
+                .execute();
+        return { rows, total: counted.n, flags };
       });
       const shown = rows.slice(0, limit);
       const last = shown.at(-1);
       const nextCursor =
         rows.length > limit && last ? encodeCursor([last.created_at, last.id]) : null;
       const questions = shown.map(toBankQuestion);
-      return c.json(routes.bankQuestions.response.parse({ questions, total, nextCursor }));
+      const reports: Record<string, string[]> = {};
+      for (const f of flags) reports[f.question_id] = [...(reports[f.question_id] ?? []), f.reason];
+      return c.json(routes.bankQuestions.response.parse({ questions, total, nextCursor, reports }));
     },
   );

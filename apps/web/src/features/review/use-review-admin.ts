@@ -76,3 +76,18 @@ export function useRecordPayout(userId: string) {
     },
   });
 }
+
+export function useQuestionReports() {
+  return useQuery({
+    queryKey: ['admin-question-reports'],
+    queryFn: ({ signal }) => api(routes.questionReports, { signal }),
+  });
+}
+
+export function useDismissReports() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (questionId: string) => api(routes.dismissReports, { params: { questionId } }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['admin-question-reports'] }),
+  });
+}

@@ -275,6 +275,42 @@ async function main() {
       await page.getByText('₹0 is due now.').waitFor();
       await page.getByText(/^by /).waitFor();
     });
+
+    await check('a teacher reports a question; operators see the report', async () => {
+      await page.getByRole('tab', { name: 'Browse' }).click();
+      await page.getByRole('button', { name: new RegExp(BANK_CHAPTER) }).click();
+      await page.getByText('2 questions').waitFor();
+      await page.getByRole('button', { name: 'Out of syllabus?' }).first().click();
+      await page.getByRole('button', { name: 'Reported: out of syllabus' }).waitFor();
+      await page.getByRole('tab', { name: 'Reports' }).click();
+      await page.getByText('1 reported questions').waitFor();
+    });
+
+    await check('a class test is built, skips the reported question, and prints', async () => {
+      await page.goto(`${worker.base}/app/paper-tests`);
+      await page.getByText('No class tests yet', { exact: false }).waitFor();
+      await page.getByRole('button', { name: 'New test' }).first().click();
+      await page.getByLabel('Test name').fill('Smoke unit test');
+      await page.getByRole('button', { name: new RegExp(BANK_CHAPTER) }).click();
+      await page.getByLabel('Questions').fill('2');
+      await page.getByRole('button', { name: 'Create test (2 questions)' }).click();
+      // One of the two questions was reported, so only one is picked.
+      await page.getByText('only 1 of 2 questions were available', { exact: false }).waitFor();
+      await page.getByRole('button', { name: 'Print' }).waitFor({ timeout: 10_000 });
+      await page.getByText('1 questions ·', { exact: false }).waitFor();
+      await page.getByRole('button', { name: 'Print' }).click();
+      await page.waitForURL(/\/print$/);
+      await page.getByRole('heading', { name: 'Answer key · Smoke unit test' }).waitFor();
+      await page
+        .getByRole('heading', { name: 'Smoke School' })
+        .or(page.getByText('Smoke School'))
+        .first()
+        .waitFor();
+      await page.getByRole('button', { name: 'All tests' }).click();
+      await page.getByRole('button', { name: 'Delete test' }).click();
+      await page.getByRole('button', { name: 'Yes, delete it' }).click();
+      await page.getByText('No class tests yet', { exact: false }).waitFor();
+    });
   } finally {
     await browser.close();
     worker.child.kill();
