@@ -1,7 +1,7 @@
 import { createDb, type TenantDb } from '@kiwiteach/db';
 import { can, type Permission, type PlatformRole, type Role } from '@kiwiteach/shared';
 import type { Context } from 'hono';
-import type { AppEnv } from '../env';
+import type { AppEnv, Bindings } from '../env';
 import { ApiError } from '../errors';
 
 type Ctx = Context<AppEnv>;
@@ -83,4 +83,16 @@ export async function asPlatform<T>(
     throw new ApiError(403, 'forbidden', 'Only question reviewers can do that.');
   }
   return fn(createDb(c.env.DB, { userId: c.var.user.id, platform: roles }), roles);
+}
+
+/**
+ * Database access as one user outside a request: for a Durable Object that
+ * acts for that user, such as an exam attempt grading itself at its deadline.
+ */
+export function asUserId<T>(
+  env: Bindings,
+  userId: string,
+  fn: (db: TenantDb) => Promise<T>,
+): Promise<T> {
+  return fn(createDb(env.DB, { userId }));
 }

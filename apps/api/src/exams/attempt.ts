@@ -1,0 +1,186 @@
+import { DurableObject } from 'cloudflare:workers';
+import type { Answers, ExamScore } from '@kiwiteach/shared';
+import type { Bindings } from '../env';
+import { asUserId } from '../lib/tenant';
+import { errorFields, log } from '../log';
+import { cleanAnswers, grade, type Marking } from './grade';
+import { getKey } from './paper-store';
+
+/**
+ * One student's attempt at one online exam (named `${examId}:${userId}`).
+ *
+ * Every attempt is its own Durable Object, so any number of students can take
+ * any number of exams at once without sharing a bottleneck: autosaves land
+ * here, never in D1. The object keeps the deadline, grades on the server, and
+ * submits by itself when time runs out (an alarm), so closing the browser
+ * still records a result. It writes D1 once, as the student, when graded.
+ */
+
+/** Saves arriving this long after the deadline still count (slow networks). */
+export const SAVE_GRACE_SECONDS = 30;
+/** Time-ups are graded over this spread, so a whole hall closing at once does not hit D1 together. */
+const GRADE_SPREAD_SECONDS = 60;
+const RETRY_SECONDS = 30;
+/** Storage is cleared this long after the result is recorded; D1 keeps the result. */
+const KEEP_SECONDS = 30 * 24 * 3600;
+
+export interface AttemptStart {
+  examId: string;
+  userId: string;
+  startedAt: number;
+  deadline: number;
+  /** Question ids in this student's order. */
+  order: string[];
+  optionCounts: Record<string, number>;
+  marking: Marking;
+}
+
+export interface AttemptFinal extends ExamScore {
+  submittedAt: number;
+  submittedBy: 'student' | 'time';
+  recorded: boolean;
+}
+
+export interface AttemptView {
+  startedAt: number;
+  deadline: number;
+  order: string[];
+  answers: Answers;
+  final: AttemptFinal | null;
+}
+
+export type SaveResult =
+  | { ok: true; savedAt: number; deadline: number }
+  | { ok: false; code: 'not_started' | 'time_up' | 'already_submitted' };
+
+const now = () => Math.floor(Date.now() / 1000);
+
+export class ExamAttempt extends DurableObject<Bindings> {
+  private get store() {
+    return this.ctx.storage;
+  }
+
+  private async read(): Promise<AttemptView | null> {
+    const [meta, answers, final] = await Promise.all([
+      this.store.get<AttemptStart>('meta'),
+      this.store.get<Answers>('answers'),
+      this.store.get<AttemptFinal>('final'),
+    ]);
+    if (!meta) return null;
+    return {
+      startedAt: meta.startedAt,
+      deadline: meta.deadline,
+      order: meta.order,
+      answers: answers ?? {},
+      final: final ?? null,
+    };
+  }
+
+  /** Starts the attempt, or returns it unchanged if it has started already. */
+  async begin(start: AttemptStart): Promise<AttemptView> {
+    const existing = await this.read();
+    if (existing) return existing;
+    await this.store.put({ meta: start, answers: {} });
+    await this.store.setAlarm(gradeTime(start.deadline) * 1000);
+    return { ...start, answers: {}, final: null };
+  }
+
+  async view(): Promise<AttemptView | null> {
+    return this.read();
+  }
+
+  /** Replaces the saved answers. The browser sends all of them each time. */
+  async save(answers: Answers): Promise<SaveResult> {
+    const meta = await this.store.get<AttemptStart>('meta');
+    if (!meta) return { ok: false, code: 'not_started' };
+    if (await this.store.get('final')) return { ok: false, code: 'already_submitted' };
+    const t = now();
+    if (t > meta.deadline + SAVE_GRACE_SECONDS) return { ok: false, code: 'time_up' };
+    await this.store.put('answers', cleanAnswers(answers, meta.optionCounts));
+    return { ok: true, savedAt: t, deadline: meta.deadline };
+  }
+
+  /** The student hands in. Grades once; later calls return the same result. */
+  async submit(): Promise<AttemptView | null> {
+    const meta = await this.store.get<AttemptStart>('meta');
+    if (!meta) return null;
+    await this.finish(meta, 'student');
+    return this.read();
+  }
+
+  override async alarm(): Promise<void> {
+    const meta = await this.store.get<AttemptStart>('meta');
+    if (!meta) return;
+    const final = await this.store.get<AttemptFinal>('final');
+    if (!final) {
+      if (now() < meta.deadline + SAVE_GRACE_SECONDS) {
+        await this.store.setAlarm(gradeTime(meta.deadline) * 1000);
+        return;
+      }
+      await this.finish(meta, 'time');
+      return;
+    }
+    if (!final.recorded) {
+      await this.record(meta, final);
+      return;
+    }
+    // Long after the result was recorded: D1 has everything now.
+    await this.store.deleteAll();
+  }
+
+  private async finish(meta: AttemptStart, by: 'student' | 'time'): Promise<void> {
+    if (await this.store.get('final')) return;
+    const key = await getKey(this.env, meta.examId);
+    // Another call may have graded while the key was loading.
+    if (await this.store.get('final')) return;
+    const answers = (await this.store.get<Answers>('answers')) ?? {};
+    const score = grade(key?.answers ?? {}, answers, meta.marking);
+    const final: AttemptFinal = {
+      ...score,
+      submittedAt: by === 'time' ? meta.deadline : Math.min(now(), meta.deadline),
+      submittedBy: by,
+      // A deleted exam has no key and no row left to record into.
+      recorded: key === null,
+    };
+    await this.store.put('final', final);
+    if (!final.recorded) await this.record(meta, final);
+  }
+
+  /** Writes the result to D1 as the student; retries by alarm if D1 is busy. */
+  private async record(meta: AttemptStart, final: AttemptFinal): Promise<void> {
+    try {
+      const answers = (await this.store.get<Answers>('answers')) ?? {};
+      await asUserId(this.env, meta.userId, (db) =>
+        db.query
+          .updateTable('exam_attempts')
+          .set({
+            status: 'submitted',
+            submitted_at: final.submittedAt,
+            submitted_by: final.submittedBy,
+            score: final.score,
+            correct_count: final.correct,
+            wrong_count: final.wrong,
+            unattempted_count: final.unattempted,
+            answers: JSON.stringify(answers),
+          })
+          .where('exam_id', '=', meta.examId)
+          .where('user_id', '=', meta.userId)
+          .execute(),
+      );
+      await this.store.put('final', { ...final, recorded: true });
+      await this.store.setAlarm((now() + KEEP_SECONDS) * 1000);
+    } catch (err) {
+      log('error', 'exam_record_failed', { examId: meta.examId, ...errorFields(err) });
+      await this.store.setAlarm((now() + RETRY_SECONDS + jitter(RETRY_SECONDS)) * 1000);
+    }
+  }
+}
+
+/** When a running attempt grades itself: after the grace, at a random point in the spread. */
+function gradeTime(deadline: number): number {
+  return deadline + SAVE_GRACE_SECONDS + 1 + jitter(GRADE_SPREAD_SECONDS);
+}
+
+function jitter(seconds: number): number {
+  return Math.floor(Math.random() * seconds);
+}

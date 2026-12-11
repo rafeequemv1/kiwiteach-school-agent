@@ -13,6 +13,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { startWorker, wrangler } from '../spike/worker';
+import { onlineExamChecks } from './online-exam';
 
 const NOW = '2026-01-01T00:00:00Z';
 const DB_ID = '00000000-0000-4000-8000-000000000001';
@@ -154,21 +155,25 @@ async function main() {
       if (!JSON.stringify(res).includes('2012')) throw new Error(JSON.stringify(res));
     });
 
-    await check('sign in by email code returns to the page', async () => {
-      await page.goto(`${worker.base}/login?return=${encodeURIComponent('/mock-tests/iiser')}`);
-      await page.getByRole('textbox').first().fill(EMAIL);
-      await page
+    /** Signs in by email code and lands back on the mock tests page. */
+    async function signIn(p: Page, email: string) {
+      const before = (worker.logs().match(/is your KiwiTeach sign-in code/g) ?? []).length;
+      await p.goto(`${worker.base}/login?return=${encodeURIComponent('/mock-tests/iiser')}`);
+      await p.getByRole('textbox').first().fill(email);
+      await p
         .getByRole('button', { name: /continue|send|code/i })
         .first()
         .click();
-      const code = await waitForCode(worker.logs);
-      await page.getByRole('textbox').first().fill(code);
-      await page
+      const code = await waitForCode(worker.logs, before);
+      await p.getByRole('textbox').first().fill(code);
+      await p
         .getByRole('button', { name: /verify|sign in|continue/i })
         .first()
         .click();
-      await page.waitForURL(/\/mock-tests\/iiser$/);
-    });
+      await p.waitForURL(/\/mock-tests\/iiser$/);
+    }
+
+    await check('sign in by email code returns to the page', () => signIn(page, EMAIL));
 
     await check('signed-in user gets the whole free test', async () => {
       const res = await page.evaluate(
@@ -311,6 +316,16 @@ async function main() {
       await page.getByRole('button', { name: 'Yes, delete it' }).click();
       await page.getByText('No class tests yet', { exact: false }).waitFor();
     });
+
+    await onlineExamChecks({
+      page,
+      browser,
+      base: worker.base,
+      chapter: BANK_CHAPTER,
+      check,
+      watch: (p) => watch(p, problems),
+      signIn,
+    });
   } finally {
     await browser.close();
     worker.child.kill();
@@ -324,11 +339,12 @@ async function main() {
   console.log('\nsmoke test passed');
 }
 
-async function waitForCode(logs: () => string): Promise<string> {
+/** The first sign-in code logged after `seen` earlier ones. */
+async function waitForCode(logs: () => string, seen = 0): Promise<string> {
   for (let i = 0; i < 40; i++) {
     const codes = [...logs().matchAll(/(\d{6}) is your KiwiTeach sign-in code/g)];
-    const last = codes.at(-1)?.[1];
-    if (last) return last;
+    const next = codes[seen]?.[1];
+    if (next) return next;
     await new Promise((r) => setTimeout(r, 250));
   }
   throw new Error('no sign-in code in the Worker logs');

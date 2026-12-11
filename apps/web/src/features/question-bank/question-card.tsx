@@ -22,6 +22,8 @@ export function QuestionCard({
   answers = true,
   tags = true,
   footer,
+  selected,
+  onSelect,
 }: {
   question: BankQuestion;
   number: number;
@@ -31,6 +33,10 @@ export function QuestionCard({
   tags?: boolean;
   /** Actions under the question. */
   footer?: ReactNode;
+  /** The option a student chose (marked wrong in red when answers are shown). */
+  selected?: number | null;
+  /** Makes the options a choice the student can change (an online test). */
+  onSelect?: (index: number) => void;
 }) {
   const [explain, setExplain] = useState(false);
   const matching =
@@ -117,18 +123,25 @@ export function QuestionCard({
       )}
 
       {question.options.length > 0 && (
-        <ol className="grid gap-1.5 sm:grid-cols-2">
+        <ol
+          className="grid gap-1.5 sm:grid-cols-2"
+          role={onSelect ? 'radiogroup' : undefined}
+          aria-label={onSelect ? t('take.yourAnswer') : undefined}
+        >
           {question.options.map((option, i) => {
             const correct = answers && i === question.correctIndex;
+            const chosen = selected === i;
+            const wrong = answers && chosen && !correct;
             const images = optionImageUrlsAt(question.optionImageUrls, i);
-            return (
-              <li
-                // Options are positional (A, B, C, D).
-                key={i}
-                className={`flex gap-2 rounded-xl border px-3 py-2 text-sm ${
-                  correct ? 'border-emerald-500/60 bg-emerald-500/10' : 'border-kiwi-border'
-                }`}
-              >
+            const tone = correct
+              ? 'border-emerald-500/60 bg-emerald-500/10'
+              : wrong
+                ? 'border-kiwi-danger/60 bg-kiwi-danger/10'
+                : chosen
+                  ? 'border-brand-500 bg-brand-500/10 ring-1 ring-brand-500'
+                  : 'border-kiwi-border';
+            const body = (
+              <>
                 <span className="font-semibold text-kiwi-muted">{LETTERS[i] ?? i + 1}</span>
                 <span className="grid min-w-0 gap-1">
                   {option && <MathText text={option} />}
@@ -143,6 +156,30 @@ export function QuestionCard({
                   ))}
                 </span>
                 {correct && <span className="sr-only">{t('bank.answer')}</span>}
+                {chosen && !onSelect && <span className="sr-only">{t('take.yourAnswer')}</span>}
+              </>
+            );
+            return (
+              // Options are positional (A, B, C, D).
+              <li key={i} className="grid">
+                {onSelect ? (
+                  <label
+                    className={`flex min-h-11 cursor-pointer gap-2 rounded-xl border px-3 py-2 text-sm focus-within:outline-2 focus-within:outline-brand-500 hover:bg-kiwi-hover ${tone}`}
+                  >
+                    <input
+                      type="radio"
+                      name={`answer-${question.id}`}
+                      className="sr-only"
+                      checked={chosen}
+                      onChange={() => onSelect(i)}
+                    />
+                    {body}
+                  </label>
+                ) : (
+                  <div className={`flex gap-2 rounded-xl border px-3 py-2 text-sm ${tone}`}>
+                    {body}
+                  </div>
+                )}
               </li>
             );
           })}

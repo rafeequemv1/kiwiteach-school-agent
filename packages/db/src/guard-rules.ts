@@ -12,6 +12,11 @@ export interface Rule {
   school?: readonly string[];
   user?: readonly string[];
   via?: readonly Via[];
+  /**
+   * Unguessable columns (an exam's join code): a read that pins one to a value
+   * may see that row without belonging to its school. Never allows writes.
+   */
+  secret?: readonly string[];
   /** Readable by everyone, writable by no one (shared exam content). */
   public?: true;
   /** Never written through the API (licensed content, grants made by operators). */
@@ -98,4 +103,19 @@ export const RULES: Readonly<Record<string, Rule>> = {
   },
   class_tests: { school: ['school_id'], keys: ['id', 'school_id', 'created_by'] },
   class_test_questions: { school: ['school_id'], keys: ['test_id', 'school_id'] },
+  // Teachers manage their school's exams; a student reads one by its code, or
+  // through their own attempt.
+  online_exams: {
+    school: ['school_id'],
+    secret: ['code'],
+    via: [{ column: 'id', through: 'exam_attempts', throughColumn: 'exam_id' }],
+    keys: ['id', 'school_id', 'created_by', 'code'],
+  },
+  // Written only by the student (their requests and their attempt's Durable
+  // Object); teachers read them through their school's exams.
+  exam_attempts: {
+    user: ['user_id'],
+    via: [{ column: 'exam_id', through: 'online_exams', throughColumn: 'id' }],
+    keys: ['exam_id', 'user_id', 'school_id'],
+  },
 };

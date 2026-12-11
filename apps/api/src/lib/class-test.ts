@@ -15,14 +15,15 @@ export function bank(db: TenantDb, schoolId: string) {
 
 /**
  * Up to `count` random questions from a chapter the school may use, skipping
- * questions the school reported and `exclude`, and preferring questions none of
+ * questions the school reported and those already in `excludeTest`, and preferring questions none of
  * the school's tests has used yet.
  */
 export async function pickQuestions(
   db: TenantDb,
   schoolId: string,
   pick: { chapterId: string; count: number; difficulty?: string | null },
-  exclude: readonly string[] = [],
+  /** Skip the questions already in this test. */
+  excludeTest?: string,
 ): Promise<string[]> {
   let query = bank(db, schoolId)
     .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
@@ -34,7 +35,16 @@ export async function pickQuestions(
         .where('f.school_id', '=', schoolId),
     );
   if (pick.difficulty) query = query.where('q.difficulty', '=', pick.difficulty);
-  if (exclude.length > 0) query = query.where('q.id', 'not in', [...exclude]);
+  // A subquery, not a list: D1 allows only 100 bound values in one statement.
+  if (excludeTest) {
+    query = query.where('q.id', 'not in', (eb) =>
+      eb
+        .selectFrom('class_test_questions as x')
+        .select('x.question_id')
+        .where('x.school_id', '=', schoolId)
+        .where('x.test_id', '=', excludeTest),
+    );
+  }
   const rows = await query
     .select((eb) => [
       'q.id',
@@ -98,4 +108,29 @@ export async function creatorNames(db: TenantDb, schoolId: string, userIds: stri
     .where('m.user_id', 'in', ids)
     .execute();
   return new Map(rows.map((r) => [r.user_id, r.display_name]));
+}
+
+/** D1 allows 100 bound values per statement; a test question row has 4. */
+const ROWS_PER_INSERT = 25;
+
+/** Inserts for a test's questions, split to stay under D1's bound-value limit. */
+export function insertTestQuestions(
+  db: TenantDb,
+  schoolId: string,
+  testId: string,
+  questionIds: readonly string[],
+) {
+  const rows = questionIds.map((questionId, position) => ({
+    test_id: testId,
+    school_id: schoolId,
+    question_id: questionId,
+    position,
+  }));
+  const inserts = [];
+  for (let i = 0; i < rows.length; i += ROWS_PER_INSERT) {
+    inserts.push(
+      db.query.insertInto('class_test_questions').values(rows.slice(i, i + ROWS_PER_INSERT)),
+    );
+  }
+  return inserts;
 }

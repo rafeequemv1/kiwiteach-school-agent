@@ -137,6 +137,16 @@ function isEquals(node: AnyNode): boolean {
   return node.kind === 'BinaryOperationNode' && as(node.operator)?.operator === '=';
 }
 
+/** A read pinned to a whole unguessable value (see Rule.secret). */
+function isSecret(rule: Rule, column: string, value: unknown): boolean {
+  return (
+    (rule.secret ?? []).includes(column) &&
+    typeof value === 'string' &&
+    value.length >= SECRET_LENGTH
+  );
+}
+const SECRET_LENGTH = 10;
+
 class Checker {
   constructor(private readonly scope: TenantScope) {}
 
@@ -167,6 +177,7 @@ class Checker {
         const v = as(value);
         if (column && v?.kind === 'ValueNode') {
           if (pins.some(([col, expected]) => col === column && v.value === expected)) return true;
+          if (!write && isSecret(source.rule, column, v.value)) return true;
         }
       }
       return false;

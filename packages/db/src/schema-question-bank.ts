@@ -1,5 +1,6 @@
 import type { Generated } from 'kysely';
 import type { PlatformRole } from './guard';
+import { ONLINE_EXAM_COLUMNS, type OnlineExamDB } from './schema-online-exams';
 
 // The question bank (migrations/0002_content.sql and 0004_question_bank.sql).
 // Content columns are as moved from Supabase: ids UUID text, times ISO-8601
@@ -252,7 +253,8 @@ export interface ClassTestQuestionsTable {
 }
 
 /** Tables for teachers' question reports and class tests (part of DB). */
-export interface ClassTestDB {
+/** Class tests, and the online exams published from them. */
+export interface ClassTestDB extends OnlineExamDB {
   question_flags: QuestionFlagsTable;
   class_tests: ClassTestsTable;
   class_test_questions: ClassTestQuestionsTable;
@@ -262,4 +264,5 @@ export const CLASS_TEST_COLUMNS = {
   question_flags: ['school_id', 'question_id', 'reason', 'flagged_by', 'created_at'],
   class_tests: ['id', 'school_id', 'created_by', 'name', 'created_at', 'updated_at'],
   class_test_questions: ['test_id', 'school_id', 'question_id', 'position'],
+  ...ONLINE_EXAM_COLUMNS,
 } as const;

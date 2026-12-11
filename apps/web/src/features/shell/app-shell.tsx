@@ -5,6 +5,10 @@ import { t } from '../../i18n';
 import { ClassTests } from '../class-tests/class-tests';
 import { printTarget, TESTS_PATH } from '../class-tests/paths';
 import { PrintPaper } from '../class-tests/print-paper';
+import { OnlineExams } from '../online-exams/online-exams';
+import { ExamTake } from '../online-tests/exam-take';
+import { OnlineTests } from '../online-tests/online-tests';
+import { TAKE_PATH, takeTarget } from '../online-tests/paths';
 import { QuestionBank } from '../question-bank/question-bank';
 import { Overview } from '../schools/overview';
 import { ComingSoon } from './coming-soon';
@@ -98,6 +102,12 @@ export function AppShell({ me }: { me: Me }) {
     );
   }
 
+  // A running online test gets the whole page too, so nothing distracts from it.
+  const take = active === 'online-tests' ? takeTarget(path) : null;
+  if (take?.view === 'take') {
+    return <ExamTake code={take.code} onExit={() => navigate(`${TAKE_PATH}/${take.code}`)} />;
+  }
+
   return (
     <div className="flex h-dvh min-h-0 bg-kiwi-bg">
       <div className="hidden h-full lg:block">
@@ -141,6 +151,10 @@ export function AppShell({ me }: { me: Me }) {
             <Overview me={me} />
           ) : active === 'paper-tests' ? (
             <ClassTests me={me} />
+          ) : active === 'online-exams' ? (
+            <OnlineExams me={me} />
+          ) : active === 'online-tests' ? (
+            <OnlineTests />
           ) : active === 'question-bank-review' ? (
             <QuestionBank me={me} />
           ) : (
