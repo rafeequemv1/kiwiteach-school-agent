@@ -32,7 +32,7 @@ import { audit } from './settings';
 const now = () => Math.floor(Date.now() / 1000);
 
 /** Stored JSON read through the contract; anything unreadable falls back to the defaults. */
-function parsed<T extends z.ZodType>(schema: T, text: string | null, fallback: z.output<T>) {
+export function parsed<T extends z.ZodType>(schema: T, text: string | null, fallback: z.output<T>) {
   if (!text) return fallback;
   try {
     const result = schema.safeParse(JSON.parse(text));
@@ -42,7 +42,7 @@ function parsed<T extends z.ZodType>(schema: T, text: string | null, fallback: z
   }
 }
 
-async function schoolSettings(db: TenantDb, schoolId: string) {
+export async function schoolSettings(db: TenantDb, schoolId: string) {
   const row = await db.query
     .selectFrom('school_paper_settings')
     .select(['branding', 'defaults'])
@@ -54,7 +54,7 @@ async function schoolSettings(db: TenantDb, schoolId: string) {
   };
 }
 
-async function loadVariants(db: TenantDb, schoolId: string, testId: string) {
+export async function loadVariants(db: TenantDb, schoolId: string, testId: string) {
   const rows = await db.query
     .selectFrom('class_test_variants')
     .select(['set_code', 'shuffle_options', 'question_order', 'option_orders'])

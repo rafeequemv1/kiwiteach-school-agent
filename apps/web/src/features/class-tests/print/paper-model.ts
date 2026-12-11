@@ -1,9 +1,4 @@
-import {
-  applyVariant,
-  type PaperLayout,
-  type PaperVariant,
-  type PrintQuestion,
-} from '@kiwiteach/shared';
+import { type PaperLayout, type PaperVariant, type PrintQuestion, printOrder } from '@kiwiteach/shared';
 
 /** One printed set: its code (none for a test without sets) and its questions in print order. */
 export interface PrintSet {
@@ -35,16 +30,10 @@ export function buildSet(
   variant: PaperVariant | undefined,
   layout: PaperLayout,
 ): PrintSet {
-  const ordered = applyVariant(questions, variant);
-  const keys: string[] = [];
-  for (const q of ordered) {
-    const key = sectionKey(q, layout.sections);
-    if (!keys.includes(key)) keys.push(key);
-  }
-  const grouped = keys.flatMap((k) => ordered.filter((q) => sectionKey(q, layout.sections) === k));
   return {
     setCode: variant?.setCode ?? null,
-    questions: grouped,
+    // The same order the API grades OMR sheets with (paper-grading.ts).
+    questions: printOrder(questions, variant, layout.sections),
     shuffledOptions: Object.keys(variant?.optionOrders ?? {}).length > 0,
   };
 }

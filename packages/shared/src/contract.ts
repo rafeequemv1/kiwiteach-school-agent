@@ -10,6 +10,7 @@ import { demoRoutes } from './demo';
 import { mockTestRoutes } from './mock-tests';
 import { onlineExamRoutes } from './online-exams';
 import { paperPrintRoutes } from './paper-print';
+import { paperResultRoutes } from './paper-results';
 import { BankChaptersResponse, BankQuestionsQuery, BankQuestionsResponse } from './question-bank';
 import {
   EditReviewBody,
@@ -333,6 +334,7 @@ export const routes = {
   ...mockTestRoutes,
   ...settingsExtraRoutes,
   ...paperPrintRoutes,
+  ...paperResultRoutes,
   ...billingRoutes,
   ...contentToolRoutes,
   ...contentAdminRoutes,

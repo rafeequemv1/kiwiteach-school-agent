@@ -159,6 +159,9 @@ export const RULES: Readonly<Record<string, Rule>> = {
   school_paper_settings: SCHOOL_OWNED,
   class_test_layouts: { school: ['school_id'], keys: ['test_id', 'school_id'] },
   class_test_variants: { school: ['school_id'], keys: ['test_id', 'school_id'] },
+  // OMR results of printed tests (decision 0019).
+  paper_result_settings: { school: ['school_id'], keys: ['test_id', 'school_id'] },
+  paper_results: { school: ['school_id'], keys: ['id', 'test_id', 'school_id'] },
   class_test_folders: { school: ['school_id'], keys: ['id', 'school_id', 'created_by'] },
   class_test_classes: { school: ['school_id'], keys: ['test_id', 'class_id', 'school_id'] },
   // Exam blueprints: KiwiTeach's, read by every school's teachers.

@@ -11,9 +11,48 @@ import { loadClass, loadStudent, toRosterStudent } from './roster';
 
 const EXAMS_SHOWN = 60;
 
+interface ReportExam {
+  id: string;
+  name: string;
+  opensAt: number;
+  maxScore: number;
+  kind: 'online' | 'paper';
+}
+
+/** A printed test's day: its scheduled day (UTC midnight), else when its sheets were graded. */
+function paperDay(day: string | null, gradedAt: number): number {
+  const at = day ? Date.parse(`${day}T00:00:00Z`) / 1000 : Number.NaN;
+  return Number.isFinite(at) ? at : gradedAt;
+}
+
+/** Graded OMR sheets of printed tests matched to roster entries (decision 0019). */
+function paperResults(db: TenantDb, schoolId: string) {
+  return db.query
+    .selectFrom('paper_results as r')
+    .innerJoin('class_tests as t', 't.id', 'r.test_id')
+    .innerJoin('school_students as s', 's.id', 'r.student_id')
+    .select([
+      's.id as student_id',
+      'r.test_id',
+      'r.score',
+      'r.max_score',
+      'r.correct_count',
+      'r.wrong_count',
+      'r.blank_count',
+      'r.multi_count',
+      'r.breakdown',
+      'r.updated_at',
+      't.name',
+      't.scheduled_on',
+    ])
+    .where('r.school_id', '=', schoolId)
+    .where('t.school_id', '=', schoolId)
+    .where('s.school_id', '=', schoolId);
+}
+
 export async function classReport(db: TenantDb, schoolId: string, classId: string) {
   const klass = await loadClass(db, schoolId, classId);
-  const [students, assigned, results] = await Promise.all([
+  const [students, assigned, results, paper] = await Promise.all([
     db.query
       .selectFrom('school_students')
       .select(['id', 'name', 'roll_number', 'user_id'])
@@ -51,14 +90,26 @@ export async function classReport(db: TenantDb, schoolId: string, classId: strin
       .where('e.school_id', '=', schoolId)
       .where('a.status', '=', 'submitted')
       .execute(),
+    paperResults(db, schoolId).where('s.class_id', '=', classId).execute(),
   ]);
-  const exams = new Map<string, { id: string; name: string; opensAt: number; maxScore: number }>();
+  const exams = new Map<string, ReportExam>();
   for (const e of [...assigned, ...results]) {
     exams.set(e.id, {
       id: e.id,
       name: e.name,
       opensAt: e.opens_at,
       maxScore: e.question_count * e.marks_correct,
+      kind: 'online',
+    });
+  }
+  for (const p of paper) {
+    const old = exams.get(p.test_id);
+    exams.set(p.test_id, {
+      id: p.test_id,
+      name: p.name,
+      opensAt: Math.min(old?.opensAt ?? Infinity, paperDay(p.scheduled_on, p.updated_at)),
+      maxScore: Math.max(old?.maxScore ?? 0, p.max_score),
+      kind: 'paper',
     });
   }
   const shown = [...exams.values()]
@@ -66,7 +117,7 @@ export async function classReport(db: TenantDb, schoolId: string, classId: strin
     .slice(0, EXAMS_SHOWN)
     .reverse();
   const scores = new Map<string, Record<string, number>>();
-  for (const r of results) {
+  for (const r of [...results, ...paper.map((p) => ({ ...p, id: p.test_id }))]) {
     if (r.score === null) continue;
     const row = scores.get(r.student_id) ?? {};
     row[r.id] = r.score;
@@ -118,19 +169,38 @@ export async function studentReport(db: TenantDb, schoolId: string, studentId: s
         .limit(500)
         .execute()
     : [];
+  const paper = await paperResults(db, schoolId)
+    .where('s.id', '=', studentId)
+    .orderBy('r.updated_at')
+    .limit(500)
+    .execute();
+  const online = attempts.map((a) => ({
+    examId: a.id,
+    examName: a.name,
+    kind: 'online' as const,
+    submittedAt: a.submitted_at ?? 0,
+    score: a.score ?? 0,
+    maxScore: a.question_count * a.marks_correct,
+    correct: a.correct_count ?? 0,
+    wrong: a.wrong_count ?? 0,
+    unattempted: a.unattempted_count ?? 0,
+    subjects: (a.breakdown ? JSON.parse(a.breakdown) : {}) as Record<string, SubjectTally>,
+  }));
+  const printed = paper.map((p) => ({
+    examId: p.test_id,
+    examName: p.name,
+    kind: 'paper' as const,
+    submittedAt: paperDay(p.scheduled_on, p.updated_at),
+    score: p.score,
+    maxScore: p.max_score,
+    correct: p.correct_count,
+    wrong: p.wrong_count + p.multi_count,
+    unattempted: p.blank_count,
+    subjects: JSON.parse(p.breakdown) as Record<string, SubjectTally>,
+  }));
   return {
     student: toRosterStudent(student),
     className: klass?.name ?? null,
-    attempts: attempts.map((a) => ({
-      examId: a.id,
-      examName: a.name,
-      submittedAt: a.submitted_at ?? 0,
-      score: a.score ?? 0,
-      maxScore: a.question_count * a.marks_correct,
-      correct: a.correct_count ?? 0,
-      wrong: a.wrong_count ?? 0,
-      unattempted: a.unattempted_count ?? 0,
-      subjects: (a.breakdown ? JSON.parse(a.breakdown) : {}) as Record<string, SubjectTally>,
-    })),
+    attempts: [...online, ...printed].sort((a, b) => a.submittedAt - b.submittedAt),
   };
 }
