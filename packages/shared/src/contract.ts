@@ -132,7 +132,20 @@ export const EmailVerifyBody = z.object({
 /** Who just signed in; `GET /api/me` has the rest. */
 export const SignedInResponse = z.object({ user: MeUser.pick({ id: true, email: true }) });
 export const OkResponse = z.object({ ok: z.literal(true) });
-export const SignInMethodsResponse = z.object({ google: z.boolean() });
+export const SignInMethodsResponse = z.object({
+  google: z.boolean(),
+  /** Google's public OAuth client id, for One Tap; null when Google is off. */
+  googleClientId: z.string().nullable(),
+});
+/** Google One Tap: a nonce the ID token must carry (also set in a short-lived cookie). */
+export const GoogleOneTapNonceResponse = z.object({ nonce: z.string() });
+export const GoogleOneTapBody = z.object({
+  /** The ID token Google's One Tap gives the page. */
+  credential: z.string().min(1).max(4096),
+  /** Where to go after sign-in; checked with `safeReturnPath`. */
+  return: z.string().max(512).optional(),
+});
+export const GoogleOneTapResponse = z.object({ redirect: z.string() });
 
 /** Browser navigations, not API calls: they redirect. */
 /** The signed-in app; the public website owns every other path. */
@@ -184,6 +197,17 @@ export const routes = {
   },
   signOut: { method: 'POST', path: '/api/auth/sign-out', response: OkResponse },
   signInMethods: { method: 'GET', path: '/api/auth/methods', response: SignInMethodsResponse },
+  googleOneTapNonce: {
+    method: 'GET',
+    path: '/api/auth/google/one-tap/nonce',
+    response: GoogleOneTapNonceResponse,
+  },
+  googleOneTap: {
+    method: 'POST',
+    path: '/api/auth/google/one-tap',
+    body: GoogleOneTapBody,
+    response: GoogleOneTapResponse,
+  },
   me: { method: 'GET', path: '/api/me', response: MeResponse },
   setAccountType: {
     method: 'PATCH',

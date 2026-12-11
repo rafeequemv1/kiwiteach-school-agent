@@ -1,24 +1,13 @@
 import { env } from 'cloudflare:workers';
 import { safeReturnPath } from '@kiwiteach/shared';
-import { importJWK, type JWK, type JWTPayload, SignJWT } from 'jose';
-import { afterEach, describe, expect, inject, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TEST_GOOGLE_CLIENT_ID, TEST_ORIGIN } from './constants';
+import { idToken } from './google-token';
 import { callWith, setCookie } from './support';
 
 const allow: RateLimit = { limit: async () => ({ success: true }) };
 const FLOW = '__Host-kt_google';
 const SESSION = '__Host-kt_session';
-
-async function idToken(claims: JWTPayload, options: { audience?: string; issuer?: string } = {}) {
-  const jwk = JSON.parse(inject('googlePrivateJwk')) as JWK;
-  return new SignJWT(claims)
-    .setProtectedHeader({ alg: 'RS256', kid: 'test-google-key' })
-    .setIssuer(options.issuer ?? 'https://accounts.google.com')
-    .setAudience(options.audience ?? TEST_GOOGLE_CLIENT_ID)
-    .setIssuedAt()
-    .setExpirationTime('5m')
-    .sign(await importJWK(jwk, 'RS256'));
-}
 
 /** Starts the flow and returns what Google would get, plus the browser's flow cookie. */
 async function start(returnTo = '/schools') {
@@ -223,8 +212,14 @@ describe('Google sign-in', () => {
       GOOGLE_CLIENT_ID: undefined,
       GOOGLE_CLIENT_SECRET: undefined,
     };
-    expect(await (await callWith({}, '/api/auth/methods')).json()).toEqual({ google: true });
-    expect(await (await callWith(off, '/api/auth/methods')).json()).toEqual({ google: false });
+    expect(await (await callWith({}, '/api/auth/methods')).json()).toEqual({
+      google: true,
+      googleClientId: TEST_GOOGLE_CLIENT_ID,
+    });
+    expect(await (await callWith(off, '/api/auth/methods')).json()).toEqual({
+      google: false,
+      googleClientId: null,
+    });
     expect((await callWith(off, '/api/auth/google/start')).status).toBe(404);
   });
 

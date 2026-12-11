@@ -1,14 +1,12 @@
 import { GOOGLE_CALLBACK_PATH, SIGN_IN_PATH, safeReturnPath } from '@kiwiteach/shared';
 import type { Context } from 'hono';
 import { deleteCookie, getSignedCookie, setSignedCookie } from 'hono/cookie';
-import { createLocalJWKSet, createRemoteJWKSet, type JWTVerifyGetKey, jwtVerify } from 'jose';
 import * as z from 'zod';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { log } from '../log';
 import { randomToken, sha256Base64url, timingSafeEqual } from './crypto';
-import { startSession } from './session';
-import { userForGoogle } from './users';
+import { type GoogleClaims, signInWithGoogle, verifyGoogleIdToken } from './google-token';
 
 /**
  * Sign in with Google (OpenID Connect, authorization code flow with PKCE).
@@ -17,8 +15,6 @@ import { userForGoogle } from './users';
  */
 const AUTHORIZE_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
-const JWKS_URL = 'https://www.googleapis.com/oauth2/v3/certs';
-const ISSUERS = ['https://accounts.google.com', 'accounts.google.com'];
 const FLOW_COOKIE = 'kt_google';
 const FLOW_SECONDS = 10 * 60;
 
@@ -30,22 +26,6 @@ const Flow = z.object({
   verifier: z.string().min(43),
   returnTo: z.string(),
 });
-
-const IdClaims = z.object({
-  sub: z.string().min(1).max(255),
-  email: z.string().max(254),
-  email_verified: z.literal(true),
-  nonce: z.string(),
-  name: z.string().optional(),
-});
-
-let googleKeys: JWTVerifyGetKey | undefined;
-function keysFor(c: Ctx): JWTVerifyGetKey {
-  const local = c.var.config.googleJwks;
-  if (local) return createLocalJWKSet(local);
-  googleKeys ??= createRemoteJWKSet(new URL(JWKS_URL));
-  return googleKeys;
-}
 
 function googleSettings(c: Ctx) {
   const google = c.var.config.google;
@@ -125,27 +105,15 @@ export async function finishGoogle(c: Ctx): Promise<Response> {
     .safeParse(await tokenResponse.json().catch(() => null));
   if (!tokens.success) return fail('google_failed', 'no id_token');
 
-  let claims: z.output<typeof IdClaims>;
+  let claims: GoogleClaims;
   try {
-    const { payload } = await jwtVerify(tokens.data.id_token, keysFor(c), {
-      issuer: ISSUERS,
-      audience: google.clientId,
-      algorithms: ['RS256'],
-    });
-    claims = IdClaims.parse(payload);
+    claims = await verifyGoogleIdToken(c, tokens.data.id_token, google.clientId);
   } catch (err) {
     return fail('google_failed', err);
   }
   if (!timingSafeEqual(claims.nonce, flow.data.nonce)) return fail('google_failed', 'nonce');
 
-  const name =
-    claims.name
-      ?.replace(/\p{Cc}/gu, '')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .slice(0, 120) || null;
-  const userId = await userForGoogle(c.env.DB, claims.sub, claims.email.toLowerCase(), name);
-  await startSession(c, userId);
+  await signInWithGoogle(c, claims);
   return c.redirect(flow.data.returnTo, 302);
 }
 

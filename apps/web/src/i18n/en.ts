@@ -36,6 +36,8 @@ export const en = {
   'error.code_rate_limited':
     'A code was sent a moment ago. Please wait 30 seconds before asking again.',
   'error.email_unavailable': 'We could not send the email right now. Please try again shortly.',
+  'error.google_token_invalid': 'Google sign-in did not work. Please try again.',
+  'error.google_unavailable': 'Google sign-in is not available right now.',
   'error.generic': 'Something went wrong. Please try again.',
   'common.loading': 'Loading…',
   'accountType.title': 'How will you use KiwiTeach?',

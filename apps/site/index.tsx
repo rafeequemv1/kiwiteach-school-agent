@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import { HelmetProvider } from 'react-helmet-async';
 import SignInPage from './src/auth/SignInPage';
+import { useSiteOneTap } from './src/auth/useSiteOneTap';
 import { ErrorBoundary } from './src/components/ErrorBoundary';
 import LandingPage from './src/features/landing/LandingPage';
 import { parseAuthPath } from './src/features/landing/marketingRoutes';
@@ -17,13 +18,14 @@ const authMode = parseAuthPath(window.location.pathname);
  */
 for (const style of document.querySelectorAll('head > style[data-seo-fallback]')) style.remove();
 
-function useSignedIn(): boolean {
-  const [signedIn, setSignedIn] = useState(false);
+/** Whether someone is signed in; null until /api/me answers. */
+function useSignedIn(): boolean | null {
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
   useEffect(() => {
     let live = true;
     fetch('/api/me', { headers: { accept: 'application/json' } })
       .then((res) => live && setSignedIn(res.ok))
-      .catch(() => undefined);
+      .catch(() => undefined); // Unknown: no One Tap either.
     return () => {
       live = false;
     };
@@ -47,11 +49,12 @@ const Site: React.FC = () => {
 
 const Landing: React.FC = () => {
   const signedIn = useSignedIn();
+  useSiteOneTap(signedIn);
   return (
     <LandingPage
       onLoginClick={signIn}
       onSignUpClick={signUp}
-      isLoggedIn={signedIn}
+      isLoggedIn={signedIn === true}
       onDashboardClick={openApp}
     />
   );
