@@ -14,6 +14,9 @@ const Jwks = z
   })
   .pipe(z.object({ keys: z.array(z.looseObject({ kty: z.string() })).min(1) }));
 
+/** $200 a month across every school, unless AI_PLATFORM_MONTHLY_LIMIT_MICROS says otherwise. */
+export const DEFAULT_AI_PLATFORM_MONTHLY_LIMIT_MICROS = 200_000_000;
+
 const Settings = z
   .object({
     APP_ENV: z.enum(['development', 'test', 'production']),
@@ -25,6 +28,12 @@ const Settings = z
     GOOGLE_CLIENT_ID: z.string().min(1).optional(),
     GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
     GOOGLE_JWKS_JSON: Jwks.optional(),
+    /** AI spend across all schools in a month, in micro-dollars; on top of each school's own limit. */
+    AI_PLATFORM_MONTHLY_LIMIT_MICROS: z
+      .string()
+      .regex(/^\d{1,15}$/, 'must be a whole number of micro-dollars')
+      .transform(Number)
+      .optional(),
   })
   .superRefine((s, ctx) => {
     // Half of the Google settings (e.g. the id in vars before its secret is
@@ -49,6 +58,8 @@ const Settings = z
         ? { clientId: s.GOOGLE_CLIENT_ID, clientSecret: s.GOOGLE_CLIENT_SECRET }
         : null,
     googleJwks: s.GOOGLE_JWKS_JSON ?? null,
+    aiPlatformMonthlyLimitMicros:
+      s.AI_PLATFORM_MONTHLY_LIMIT_MICROS ?? DEFAULT_AI_PLATFORM_MONTHLY_LIMIT_MICROS,
   }));
 
 export type AppConfig = z.output<typeof Settings>;

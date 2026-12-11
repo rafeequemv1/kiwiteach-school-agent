@@ -25,6 +25,12 @@ export interface Rule {
   platformRead?: readonly PlatformRole[];
   /** Platform roles that may write any row (the route checks anything finer). */
   platformWrite?: readonly PlatformRole[];
+  /**
+   * A platform-wide total that holds no school's or person's data (the AI
+   * spend ceiling): readable, insertable and updatable in any school scope,
+   * never deleted.
+   */
+  counter?: true;
   /** Columns that identify the owner; never updatable. */
   keys: readonly string[];
 }
@@ -69,7 +75,10 @@ export const RULES: Readonly<Record<string, Rule>> = {
   // Operators set each school's AI allowance; schools only read theirs.
   ai_budgets: { ...SCHOOL_OWNED, platformRead: ['operator'], platformWrite: ['operator'] },
   ai_spend: { ...SCHOOL_OWNED, platformRead: ['operator'] },
-  ai_usage: SCHOOL_OWNED,
+  // A teacher reads their own usage across schools (the daily question limit).
+  ai_usage: { ...SCHOOL_OWNED, user: ['user_id'] },
+  // Every school's AI reservations also book against this month's total.
+  ai_platform_spend: { counter: true, platformRead: ['operator'], keys: ['month'] },
   pyq_questions_neet: PUBLIC_CONTENT,
   b2c_mock_databases: PUBLIC_CONTENT,
   // Operators publish, hide and price mock tests.

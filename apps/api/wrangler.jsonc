@@ -34,7 +34,10 @@
     "APP_URL": "https://kiwiteach.rafeequemavoor.workers.dev",
     "EMAIL_FROM": "login@kiwiteach.com",
     // Public OAuth client id; GOOGLE_CLIENT_SECRET is a secret set in the dashboard.
-    "GOOGLE_CLIENT_ID": "776420064499-2ld7v1dtfnn713so6fh25939e4gebjjh.apps.googleusercontent.com"
+    "GOOGLE_CLIENT_ID": "776420064499-2ld7v1dtfnn713so6fh25939e4gebjjh.apps.googleusercontent.com",
+    // AI spend across all schools per month, in micro-dollars ($200), on top
+    // of each school's own allowance. Raise it here as paying schools grow.
+    "AI_PLATFORM_MONTHLY_LIMIT_MICROS": "200000000"
   },
 
   "d1_databases": [
@@ -70,10 +73,30 @@
       "simple": { "limit": 300, "period": 60 }
     },
     {
-      // Per IP address, for the public sign-in routes.
+      // Per IP address, a flood ceiling for email sign-in. Loose on purpose:
+      // a school lab signs a whole class in from one address. The real limits
+      // are per email address (below) and per code in the database.
       "name": "AUTH_LIMITER",
       "namespace_id": "1002",
-      "simple": { "limit": 20, "period": 60 }
+      "simple": { "limit": 600, "period": 60 }
+    },
+    {
+      // Per email address: asking for a sign-in code.
+      "name": "EMAIL_START_LIMITER",
+      "namespace_id": "1005",
+      "simple": { "limit": 5, "period": 60 }
+    },
+    {
+      // Per email address: entering a code (5 guesses per code are also counted in D1).
+      "name": "EMAIL_VERIFY_LIMITER",
+      "namespace_id": "1006",
+      "simple": { "limit": 10, "period": 60 }
+    },
+    {
+      // Per IP address, for Google sign-in (start and callback: two per person).
+      "name": "GOOGLE_LIMITER",
+      "namespace_id": "1007",
+      "simple": { "limit": 200, "period": 60 }
     },
     {
       // Per IP address, for the public exam content (past papers, mock tests).

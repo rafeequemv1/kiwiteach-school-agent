@@ -78,6 +78,8 @@ export const enSettings = {
   'error.owner_cannot_leave': 'The owner cannot leave their own school.',
   'error.member_not_found': 'That person is no longer in this school.',
   'error.teachers_only': 'Only teacher accounts can join with a staff code.',
+  'error.student_member':
+    'You are a student of a school, so this account cannot join as staff or become a teacher account.',
   'error.keep_own_operator': 'You cannot remove your own operator role.',
   'error.collection_not_found': 'One of those question banks is gone. Reload and try again.',
   'error.use_leave': 'To leave a school, use Leave.',

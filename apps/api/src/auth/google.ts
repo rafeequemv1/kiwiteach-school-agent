@@ -146,7 +146,8 @@ export async function finishGoogle(c: Ctx): Promise<Response> {
       .slice(0, 120) || null;
   const userId = await userForGoogle(c.env.DB, claims.sub, claims.email.toLowerCase(), name);
   await startSession(c, userId);
-  return c.redirect(flow.data.returnTo, 302);
+  // Checked again here, not only at start: the cookie outlives a change to the rule.
+  return c.redirect(safeReturnPath(flow.data.returnTo), 302);
 }
 
 function safeJson(text: string): unknown {

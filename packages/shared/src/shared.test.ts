@@ -6,6 +6,7 @@ import {
   EmailVerifyBody,
   MembersQuery,
   routes,
+  safeReturnPath,
 } from './contract';
 import { can, isRole } from './roles';
 
@@ -120,5 +121,41 @@ describe('sign-in input', () => {
       expect(EmailVerifyBody.safeParse({ email: 'a@b.co', code }).success, code).toBe(false);
     }
     expect(EmailStartBody.safeParse({ email: 'not an email' }).success).toBe(false);
+  });
+});
+
+describe('safeReturnPath', () => {
+  it('keeps paths on this site', () => {
+    expect(safeReturnPath('/app/x?y=1')).toBe('/app/x?y=1');
+    expect(safeReturnPath('/schools/1#tab')).toBe('/schools/1#tab');
+    // Still encoded, a browser keeps %09 in the path: same site.
+    expect(safeReturnPath('/%09/evil.com')).toBe('/%09/evil.com');
+  });
+
+  it('refuses anything a browser could read as another site', () => {
+    for (const bad of [
+      '//evil.com',
+      '/\\evil.com',
+      '\\\\evil.com',
+      '/\t/evil.com',
+      '/\n/evil.com',
+      '/\r/evil.com',
+      '/ /evil.com',
+      '/\u0000/evil.com',
+      '/\u007f/evil.com',
+      decodeURIComponent('/%09/evil.com'),
+      decodeURIComponent('/%0a/evil.com'),
+      decodeURIComponent('/%0d%0a/evil.com'),
+      decodeURIComponent('/%5cevil.com'),
+      'https://evil.com',
+      'javascript:alert(1)',
+      'app',
+      '',
+      `/${'a'.repeat(600)}`,
+      null,
+      undefined,
+    ]) {
+      expect(safeReturnPath(bad), JSON.stringify(bad)).toBe('/app');
+    }
   });
 });

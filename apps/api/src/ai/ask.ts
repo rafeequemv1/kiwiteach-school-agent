@@ -1,4 +1,4 @@
-import { constraintOf, reserveAiSpend, settleAiSpend, type TenantDb } from '@kiwiteach/db';
+import { constraintOf, type TenantDb } from '@kiwiteach/db';
 import type { ChatEvent } from '@kiwiteach/shared';
 import type { Context } from 'hono';
 import type { AppEnv } from '../env';
@@ -6,6 +6,7 @@ import { ApiError } from '../errors';
 import { inSchool } from '../lib/tenant';
 import { errorFields, log } from '../log';
 import { limit, tooMany } from '../middleware/rate-limit';
+import { reserveSpend, settleSpend } from './budget';
 import { loadChapter, loadChat, loadPersonal, toSummary } from './chat-db';
 import { pickPassages } from './grounding';
 import {
@@ -61,12 +62,15 @@ export async function ask(
   const model = chatModel(c.env);
 
   const prepared = await inSchool(c, schoolId, 'ai.use', async (db): Promise<Prepared> => {
+    // Counted in ai_usage, which deleting a chat does not erase. An answer is
+    // booked when it finishes, so a few still streaming are not counted yet;
+    // AI_LIMITER keeps that to a handful.
     const since = Math.floor(Date.now() / 1000) - 86_400;
     const asked = await db.query
-      .selectFrom('ai_messages')
+      .selectFrom('ai_usage')
       .select((eb) => eb.fn.countAll<number>().as('n'))
       .where('user_id', '=', userId)
-      .where('role', '=', 'user')
+      .where('task', '=', 'chat')
       .where('created_at', '>=', since)
       .executeTakeFirstOrThrow();
     if (asked.n >= DAILY_QUESTIONS) {
@@ -116,14 +120,7 @@ export async function ask(
       inputTokens: estimateTokens(turns.map((t) => t.content).join('')),
       outputTokens: MAX_ANSWER_TOKENS,
     });
-    const month = await reserveAiSpend(db, estimate);
-    if (!month) {
-      throw new ApiError(
-        429,
-        'ai_budget_exhausted',
-        "Your school's AI allowance for this month is used up. Ask your school admin to raise it.",
-      );
-    }
+    const month = await reserveSpend(c, db, estimate);
 
     const now = Math.floor(Date.now() / 1000);
     const title = chat?.title ?? titleFrom(question);
@@ -148,7 +145,7 @@ export async function ask(
           .values({ chat_id: chatId, user_id: userId, role: 'user', content: question }),
       ]);
     } catch (err) {
-      await settleAiSpend(db, month, estimate, 0);
+      await settleSpend(db, month, estimate, 0, c.var.requestId);
       // The id is someone else's chat (or one in another school).
       if (constraintOf(err)?.kind === 'unique') {
         throw new ApiError(404, 'chat_not_found', 'That chat no longer exists.');
@@ -240,13 +237,15 @@ async function answer(
     });
   }
 
+  // Three independent steps: whatever fails, the reservation is still settled
+  // and the usage still booked.
+  const used = usage ?? {
+    inputTokens: estimateTokens(turns.map((t) => t.content).join('')),
+    outputTokens: estimateTokens(text),
+  };
+  const cost = failed && !text ? 0 : costMicros(model.id, used);
   let messageId = 0;
   try {
-    const used = usage ?? {
-      inputTokens: estimateTokens(turns.map((t) => t.content).join('')),
-      outputTokens: estimateTokens(text),
-    };
-    const cost = failed && !text ? 0 : costMicros(model.id, used);
     if (text) {
       const row = await db.query
         .insertInto('ai_messages')
@@ -262,7 +261,14 @@ async function answer(
         .executeTakeFirstOrThrow();
       messageId = row.id;
     }
-    await settleAiSpend(db, month, estimate, cost);
+  } catch (err) {
+    log('error', 'ai chat could not save the answer', {
+      ...errorFields(err),
+      requestId: ids.requestId,
+    });
+  }
+  await settleSpend(db, month, estimate, cost, ids.requestId);
+  try {
     await db.query
       .insertInto('ai_usage')
       .values({
@@ -278,7 +284,7 @@ async function answer(
       })
       .execute();
   } catch (err) {
-    log('error', 'ai chat could not save the answer', {
+    log('error', 'ai chat could not book its usage', {
       ...errorFields(err),
       requestId: ids.requestId,
     });

@@ -41,11 +41,20 @@ export interface AiMemoriesTable {
   created_at: Generated<number>;
 }
 
+/** AI spend across every school, per month (migration 0014). */
+export interface AiPlatformSpendTable {
+  month: string;
+  spent_micros: Generated<number>;
+  reserved_micros: Generated<number>;
+  hold: Generated<string | null>;
+}
+
 export interface AiChatDB {
   ai_chats: AiChatsTable;
   ai_messages: AiMessagesTable;
   ai_skills: AiSkillsTable;
   ai_memories: AiMemoriesTable;
+  ai_platform_spend: AiPlatformSpendTable;
 }
 
 export const AI_CHAT_COLUMNS = {
@@ -63,4 +72,5 @@ export const AI_CHAT_COLUMNS = {
   ai_messages: ['id', 'chat_id', 'user_id', 'role', 'content', 'model', 'stopped', 'created_at'],
   ai_skills: ['id', 'user_id', 'name', 'instructions', 'created_at', 'updated_at'],
   ai_memories: ['id', 'user_id', 'content', 'created_at'],
+  ai_platform_spend: ['month', 'spent_micros', 'reserved_micros', 'hold'],
 } as const;

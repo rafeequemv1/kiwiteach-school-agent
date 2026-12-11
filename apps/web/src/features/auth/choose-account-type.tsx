@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type MessageKey, t } from '../../i18n';
 import { api } from '../../lib/api';
 import { Logo } from '../../ui';
+import { failureText } from '../review/errors';
 
 const CHOICES: { type: AccountType; title: MessageKey; hint: MessageKey }[] = [
   { type: 'student', title: 'accountType.student', hint: 'accountType.studentHint' },
@@ -40,7 +41,7 @@ export function ChooseAccountType() {
       </div>
       {choose.isError && (
         <p role="alert" className="text-sm text-kiwi-danger">
-          {t('error.generic')}
+          {failureText(choose.error)}
         </p>
       )}
     </main>

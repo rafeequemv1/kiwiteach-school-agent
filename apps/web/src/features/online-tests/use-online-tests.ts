@@ -1,4 +1,4 @@
-import { routes } from '@kiwiteach/shared';
+import { ApiCallError, routes } from '@kiwiteach/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 
@@ -30,10 +30,18 @@ export function useExamSession(code: string) {
   });
 }
 
+const START_RETRIES = 3;
+
 export function useStartExam(code: string) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: () => api(routes.startExam, { params: { code } }),
+    // Starting is safe to repeat (the server keeps the first attempt), so ride
+    // out a dropped connection or a busy server. Random waits keep a hall of
+    // students pressing Start together from retrying in step.
+    retry: (failures, err) =>
+      failures < START_RETRIES && (!(err instanceof ApiCallError) || err.status >= 500),
+    retryDelay: (failures) => Math.min(1000 * 2 ** failures, 8000) * (0.5 + Math.random()),
     onSuccess: (data) => {
       client.setQueryData(['exam-session', code], data);
       void client.invalidateQueries({ queryKey: ['my-exams'] });

@@ -4,7 +4,7 @@ import { D1Dialect, prepare } from './dialect';
 import { TenantGuardPlugin, type TenantScope } from './guard';
 import type { AuthDB, DB } from './schema';
 
-export { budgetMonth, reserveAiSpend, settleAiSpend } from './ai-budget';
+export { budgetMonth, type Reservation, reserveAiSpend, settleAiSpend } from './ai-budget';
 export { constraintOf, type D1Like } from './d1';
 export { checkTenantQuery, type PlatformRole, TenantGuardError, type TenantScope } from './guard';
 export type * from './schema';

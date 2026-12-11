@@ -39,4 +39,6 @@ export const enChat = {
   'error.ai_budget_exhausted':
     'Your school’s AI allowance for this month is used up. Ask your school admin to raise it.',
   'error.ai_unavailable': 'The assistant could not answer just now. Please try again.',
+  'error.ai_platform_limit':
+    'The assistant is busy for everyone right now. Please try again later.',
 } as const;

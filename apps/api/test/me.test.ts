@@ -40,6 +40,21 @@ describe('PATCH /api/me/account-type', () => {
     expect(other.body.user.accountType).toBeNull();
   });
 
+  it('keeps a student of a school from becoming a teacher account', async () => {
+    const student = seed.users.aStudent;
+    const res = await callAs<{ error: { code: string } }>(student, '/api/me/account-type', {
+      method: 'PATCH',
+      body: { accountType: 'teacher' },
+    });
+    expect([res.status, res.body.error.code]).toEqual([409, 'student_member']);
+    expect((await callAs<Me>(student, '/api/me')).body.user.accountType).toBeNull();
+    const ok = await callAs(student, '/api/me/account-type', {
+      method: 'PATCH',
+      body: { accountType: 'student' },
+    });
+    expect(ok.status).toBe(200);
+  });
+
   it('refuses anything but student or teacher', async () => {
     for (const body of [{ accountType: 'admin' }, { accountType: 'student', extra: 1 }, {}]) {
       const res = await callAs(seed.users.outsider, '/api/me/account-type', {

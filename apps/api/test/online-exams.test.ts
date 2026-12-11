@@ -27,8 +27,9 @@ const chapter = id();
 const questions = Array.from({ length: 5 }, () => id());
 const KEY: Record<string, number> = {};
 const teacher = seed.users.aTeacher;
-// A student of another school: exams are joined by code, not membership.
-const student = seed.users.bStudent;
+// A student of the school; the exams here are set for no class, so any
+// student of the school may take them with the code.
+const student = seed.users.aStudent;
 const school = seed.schoolA;
 let testId = '';
 
@@ -77,6 +78,11 @@ const publish = (over: Record<string, unknown> = {}) =>
       ...over,
     },
   });
+/** Moves an exam's window into the past, as if it had closed over a minute ago. */
+const closeExam = (examId: string) =>
+  env.DB.prepare('update online_exams set opens_at = ?, closes_at = ? where id = ?')
+    .bind(now() - 7200, now() - 60, examId)
+    .run();
 const t = (code: string, rest = '') => `/api/online-tests/${code}${rest}`;
 const attempt = (examId: string, rest: string) => `/api/online-tests/attempts/${examId}/${rest}`;
 
@@ -140,15 +146,17 @@ describe('online exams', () => {
     });
     expect([late.status, late.body.error.code]).toEqual([409, 'already_submitted']);
 
-    const review = await callAs<z.infer<typeof ExamReviewResponse>>(
-      student,
-      t(exam.code, '/review'),
-    );
+    // The score shows on submit, but the answers wait until the exam closes.
+    type Review = z.infer<typeof ExamReviewResponse>;
+    const review = await callAs<Review>(student, t(exam.code, '/review'));
+    expect(review.body.answersAt).toBe(exam.closesAt + 30);
+    expect(review.body.result.score).toBe(7);
     expect(review.body.questions.find((q) => q.id === q3)).toMatchObject({
-      correctIndex: KEY[q3],
+      correctIndex: null,
       chosen: answers[q3],
-      explanation: 'Because.',
+      explanation: null,
     });
+    expect(JSON.stringify(review.body)).not.toContain('Because.');
     const mine = await callAs<z.infer<typeof MyExamsResponse>>(student, '/api/online-tests');
     expect(mine.body.exams.map((e) => [e.exam.id, e.attempt.result?.score])).toEqual([
       [exam.id, 7],
@@ -161,6 +169,15 @@ describe('online exams', () => {
       answered: 1,
       correct: 0,
     });
+    // Once closed (and the grace for late saves is over), the answers show.
+    await closeExam(exam.id);
+    const after = await callAs<Review>(student, t(exam.code, '/review'));
+    expect(after.body.questions.find((q) => q.id === q3)).toMatchObject({
+      correctIndex: KEY[q3],
+      chosen: answers[q3],
+      explanation: 'Because.',
+    });
+
     // Other schools' staff cannot see it.
     const outsider = await callAs(
       seed.users.bTeacher,
@@ -213,11 +230,42 @@ describe('online exams', () => {
     ]);
   });
 
-  it('deletes an exam with its paper', async () => {
-    const { exam } = (await publish()).body;
-    await callAs(student, t(exam.code, '/start'), { method: 'POST' });
-    expect((await callAs(teacher, `${exams}/${exam.id}`, { method: 'DELETE' })).status).toBe(200);
-    expect((await callAs(student, t(exam.code))).status).toBe(404);
-    expect(await env.FILES.get(`online-exams/${exam.id}/key.json`)).toBeNull();
+  it('lets only school admins delete an exam, never while it runs, and audits it', async () => {
+    const owner = seed.users.aOwner;
+    const running = (await publish()).body.exam;
+    await callAs(student, t(running.code, '/start'), { method: 'POST' });
+    const byTeacher = await callAs<ErrorJson>(teacher, `${exams}/${running.id}`, {
+      method: 'DELETE',
+    });
+    expect([byTeacher.status, byTeacher.body.error.code]).toEqual([403, 'forbidden']);
+    const live = await callAs<ErrorJson>(owner, `${exams}/${running.id}`, { method: 'DELETE' });
+    expect([live.status, live.body.error.code]).toEqual([409, 'exam_running']);
+    // Still running in the grace after closing, while late saves are accepted.
+    await env.DB.prepare('update online_exams set opens_at = ?, closes_at = ? where id = ?')
+      .bind(now() - 7200, now() - 5, running.id)
+      .run();
+    expect((await callAs(owner, `${exams}/${running.id}`, { method: 'DELETE' })).status).toBe(409);
+    // Another school's owner cannot reach it.
+    const outsider = await callAs(
+      seed.users.bOwner,
+      `/api/schools/${seed.schoolB}/online-exams/${running.id}`,
+      { method: 'DELETE' },
+    );
+    expect(outsider.status).toBe(404);
+
+    await closeExam(running.id);
+    expect((await callAs(owner, `${exams}/${running.id}`, { method: 'DELETE' })).status).toBe(200);
+    expect((await callAs(student, t(running.code))).status).toBe(404);
+    expect(await env.FILES.get(`online-exams/${running.id}/key.json`)).toBeNull();
+    const audit = await env.DB.prepare(
+      "select actor_id, school_id from audit_log where action = 'exam.delete' and target = ?",
+    )
+      .bind(running.id)
+      .first();
+    expect(audit).toEqual({ actor_id: owner, school_id: school });
+
+    // One that has not opened yet can go too.
+    const upcoming = (await publish({ opensAt: now() + 600 })).body.exam;
+    expect((await callAs(owner, `${exams}/${upcoming.id}`, { method: 'DELETE' })).status).toBe(200);
   });
 });

@@ -1,9 +1,10 @@
 import type { Browser, BrowserContext, Page } from 'playwright';
 
 /**
- * Smoke checks for online tests: a teacher publishes a class test online, a
- * student (a second account, in its own browser context) joins with the code,
- * answers, submits and sees the result; the teacher sees it come in.
+ * Smoke checks for online tests: a teacher publishes a class test online, set
+ * for the class the student joined (classChecks), the student opens it with
+ * the code, answers, submits and sees the result (the right answers wait for
+ * the close); the teacher sees it come in.
  */
 
 export interface SmokeContext {
@@ -16,13 +17,13 @@ export interface SmokeContext {
   signIn: (page: Page, email: string) => Promise<void>;
 }
 
-const STUDENT_EMAIL = 'smoke-student@example.com';
-
-/** Runs the checks; returns the student's signed-in browser for later checks. */
-export async function onlineExamChecks(ctx: SmokeContext): Promise<BrowserContext | null> {
+/** Runs the checks with the student's signed-in browser, then closes it. */
+export async function onlineExamChecks(
+  ctx: SmokeContext,
+  studentContext: BrowserContext | null,
+): Promise<void> {
   const { page, base, check } = ctx;
   let code = '';
-  let studentContext: BrowserContext | null = null;
 
   await check('a teacher publishes a class test as an online test', async () => {
     await page.goto(`${base}/app/paper-tests`);
@@ -46,6 +47,8 @@ export async function onlineExamChecks(ctx: SmokeContext): Promise<BrowserContex
     );
     await page.getByLabel('Opens').fill(opens);
     await page.getByLabel('Show each student their result when they submit').check();
+    // Only students of the classes it is set for may take it.
+    await page.getByRole('checkbox', { name: /Smoke 12A/ }).check();
     await page.getByRole('button', { name: 'Publish online test' }).click();
     await page.getByRole('heading', { name: 'Smoke online source' }).waitFor();
     // biome-ignore lint/performance/useDomNodeTextContent: Playwright's locator, not a DOM node.
@@ -53,39 +56,40 @@ export async function onlineExamChecks(ctx: SmokeContext): Promise<BrowserContex
     if (!/^[A-Z2-9]{10}$/.test(code)) throw new Error(`bad code: ${code}`);
   });
 
-  await check('a student joins by code, answers, submits and sees the result', async () => {
-    const context = await ctx.browser.newContext();
-    studentContext = context;
-    const student = await context.newPage();
-    ctx.watch(student);
-    await ctx.signIn(student, STUDENT_EMAIL);
-    await student.goto(`${base}/app/`);
-    await student
-      .getByRole('button', { name: /student/i })
-      .first()
-      .click();
-    await student.waitForURL(/\/app\/online-tests$/);
-    await student
-      .getByLabel('Enter a test code or class code')
-      .fill(`${code.slice(0, 5)}-${code.slice(5)}`);
-    await student.getByRole('button', { name: 'Open test' }).click();
-    await student.getByRole('button', { name: 'Start test' }).click();
-    await student.waitForURL(/\/take$/);
-    await student.getByText('Question 1 of 1').waitFor();
-    await student.getByRole('radio').nth(1).check({ force: true });
-    await student.getByText('Saved').waitFor();
-    await student.getByRole('button', { name: 'Submit' }).click();
-    await student.getByRole('button', { name: 'Yes, submit' }).click();
-    await student.getByText(/You scored -?\d+ out of 4/).waitFor({ timeout: 10_000 });
-    await student.getByRole('button', { name: 'Review answers' }).click();
-    await student.getByText('Your answer', { exact: true }).first().waitFor({ state: 'attached' });
-    await student.close();
-  });
+  await check(
+    'a student of the class opens it by code, answers, submits and sees the result',
+    async () => {
+      if (!studentContext) throw new Error('the class checks did not sign the student in');
+      const student = await studentContext.newPage();
+      ctx.watch(student);
+      await student.goto(`${base}/app/online-tests`);
+      await student
+        .getByLabel('Enter a test code or class code')
+        .fill(`${code.slice(0, 5)}-${code.slice(5)}`);
+      await student.getByRole('button', { name: 'Open test' }).click();
+      await student.getByRole('button', { name: 'Start test' }).click();
+      await student.waitForURL(/\/take$/);
+      await student.getByText('Question 1 of 1').waitFor();
+      await student.getByRole('radio').nth(1).check({ force: true });
+      await student.getByText('Saved').waitFor();
+      await student.getByRole('button', { name: 'Submit' }).click();
+      await student.getByRole('button', { name: 'Yes, submit' }).click();
+      await student.getByText(/You scored -?\d+ out of 4/).waitFor({ timeout: 10_000 });
+      await student.getByRole('button', { name: 'Review answers' }).click();
+      await student
+        .getByText('Your answer', { exact: true })
+        .first()
+        .waitFor({ state: 'attached' });
+      await student
+        .getByText('Right answers and explanations show after the test closes')
+        .waitFor();
+      await studentContext.close();
+    },
+  );
 
   await check('the teacher sees the result come in', async () => {
     await page.reload();
     await page.getByRole('cell', { name: 'Finished' }).waitFor();
     await page.getByText('1 started · 1 finished', { exact: false }).first().waitFor();
   });
-  return studentContext;
 }

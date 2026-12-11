@@ -1,5 +1,10 @@
 import { DurableObject } from 'cloudflare:workers';
-import type { Answers, ExamScore, SubjectTally } from '@kiwiteach/shared';
+import {
+  type Answers,
+  EXAM_GRACE_SECONDS,
+  type ExamScore,
+  type SubjectTally,
+} from '@kiwiteach/shared';
 import type { Bindings } from '../env';
 import { asUserId } from '../lib/tenant';
 import { errorFields, log } from '../log';
@@ -17,7 +22,7 @@ import { getKey } from './paper-store';
  */
 
 /** Saves arriving this long after the deadline still count (slow networks). */
-export const SAVE_GRACE_SECONDS = 30;
+export const SAVE_GRACE_SECONDS = EXAM_GRACE_SECONDS;
 /** Time-ups are graded over this spread, so a whole hall closing at once does not hit D1 together. */
 const GRADE_SPREAD_SECONDS = 60;
 const RETRY_SECONDS = 30;
@@ -33,6 +38,9 @@ export interface AttemptStart {
   order: string[];
   optionCounts: Record<string, number>;
   marking: Marking;
+  /** For writing the result when the D1 row from the start is missing. */
+  schoolId?: string;
+  studentName?: string;
 }
 
 export interface AttemptFinal extends ExamScore {
@@ -152,24 +160,41 @@ export class ExamAttempt extends DurableObject<Bindings> {
   private async record(meta: AttemptStart, final: AttemptFinal): Promise<void> {
     try {
       const answers = (await this.store.get<Answers>('answers')) ?? {};
-      await asUserId(this.env, meta.userId, (db) =>
-        db.query
+      const result = {
+        status: 'submitted' as const,
+        submitted_at: final.submittedAt,
+        submitted_by: final.submittedBy,
+        score: final.score,
+        correct_count: final.correct,
+        wrong_count: final.wrong,
+        unattempted_count: final.unattempted,
+        answers: JSON.stringify(answers),
+        breakdown: final.subjects ? JSON.stringify(final.subjects) : null,
+      };
+      await asUserId(this.env, meta.userId, async (db) => {
+        const updated = await db.query
           .updateTable('exam_attempts')
-          .set({
-            status: 'submitted',
-            submitted_at: final.submittedAt,
-            submitted_by: final.submittedBy,
-            score: final.score,
-            correct_count: final.correct,
-            wrong_count: final.wrong,
-            unattempted_count: final.unattempted,
-            answers: JSON.stringify(answers),
-            breakdown: final.subjects ? JSON.stringify(final.subjects) : null,
-          })
+          .set(result)
           .where('exam_id', '=', meta.examId)
           .where('user_id', '=', meta.userId)
-          .execute(),
-      );
+          .executeTakeFirst();
+        // The start wrote this object but not the D1 row: write the whole row.
+        if (Number(updated.numUpdatedRows) === 0 && meta.schoolId && meta.studentName) {
+          await db.query
+            .insertInto('exam_attempts')
+            .values({
+              exam_id: meta.examId,
+              user_id: meta.userId,
+              school_id: meta.schoolId,
+              student_name: meta.studentName,
+              started_at: meta.startedAt,
+              deadline: meta.deadline,
+              ...result,
+            })
+            .onConflict((oc) => oc.doUpdateSet(result))
+            .execute();
+        }
+      });
       await this.store.put('final', { ...final, recorded: true });
       await this.store.setAlarm((now() + KEEP_SECONDS) * 1000);
     } catch (err) {

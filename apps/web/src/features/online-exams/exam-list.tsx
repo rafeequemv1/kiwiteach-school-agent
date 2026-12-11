@@ -1,3 +1,4 @@
+import { can, examRunning, type Role } from '@kiwiteach/shared';
 import { t } from '../../i18n';
 import { TestExplorer } from '../class-tests/explorer/explorer';
 import type { ExplorerItem } from '../class-tests/explorer/types';
@@ -12,16 +13,19 @@ export function ExamList({
   onOpen,
   onNew,
 }: {
-  schools: { id: string; name: string }[];
+  schools: { id: string; name: string; role: Role }[];
   onOpen: (schoolId: string, examId: string) => void;
   onNew: (schoolId: string) => void;
 }) {
   const queries = useAllOnlineExams(schools.map((s) => s.id));
   const del = useDeleteSchoolExam();
+  const admins = new Set(schools.filter((s) => can(s.role, 'members.manage')).map((s) => s.id));
+  const running = new Set<string>();
   const items: ExplorerItem[] = queries
     .flatMap((q, i) =>
       (q.data?.exams ?? []).map((exam) => {
         const state = examState(exam);
+        if (examRunning(exam, Date.now() / 1000)) running.add(exam.id);
         return {
           id: exam.id,
           schoolId: schools[i]?.id ?? '',
@@ -55,6 +59,8 @@ export function ExamList({
         for (const q of queries) if (q.isError) void q.refetch();
       }}
       onOpen={(item) => onOpen(item.schoolId, item.id)}
+      canDelete={(item) => admins.has(item.schoolId) && !running.has(item.id)}
+      deleteDenied={t('exams.cannotDelete')}
       onDelete={(picked) =>
         Promise.all(picked.map((i) => del.mutateAsync({ schoolId: i.schoolId, examId: i.id })))
       }
