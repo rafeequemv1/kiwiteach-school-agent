@@ -171,7 +171,7 @@ export function Composer({
       maxLength={8000}
       aria-label={t('chat.inputLabel')}
       placeholder={hero ? t('agent.heroPlaceholder') : t('agent.dockPlaceholder')}
-      className={`${hero ? 'min-h-[68px] px-2 py-2 text-[14px] leading-5' : 'min-h-7 px-1 py-[5px] text-[13px] leading-[18px]'} max-h-60 w-full min-w-0 resize-none bg-transparent text-kiwi-text outline-none [field-sizing:content] [overflow-wrap:anywhere] placeholder:text-kiwi-faint`}
+      className={`${hero ? 'order-first basis-full min-h-[68px] px-2 py-2 text-[14px] leading-5' : 'min-h-7 px-1 py-[5px] text-[13px] leading-[18px]'} max-h-60 w-full min-w-0 resize-none bg-transparent text-kiwi-text outline-none [field-sizing:content] [overflow-wrap:anywhere] placeholder:text-kiwi-faint`}
     />
   );
 
@@ -248,26 +248,20 @@ export function Composer({
         <div
           className={`relative flex flex-col border border-kiwi-border bg-kiwi-surface transition-[border-color] duration-150 focus-within:border-kiwi-border-strong ${hero ? 'gap-2.5 rounded-[22px] p-3.5' : 'gap-1.5 rounded-[24px] p-1.5'}`}
         >
-          {hero ? (
-            <>
-              {textarea}
-              <div className="flex items-center gap-1">
-                {buttons.plus}
-                {buttons.model}
-                <span className="flex-1" />
-                {buttons.mic}
-                {buttons.send}
-              </div>
-            </>
-          ) : (
-            <div className="flex items-end gap-1">
-              {buttons.plus}
-              {textarea}
-              {buttons.model}
-              {buttons.mic}
-              {buttons.send}
-            </div>
-          )}
+          {/* One row in both variants, so the textarea keeps its focus (and dictation
+              its target) when the hero turns into the dock after the first question. */}
+          <div
+            className={
+              hero ? 'flex flex-wrap items-center gap-x-1 gap-y-2.5' : 'flex items-end gap-1'
+            }
+          >
+            {buttons.plus}
+            {textarea}
+            {buttons.model}
+            <span className={hero ? 'flex-1' : 'hidden'} />
+            {buttons.mic}
+            {buttons.send}
+          </div>
         </div>
       </div>
       {pills.length > 0 && (

@@ -1,6 +1,7 @@
 import type { ExamSessionResponse } from '@kiwiteach/shared';
 import { ChevronLeft, ChevronRight, CloudOff, Flag } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Dialog } from '../../dialog';
 import { t } from '../../i18n';
 import { Button, QuietButton } from '../../ui';
 import { QuestionCard } from '../question-bank/question-card';
@@ -180,13 +181,14 @@ export function ExamRunner({
       </div>
 
       {(confirming || timeUp || submitting) && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4">
-          <div
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="submit-title"
-            className="grid w-full max-w-sm gap-4 rounded-2xl bg-kiwi-surface p-5 shadow-xl"
-          >
+        <Dialog
+          role="alertdialog"
+          labelledBy="submit-title"
+          onClose={() => {
+            if (!timeUp && !submitting) setConfirming(false);
+          }}
+        >
+          <div className="grid w-full max-w-sm gap-4 rounded-2xl bg-kiwi-surface p-5 shadow-xl">
             <p id="submit-title" className="font-medium">
               {timeUp
                 ? t('take.timeUpNow')
@@ -208,7 +210,7 @@ export function ExamRunner({
               </div>
             )}
           </div>
-        </div>
+        </Dialog>
       )}
     </div>
   );

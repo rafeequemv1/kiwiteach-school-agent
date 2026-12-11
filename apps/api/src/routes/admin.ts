@@ -13,6 +13,7 @@ import { type Context, Hono } from 'hono';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { now } from '../exams/exam-info';
+import { inChunks } from '../lib/chunks';
 import { asPlatform } from '../lib/tenant';
 import { validate } from '../lib/validate';
 
@@ -73,28 +74,36 @@ export const adminRoutes = new Hono<AppEnv>()
       const ids = rows.map((r) => r.id);
       if (!ids.length) return [];
       const [members, budgets, spend, grants] = await Promise.all([
-        db.query
-          .selectFrom('memberships')
-          .select(({ fn }) => ['school_id', fn.countAll<number>().as('n')])
-          .where('school_id', 'in', ids)
-          .groupBy('school_id')
-          .execute(),
-        db.query
-          .selectFrom('ai_budgets')
-          .select(['school_id', 'monthly_limit_micros'])
-          .where('school_id', 'in', ids)
-          .execute(),
-        db.query
-          .selectFrom('ai_spend')
-          .select(['school_id', 'spent_micros'])
-          .where('school_id', 'in', ids)
-          .where('month', '=', month)
-          .execute(),
-        db.query
-          .selectFrom('question_bank_grants')
-          .select(['school_id', 'kb_id'])
-          .where('school_id', 'in', ids)
-          .execute(),
+        inChunks(ids, (part) =>
+          db.query
+            .selectFrom('memberships')
+            .select(({ fn }) => ['school_id', fn.countAll<number>().as('n')])
+            .where('school_id', 'in', part)
+            .groupBy('school_id')
+            .execute(),
+        ),
+        inChunks(ids, (part) =>
+          db.query
+            .selectFrom('ai_budgets')
+            .select(['school_id', 'monthly_limit_micros'])
+            .where('school_id', 'in', part)
+            .execute(),
+        ),
+        inChunks(ids, (part) =>
+          db.query
+            .selectFrom('ai_spend')
+            .select(['school_id', 'spent_micros'])
+            .where('school_id', 'in', part)
+            .where('month', '=', month)
+            .execute(),
+        ),
+        inChunks(ids, (part) =>
+          db.query
+            .selectFrom('question_bank_grants')
+            .select(['school_id', 'kb_id'])
+            .where('school_id', 'in', part)
+            .execute(),
+        ),
       ]);
       const count = new Map(members.map((m) => [m.school_id, Number(m.n)]));
       const limit = new Map(budgets.map((b) => [b.school_id, b.monthly_limit_micros]));

@@ -13,6 +13,7 @@ import { endOtherSessions } from '../auth/session';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { newExamCode, now } from '../exams/exam-info';
+import { inChunks } from '../lib/chunks';
 import { asUser, inSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
 
@@ -240,15 +241,15 @@ export const settingsRoutes = new Hono<AppEnv>()
           .execute(),
       ]);
       const ids = usage.flatMap((u) => (u.user_id ? [u.user_id] : []));
-      const names = ids.length
-        ? await db.query
-            .selectFrom('memberships as m')
-            .innerJoin('users as p', 'p.id', 'm.user_id')
-            .select(['m.user_id', 'p.display_name'])
-            .where('m.school_id', '=', schoolId)
-            .where('m.user_id', 'in', ids)
-            .execute()
-        : [];
+      const names = await inChunks(ids, (part) =>
+        db.query
+          .selectFrom('memberships as m')
+          .innerJoin('users as p', 'p.id', 'm.user_id')
+          .select(['m.user_id', 'p.display_name'])
+          .where('m.school_id', '=', schoolId)
+          .where('m.user_id', 'in', part)
+          .execute(),
+      );
       const nameOf = new Map(names.map((n) => [n.user_id, n.display_name]));
       return {
         month,

@@ -70,6 +70,30 @@ describe('invitations', () => {
     ).toEqual([]);
   });
 
+  it('raises a lower role on accept, and never lowers one', async () => {
+    const path = `/api/schools/${school}/invites`;
+    const roleIn = async (userId: string) =>
+      (
+        await env.DB.prepare('select role from memberships where school_id = ? and user_id = ?')
+          .bind(school, userId)
+          .first<{ role: string }>()
+      )?.role;
+    const join = async (role: string, invited: string) => {
+      const email = `joined-${id().slice(0, 6)}@example.test`;
+      const userId = await userWithEmail(email);
+      // Invited first, then joined some other way (a member cannot be invited).
+      await callAs(u.aOwner, path, { method: 'POST', body: { email, role: invited } });
+      await env.DB.prepare('insert into memberships (school_id, user_id, role) values (?, ?, ?)')
+        .bind(school, userId, role)
+        .run();
+      const res = await callAs(userId, `/api/invites/${school}/accept`, { method: 'POST' });
+      expect(res.status).toBe(200);
+      return roleIn(userId);
+    };
+    expect(await join('student', 'teacher')).toBe('teacher');
+    expect(await join('admin', 'teacher')).toBe('admin');
+  });
+
   it('keeps admin invites to the owner and lists and cancels invites', async () => {
     const path = `/api/schools/${school}/invites`;
     const admin = id();
@@ -153,6 +177,21 @@ describe('school management', () => {
       await sessionFor(u.aOwner),
     );
     expect(wrongType.status).toBe(415);
+  });
+
+  it('accepts a logo above the app-wide 64 KB body limit, up to 512 KB', async () => {
+    const big = new Uint8Array(200 * 1024);
+    big.set([137, 80, 78, 71, 13, 10, 26, 10]);
+    const session = await sessionFor(u.aOwner);
+    const put = await upload(`/api/schools/${school}/logo`, 'image/png', big, session);
+    expect(put.status).toBe(200);
+    const tooBig = await upload(
+      `/api/schools/${school}/logo`,
+      'image/png',
+      new Uint8Array(600 * 1024),
+      session,
+    );
+    expect(tooBig.status).toBe(413);
   });
 
   it('records changes in the audit log for owners and admins', async () => {

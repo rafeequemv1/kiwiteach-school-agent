@@ -10,6 +10,7 @@ import { Hono } from 'hono';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { QUESTION_COLUMNS, toBankQuestion } from '../lib/bank-question';
+import { inChunks } from '../lib/chunks';
 import { bank } from '../lib/class-test';
 import { asPlatform, inSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
@@ -75,15 +76,14 @@ export const questionReportRoutes = new Hono<AppEnv>()
         .limit(1000)
         .execute();
       const ids = [...new Set(flags.map((f) => f.question_id))];
-      const questions =
-        ids.length === 0
-          ? []
-          : await db.query
-              .selectFrom('question_bank_neet as q')
-              .leftJoin('chapters as ch', 'ch.id', 'q.chapter_id')
-              .select([...QUESTION_COLUMNS, 'ch.name as chapter_name'])
-              .where('q.id', 'in', ids)
-              .execute();
+      const questions = await inChunks(ids, (part) =>
+        db.query
+          .selectFrom('question_bank_neet as q')
+          .leftJoin('chapters as ch', 'ch.id', 'q.chapter_id')
+          .select([...QUESTION_COLUMNS, 'ch.name as chapter_name'])
+          .where('q.id', 'in', part)
+          .execute(),
+      );
       const byId = new Map(questions.map((q) => [q.id, q]));
       return ids.flatMap((id) => {
         const q = byId.get(id);

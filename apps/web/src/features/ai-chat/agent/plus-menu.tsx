@@ -1,4 +1,6 @@
+import { useRef } from 'react';
 import { t } from '../../../i18n';
+import { useMenuKeys } from '../../../use-menu';
 import { ChapterPicker } from '../../question-bank/chapter-picker';
 import { useBankChapters } from '../../question-bank/use-bank';
 import { pathForSection, usePath } from '../../shell/route';
@@ -45,19 +47,40 @@ export function PlusMenu({
   onOpenPaper: () => void;
 }) {
   const [, navigate] = usePath();
+  // The submenu last open, so that Back returns focus to its row.
+  const from = useRef<Menu | null>(null);
   const back = () => onMenu('plus');
+  const keys = useMenuKeys({
+    onClose: () => onMenu(null),
+    onBack: menu === 'plus' ? undefined : back,
+    trigger: (el) => el?.parentElement?.querySelector<HTMLElement>('[data-menu-trigger="plus"]'),
+    focusKey: menu,
+    initial: (el) =>
+      menu === 'plus' && from.current
+        ? el.querySelector<HTMLElement>(`[data-menu-row="${from.current}"]:not([disabled])`)
+        : null,
+  });
+  const shell = { ref: keys.ref, onKeyDown: keys.onKeyDown };
+  const open = (sub: Menu) => {
+    from.current = sub;
+    onMenu(sub);
+  };
 
   if (menu === 'skills') {
     return (
-      <MenuShell footer={t('agent.skillsFooter')}>
+      <MenuShell {...shell} label={t('agent.plus.skills')} footer={t('agent.skillsFooter')}>
         <MenuBack label={t('agent.plus.skills')} onBack={back} />
         <div className="max-h-60 overflow-y-auto py-0.5">
           <MenuRow
             icon={<Glyph>{GLYPHS.spark}</Glyph>}
             name={t('agent.auto')}
             active={skill.kind === 'auto'}
+            checked={skill.kind === 'auto'}
             trailing={skill.kind === 'auto' ? <Check /> : null}
-            onPick={() => onSkill({ kind: 'auto' })}
+            onPick={() => {
+              keys.restore();
+              onSkill({ kind: 'auto' });
+            }}
           />
           {options.map((o) => (
             <MenuRow
@@ -65,15 +88,21 @@ export function PlusMenu({
               icon={o.icon}
               name={o.name}
               active={sameSkill(o.pick, skill)}
+              checked={sameSkill(o.pick, skill)}
               trailing={sameSkill(o.pick, skill) ? <Check /> : null}
-              onPick={() => onSkill(o.pick)}
+              onPick={() => {
+                keys.restore();
+                onSkill(o.pick);
+              }}
             />
           ))}
           <button
             type="button"
+            role="menuitem"
+            tabIndex={-1}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => navigate(pathForSection('skills'))}
-            className="w-full px-2 py-1.5 text-center text-[10px] text-kiwi-faint hover:text-kiwi-text"
+            className="w-full px-2 py-1.5 text-center text-[10px] text-kiwi-faint hover:text-kiwi-text focus-visible:text-kiwi-text focus-visible:outline-none"
           >
             {t('agent.skillsMore')} →
           </button>
@@ -84,7 +113,7 @@ export function PlusMenu({
 
   if (menu === 'presets') {
     return (
-      <MenuShell footer={t('agent.slashFooter')}>
+      <MenuShell {...shell} label={t('agent.plus.presets')} footer={t('agent.slashFooter')}>
         <MenuBack label={t('agent.plus.presets')} onBack={back} />
         <div className="max-h-72 overflow-y-auto py-0.5">
           {PRESETS.map((p) => (
@@ -103,22 +132,29 @@ export function PlusMenu({
 
   if (menu === 'chapter') {
     return (
-      <MenuShell footer={t('chat.pickChapter')}>
-        <MenuBack label={t('agent.plus.chapter')} onBack={back} />
+      <MenuShell
+        {...shell}
+        role="dialog"
+        label={t('agent.plus.chapter')}
+        footer={t('chat.pickChapter')}
+      >
+        <MenuBack label={t('agent.plus.chapter')} onBack={back} item={false} />
         <ChapterList schoolId={schoolId} onPick={onChapter} />
       </MenuShell>
     );
   }
 
   return (
-    <MenuShell footer={t('agent.plus.footer')}>
+    <MenuShell {...shell} label={t('agent.add')} footer={t('agent.plus.footer')}>
       <MenuRow
         icon={<Glyph>{GLYPHS.book}</Glyph>}
         name={t('agent.plus.chapter')}
         desc={chapter ? chapter.name : t('agent.plus.chapterHint')}
         disabled={chapterLocked}
         trailing={chapter ? <Check /> : null}
-        onPick={() => onMenu('chapter')}
+        submenu="dialog"
+        rowId="chapter"
+        onPick={() => open('chapter')}
       />
       <MenuRow
         icon={<Glyph>{GLYPHS.paper}</Glyph>}
@@ -130,13 +166,17 @@ export function PlusMenu({
         icon={<Glyph>{GLYPHS.spark}</Glyph>}
         name={t('agent.plus.skills')}
         desc={skillLabel(skill)}
-        onPick={() => onMenu('skills')}
+        submenu="menu"
+        rowId="skills"
+        onPick={() => open('skills')}
       />
       <MenuRow
         icon={<Glyph>{GLYPHS.bulb}</Glyph>}
         name={t('agent.plus.presets')}
         desc={t('agent.plus.presetsHint')}
-        onPick={() => onMenu('presets')}
+        submenu="menu"
+        rowId="presets"
+        onPick={() => open('presets')}
       />
     </MenuShell>
   );

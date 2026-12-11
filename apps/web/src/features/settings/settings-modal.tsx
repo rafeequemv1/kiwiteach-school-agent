@@ -1,6 +1,7 @@
 import { type ResponseOf, routes } from '@kiwiteach/shared';
 import { ChevronLeft, ChevronRight, LogOut, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
+import { Dialog } from '../../dialog';
 import { t } from '../../i18n';
 import { api } from '../../lib/api';
 import { useResetSession } from '../auth/use-me';
@@ -29,26 +30,18 @@ export function SettingsModal({ me }: { me: Me }) {
   const [schoolId, setSchoolId] = useState(managed[0]?.id ?? '');
   const school = managed.find((s) => s.id === schoolId) ?? managed[0] ?? null;
   const close = () => navigate(pathForSection('ai-chat'));
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') navigate(pathForSection('ai-chat'));
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [navigate]);
+  const closeButton = useRef<HTMLButtonElement>(null);
 
   const pick = (id: SettingsTab) => navigate(pathForTab(id), { replace: true });
 
   return (
-    <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-3 backdrop-blur-[2px] sm:p-6"
-      role="dialog"
-      aria-modal="true"
-      aria-label={t('section.settings')}
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) close();
-      }}
+    <Dialog
+      onClose={close}
+      label={t('section.settings')}
+      initialFocus={closeButton}
+      closeOnBackdrop
+      backdrop="backdrop:bg-black/40 backdrop:backdrop-blur-[2px]"
+      className="items-center justify-center p-3 sm:p-6"
     >
       <div className="flex h-[min(860px,92vh)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-kiwi-border bg-kiwi-surface shadow-2xl shadow-black/20">
         <header className="shrink-0 border-kiwi-border border-b px-4 py-2.5 md:px-5">
@@ -77,6 +70,7 @@ export function SettingsModal({ me }: { me: Me }) {
               )}
               <SignOutButton />
               <button
+                ref={closeButton}
                 type="button"
                 onClick={close}
                 className="inline-flex size-8 items-center justify-center rounded-md border border-kiwi-border text-kiwi-muted hover:bg-kiwi-hover hover:text-kiwi-text"
@@ -139,7 +133,7 @@ export function SettingsModal({ me }: { me: Me }) {
           </div>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 }
 

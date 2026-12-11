@@ -10,8 +10,9 @@ import {
   SchoolParams,
 } from '@kiwiteach/shared';
 import { Hono } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
 import type { AppEnv } from '../env';
-import { ApiError } from '../errors';
+import { ApiError, errorResponse } from '../errors';
 import { now } from '../exams/exam-info';
 import { inSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
@@ -74,38 +75,48 @@ export const schoolExtraRoutes = new Hono<AppEnv>()
   )
 
   /** The logo: a PNG, JPEG or WebP of at most 512 KB, sent as the request body. */
-  .put(SCHOOL_LOGO_PATH, validate('param', SchoolParams), async (c) => {
-    const { schoolId } = c.req.valid('param');
-    const type = c.req.header('content-type')?.split(';')[0]?.trim() ?? '';
-    if (!(LOGO_TYPES as readonly string[]).includes(type)) {
-      throw new ApiError(415, 'logo_type', 'Use a PNG, JPEG or WebP image.');
-    }
-    const declared = Number(c.req.header('content-length') ?? 0);
-    if (declared > LOGO_MAX_BYTES)
-      throw new ApiError(413, 'logo_size', 'Use an image under 512 KB.');
-    const old = await inSchool(c, schoolId, 'school.manage', async (db) => {
-      const bytes = await c.req.arrayBuffer();
-      if (bytes.byteLength === 0 || bytes.byteLength > LOGO_MAX_BYTES) {
-        throw new ApiError(413, 'logo_size', 'Use an image under 512 KB.');
+  .put(
+    SCHOOL_LOGO_PATH,
+    // Exempt from the app-wide 64 KB limit (app.ts); this is the logo's own.
+    bodyLimit({
+      maxSize: LOGO_MAX_BYTES,
+      onError: (c) =>
+        errorResponse(c, new ApiError(413, 'logo_size', 'Use an image under 512 KB.')),
+    }),
+    validate('param', SchoolParams),
+    async (c) => {
+      const { schoolId } = c.req.valid('param');
+      const type = c.req.header('content-type')?.split(';')[0]?.trim() ?? '';
+      if (!(LOGO_TYPES as readonly string[]).includes(type)) {
+        throw new ApiError(415, 'logo_type', 'Use a PNG, JPEG or WebP image.');
       }
-      const key = `school-logos/${schoolId}/${crypto.randomUUID().slice(0, 8)}`;
-      await c.env.FILES.put(key, bytes, { httpMetadata: { contentType: type } });
-      const row = await db.query
-        .selectFrom('schools')
-        .select('logo_key')
-        .where('id', '=', schoolId)
-        .executeTakeFirstOrThrow();
-      await db.query
-        .updateTable('schools')
-        .set({ logo_key: key })
-        .where('id', '=', schoolId)
-        .execute();
-      await audit(c, db, schoolId, 'school.logo', null);
-      return row.logo_key;
-    });
-    if (old) c.executionCtx.waitUntil(c.env.FILES.delete(old));
-    return c.json(routes.removeLogo.response.parse(ok));
-  })
+      const declared = Number(c.req.header('content-length') ?? 0);
+      if (declared > LOGO_MAX_BYTES)
+        throw new ApiError(413, 'logo_size', 'Use an image under 512 KB.');
+      const old = await inSchool(c, schoolId, 'school.manage', async (db) => {
+        const bytes = await c.req.arrayBuffer();
+        if (bytes.byteLength === 0 || bytes.byteLength > LOGO_MAX_BYTES) {
+          throw new ApiError(413, 'logo_size', 'Use an image under 512 KB.');
+        }
+        const key = `school-logos/${schoolId}/${crypto.randomUUID().slice(0, 8)}`;
+        await c.env.FILES.put(key, bytes, { httpMetadata: { contentType: type } });
+        const row = await db.query
+          .selectFrom('schools')
+          .select('logo_key')
+          .where('id', '=', schoolId)
+          .executeTakeFirstOrThrow();
+        await db.query
+          .updateTable('schools')
+          .set({ logo_key: key })
+          .where('id', '=', schoolId)
+          .execute();
+        await audit(c, db, schoolId, 'school.logo', null);
+        return row.logo_key;
+      });
+      if (old) c.executionCtx.waitUntil(c.env.FILES.delete(old));
+      return c.json(routes.removeLogo.response.parse(ok));
+    },
+  )
 
   .get(SCHOOL_LOGO_PATH, validate('param', SchoolParams), async (c) => {
     const { schoolId } = c.req.valid('param');

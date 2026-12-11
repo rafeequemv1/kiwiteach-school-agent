@@ -234,12 +234,18 @@ export const contentRoutes = new Hono<AppEnv>()
   // ---- signed in ---------------------------------------------------------
   .get('/api/content/pyq/filter-options', async (c) => {
     const rows = await asUser(c, (db) =>
-      db.query.selectFrom('pyq_questions_neet').select(['year', 'subject_name']).execute(),
+      db.query
+        .selectFrom('pyq_questions_neet')
+        .select(['year', 'subject_name'])
+        .distinct()
+        .execute(),
     );
     const years = [...new Set(rows.map((r) => r.year).filter((y): y is number => y !== null))];
     const subjects = [
       ...new Set(rows.map((r) => r.subject_name?.trim()).filter((s): s is string => !!s)),
     ];
+    // The same for everyone signed in, and it changes only with new content.
+    c.header('Cache-Control', 'private, max-age=300');
     return c.json({ years: years.sort((a, b) => b - a), subjects: subjects.sort() });
   })
   .get('/api/content/pyq/practice', async (c) => {

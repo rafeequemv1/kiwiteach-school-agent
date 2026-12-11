@@ -2,6 +2,7 @@ import type { TenantDb } from '@kiwiteach/db';
 import { sql } from 'kysely';
 import { ApiError } from '../errors';
 import { QUESTION_COLUMNS, toBankQuestion } from './bank-question';
+import { inChunks } from './chunks';
 
 /** Class tests: reading one with its questions, and picking questions from the bank. */
 
@@ -104,13 +105,15 @@ export async function loadTest(db: TenantDb, schoolId: string, testId: string) {
 export async function creatorNames(db: TenantDb, schoolId: string, userIds: string[]) {
   const ids = [...new Set(userIds)];
   if (ids.length === 0) return new Map<string, string | null>();
-  const rows = await db.query
-    .selectFrom('memberships as m')
-    .innerJoin('users as p', 'p.id', 'm.user_id')
-    .select(['m.user_id', 'p.display_name'])
-    .where('m.school_id', '=', schoolId)
-    .where('m.user_id', 'in', ids)
-    .execute();
+  const rows = await inChunks(ids, (part) =>
+    db.query
+      .selectFrom('memberships as m')
+      .innerJoin('users as p', 'p.id', 'm.user_id')
+      .select(['m.user_id', 'p.display_name'])
+      .where('m.school_id', '=', schoolId)
+      .where('m.user_id', 'in', part)
+      .execute(),
+  );
   return new Map(rows.map((r) => [r.user_id, r.display_name]));
 }
 

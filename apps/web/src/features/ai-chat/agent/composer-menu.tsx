@@ -1,5 +1,5 @@
 import type { AnswerFormat } from '@kiwiteach/shared';
-import type { ReactNode } from 'react';
+import type { KeyboardEventHandler, ReactNode, Ref } from 'react';
 import { type MessageKey, t } from '../../../i18n';
 import { useSkills } from '../../skills/use-skills';
 import { GLYPHS, Glyph } from './glyphs';
@@ -95,17 +95,46 @@ export function parseToken(
   };
 }
 
-/** The floating menu above the composer. */
-export function MenuShell({ children, footer }: { children: ReactNode; footer: string }) {
-  return (
-    <div
-      role="menu"
-      className="kiwi-pop-in absolute inset-x-0 bottom-full z-30 mb-2 rounded-[10px] bg-kiwi-surface p-1 text-left shadow-raised"
-    >
+/**
+ * The floating menu above the composer. `ref` and `onKeyDown` come from
+ * useMenuKeys when the menu takes focus; the chapter list, which has fields,
+ * is a dialog rather than a menu.
+ */
+export function MenuShell({
+  children,
+  footer,
+  ref,
+  onKeyDown,
+  role = 'menu',
+  label,
+}: {
+  children: ReactNode;
+  footer: string;
+  ref?: Ref<HTMLDivElement>;
+  onKeyDown?: KeyboardEventHandler<HTMLDivElement>;
+  role?: 'menu' | 'dialog';
+  label?: string;
+}) {
+  const body = (
+    <>
       {children}
-      <div className="mt-1 border-kiwi-border border-t px-2 pt-1.5 pb-1 text-[11px] text-kiwi-faint">
+      <div
+        role="none"
+        className="mt-1 border-kiwi-border border-t px-2 pt-1.5 pb-1 text-[11px] text-kiwi-faint"
+      >
         {footer}
       </div>
+    </>
+  );
+  const shell =
+    'kiwi-pop-in absolute inset-x-0 bottom-full z-30 mb-2 rounded-[10px] bg-kiwi-surface p-1 text-left shadow-raised';
+  return role === 'dialog' ? (
+    <div ref={ref} role="dialog" aria-label={label} onKeyDown={onKeyDown} className={shell}>
+      {body}
+    </div>
+  ) : (
+    <div ref={ref} role="menu" aria-label={label} onKeyDown={onKeyDown} className={shell}>
+      {body}
     </div>
   );
 }
@@ -120,6 +149,9 @@ export function MenuRow({
   disabled,
   onPick,
   onHover,
+  checked,
+  submenu,
+  rowId,
 }: {
   icon: ReactNode;
   name: string;
@@ -129,16 +161,27 @@ export function MenuRow({
   disabled?: boolean;
   onPick: () => void;
   onHover?: () => void;
+  /** Set for a choice among several: the row becomes a menuitemradio. */
+  checked?: boolean;
+  /** The row opens a submenu (or, for the chapter list, a dialog). */
+  submenu?: 'menu' | 'dialog';
+  /** Marks the row, so focus can come back to it from its submenu. */
+  rowId?: string;
 }) {
   return (
     <button
       type="button"
-      role="menuitem"
+      {...(checked === undefined
+        ? { role: 'menuitem' }
+        : { role: 'menuitemradio', 'aria-checked': checked })}
+      aria-haspopup={submenu}
+      data-menu-row={rowId}
+      tabIndex={-1}
       disabled={disabled}
       onMouseDown={(e) => e.preventDefault()}
       onMouseEnter={onHover}
       onClick={onPick}
-      className={`flex h-9 w-full items-center gap-2.5 rounded-[6px] px-2 text-left hover:bg-kiwi-hover disabled:opacity-40 ${active ? 'bg-kiwi-hover' : ''}`}
+      className={`flex h-9 w-full items-center gap-2.5 rounded-[6px] px-2 text-left hover:bg-kiwi-hover focus-visible:bg-kiwi-hover focus-visible:outline-none disabled:opacity-40 ${active ? 'bg-kiwi-hover' : ''}`}
     >
       <span className="flex size-5.5 shrink-0 items-center justify-center text-kiwi-text-2">
         {icon}
@@ -150,15 +193,26 @@ export function MenuRow({
   );
 }
 
-/** "‹ Skills": back to the first menu. */
-export function MenuBack({ label, onBack }: { label: string; onBack: () => void }) {
+/** "‹ Skills": back to the first menu. A menu item, except in the chapter dialog. */
+export function MenuBack({
+  label,
+  onBack,
+  item = true,
+}: {
+  label: string;
+  onBack: () => void;
+  item?: boolean;
+}) {
   return (
     <button
       type="button"
+      role={item ? 'menuitem' : undefined}
+      tabIndex={item ? -1 : undefined}
+      data-menu-back=""
       onMouseDown={(e) => e.preventDefault()}
       onClick={onBack}
       aria-label={`${t('agent.back')}: ${label}`}
-      className="flex w-full items-center gap-1.5 rounded-[6px] px-2 py-1.5 font-medium text-[11px] text-kiwi-faint hover:bg-kiwi-hover"
+      className="flex w-full items-center gap-1.5 rounded-[6px] px-2 py-1.5 font-medium text-[11px] text-kiwi-faint hover:bg-kiwi-hover focus-visible:bg-kiwi-hover focus-visible:outline-none"
     >
       <Glyph size={13} strokeWidth={2.2}>
         {GLYPHS.back}

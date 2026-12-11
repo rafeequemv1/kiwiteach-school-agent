@@ -3,6 +3,7 @@ import {
   CancelInviteBody,
   InviteBody,
   InviteParams,
+  outranks,
   routes,
   SchoolParams,
 } from '@kiwiteach/shared';
@@ -13,6 +14,7 @@ import { ApiError } from '../errors';
 import { now } from '../exams/exam-info';
 import { asUser, inSchool, joiningSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
+import { errorFields, log } from '../log';
 import { audit } from './settings';
 
 /** Email invitations: matched by the invited person's verified sign-in email. */
@@ -106,7 +108,9 @@ export const inviteRoutes = new Hono<AppEnv>()
           link: `${c.var.config.appOrigin}/app/settings`,
         });
       } catch (err) {
-        console.error('invite email failed', err);
+        // Name and code only: a mail error's message can carry the address.
+        const { error, code } = errorFields(err);
+        log('error', 'invite_email_failed', { requestId: c.var.requestId, error, code });
         emailed = false;
       }
       return c.json(routes.invite.response.parse({ emailed }));
@@ -179,11 +183,27 @@ export const inviteRoutes = new Hono<AppEnv>()
     );
     if (!invite) throw new ApiError(404, 'invite_not_found', 'That invitation has ended.');
     await joiningSchool(c, schoolId, async (db) => {
-      await db.query
-        .insertInto('memberships')
-        .values({ school_id: schoolId, user_id: user.id, role: invite.role })
-        .onConflict((oc) => oc.doNothing())
-        .execute();
+      const current = await db.query
+        .selectFrom('memberships')
+        .select('role')
+        .where('school_id', '=', schoolId)
+        .where('user_id', '=', user.id)
+        .executeTakeFirst();
+      if (!current) {
+        await db.query
+          .insertInto('memberships')
+          .values({ school_id: schoolId, user_id: user.id, role: invite.role })
+          .onConflict((oc) => oc.doNothing())
+          .execute();
+      } else if (outranks(invite.role, current.role)) {
+        // Already a member with a lower role (say a student who joined by code): upgrade.
+        await db.query
+          .updateTable('memberships')
+          .set({ role: invite.role })
+          .where('school_id', '=', schoolId)
+          .where('user_id', '=', user.id)
+          .execute();
+      }
       await db.query
         .deleteFrom('school_invites')
         .where('school_id', '=', schoolId)
