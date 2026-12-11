@@ -15,6 +15,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { startWorker, wrangler } from '../spike/worker';
+import { aiAgentChecks } from './ai-agent';
 import { aiChatChecks } from './ai-chat';
 import { mockTestChecks } from './mock-tests';
 import { onlineExamChecks } from './online-exam';
@@ -336,6 +337,7 @@ async function main() {
     await onlineExamChecks(smoke, studentContext);
     await reportChecks(smoke, classUrl);
     await aiChatChecks(smoke);
+    await aiAgentChecks(smoke);
     await settingsChecks(smoke);
     await mockTestChecks(smoke);
     // SMOKE_HOLD=<file>: keep the app running with this data and save the

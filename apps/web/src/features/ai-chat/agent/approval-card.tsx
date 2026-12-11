@@ -1,0 +1,139 @@
+import type { ApprovalCard, MadeResult } from '@kiwiteach/shared';
+import { t } from '../../../i18n';
+import { EXAMS_PATH } from '../../online-tests/paths';
+import { usePath } from '../../shell/route';
+import { skillIcon } from './right-pane';
+import { type CardState, useAgent } from './use-approvals';
+
+const when = (seconds: number) =>
+  new Date(seconds * 1000).toLocaleString(undefined, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+
+/** One line describing the change, from the card's own fields. */
+export function describeCard(card: ApprovalCard): string {
+  if (card.tool === 'create_class_test') {
+    const count = card.chapters.reduce((n, c) => n + c.count, 0);
+    const chapters = card.chapters.map((c) => `${c.name} (${c.count})`).join(', ');
+    const line = t('agent.approval.createTest', { name: card.name, count, chapters });
+    return card.mix ? `${line} ${t('agent.approval.mix', card.mix)}` : line;
+  }
+  return t('agent.approval.publish', {
+    name: card.name,
+    classes: card.classes.length ? card.classes.join(', ') : t('agent.approval.anyClass'),
+    opens: card.opensAt ? when(card.opensAt) : '',
+    closes: card.closesAt ? when(card.closesAt) : '',
+    minutes: card.durationMinutes ?? '',
+  });
+}
+
+const DARK =
+  'rounded-lg bg-zinc-900 px-3 py-1.5 font-semibold text-white text-xs hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-zinc-900';
+const LIGHT =
+  'rounded-lg border border-kiwi-border bg-kiwi-surface px-3 py-1.5 font-semibold text-kiwi-text-2 text-xs hover:bg-kiwi-hover disabled:opacity-50';
+
+/**
+ * Approval cards for the assistant's changes, as in the old app: the assistant
+ * cannot make a test or publish an exam by itself; it runs only when the
+ * teacher presses Approve here.
+ */
+export function ApprovalCards({ cards }: { cards: ApprovalCard[] }) {
+  const agent = useAgent();
+  if (!agent || cards.length === 0) return null;
+  return (
+    <div className="mt-1 grid gap-2">
+      {cards.map((card) => {
+        const state: CardState | undefined = agent.cards[card.key];
+        const expired = !state && card.expiresAt * 1000 < Date.now();
+        return (
+          <div key={card.key} className="grid gap-2">
+            <section
+              aria-label={t('agent.approval.title')}
+              className="rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2.5 text-[12.5px] text-zinc-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-kiwi-text"
+            >
+              <p className="font-semibold text-zinc-900 dark:text-kiwi-text">
+                {t('agent.approval.title')}
+              </p>
+              <p className="mt-0.5">{describeCard(card)}</p>
+              {state?.status === 'approved' ? (
+                <p className="mt-1.5 font-semibold text-emerald-700 text-xs">
+                  {t('agent.approved')}
+                </p>
+              ) : state?.status === 'cancelled' ? (
+                <p className="mt-1.5 font-semibold text-kiwi-muted text-xs">
+                  {t('agent.cancelled')}
+                </p>
+              ) : expired ? (
+                <p className="mt-1.5 font-semibold text-kiwi-muted text-xs">
+                  {t('error.approval_expired')}
+                </p>
+              ) : (
+                <>
+                  {state?.status === 'failed' && (
+                    <p role="alert" className="mt-1.5 font-semibold text-rose-700 text-xs">
+                      {state.message}
+                    </p>
+                  )}
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={state?.status === 'working'}
+                      onClick={() => agent.approve(card)}
+                      className={DARK}
+                    >
+                      {state?.status === 'working' ? t('agent.approving') : t('agent.approve')}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={state?.status === 'working'}
+                      onClick={() => agent.cancel(card)}
+                      className={LIGHT}
+                    >
+                      {t('common.cancel')}
+                    </button>
+                    <span className="text-[10.5px] text-kiwi-muted">
+                      {t('agent.approval.expires', { time: when(card.expiresAt) })}
+                    </span>
+                  </div>
+                </>
+              )}
+            </section>
+            {state?.status === 'approved' && state.result && <MadeCard result={state.result} />}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** What an approved card made: a test to show in the Paper pane (or open), or an exam. */
+export function MadeCard({ result }: { result: MadeResult }) {
+  const agent = useAgent();
+  const [, navigate] = usePath();
+  return (
+    <div className="flex w-full max-w-md flex-wrap items-center gap-3 rounded-xl border border-kiwi-border bg-kiwi-surface p-2.5">
+      <img src={skillIcon('paper')} alt="" className="size-9 shrink-0 rounded-[9px]" />
+      <span className="grid min-w-0 flex-1">
+        <span className="truncate font-semibold text-[13px] text-kiwi-text">{result.name}</span>
+        <span className="text-[11px] text-kiwi-muted">
+          {result.kind === 'class_test'
+            ? t('agent.madeTest', { count: result.questionCount })
+            : t('agent.madeExam', { code: result.code })}
+        </span>
+      </span>
+      {result.kind === 'class_test' ? (
+        <button type="button" onClick={() => agent?.openTest(result.testId)} className={DARK}>
+          {agent?.wide ? t('agent.showInPaper') : t('agent.openTest')}
+        </button>
+      ) : (
+        <button type="button" onClick={() => navigate(EXAMS_PATH)} className={DARK}>
+          {t('agent.openExams')}
+        </button>
+      )}
+    </div>
+  );
+}

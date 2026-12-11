@@ -1,4 +1,4 @@
-import { type AnswerFormat, ApiCallError } from '@kiwiteach/shared';
+import { type AnswerFormat, ApiCallError, type ApprovalCard } from '@kiwiteach/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { errorMessage, t } from '../../i18n';
@@ -6,6 +6,7 @@ import { failureText } from '../review/errors';
 import { usePath } from '../shell/route';
 import { useSkills } from '../skills/use-skills';
 import type { AgentSkill } from './agent/composer-menu';
+import { type ShownStep, toolLabel } from './agent/tool-trace';
 import type { PickedChapter } from './composer';
 import { type LocalMsg, type Msg, nextPlace, visibleMessages } from './messages';
 import { chatPath } from './paths';
@@ -47,6 +48,10 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
   // Sent here and not yet in the fetched history (all of a chat started here).
   const [local, setLocal] = useState<LocalMsg[]>([]);
   const [streaming, setStreaming] = useState<string | null>(null);
+  // The answer being made: its tool steps, approval cards and what it is doing now.
+  const [steps, setSteps] = useState<ShownStep[]>([]);
+  const [cards, setCards] = useState<ApprovalCard[]>([]);
+  const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [text, setText] = useState('');
   const [chapter, setChapter] = useState<PickedChapter | null>(null);
@@ -64,6 +69,7 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
         role: m.role,
         content: m.content,
         stopped: m.stopped,
+        meta: m.meta,
       })) ?? [],
     [fetched],
   );
@@ -82,8 +88,8 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
   const paperChapter: PickedChapter | null =
     chat?.chapterId && chat.chapterName ? { id: chat.chapterId, name: chat.chapterName } : chapter;
 
-  async function send(onAnswer?: (answer: string) => void) {
-    const typed = text.trim();
+  async function send(onAnswer?: (answer: string) => void, chip?: string) {
+    const typed = (chip ?? text).trim();
     if (!typed || busy) return;
     const lead = leadingFormat(typed);
     const question = lead.rest;
@@ -105,6 +111,11 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
     };
     setLocal((l) => [...l, asked]);
     setStreaming('');
+    setSteps([]);
+    setCards([]);
+    setStatus(t('agent.status.thinking'));
+    let shown: ShownStep[] = [];
+    let approvals: ApprovalCard[] = [];
     const controller = new AbortController();
     abort.current = controller;
     let answer = '';
@@ -128,6 +139,21 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
           } else if (e.type === 'delta') {
             answer += e.text;
             setStreaming(answer);
+          } else if (e.type === 'status') {
+            setStatus(
+              e.stage === 'tool' && e.tool
+                ? t('agent.status.tool', { label: toolLabel(e.tool) })
+                : t(e.stage === 'writing' ? 'agent.status.writing' : 'agent.status.thinking'),
+            );
+          } else if (e.type === 'step') {
+            const next = { step: e.step, running: e.running };
+            shown = shown.some((s) => s.step.id === e.step.id)
+              ? shown.map((s) => (s.step.id === e.step.id ? next : s))
+              : [...shown, next];
+            setSteps(shown);
+          } else if (e.type === 'approval') {
+            approvals = [...approvals, e.approval];
+            setCards(approvals);
           } else if (e.type === 'done') {
             stopped = e.stopped;
           } else {
@@ -148,14 +174,21 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
         }
       }
     }
-    if (answer) {
+    const meta =
+      shown.length > 0 || approvals.length > 0
+        ? { steps: shown.map((s) => ({ ...s.step, ok: s.running ? false : s.step.ok })), approvals }
+        : null;
+    if (answer || meta) {
       setLocal((l) => [
         ...l,
-        { key: `a${Date.now()}`, role: 'assistant', content: answer, stopped, at: at + 1 },
+        { key: `a${Date.now()}`, role: 'assistant', content: answer, stopped, at: at + 1, meta },
       ]);
-      onAnswer?.(answer);
+      if (answer) onAnswer?.(answer);
     }
     setStreaming(null);
+    setStatus(null);
+    setSteps([]);
+    setCards([]);
     abort.current = null;
     void client.invalidateQueries({ queryKey: ['chats', schoolId] });
     void client.invalidateQueries({ queryKey: ['chat', schoolId, chatId] });
@@ -167,6 +200,8 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
     failed: saved && !startedHere && loaded.isError,
     messages,
     streaming,
+    live: { steps, cards, status },
+    approved: loaded.data?.approved,
     busy,
     error,
     text,
