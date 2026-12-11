@@ -1,0 +1,76 @@
+import * as z from 'zod';
+import type { RouteSpec } from './contract';
+
+/**
+ * The teacher AI chat. Listing, reading and renaming chats are ordinary JSON
+ * routes; asking a question streams the answer as NDJSON (one ChatEvent per
+ * line) from AI_CHAT_ASK_PATH, so it is not in the route table.
+ */
+
+const Ok = z.object({ ok: z.literal(true) });
+
+/** Longest question a teacher may send. */
+export const MAX_QUESTION_CHARS = 8000;
+
+export const ChatSummary = z.object({
+  id: z.string(),
+  title: z.string(),
+  chapterId: z.string().nullable(),
+  pinned: z.boolean(),
+  updatedAt: z.number(),
+});
+export type ChatSummary = z.infer<typeof ChatSummary>;
+
+export const ChatMessage = z.object({
+  id: z.number(),
+  role: z.enum(['user', 'assistant']),
+  content: z.string(),
+  stopped: z.boolean(),
+  createdAt: z.number(),
+});
+export type ChatMessage = z.infer<typeof ChatMessage>;
+
+export const ChatsResponse = z.object({ chats: z.array(ChatSummary) });
+export const ChatParams = z.object({ schoolId: z.uuid(), chatId: z.uuid() });
+export const ChatResponse = z.object({
+  chat: ChatSummary.extend({ chapterName: z.string().nullable() }),
+  messages: z.array(ChatMessage),
+});
+export const ChatPatch = z
+  .strictObject({
+    title: z.string().trim().min(1).max(200).optional(),
+    pinned: z.boolean().optional(),
+  })
+  .refine((b) => b.title !== undefined || b.pinned !== undefined, { message: 'nothing to change' });
+
+export const AI_CHAT_ASK_PATH = '/api/schools/:schoolId/chats/:chatId/ask';
+
+/** A question. The client picks the chat id, so a new chat starts with its first question. */
+export const AskBody = z.strictObject({
+  question: z.string().trim().min(1).max(MAX_QUESTION_CHARS),
+  /** Ground a new chat in this question bank chapter (ignored for an existing chat). */
+  chapterId: z.string().min(1).max(64).nullable().optional(),
+});
+export type AskBody = z.input<typeof AskBody>;
+
+/** One line of the answer stream. */
+export const ChatEvent = z.discriminatedUnion('type', [
+  /** The chat as stored, sent first (new chats get a title from the question). */
+  z.object({ type: z.literal('chat'), chat: ChatSummary, chapterName: z.string().nullable() }),
+  z.object({ type: z.literal('delta'), text: z.string() }),
+  z.object({ type: z.literal('done'), messageId: z.number(), stopped: z.boolean() }),
+  z.object({ type: z.literal('error'), code: z.string(), message: z.string() }),
+]);
+export type ChatEvent = z.infer<typeof ChatEvent>;
+
+export const aiChatRoutes = {
+  chats: { method: 'GET', path: '/api/schools/:schoolId/chats', response: ChatsResponse },
+  chat: { method: 'GET', path: '/api/schools/:schoolId/chats/:chatId', response: ChatResponse },
+  updateChat: {
+    method: 'PATCH',
+    path: '/api/schools/:schoolId/chats/:chatId',
+    body: ChatPatch,
+    response: Ok,
+  },
+  deleteChat: { method: 'DELETE', path: '/api/schools/:schoolId/chats/:chatId', response: Ok },
+} as const satisfies Record<string, RouteSpec>;

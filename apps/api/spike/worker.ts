@@ -35,12 +35,15 @@ export async function startWorker(dir: string, vars: Record<string, string> = {}
       `--port=${port}`,
       '--inspector-port=0',
       '--show-interactive-dev-session=false',
+      // Remote bindings off: Workers AI is replaced by the fake model below.
+      '--local',
       '--persist-to',
       dir,
       '--var',
       'APP_ENV:test',
       `APP_URL:${vars.APP_URL ?? `http://127.0.0.1:${port}`}`,
       `AUTH_SECRET:${randomBytes(32).toString('hex')}`,
+      'AI_FAKE:1',
     ],
     {
       env: {

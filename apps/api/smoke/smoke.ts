@@ -13,6 +13,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { startWorker, wrangler } from '../spike/worker';
+import { aiChatChecks } from './ai-chat';
 import { onlineExamChecks } from './online-exam';
 import { studentChecks } from './students';
 
@@ -329,6 +330,7 @@ async function main() {
     };
     const studentContext = await onlineExamChecks(smoke);
     await studentChecks(smoke, studentContext);
+    await aiChatChecks(smoke);
   } finally {
     await browser.close();
     worker.child.kill();

@@ -2,6 +2,8 @@ import type { ResponseOf, routes } from '@kiwiteach/shared';
 import { Menu } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { t } from '../../i18n';
+import { AiChat } from '../ai-chat/ai-chat';
+import { ChatRecents } from '../ai-chat/chat-recents';
 import { ClassTests } from '../class-tests/class-tests';
 import { printTarget, TESTS_PATH } from '../class-tests/paths';
 import { PrintPaper } from '../class-tests/print-paper';
@@ -88,7 +90,13 @@ export function AppShell({ me }: { me: Me }) {
     });
   }
 
-  const sidebarProps = { me, active, onOpen: open, onToggleCollapsed: toggleCollapsed };
+  const sidebarProps = {
+    me,
+    active,
+    onOpen: open,
+    onToggleCollapsed: toggleCollapsed,
+    chats: <ChatRecents me={me} onOpened={() => setDrawerOpen(false)} />,
+  };
 
   // A test paper to print gets the whole page, without the app frame.
   const print = active === 'paper-tests' ? printTarget(path) : null;
@@ -149,7 +157,9 @@ export function AppShell({ me }: { me: Me }) {
           <span className="truncate font-semibold text-[15px]">{t(SECTIONS[active].title)}</span>
         </header>
         <main className="min-h-0 flex-1 overflow-y-auto">
-          {active === 'overview' ? (
+          {active === 'ai-chat' ? (
+            <AiChat me={me} />
+          ) : active === 'overview' ? (
             <Overview me={me} />
           ) : active === 'paper-tests' ? (
             <ClassTests me={me} />

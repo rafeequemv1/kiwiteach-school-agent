@@ -2,7 +2,7 @@ import { createMiddleware } from 'hono/factory';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 
-async function limit(binding: RateLimit, key: string): Promise<boolean> {
+export async function limit(binding: RateLimit, key: string): Promise<boolean> {
   try {
     return (await binding.limit({ key })).success;
   } catch (err) {
@@ -13,7 +13,7 @@ async function limit(binding: RateLimit, key: string): Promise<boolean> {
   }
 }
 
-function tooMany(c: { header(name: string, value: string): void }): never {
+export function tooMany(c: { header(name: string, value: string): void }): never {
   c.header('Retry-After', '60');
   throw new ApiError(429, 'rate_limited', 'Too many requests. Please wait a minute.');
 }
