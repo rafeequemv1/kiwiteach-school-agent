@@ -2,7 +2,6 @@ import type { Generated } from 'kysely';
 import { BILLING_COLUMNS, type BillingDB } from './schema-billing';
 import { DEMO_STARTS_COLUMNS, type DemoStartsTable, USERS_COLUMNS } from './schema-demo';
 import { PAPER_PRINT_COLUMNS, type PaperPrintDB } from './schema-paper-print';
-import { PAPER_RESULTS_COLUMNS, type PaperResultsDB } from './schema-paper-results';
 import {
   type ChaptersTable,
   CLASS_TEST_COLUMNS,
@@ -210,7 +209,7 @@ export interface MockTestReportsTable {
 }
 
 /** Tables the API reaches through the tenant guard. */
-export interface DB extends ClassTestDB, PaperPrintDB, PaperResultsDB, BillingDB {
+export interface DB extends ClassTestDB, PaperPrintDB, BillingDB {
   users: UsersTable;
   schools: SchoolsTable;
   memberships: MembershipsTable;
@@ -377,7 +376,6 @@ export const TABLE_COLUMNS = {
   ...REVIEW_COLUMNS,
   ...CLASS_TEST_COLUMNS,
   ...PAPER_PRINT_COLUMNS,
-  ...PAPER_RESULTS_COLUMNS,
   ...BILLING_COLUMNS,
 } as const satisfies { [T in keyof AllTables]: readonly Columns<AllTables[T]>[] };
 

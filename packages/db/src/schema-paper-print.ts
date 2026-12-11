@@ -1,4 +1,5 @@
 import type { Generated } from 'kysely';
+import { PAPER_RESULTS_COLUMNS, type PaperResultsDB } from './schema-paper-results';
 
 /** Printing class tests (migration 0024): school paper settings, test layouts, paper sets. */
 
@@ -31,13 +32,15 @@ export interface ClassTestVariantsTable {
   created_at: Generated<number>;
 }
 
-export interface PaperPrintDB {
+/** With the OMR results of printed tests (schema-paper-results.ts). */
+export interface PaperPrintDB extends PaperResultsDB {
   school_paper_settings: SchoolPaperSettingsTable;
   class_test_layouts: ClassTestLayoutsTable;
   class_test_variants: ClassTestVariantsTable;
 }
 
 export const PAPER_PRINT_COLUMNS = {
+  ...PAPER_RESULTS_COLUMNS,
   school_paper_settings: ['school_id', 'branding', 'defaults', 'updated_at'],
   class_test_layouts: ['test_id', 'school_id', 'layout', 'updated_at'],
   class_test_variants: [

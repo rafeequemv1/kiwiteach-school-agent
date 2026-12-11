@@ -22,6 +22,7 @@ import { billingChecks, billingVars } from './billing';
 import { classTestWorkflowChecks } from './class-test-workflow';
 import { contentToolChecks } from './content-tools';
 import { mockTestChecks } from './mock-tests';
+import { omrChecks } from './omr';
 import { onlineExamChecks } from './online-exam';
 import { paperPrintChecks } from './paper-print';
 import { PRACTICE_CHAPTER, practiceChecks, syllabusReportChecks } from './practice';
@@ -367,6 +368,7 @@ async function main() {
     await billingChecks(smoke);
     await mockTestChecks(smoke);
     await paperPrintChecks(smoke);
+    await omrChecks(smoke);
     await contentToolChecks(smoke);
     await classTestWorkflowChecks(smoke);
     await pwaDemoChecks(smoke);
