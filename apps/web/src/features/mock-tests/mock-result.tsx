@@ -57,7 +57,8 @@ export function MockResult({ attemptId, onBack }: { attemptId: string; onBack: (
               </table>
             </div>
           )}
-          <div role="group" aria-label={t('mock.show')} className="flex flex-wrap gap-1">
+          <fieldset className="flex flex-wrap gap-1">
+            <legend className="sr-only">{t('mock.show')}</legend>
             {(['all', 'wrong', 'blank'] as const).map((f) => (
               <QuietButton
                 key={f}
@@ -68,7 +69,7 @@ export function MockResult({ attemptId, onBack }: { attemptId: string; onBack: (
                 {t(`mock.filter.${f}`)}
               </QuietButton>
             ))}
-          </div>
+          </fieldset>
           {result.data.questions.map((q, i) => {
             const wrong = q.chosen !== null && q.chosen !== q.correctIndex;
             if (filter === 'wrong' && !wrong) return null;
