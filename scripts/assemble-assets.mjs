@@ -44,8 +44,21 @@ const SITE_CSP = [
   'upgrade-insecure-requests',
 ].join('; ');
 
+// worker-src and manifest-src name the app's own service worker and manifest
+// (decision 0018); 'self' only, so no other script can be installed as one.
 const APP_CSP =
-  "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
+  "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
+
+// The app's own rules. Its pages reach the assets as /app (routes/static.ts
+// asks for the app's page by that address), which '/app/*' does not match,
+// so '/app' gets the same rules: otherwise the page itself would carry the
+// website's looser policy.
+const APP_RULES = {
+  '! Content-Security-Policy': '',
+  '! X-Frame-Options': '',
+  'Content-Security-Policy': APP_CSP,
+  'X-Frame-Options': 'DENY',
+};
 
 const rules = {
   '/*': {
@@ -56,15 +69,14 @@ const rules = {
     'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
   },
-  '/app/*': {
-    '! Content-Security-Policy': '',
-    '! X-Frame-Options': '',
-    'Content-Security-Policy': APP_CSP,
-    'X-Frame-Options': 'DENY',
-  },
+  '/app': APP_RULES,
+  '/app/*': APP_RULES,
   // Vite puts a content hash in these file names, so they never change.
   '/assets/*': { 'Cache-Control': 'public, max-age=31536000, immutable' },
   '/app/assets/*': { 'Cache-Control': 'public, max-age=31536000, immutable' },
+  // The app's service worker must be checked for updates on every visit.
+  '/app/sw.js': { 'Cache-Control': 'no-cache' },
+  '/app/manifest.webmanifest': { 'Cache-Control': 'public, max-age=3600' },
   '/landing/*': { 'Cache-Control': 'public, max-age=31536000, immutable' },
   '/robots.txt': { 'Cache-Control': 'public, max-age=3600, s-maxage=86400' },
   '/sitemap.xml': { 'Cache-Control': 'public, max-age=3600, s-maxage=86400' },
