@@ -109,3 +109,26 @@ export function asUserId<T>(
 ): Promise<T> {
   return fn(createDb(env.DB, { userId }));
 }
+
+const BILLING_WEBHOOK = 'billing-webhook';
+
+/**
+ * Database access for the payment provider's webhook, after its signature was
+ * checked, outside any school: it can only find an event's school by the
+ * provider's unguessable ids (guard `secret` columns).
+ */
+export function asBillingWebhook<T>(env: Bindings, fn: (db: TenantDb) => Promise<T>): Promise<T> {
+  return fn(createDb(env.DB, { userId: BILLING_WEBHOOK }));
+}
+
+/**
+ * Database access for a verified payment event inside the school it belongs
+ * to (named in the checkout's metadata, or found with asBillingWebhook).
+ */
+export function inBillingSchool<T>(
+  env: Bindings,
+  schoolId: string,
+  fn: (db: TenantDb) => Promise<T>,
+): Promise<T> {
+  return fn(createDb(env.DB, { userId: BILLING_WEBHOOK, schoolId }));
+}

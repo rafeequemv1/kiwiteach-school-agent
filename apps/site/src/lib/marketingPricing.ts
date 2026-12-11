@@ -1,78 +1,40 @@
+import { PLANS, type Plan as PlanData } from '@kiwiteach/shared/plans';
 import type { Plan } from '@/lib/billingsdk-config';
-import pricingPlans from '../data/pricing-plans.json';
 
 const INR = '₹';
-
-export type MarketingPricingRow = {
-  plan_key: string;
-  title: string;
-  description: string;
-  currency: string;
-  pricing_model: 'fixed' | 'custom';
-  monthly_amount_paise: number | null;
-  yearly_amount_paise: number | null;
-  highlight: boolean;
-  badge: string | null;
-  button_text: string;
-  features: unknown;
-  sort_order: number;
-};
 
 function paiseToRupeeAmountString(paise: number): string {
   return String(Math.round(paise / 100));
 }
 
-function normalizeFeatures(raw: unknown): Plan['features'] {
-  if (!Array.isArray(raw)) return [];
-  return raw.map((item) => {
-    if (item && typeof item === 'object' && 'name' in item) {
-      const o = item as Record<string, unknown>;
-      return {
-        name: String(o.name ?? ''),
-        icon: typeof o.icon === 'string' ? o.icon : 'check',
-        iconColor: typeof o.iconColor === 'string' ? o.iconColor : 'text-zinc-500',
-      };
-    }
-    return { name: '', icon: 'check', iconColor: 'text-zinc-500' };
-  });
-}
-
-function rowToPlan(row: MarketingPricingRow): Plan {
+function toPlan(plan: PlanData): Plan {
   const base = {
-    id: row.plan_key,
-    title: row.title,
-    description: row.description,
+    id: plan.key,
+    title: plan.title,
+    description: plan.description,
     currency: INR,
-    highlight: row.highlight,
-    badge: row.badge ?? undefined,
-    buttonText: row.button_text,
-    features: normalizeFeatures(row.features),
+    highlight: plan.highlight,
+    badge: plan.badge ?? undefined,
+    buttonText: plan.buttonText,
+    features: plan.features.map((f) => ({ ...f })),
   };
-
-  if (row.pricing_model === 'custom') {
-    return {
-      ...base,
-      monthlyPrice: 'Custom',
-      yearlyPrice: 'Custom',
-    };
+  if (plan.pricing === 'custom') {
+    return { ...base, monthlyPrice: 'Custom', yearlyPrice: 'Custom' };
   }
-
-  const m = row.monthly_amount_paise ?? 0;
-  const y = row.yearly_amount_paise ?? 0;
-
   return {
     ...base,
-    monthlyPrice: paiseToRupeeAmountString(m),
-    yearlyPrice: paiseToRupeeAmountString(y),
+    monthlyPrice: paiseToRupeeAmountString(plan.monthlyPaise ?? 0),
+    yearlyPrice: paiseToRupeeAmountString(plan.yearlyPaise ?? 0),
   };
 }
 
+/** The plans the app sells (packages/shared/src/plans.ts), in the pricing table's shape. */
+export const marketingPricingPlans: Plan[] = PLANS.map(toPlan);
+
 /**
- * Active marketing plans (INR), moved from Supabase into the site's own data
- * (src/data/pricing-plans.json). Returns null when there are none, as before.
+ * The plans for the pricing page. One source with the app's Settings > Plan
+ * & billing, so the page always shows what checkout charges. Async as before.
  */
 export async function fetchMarketingPricingPlans(): Promise<Plan[] | null> {
-  const rows = pricingPlans as MarketingPricingRow[];
-  if (!rows.length) return null;
-  return rows.map(rowToPlan);
+  return marketingPricingPlans.length ? marketingPricingPlans : null;
 }

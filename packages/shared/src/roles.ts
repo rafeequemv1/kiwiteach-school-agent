@@ -7,6 +7,7 @@ const PERMISSIONS = {
   'members.read': ['owner', 'admin', 'teacher'],
   'members.manage': ['owner', 'admin'],
   'audit.read': ['owner', 'admin'],
+  'billing.manage': ['owner', 'admin'],
   'ai.use': ['owner', 'admin', 'teacher'],
   'questions.read': ['owner', 'admin', 'teacher'],
   'tests.write': ['owner', 'admin', 'teacher'],

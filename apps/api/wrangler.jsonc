@@ -27,7 +27,8 @@
   },
 
   // Production values. For `wrangler dev`, override them in .dev.vars (see .dev.vars.example).
-  // Secrets are not here: set AUTH_SECRET, GOOGLE_CLIENT_SECRET and RESEND_API_KEY
+  // Secrets are not here: set AUTH_SECRET, GOOGLE_CLIENT_SECRET, RESEND_API_KEY,
+  // DODO_API_KEY and DODO_WEBHOOK_SECRET
   // as secrets (dashboard or `wrangler secret put`), never as plain variables.
   "vars": {
     "APP_ENV": "production",
@@ -37,7 +38,15 @@
     "GOOGLE_CLIENT_ID": "776420064499-2ld7v1dtfnn713so6fh25939e4gebjjh.apps.googleusercontent.com",
     // AI spend across all schools per month, in micro-dollars ($200), on top
     // of each school's own allowance. Raise it here as paying schools grow.
-    "AI_PLATFORM_MONTHLY_LIMIT_MICROS": "200000000"
+    "AI_PLATFORM_MONTHLY_LIMIT_MICROS": "200000000",
+    // Dodo Payments (docs/decisions/0017-payments.md). https://test.dodopayments.com
+    // until going live, then https://live.dodopayments.com. DODO_API_KEY and
+    // DODO_WEBHOOK_SECRET are secrets. Online payment stays hidden until the
+    // secrets and at least one product id are set.
+    "DODO_API_BASE": "https://test.dodopayments.com",
+    // Product ids (pdt_...) of the Pro plan's subscriptions in Dodo.
+    "DODO_PRODUCT_PRO_MONTHLY": "",
+    "DODO_PRODUCT_PRO_YEARLY": ""
   },
 
   "d1_databases": [

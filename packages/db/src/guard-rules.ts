@@ -183,4 +183,32 @@ export const RULES: Readonly<Record<string, Rule>> = {
   ai_messages: { user: ['user_id'], keys: ['id', 'chat_id', 'user_id'] },
   ai_skills: { user: ['user_id'], keys: ['id', 'user_id'] },
   ai_memories: { user: ['user_id'], keys: ['id', 'user_id'] },
+  // Paid plans (decision 0017). Written only by the payment webhook (after its
+  // signature check, in the school's scope) and by operators; a school's
+  // routes only read them. A webhook finds the school of an event by its
+  // provider ids, which are unguessable.
+  school_plans: { ...SCHOOL_OWNED, platformRead: ['operator'], platformWrite: ['operator'] },
+  subscriptions: {
+    ...SCHOOL_OWNED,
+    secret: ['id'],
+    platformRead: ['operator'],
+    keys: ['id', 'school_id'],
+  },
+  payments: {
+    ...SCHOOL_OWNED,
+    secret: ['id'],
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
+    keys: ['id', 'school_id'],
+  },
+  billing_events: { ...SCHOOL_OWNED, keys: ['id', 'school_id'] },
+  billing_checkouts: { ...SCHOOL_OWNED, secret: ['id'], keys: ['id', 'school_id'] },
+  // Banks included in each plan: operators choose them; schools reach them
+  // only through school_question_banks.
+  plan_question_banks: {
+    readOnly: true,
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
+    keys: [],
+  },
 };

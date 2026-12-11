@@ -16,6 +16,7 @@ import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { startWorker, wrangler } from '../spike/worker';
 import { aiChatChecks } from './ai-chat';
+import { billingChecks, billingVars } from './billing';
 import { mockTestChecks } from './mock-tests';
 import { onlineExamChecks } from './online-exam';
 import { paperPrintChecks } from './paper-print';
@@ -124,7 +125,7 @@ async function main() {
   const dir = mkdtempSync(join(tmpdir(), 'kiwiteach-smoke-'));
   const worker = await (async () => {
     seed(dir);
-    return startWorker(dir);
+    return startWorker(dir, billingVars);
   })();
   const browser = await chromium.launch();
   const problems: string[] = [];
@@ -338,6 +339,7 @@ async function main() {
     await reportChecks(smoke, classUrl);
     await aiChatChecks(smoke);
     await settingsChecks(smoke);
+    await billingChecks(smoke);
     await mockTestChecks(smoke);
     await paperPrintChecks(smoke);
     // SMOKE_HOLD=<file>: keep the app running with this data and save the

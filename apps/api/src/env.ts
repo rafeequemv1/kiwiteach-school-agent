@@ -15,6 +15,14 @@ export type Bindings = Env & {
   GOOGLE_JWKS_JSON?: string;
   /** Workers AI model for the chat; see ai/model.ts for the default. */
   AI_CHAT_MODEL?: string;
+  /**
+   * Dodo Payments (decision 0017): the API key and webhook secret are secrets;
+   * DODO_API_BASE and the product ids (DODO_PRODUCT_<PLAN>_<INTERVAL>) are
+   * vars. Online payment is offered only when all of them are set.
+   */
+  DODO_API_KEY?: string;
+  DODO_WEBHOOK_SECRET?: string;
+  DODO_API_BASE?: string;
   /** '1' uses a fake chat model (tests and the smoke test). Ignored in production. */
   AI_FAKE?: string;
 };

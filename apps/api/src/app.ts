@@ -13,9 +13,11 @@ import { requestContext } from './middleware/context';
 import { rateLimitByIp, rateLimitByUser } from './middleware/rate-limit';
 import { sameOrigin } from './middleware/same-origin';
 import { adminRoutes } from './routes/admin';
+import { adminBillingRoutes } from './routes/admin-billing';
 import { adminExtraRoutes } from './routes/admin-extras';
 import { aiChatRoutes } from './routes/ai-chat';
 import { aiSkillRoutes } from './routes/ai-skills';
+import { billingRoutes, SIGNED_WEBHOOKS } from './routes/billing';
 import { classTestRoutes } from './routes/class-tests';
 import { classRoutes } from './routes/classes';
 import { codeRoutes } from './routes/codes';
@@ -64,7 +66,8 @@ app.use(
   sameOrigin,
 );
 app.use('/api/*', except(PUBLIC_ROUTES, requireSession, rateLimitByUser));
-app.use('/api/public/*', rateLimitByIp('PUBLIC_LIMITER'));
+// Signed webhooks come from a few provider addresses; their signature is the check.
+app.use('/api/public/*', except(SIGNED_WEBHOOKS, rateLimitByIp('PUBLIC_LIMITER')));
 
 app.get('/api/health', (c) => c.json({ status: 'ok' }));
 app.route('/', authRoutes);
@@ -73,6 +76,8 @@ app.route('/', schoolRoutes);
 app.route('/', settingsRoutes);
 app.route('/', adminRoutes);
 app.route('/', adminExtraRoutes);
+app.route('/', billingRoutes);
+app.route('/', adminBillingRoutes);
 app.route('/', mockTestRoutes);
 app.route('/', schoolExtraRoutes);
 app.route('/', inviteRoutes);

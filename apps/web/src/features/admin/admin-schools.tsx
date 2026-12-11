@@ -5,6 +5,7 @@ import { t } from '../../i18n';
 import { Button, Field } from '../../ui';
 import { failureText } from '../review/errors';
 import { dollars } from '../settings/use-settings';
+import { SchoolPlan } from './admin-billing';
 import { useAdminSchools, useCollections, useSetBudget, useSetGrants } from './use-admin';
 
 type School = ResponseOf<typeof routes.adminSchools>['schools'][number];
@@ -85,6 +86,7 @@ function SchoolControls({ school }: { school: School }) {
 
   return (
     <div className="grid gap-4 border-kiwi-border border-t p-3">
+      <SchoolPlan schoolId={school.id} plan={school.plan} />
       <form onSubmit={saveBudget} className="flex flex-wrap items-end gap-2">
         <div className="w-44">
           <Field

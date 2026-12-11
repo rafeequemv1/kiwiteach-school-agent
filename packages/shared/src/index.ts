@@ -1,5 +1,6 @@
 export * from './ai-chat';
 export * from './ai-skills';
+export * from './billing';
 export * from './class-tests';
 export * from './client';
 export * from './contract';
@@ -7,6 +8,7 @@ export * from './mock-tests';
 export * from './online-exams';
 export * from './paper-print';
 export * from './paper-variants';
+export * from './plans';
 export * from './question-bank';
 export * from './review';
 export * from './review-admin';
