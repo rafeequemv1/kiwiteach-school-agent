@@ -9,6 +9,7 @@ const KNOWN = new Set([
   'school.create',
   'school.rename',
   'school.branding',
+  'school.paper_settings',
   'school.logo',
   'school.logo_remove',
   'school.staff_code',

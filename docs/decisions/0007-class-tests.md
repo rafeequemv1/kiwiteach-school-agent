@@ -26,13 +26,46 @@ generator skipped reported questions for everyone.
 - Reports are per school (`question_flags`): one school's report hides the
   question from that school's tests only. KiwiTeach operators see every report
   with the schools that sent it, correct the question, and dismiss the reports.
-- The printable paper is a page of its own (`/app/paper-tests/<school>/<test>/print`):
-  school and test name, the questions without answers or tags, then the answer
-  key and explanations on a new page. Printing uses the browser.
+- The printable paper is a page of its own (`/app/paper-tests/<school>/<test>/print`)
+  with the old app's layout panel beside a live preview. Printing uses the
+  browser (Chrome's print to PDF is the target).
+- **Layout** (`PaperLayout` in `packages/shared/src/paper-print.ts`): paper size
+  (A4, Letter), the old paper fonts (Times, Helvetica, Computer Modern, which is
+  KaTeX's own `KaTeX_Main`, Georgia, Lato if installed), font size, line
+  spacing, one or two columns, margins, numbering style (`1.`, `Q1.`, `(1)`),
+  marks per question, subject or chapter section headings, a cover page with
+  editable instructions, header fields (exam name, class, date, duration, max
+  marks), page numbers, the answer key with optional explanations, and an OMR
+  sheet. A test saves its own layout (`class_test_layouts`, saved as the
+  teacher changes it); without one it uses the school's default, which the
+  owner sets from the paper ("Make school default"). Layouts are JSON whose
+  every field has a default, so older saved layouts still read.
+- **Branding on papers** (`school_paper_settings`, Settings > Branding, owner
+  only): footer text, a faint logo watermark, and whether the logo shows on
+  the test paper, the answer key and the OMR sheet. The footer and page
+  numbers are CSS `@page` margin boxes; the answer key and OMR sheet are named
+  pages with their own footer. The app's security policy allows no `<style>`
+  tags, so the page rules are a constructed style sheet (`adoptedStyleSheets`).
+- **Paper sets A to D** (`class_test_variants`, the old `test_variants`): set A
+  keeps the test's order; the others shuffle questions within each subject
+  (so subject sections stay together) and, optionally, each question's
+  options. A set stores question ids and, per shuffled question, the option
+  order, so the server decides once and every print agrees. Options that name
+  other options ("all of the above", "both A and B") and assertion-reason
+  questions keep their order. The pure functions in `paper-variants.ts` move
+  the correct answer and option pictures with their options; questions added
+  after the sets were made print last, removed ones drop out. The teacher
+  prints one set or all of them; each set has its label on the paper, its own
+  answer key and OMR sheet. Explanations are not rewritten, so a shuffled
+  set's key notes that they name options as written.
+- **Robust printing**: each question, figure and section heading avoids a page
+  or column break inside it; pictures load eagerly and Print waits for fonts
+  and pictures first; KaTeX (with mhchem) renders the same on screen and paper.
 
 ## Not yet
 
-Topic-level picking, manual question choice, layout options (columns, font
-size), OMR sheets, paper variants, online exams from a test, and loading the
-old app's tests (they belong to old accounts, not schools). The old app's 4
+Topic-level picking, manual question choice, page-by-page preview (the
+preview is one sheet per part; the browser paginates when printing), page
+numbers that restart for each set, rewriting explanations for shuffled
+options, reading filled OMR sheets, and loading the old app's tests (they belong to old accounts, not schools). The old app's 4
 reports were made by staff while testing and are not loaded.

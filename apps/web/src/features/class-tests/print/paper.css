@@ -1,0 +1,127 @@
+/* The printed question paper (print-paper.tsx). Screen: sheets on a grey desk. Print: the pages. */
+
+.paper-desk {
+  background: #e4e4e7;
+}
+
+.paper-sheet {
+  position: relative;
+  width: var(--sheet-w);
+  min-height: var(--sheet-h);
+  padding: var(--sheet-pad);
+  margin: 0 auto 16px;
+  background: #ffffff;
+  color: #000000;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+}
+
+.paper-sheet .katex {
+  font-size: 1.08em;
+}
+
+.paper-columns-2 {
+  column-count: 2;
+  column-gap: 7mm;
+  column-rule: 0.5pt solid #000000;
+}
+
+.paper-question,
+.paper-keep {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.paper-section-title {
+  column-span: all;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.paper-figure {
+  max-height: 55mm;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.paper-option-figure {
+  max-height: 28mm;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.paper-watermark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.paper-watermark-every-page {
+  display: none;
+}
+
+.paper-watermark img {
+  width: 58%;
+  max-width: 118mm;
+  opacity: 0.075;
+  filter: grayscale(1);
+}
+
+.paper-bubble {
+  display: inline-flex;
+  width: 4.2mm;
+  height: 4.2mm;
+  align-items: center;
+  justify-content: center;
+  border: 0.6pt solid #000000;
+  border-radius: 9999px;
+  font-size: 6.5pt;
+  line-height: 1;
+}
+
+.paper-sheet.answer-key {
+  page: answer-key;
+}
+
+.paper-sheet.omr {
+  page: omr;
+}
+
+@media print {
+  .paper-desk {
+    background: #ffffff;
+  }
+
+  .paper-sheet {
+    width: auto;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .paper-sheet + .paper-sheet {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  /* One fixed watermark repeats on every printed page; the sheets' own are for the screen. */
+  .paper-sheet .paper-watermark {
+    display: none;
+  }
+
+  .paper-watermark.paper-watermark-every-page {
+    display: flex;
+    position: fixed;
+  }
+
+  .paper-sheet img {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
