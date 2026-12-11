@@ -1,0 +1,71 @@
+/*
+ * Printing what the AI chat made (flash cards, lesson plans, descriptive
+ * papers) from the side panel. The printable copy is a portal on <body>,
+ * hidden on screen; while printing, everything else on the page is hidden.
+ * No inline styles: the app's security policy allows none.
+ */
+.made-print {
+  display: none;
+}
+
+@media print {
+  body.made-printing > :not(.made-print) {
+    display: none;
+  }
+
+  body.made-printing > .made-print {
+    display: block;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 11.5pt;
+    line-height: 1.4;
+  }
+
+  .made-print .made-page-break {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  .made-print .made-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .made-print .made-lines {
+    height: calc(var(--lines, 3) * 8mm);
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(8mm - 0.5pt),
+      #a1a1aa calc(8mm - 0.5pt),
+      #a1a1aa 8mm
+    );
+  }
+}
+
+/* A flash card turning over in the panel. */
+.made-flip {
+  perspective: 1200px;
+}
+
+.made-flip-inner {
+  transition: transform 0.35s ease;
+  transform-style: preserve-3d;
+}
+
+.made-flip-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.made-flip-face {
+  backface-visibility: hidden;
+}
+
+.made-flip-back {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .made-flip-inner {
+    transition: none;
+  }
+}

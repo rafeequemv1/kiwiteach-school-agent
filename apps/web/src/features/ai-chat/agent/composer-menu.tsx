@@ -3,6 +3,7 @@ import type { KeyboardEventHandler, ReactNode, Ref } from 'react';
 import { type MessageKey, t } from '../../../i18n';
 import { useSkills } from '../../skills/use-skills';
 import { GLYPHS, Glyph } from './glyphs';
+import { skillIcon } from './skill-icon';
 
 /** What the next answer uses: plain (Auto), a slide deck, a mind map, or one of the teacher's skills. */
 export type AgentSkill = { kind: 'auto' } | { kind: 'format'; format: AnswerFormat } | SkillPick;
@@ -28,7 +29,15 @@ const slug = (name: string) =>
     .replace(/^-|-$/g, '')
     .slice(0, 28);
 
-/** The skills the composer offers: slides and mind maps first, then the teacher's own. */
+/** The old School Agent's other skills (decision 0019), after slides and mind maps. */
+const BUILT_IN = [
+  { format: 'flashcards', name: 'skills.pick.flashcards', hint: 'skills.pick.flashcardsHint' },
+  { format: 'lessonplan', name: 'skills.pick.lessonplan', hint: 'skills.pick.lessonplanHint' },
+  { format: 'descriptive', name: 'skills.pick.descriptive', hint: 'skills.pick.descriptiveHint' },
+  { format: 'calendar', name: 'skills.pick.calendar', hint: 'skills.pick.calendarHint' },
+] as const;
+
+/** The skills the composer offers: the built-in ones first, then the teacher's own. */
 export function useSkillOptions(): SkillOption[] {
   const skills = useSkills();
   return [
@@ -48,6 +57,14 @@ export function useSkillOptions(): SkillOption[] {
       icon: <Glyph>{GLYPHS.mindmap}</Glyph>,
       pick: { kind: 'format', format: 'mindmap' },
     },
+    ...BUILT_IN.map(({ format, name, hint }) => ({
+      key: format,
+      mention: format,
+      name: t(name),
+      desc: t(hint),
+      icon: <img src={skillIcon(format)} alt="" className="size-5 rounded-[5px]" />,
+      pick: { kind: 'format', format } as const,
+    })),
     ...(skills.data?.skills ?? []).map((s) => ({
       key: s.id,
       mention: slug(s.name) || 'skill',
@@ -67,7 +84,10 @@ export const sameSkill = (a: AgentSkill, b: AgentSkill) =>
 export function skillLabel(skill: AgentSkill): string {
   if (skill.kind === 'auto') return t('agent.auto');
   if (skill.kind === 'skill') return skill.name;
-  return skill.format === 'slides' ? t('agent.skillSlides') : t('agent.skillMindmap');
+  if (skill.format === 'slides') return t('agent.skillSlides');
+  if (skill.format === 'mindmap') return t('agent.skillMindmap');
+  const built = BUILT_IN.find((b) => b.format === skill.format);
+  return built ? t(built.name) : t('agent.auto');
 }
 
 /** Starter prompts, offered under Presets and after typing "/". */

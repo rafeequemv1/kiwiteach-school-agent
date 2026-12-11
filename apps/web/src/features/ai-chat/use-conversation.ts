@@ -1,4 +1,11 @@
-import { type AnswerFormat, ApiCallError, type ApprovalCard } from '@kiwiteach/shared';
+import {
+  type AnswerFormat,
+  ApiCallError,
+  type ApprovalCard,
+  askedFormat,
+  leadingFormat,
+  type MessageMeta,
+} from '@kiwiteach/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { errorMessage, t } from '../../i18n';
@@ -14,28 +21,8 @@ import { askChat, useChat } from './use-chats';
 
 export type { Msg };
 
-/** "@slides Atoms" or "@mindmap Atoms" typed in full: the format, and the question without it. */
-export function leadingFormat(question: string): { format: AnswerFormat | null; rest: string } {
-  const m = /^@(slides|mindmap)\b\s*/i.exec(question);
-  if (!m) return { format: null, rest: question };
-  return {
-    format: m[1]?.toLowerCase() as AnswerFormat,
-    rest: question.slice(m[0].length) || question,
-  };
-}
-
-/**
- * In Auto, what the teacher asked to be made: "make a PPT on cells" wants a
- * deck and "mind map of the cell" a map, without picking a skill first.
- */
-export function askedFormat(question: string): AnswerFormat | null {
-  const q = question.toLowerCase();
-  if (/\b(mind[\s-]?maps?|concept[\s-]?maps?)\b/.test(q)) return 'mindmap';
-  if (/\b(pptx?|power\s?points?|slides?|slide[\s-]?decks?|decks?|presentations?)\b/.test(q)) {
-    return 'slides';
-  }
-  return null;
-}
+// Intent detection lives in @kiwiteach/shared (ai-formats.ts), shared with the evals.
+export { askedFormat, leadingFormat };
 
 /** One chat's messages, the answer streaming in, and what the next question uses. */
 export function useConversation(schoolId: string, chatId: string, saved: boolean) {
@@ -88,7 +75,10 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
   const paperChapter: PickedChapter | null =
     chat?.chapterId && chat.chapterName ? { id: chat.chapterId, name: chat.chapterName } : chapter;
 
-  async function send(onAnswer?: (answer: string) => void, chip?: string) {
+  async function send(
+    onAnswer?: (answer: string, meta: MessageMeta | null) => void,
+    chip?: string,
+  ) {
     const typed = (chip ?? text).trim();
     if (!typed || busy) return;
     const lead = leadingFormat(typed);
@@ -183,7 +173,7 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
         ...l,
         { key: `a${Date.now()}`, role: 'assistant', content: answer, stopped, at: at + 1, meta },
       ]);
-      if (answer) onAnswer?.(answer);
+      onAnswer?.(answer, meta);
     }
     setStreaming(null);
     setStatus(null);

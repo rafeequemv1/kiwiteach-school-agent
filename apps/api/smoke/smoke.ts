@@ -17,6 +17,7 @@ import { chromium, type Page } from 'playwright';
 import { startWorker, wrangler } from '../spike/worker';
 import { aiAgentChecks } from './ai-agent';
 import { aiChatChecks } from './ai-chat';
+import { aiSkillChecks } from './ai-skills';
 import { billingChecks, billingVars } from './billing';
 import { classTestWorkflowChecks } from './class-test-workflow';
 import { contentToolChecks } from './content-tools';
@@ -343,6 +344,7 @@ async function main() {
     await reportChecks(smoke, classUrl);
     await aiChatChecks(smoke);
     await aiAgentChecks(smoke);
+    await aiSkillChecks(smoke);
     await settingsChecks(smoke);
     await billingChecks(smoke);
     await mockTestChecks(smoke);
