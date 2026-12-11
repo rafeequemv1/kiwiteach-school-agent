@@ -29,6 +29,8 @@ export async function pickQuestions(
   let query = bank(db, schoolId)
     .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
     .where('c.id', '=', pick.chapterId)
+    // Retired questions are never picked; tests that already have one keep it.
+    .where('q.retired_at', 'is', null)
     .where('q.id', 'not in', (eb) =>
       eb
         .selectFrom('question_flags as f')

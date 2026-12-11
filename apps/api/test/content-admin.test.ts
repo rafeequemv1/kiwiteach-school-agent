@@ -1,0 +1,217 @@
+import { env } from 'cloudflare:workers';
+import type {
+  PyqFacetsResponse,
+  PyqListResponse,
+  PyqResponse,
+  SuggestResponse,
+  SyllabusResponse,
+} from '@kiwiteach/shared';
+import { beforeAll, describe, expect, it } from 'vitest';
+import type * as z from 'zod';
+import { readMeta } from '../src/routes/content-suggest';
+import { callAs, callWith, type ErrorJson, seed, sessionFor } from './support';
+
+type Facets = z.infer<typeof PyqFacetsResponse> & ErrorJson;
+type List = z.infer<typeof PyqListResponse> & ErrorJson;
+type One = z.infer<typeof PyqResponse> & ErrorJson;
+type Syllabus = z.infer<typeof SyllabusResponse> & ErrorJson;
+type Suggest = z.infer<typeof SuggestResponse> & ErrorJson;
+
+const id = () => crypto.randomUUID();
+const operator = seed.users.outsider;
+const kb = id();
+const chapter = id();
+const question = id();
+
+beforeAll(async () => {
+  await env.DB.batch([
+    env.DB.prepare(`insert into platform_roles (user_id, role) values (?, 'operator')`).bind(
+      operator,
+    ),
+    env.DB.prepare(
+      `insert into pyq_questions_neet (id, created_at, updated_at, question_text, options, correct_index,
+         question_type, subject_name, year, metadata, question_format, sample_key, tags)
+       values (?, '2026', '2026', 'Old PYQ', '["one","two","three","four"]', 0, 'mcq', 'Physics', 2012,
+         '{}', 'text', 0.5, '[]')`,
+    ).bind(id()),
+    env.DB.prepare(
+      `insert into knowledge_bases (id, name, created_at, is_catalog) values (?, 'Syllabus set', '2026', 0)`,
+    ).bind(kb),
+    env.DB.prepare(
+      `insert into chapters (id, subject_id, class_id, kb_id, name, class_name, subject_name, chapter_number, created_at)
+       values (?, 'subj', 'cls', ?, 'Optics', 'Class 12', 'Physics', 1, '2026')`,
+    ).bind(chapter, kb),
+    env.DB.prepare(
+      `insert into question_bank_neet (id, chapter_id, question_text, options, correct_index, topic_tag,
+         created_at, source, option_image_urls, visual_type, sample_key, student_batch,
+         figure_high_density, concept_index, stem_image_urls, figure_layout, tags)
+       values (?, ?, 'What is a lens?', '["a","b","c","d"]', 0, 'Lenses', '2026', 'test', '{}', 'none',
+         0.5, 'regular', 0, 1, '{}', 'auto', '[]')`,
+    ).bind(question, chapter),
+  ]);
+});
+
+const pyq = {
+  year: 2019,
+  subjectName: 'Chemistry',
+  questionText: 'Which gas is $\\ce{O2}$?',
+  options: ['Oxygen', 'Ozone', 'Nitrogen', 'Hydrogen'],
+  correctIndex: 0,
+};
+
+describe('PYQ manager', () => {
+  it('adds, lists by year and subject, and corrects past-year questions', async () => {
+    const created = await callAs<One>(operator, '/api/admin/pyq', { method: 'POST', body: pyq });
+    expect(created.status).toBe(200);
+    expect(created.body.question).toMatchObject({ year: 2019, options: pyq.options });
+    const row = await env.DB.prepare(
+      'select choice_a, correct_answer, question_format from pyq_questions_neet where id = ?',
+    )
+      .bind(created.body.question.id)
+      .first();
+    expect(row).toEqual({ choice_a: 'Oxygen', correct_answer: 'A', question_format: 'text' });
+
+    const facets = await callAs<Facets>(operator, '/api/admin/pyq/facets');
+    expect(facets.body.years).toEqual([
+      { year: 2019, count: 1 },
+      { year: 2012, count: 1 },
+    ]);
+    const chem = await callAs<List>(operator, '/api/admin/pyq?subject=Chemistry');
+    expect(chem.body.questions.map((q) => q.id)).toEqual([created.body.question.id]);
+    const paged = await callAs<List>(operator, '/api/admin/pyq?limit=1');
+    expect(paged.body.total).toBe(2);
+    const next = await callAs<List>(
+      operator,
+      `/api/admin/pyq?limit=1&cursor=${paged.body.nextCursor}`,
+    );
+    expect(next.body.questions[0]?.year).toBe(2012);
+
+    const edited = await callAs<One>(operator, `/api/admin/pyq/${created.body.question.id}`, {
+      method: 'PATCH',
+      body: { ...pyq, correctIndex: 1, explanation: 'Because.' },
+    });
+    expect(edited.body.question).toMatchObject({ correctIndex: 1, explanation: 'Because.' });
+    const missing = await callAs(operator, `/api/admin/pyq/${id()}`, {
+      method: 'PATCH',
+      body: pyq,
+    });
+    expect(missing.status).toBe(404);
+    const teacher = await callAs(seed.users.aTeacher, '/api/admin/pyq', {
+      method: 'POST',
+      body: pyq,
+    });
+    expect(teacher.status).toBe(403);
+  });
+});
+
+describe('syllabus admin', () => {
+  const path = `/api/admin/content/syllabus?kbId=${kb}`;
+
+  it('adds, renames and reorders chapters and topics', async () => {
+    const added = await callAs<{ id: string }>(operator, '/api/admin/content/chapters', {
+      method: 'POST',
+      body: { kbId: kb, className: 'Class 12', subjectName: 'Physics', name: 'Waves' },
+    });
+    expect(added.status).toBe(200);
+    const ids = await env.DB.prepare(
+      'select class_id, subject_id, chapter_number from chapters where id = ?',
+    )
+      .bind(added.body.id)
+      .first();
+    expect(ids).toEqual({ class_id: 'cls', subject_id: 'subj', chapter_number: 2 });
+
+    const topic = await callAs<{ id: string }>(
+      operator,
+      `/api/admin/content/chapters/${chapter}/topics`,
+      { method: 'POST', body: { name: 'Lenses' } },
+    );
+    const second = await callAs<{ id: string }>(
+      operator,
+      `/api/admin/content/chapters/${chapter}/topics`,
+      { method: 'POST', body: { name: 'Mirrors' } },
+    );
+    const taken = await callAs<ErrorJson>(
+      operator,
+      `/api/admin/content/chapters/${chapter}/topics`,
+      {
+        method: 'POST',
+        body: { name: 'Mirrors' },
+      },
+    );
+    expect(taken.body.error.code).toBe('topic_exists');
+    await callAs(operator, `/api/admin/content/chapters/${chapter}/topics/reorder`, {
+      method: 'POST',
+      body: { ids: [second.body.id, topic.body.id] },
+    });
+    await callAs(operator, `/api/admin/content/topics/${topic.body.id}`, {
+      method: 'PATCH',
+      body: { name: 'Thin lenses' },
+    });
+    await callAs(operator, `/api/admin/content/chapters/${chapter}`, {
+      method: 'PATCH',
+      body: { name: 'Ray optics' },
+    });
+    await callAs(operator, '/api/admin/content/chapters/reorder', {
+      method: 'POST',
+      body: { ids: [added.body.id, chapter] },
+    });
+
+    const syllabus = await callAs<Syllabus>(operator, path);
+    expect(syllabus.body.chapters.map((c) => [c.name, c.chapterNumber])).toEqual([
+      ['Waves', 1],
+      ['Ray optics', 2],
+    ]);
+    const optics = syllabus.body.chapters[1];
+    expect(optics?.topics.map((t) => t.name)).toEqual(['Mirrors', 'Thin lenses']);
+    expect(optics?.questionCount).toBe(1);
+    const q = await env.DB.prepare(
+      'select topic_tag, chapter_name from question_bank_neet where id = ?',
+    )
+      .bind(question)
+      .first();
+    expect(q).toEqual({ topic_tag: 'Thin lenses', chapter_name: 'Ray optics' });
+
+    await callAs(operator, `/api/admin/content/topics/${topic.body.id}`, { method: 'DELETE' });
+    const after = await callAs<Syllabus>(operator, path);
+    expect(after.body.chapters[1]?.questionTopics).toEqual(['Thin lenses']);
+  });
+});
+
+describe('AI suggestions', () => {
+  const suggest = `/api/admin/content/questions/${question}/suggest`;
+
+  it('suggests an explanation without saving it, booked against the platform ceiling', async () => {
+    const res = await callAs<Suggest>(operator, suggest, {
+      method: 'POST',
+      body: { kind: 'explanation' },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.explanation).toContain('You asked');
+    const q = await env.DB.prepare('select explanation from question_bank_neet where id = ?')
+      .bind(question)
+      .first();
+    expect(q).toEqual({ explanation: null });
+    const spend = await env.DB.prepare(
+      'select spent_micros, reserved_micros from ai_platform_spend',
+    ).first<{ spent_micros: number; reserved_micros: number }>();
+    expect(spend?.spent_micros).toBeGreaterThan(0);
+    expect(spend?.reserved_micros).toBe(0);
+  });
+
+  it('refuses once the platform ceiling is reached', async () => {
+    const res = await callWith({ AI_PLATFORM_MONTHLY_LIMIT_MICROS: '0' }, suggest, {
+      method: 'POST',
+      body: { kind: 'meta' },
+      session: await sessionFor(operator),
+    });
+    expect(res.status).toBe(503);
+    expect(((await res.json()) as ErrorJson).error.code).toBe('ai_platform_limit');
+  });
+
+  it('reads a difficulty and a known topic from the reply', () => {
+    expect(
+      readMeta('Sure: {"difficulty": "hard", "topic": "thin lenses"}', ['Thin lenses']),
+    ).toEqual({ difficulty: 'Hard', topic: 'Thin lenses' });
+    expect(readMeta('no idea', [])).toEqual({ difficulty: null, topic: null });
+  });
+});

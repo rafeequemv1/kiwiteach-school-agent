@@ -5,6 +5,7 @@ import { TenantGuardPlugin, type TenantScope } from './guard';
 import type { AuthDB, DB } from './schema';
 
 export { budgetMonth, type Reservation, reserveAiSpend, settleAiSpend } from './ai-budget';
+export { reservePlatformAiSpend, settlePlatformAiSpend } from './ai-budget-platform';
 export { constraintOf, type D1Like } from './d1';
 export { checkTenantQuery, type PlatformRole, TenantGuardError, type TenantScope } from './guard';
 export type * from './schema';

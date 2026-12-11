@@ -78,8 +78,15 @@ export const RULES: Readonly<Record<string, Rule>> = {
   // A teacher reads their own usage across schools (the daily question limit).
   ai_usage: { ...SCHOOL_OWNED, user: ['user_id'] },
   // Every school's AI reservations also book against this month's total.
-  ai_platform_spend: { counter: true, platformRead: ['operator'], keys: ['month'] },
-  pyq_questions_neet: PUBLIC_CONTENT,
+  // Operators' own AI tools (content tools' suggestions) book against it directly.
+  ai_platform_spend: {
+    counter: true,
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
+    keys: ['month'],
+  },
+  // Operators add and correct past-year questions (content tools).
+  pyq_questions_neet: { ...PUBLIC_CONTENT, platformWrite: ['operator'] },
   b2c_mock_databases: PUBLIC_CONTENT,
   // Operators publish, hide and price mock tests.
   b2c_mock_tests: { ...PUBLIC_CONTENT, platformWrite: ['operator'] },
@@ -100,7 +107,17 @@ export const RULES: Readonly<Record<string, Rule>> = {
   // View: the grants plus the catalog collections every school may use.
   school_question_banks: { school: ['school_id'], readOnly: true, keys: ['school_id', 'kb_id'] },
   knowledge_bases: licensed('id', 'school_question_banks', 'kb_id'),
-  chapters: licensed('kb_id', 'school_question_banks', 'kb_id'),
+  // Operators keep the syllabus: add, rename and reorder chapters (content tools).
+  chapters: {
+    ...licensed('kb_id', 'school_question_banks', 'kb_id'),
+    platformWrite: ['operator'],
+    keys: ['id', 'kb_id'],
+  },
+  chapter_topics: {
+    ...licensed('chapter_id', 'chapters', 'id'),
+    platformWrite: ['operator'],
+    keys: ['id', 'chapter_id'],
+  },
   // Reviewers correct the questions they reviewed (the route checks which).
   question_bank_neet: {
     ...licensed('chapter_id', 'chapters', 'id'),
