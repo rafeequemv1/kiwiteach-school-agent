@@ -11,8 +11,16 @@ import { when } from './when';
  * After results are out: every question with the student's answer and, once
  * the test has closed for everyone, the right answer and why.
  */
-export function ExamReview({ code, onBack }: { code: string; onBack: () => void }) {
-  const review = useExamReview(code);
+export function ExamReview({
+  code,
+  attempt,
+  onBack,
+}: {
+  code: string;
+  attempt?: number;
+  onBack: () => void;
+}) {
+  const review = useExamReview(code, attempt);
   return (
     <div className="mx-auto grid w-full max-w-3xl grid-cols-[minmax(0,1fr)] content-start gap-4 p-4 sm:p-6">
       <QuietButton onClick={onBack} className="inline-flex items-center gap-1 justify-self-start">
@@ -26,6 +34,11 @@ export function ExamReview({ code, onBack }: { code: string; onBack: () => void 
       ) : (
         <>
           <h1 className="font-semibold text-xl tracking-tight">{review.data.exam.name}</h1>
+          {review.data.exam.maxAttempts > 1 && (
+            <p className="text-kiwi-muted text-sm">
+              {t('exams.attemptN', { n: review.data.attemptNo })}
+            </p>
+          )}
           <ScoreCard result={review.data.result} />
           {keyHidden(review.data.questions) && (
             <p role="status" className="rounded-xl bg-kiwi-hover px-4 py-3 text-sm">

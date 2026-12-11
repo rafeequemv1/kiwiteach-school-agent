@@ -18,7 +18,13 @@ export function OnlineTests() {
   const [path, navigate] = usePath();
   const target = takeTarget(path);
   if (target?.view === 'review') {
-    return <ExamReview code={target.code} onBack={() => navigate(`${TAKE_PATH}/${target.code}`)} />;
+    return (
+      <ExamReview
+        code={target.code}
+        attempt={target.attempt}
+        onBack={() => navigate(`${TAKE_PATH}/${target.code}`)}
+      />
+    );
   }
   if (target) {
     return (
@@ -26,7 +32,7 @@ export function OnlineTests() {
         key={target.code}
         code={target.code}
         onTake={() => navigate(`${TAKE_PATH}/${target.code}/take`)}
-        onReview={() => navigate(`${TAKE_PATH}/${target.code}/review`)}
+        onReview={(n) => navigate(`${TAKE_PATH}/${target.code}/review${n ? `/${n}` : ''}`)}
         onBack={() => navigate(TAKE_PATH)}
       />
     );

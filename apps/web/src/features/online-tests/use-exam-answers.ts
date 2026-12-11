@@ -1,5 +1,11 @@
-import { type Answers, ApiCallError, type AttemptStatus, routes } from '@kiwiteach/shared';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  type Answers,
+  ApiCallError,
+  type AttemptStatus,
+  type Integrity,
+  routes,
+} from '@kiwiteach/shared';
+import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../../lib/api';
 
 /**
@@ -21,28 +27,30 @@ interface Local {
 
 const SAVE_DELAY_MS = 1500;
 const MAX_RETRY_MS = 30_000;
-const keyFor = (examId: string) => `kt-exam:${examId}`;
+/** Where this device keeps an attempt's answers; retakes get their own place. */
+export const examStorageKey = (examId: string, attemptNo: number) =>
+  attemptNo === 1 ? `kt-exam:${examId}` : `kt-exam:${examId}:${attemptNo}`;
 
-function readLocal(examId: string): Local | null {
+function readLocal(key: string): Local | null {
   try {
-    const raw = localStorage.getItem(keyFor(examId));
+    const raw = localStorage.getItem(key);
     return raw ? (JSON.parse(raw) as Local) : null;
   } catch {
     return null;
   }
 }
 
-function writeLocal(examId: string, value: Local) {
+function writeLocal(key: string, value: Local) {
   try {
-    localStorage.setItem(keyFor(examId), JSON.stringify(value));
+    localStorage.setItem(key, JSON.stringify(value));
   } catch {
     // Storage full or blocked: the server copy still holds the answers.
   }
 }
 
-export function clearLocal(examId: string) {
+export function clearLocal(key: string) {
   try {
-    localStorage.removeItem(keyFor(examId));
+    localStorage.removeItem(key);
   } catch {
     // Nothing kept.
   }
@@ -51,14 +59,23 @@ export function clearLocal(examId: string) {
 /** Errors that mean saving is over for this attempt, not a network hiccup. */
 const FINAL = new Set(['time_up', 'already_submitted', 'attempt_not_found']);
 
-export function useExamAnswers(examId: string, fromServer: Answers) {
+export function useExamAnswers(
+  examId: string,
+  fromServer: Answers,
+  attemptNo: number,
+  /** Integrity counters, sent with every save. */
+  integrity: RefObject<Integrity>,
+) {
+  const key = examStorageKey(examId, attemptNo);
   const [answers, setAnswers] = useState<Answers>(() => ({
     ...fromServer,
     // This device saw every change first, so its copy wins.
-    ...readLocal(examId)?.answers,
+    ...readLocal(key)?.answers,
   }));
-  const [marked, setMarked] = useState<Set<string>>(() => new Set(readLocal(examId)?.marked ?? []));
+  const [marked, setMarked] = useState<Set<string>>(() => new Set(readLocal(key)?.marked ?? []));
   const [state, setState] = useState<SaveState>('saved');
+  /** The server handed the attempt in (the violation limit was reached). */
+  const [handedIn, setHandedIn] = useState(false);
   const latest = useRef(answers);
   const sentVersion = useRef(0);
   const version = useRef(0);
@@ -73,8 +90,14 @@ export function useExamAnswers(examId: string, fromServer: Answers) {
     if (sentVersion.current === version.current) return true;
     const v = version.current;
     setState('saving');
-    const run = api(routes.saveAnswers, { params: { examId }, body: { answers: latest.current } })
-      .then(() => {
+    const body = { answers: latest.current, attempt: attemptNo, integrity: integrity.current };
+    const run = api(routes.saveAnswers, { params: { examId }, body })
+      .then((saved) => {
+        if (saved.submitted) {
+          closed.current = true;
+          clearLocal(key);
+          setHandedIn(true);
+        }
         sentVersion.current = Math.max(sentVersion.current, v);
         retryMs.current = 2000;
         setState(sentVersion.current === version.current ? 'saved' : 'saving');
@@ -97,12 +120,12 @@ export function useExamAnswers(examId: string, fromServer: Answers) {
       });
     inFlight.current = run;
     return run;
-  }, [examId]);
+  }, [examId, attemptNo, integrity, key]);
 
   useEffect(() => {
     latest.current = answers;
-    writeLocal(examId, { answers, marked: [...marked] });
-  }, [examId, answers, marked]);
+    writeLocal(key, { answers, marked: [...marked] });
+  }, [key, answers, marked]);
 
   // Local answers the server has not seen yet (from before a reload) go up now.
   useEffect(() => {
@@ -137,6 +160,13 @@ export function useExamAnswers(examId: string, fromServer: Answers) {
     [send],
   );
 
+  /** Something to report besides answers (an integrity event): save soon. */
+  const bump = useCallback(() => {
+    version.current++;
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => void send(), 300);
+  }, [send]);
+
   const toggleMark = useCallback((questionId: string) => {
     setMarked((prev) => {
       const next = new Set(prev);
@@ -149,11 +179,14 @@ export function useExamAnswers(examId: string, fromServer: Answers) {
   const submit = useCallback(async (): Promise<AttemptStatus> => {
     clearTimeout(timer.current);
     await send();
-    const status = await api(routes.submitExam, { params: { examId } });
+    const status = await api(routes.submitExam, {
+      params: { examId },
+      query: { attempt: attemptNo },
+    });
     closed.current = true;
-    clearLocal(examId);
+    clearLocal(key);
     return status;
-  }, [examId, send]);
+  }, [examId, attemptNo, key, send]);
 
-  return { answers, marked, state, choose, toggleMark, submit };
+  return { answers, marked, state, handedIn, choose, toggleMark, bump, submit };
 }

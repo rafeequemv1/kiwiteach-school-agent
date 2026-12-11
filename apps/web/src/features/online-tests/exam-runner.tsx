@@ -6,8 +6,10 @@ import { t } from '../../i18n';
 import { Button, QuietButton } from '../../ui';
 import { QuestionCard } from '../question-bank/question-card';
 import { failureText } from '../review/errors';
+import { FullscreenGate, IntegrityNotice, useNeedsFullscreen } from './integrity-gate';
 import { Palette } from './palette';
-import { type SaveState, useExamAnswers } from './use-exam-answers';
+import { examStorageKey, type SaveState, useExamAnswers } from './use-exam-answers';
+import { clearIntegrity, useIntegrity } from './use-integrity';
 
 const KEYS = ['a', 'b', 'c', 'd', 'e', 'f'];
 
@@ -57,7 +59,22 @@ export function ExamRunner({
   onDone: () => void;
 }) {
   const { exam, attempt, questions } = session;
-  const work = useExamAnswers(exam.id, session.answers);
+  const storageKey = examStorageKey(exam.id, attempt.attemptNo);
+  const bump = useRef<() => void>(() => undefined);
+  const [notice, setNotice] = useState(false);
+  const needsFullscreen = useNeedsFullscreen(exam, false);
+  const entered = useRef(!needsFullscreen);
+  if (!needsFullscreen) entered.current = true;
+  const integrity = useIntegrity({
+    storageKey,
+    active: !needsFullscreen,
+    onEvent: () => {
+      setNotice(true);
+      bump.current();
+    },
+  });
+  const work = useExamAnswers(exam.id, session.answers, attempt.attemptNo, integrity.counts);
+  bump.current = work.bump;
   const seconds = useCountdown(attempt.deadline, session.now);
   const [index, setIndex] = useState(0);
   const [confirming, setConfirming] = useState(false);
@@ -72,15 +89,19 @@ export function ExamRunner({
     setError(null);
     try {
       await work.submit();
+      clearIntegrity(storageKey);
       onDone();
     } catch (err) {
       // If this fails at the deadline, the server submits the saved answers anyway.
       setError(err);
       setSubmitting(false);
     }
-  }, [work, onDone]);
+  }, [work, onDone, storageKey]);
 
-  const timeUp = seconds === 0;
+  // Too many integrity events: the server hands the attempt in; follow it.
+  const overLimit =
+    work.handedIn || (exam.violationLimit !== null && integrity.total >= exam.violationLimit);
+  const timeUp = seconds === 0 || overLimit;
   const autoSubmitted = useRef(false);
   useEffect(() => {
     // Once only; after a failure the student retries, and the server's alarm submits regardless.
@@ -180,6 +201,14 @@ export function ExamRunner({
         </aside>
       </div>
 
+      {needsFullscreen && !timeUp && !submitting && <FullscreenGate again={entered.current} />}
+      {notice && !timeUp && (
+        <IntegrityNotice
+          total={integrity.total}
+          limit={exam.violationLimit}
+          onHide={() => setNotice(false)}
+        />
+      )}
       {(confirming || timeUp || submitting) && (
         <Dialog
           role="alertdialog"
@@ -190,13 +219,15 @@ export function ExamRunner({
         >
           <div className="grid w-full max-w-sm gap-4 rounded-2xl bg-kiwi-surface p-5 shadow-xl">
             <p id="submit-title" className="font-medium">
-              {timeUp
-                ? t('take.timeUpNow')
-                : submitting
-                  ? t('take.submitting')
-                  : left > 0
-                    ? t('take.submitConfirm', { left })
-                    : t('take.submitConfirmAll')}
+              {overLimit
+                ? t('take.integritySubmitted')
+                : timeUp
+                  ? t('take.timeUpNow')
+                  : submitting
+                    ? t('take.submitting')
+                    : left > 0
+                      ? t('take.submitConfirm', { left })
+                      : t('take.submitConfirmAll')}
             </p>
             {error !== null && <p className="text-kiwi-danger text-sm">{failureText(error)}</p>}
             {!submitting && (

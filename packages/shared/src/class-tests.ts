@@ -87,6 +87,8 @@ export const CreateTestBody = z
     status: TestStatusSchema.optional(),
     scheduledOn: DaySchema.nullable().optional(),
     classIds: z.array(z.uuid()).max(50).optional(),
+    /** The class it is for: that class's syllabus exclusions apply too. */
+    classId: z.uuid().optional(),
   })
   .refine((b) => b.chapters.length + b.questionIds.length > 0, {
     message: 'Pick chapters or questions.',

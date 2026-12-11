@@ -1,4 +1,4 @@
-import type { StudentReportResponse, SubjectTally } from '@kiwiteach/shared';
+import type { StudentReportResponse } from '@kiwiteach/shared';
 import { ArrowLeft, Printer } from 'lucide-react';
 import { t } from '../../i18n';
 import { Button, CenteredMessage, QuietButton } from '../../ui';
@@ -6,11 +6,14 @@ import { shortDate } from '../class-tests/test-list';
 import { usePath } from '../shell/route';
 import { classReportPath, STUDENTS_PATH } from '../students/paths';
 import { percent } from './csv';
+import { ReportNote } from './report-note';
+import { ReportPractice } from './report-practice';
+import { SubjectSections } from './subject-sections';
 import { useStudentReport } from './use-reports';
 
 type Attempt = StudentReportResponse['attempts'][number];
 
-/** One student's online tests: totals, trend, subjects and every test. */
+/** One student's report card: tests, trend, subjects, every test, practice and a note for parents. */
 export function StudentReport({ schoolId, studentId }: { schoolId: string; studentId: string }) {
   const [, navigate] = usePath();
   const report = useStudentReport(schoolId, studentId);
@@ -25,7 +28,9 @@ export function StudentReport({ schoolId, studentId }: { schoolId: string; stude
       </CenteredMessage>
     );
   }
-  const { student, className, attempts } = report.data;
+  const { student, className, attempts: all, practice, note } = report.data;
+  // With retakes, each exam's best attempt counts; History lists them all.
+  const attempts = all.filter((a) => a.counted);
   const pcts = attempts.map((a) => percent(a.score, a.maxScore) ?? 0);
   const back = student.classId
     ? () => navigate(classReportPath(schoolId, student.classId as string))
@@ -73,10 +78,17 @@ export function StudentReport({ schoolId, studentId }: { schoolId: string; stude
             <Stat label={t('reports.best')} value={`${Math.max(...pcts)}%`} />
           </dl>
           {attempts.length > 1 && <Trend attempts={attempts} pcts={pcts} />}
-          <Subjects attempts={attempts} />
-          <History attempts={attempts} />
+          <SubjectSections attempts={attempts} />
+          <History attempts={all} />
         </>
       )}
+      <ReportPractice practice={practice} />
+      <ReportNote
+        key={note?.updatedAt ?? 0}
+        schoolId={schoolId}
+        studentId={studentId}
+        note={note}
+      />
     </div>
   );
 }
@@ -124,55 +136,6 @@ function Trend({ attempts, pcts }: { attempts: Attempt[]; pcts: number[] }) {
   );
 }
 
-/** Right, wrong and blank answers per subject, across all tests. */
-function Subjects({ attempts }: { attempts: Attempt[] }) {
-  const totals = new Map<string, SubjectTally>();
-  for (const a of attempts) {
-    for (const [name, s] of Object.entries(a.subjects)) {
-      const sum = totals.get(name) ?? { correct: 0, wrong: 0, unattempted: 0 };
-      sum.correct += s.correct;
-      sum.wrong += s.wrong;
-      sum.unattempted += s.unattempted;
-      totals.set(name, sum);
-    }
-  }
-  if (totals.size === 0) return null;
-  return (
-    <section className="grid gap-3">
-      <h2 className="font-semibold">{t('reports.subjects')}</h2>
-      <ul className="grid gap-3">
-        {[...totals].map(([name, s]) => {
-          const all = s.correct + s.wrong + s.unattempted || 1;
-          return (
-            <li key={name} className="grid gap-1">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
-                <span className="font-medium">{name}</span>
-                <span className="text-kiwi-muted text-xs">
-                  {t('reports.subjectLine', {
-                    correct: s.correct,
-                    wrong: s.wrong,
-                    blank: s.unattempted,
-                  })}
-                </span>
-              </div>
-              <div
-                aria-hidden="true"
-                className="flex h-3 overflow-hidden rounded-full bg-kiwi-hover"
-              >
-                <span className="bg-brand-500" style={{ width: `${(s.correct / all) * 100}%` }} />
-                <span
-                  className="bg-kiwi-danger/70"
-                  style={{ width: `${(s.wrong / all) * 100}%` }}
-                />
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-}
-
 function History({ attempts }: { attempts: Attempt[] }) {
   return (
     <section className="grid gap-2">
@@ -189,8 +152,15 @@ function History({ attempts }: { attempts: Attempt[] }) {
           </thead>
           <tbody>
             {[...attempts].reverse().map((a) => (
-              <tr key={a.examId} className="border-kiwi-border border-t">
-                <td className="px-3 py-2 font-medium">{a.examName}</td>
+              <tr key={`${a.examId}:${a.attemptNo}`} className="border-kiwi-border border-t">
+                <td className="px-3 py-2 font-medium">
+                  {a.examName}
+                  {a.attemptNo > 1 && (
+                    <span className="ml-2 text-kiwi-muted text-xs">
+                      {t('exams.attemptN', { n: a.attemptNo })}
+                    </span>
+                  )}
+                </td>
                 <td className="px-3 py-2 text-kiwi-muted">{shortDate(a.submittedAt)}</td>
                 <td className="px-3 py-2 text-right tabular-nums">
                   {a.score}/{a.maxScore}

@@ -71,9 +71,9 @@ Online exams here must:
   are now chunked and exclusions use a subquery, with a regression test.
 - The paper is read from R2 once per start or resume. Workers on a custom
   domain could add the Cache API in front; not needed yet.
-- Not yet: assigning exams to classes (needs the Students section), changing
-  an exam's window after publishing, per-option shuffling, and proctoring
-  signals (tab switches).
+- Not yet: changing an exam's window after publishing, and per-option
+  shuffling. (Assigning to classes came with 0009; retakes and integrity
+  signals with the amendment below.)
 
 ## Amendment: who may sit an exam, and when the key shows (December 2026)
 
@@ -95,3 +95,32 @@ Online exams here must:
 - **Start order.** The attempt object begins before the D1 row is written, so
   a start that fails half way leaves nothing a retry cannot finish; a row whose
   object never began is begun again with the recorded deadline.
+
+## Amendment: retakes and integrity (December 2026, migration 0027)
+
+- **Retakes.** A teacher may allow up to 10 attempts (`max_attempts`, default
+  1: one official attempt). Each attempt is its own row, keyed
+  `(exam_id, user_id, attempt_no)`, and its own Durable Object. Attempt 1 keeps
+  the name `${examId}:${userId}`; retake n is `${examId}:${userId}:${n}`. The
+  migration rebuilt `exam_attempts` with the new key and copied every row as
+  attempt 1, so attempts started before it still resolve to their objects.
+- A retake (`POST /api/online-tests/:code/retake` with `attemptNo`) is allowed
+  only while the window is open, once the previous attempt is handed in (the
+  object knows before D1 does), within the limit, and after the same
+  assignment check as a first start. Asking twice for the same number returns
+  the same attempt. Autosave and submit name the attempt; without it they go
+  to attempt 1.
+- **Results.** Students see every attempt and review each one; the key still
+  waits for the close. Teachers see one row per student: the latest attempt,
+  the best score, and earlier attempts. Started and finished counts are of
+  students, not attempts. Reports count each exam's best attempt.
+- **Integrity.** An exam may require fullscreen (`require_fullscreen`; phones
+  and browsers without the API skip it). The browser counts leaving
+  fullscreen, switching tab or window (a hidden page and the window blur that
+  comes with it are one switch), and copy, cut or paste (blocked). The
+  counters ride along with autosaves to the attempt object, which keeps the
+  highest value of each, so there are still no D1 writes while the exam runs;
+  the totals reach D1 with the result. With `violation_limit` set, the object
+  hands the attempt in (`submitted_by = 'integrity'`) on the save that reaches
+  it, and the browser follows. These are signals for a teacher, not proof:
+  a determined student can block them.

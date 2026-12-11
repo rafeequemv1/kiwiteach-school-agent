@@ -107,6 +107,7 @@ export const classTestRoutes = new Hono<AppEnv>()
               chapterId: pick.chapterId,
               difficulty: pick.difficulty,
               topics: pick.topics,
+              classId: body.classId,
               limit: poolSize(pick.count),
             }),
           ),

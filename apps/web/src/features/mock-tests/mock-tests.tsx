@@ -1,6 +1,8 @@
-import { FlaskConical, History } from 'lucide-react';
+import { FlaskConical, History, Sparkles } from 'lucide-react';
 import { t } from '../../i18n';
 import { Button, CenteredMessage } from '../../ui';
+import { Practice } from '../practice/practice';
+import { PRACTICE_PATH } from '../practice/use-practice';
 import { failureText } from '../review/errors';
 import { usePath } from '../shell/route';
 import { MockResult } from './mock-result';
@@ -13,6 +15,7 @@ const when = (iso: string) =>
 export function MockTests() {
   const [path, navigate] = usePath();
   const target = mockTarget(path);
+  if (target.view === 'practice') return <Practice />;
   if (target.view === 'result') {
     return (
       <MockResult
@@ -47,6 +50,14 @@ function Catalog({ onTake }: { onTake: (testId: string) => void }) {
         <h1 className="font-semibold text-xl tracking-tight">{t('section.mockTests')}</h1>
         <p className="text-kiwi-muted text-sm">{t('mock.intro')}</p>
       </div>
+      <section className="flex flex-wrap items-center gap-3 rounded-2xl border border-kiwi-border bg-kiwi-surface p-4">
+        <Sparkles aria-hidden="true" className="size-6 text-brand-600" />
+        <div className="grid min-w-0 flex-1 gap-0.5">
+          <h2 className="font-semibold">{t('practice.title')}</h2>
+          <p className="text-kiwi-muted text-sm">{t('practice.card')}</p>
+        </div>
+        <Button onClick={() => navigate(PRACTICE_PATH)}>{t('practice.open')}</Button>
+      </section>
       {catalog.data.groups.length === 0 && (
         <div className="grid justify-items-center gap-3 rounded-2xl border border-kiwi-border border-dashed p-10 text-center">
           <FlaskConical aria-hidden="true" className="size-8 text-kiwi-muted" />

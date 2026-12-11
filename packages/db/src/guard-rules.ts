@@ -179,7 +179,7 @@ export const RULES: Readonly<Record<string, Rule>> = {
   exam_attempts: {
     user: ['user_id'],
     via: [{ column: 'exam_id', through: 'online_exams', throughColumn: 'id' }],
-    keys: ['exam_id', 'user_id', 'school_id'],
+    keys: ['exam_id', 'user_id', 'attempt_no', 'school_id'],
   },
   // Staff manage classes; anyone with a class's code may read that class (to
   // join it), and students read the classes they are on the roster of.
@@ -199,6 +199,16 @@ export const RULES: Readonly<Record<string, Rule>> = {
   },
   // A school's invitations; the invited person reads theirs by their verified email.
   school_invites: { school: ['school_id'], secret: ['email'], keys: ['school_id', 'email'] },
+  // A student's practice sets; staff of the school read them for reports.
+  practice_sessions: {
+    school: ['school_id'],
+    user: ['user_id'],
+    keys: ['id', 'school_id', 'user_id'],
+  },
+  // Chapters and topics a school leaves out of question selection.
+  syllabus_exclusions: { ...SCHOOL_OWNED, keys: ['id', 'school_id'] },
+  // Teachers' notes for parents on a student's report card.
+  report_notes: { ...SCHOOL_OWNED, keys: ['school_id', 'student_id'] },
   // AI chats are private to the teacher who started them, even within a school.
   ai_chats: { user: ['user_id'], keys: ['id', 'user_id', 'school_id'] },
   ai_messages: { user: ['user_id'], keys: ['id', 'chat_id', 'user_id'] },

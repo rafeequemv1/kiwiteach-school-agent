@@ -31,8 +31,33 @@ was not in the Supabase export we moved to D1, so the new roster starts empty.
 
 ## Consequences
 
-- Reports cover online tests only. Paper tests have no marks to report yet.
+- Reports cover online tests and self-practice. Paper tests have no marks to report yet.
 - Students who never join have roster entries but no results; the student
   report says so and points at the join code.
 - Removing a student from the roster does not remove their account, school
   membership or past attempts.
+
+## Amendment: practice, syllabus exclusions, report card (December 2026)
+
+- **Practice** (`practice_sessions`, migration 0028). Any member of a school
+  can make a practice set from the banks the school may use: up to 10
+  chapters, a difficulty, 5 to 50 questions, with the answer shown after each
+  question or at the end. One row per set: written at start (question ids)
+  and once at submit (answers and tallies); answers in between stay in the
+  browser. Questions the student has not practised (in their last 200 sets)
+  come first. Sets never include a question of one of the school's online
+  exams that is still open or yet to open, so practice cannot leak an exam's
+  key. 30 sets a day per student and school (429 `practice_limit`).
+- **Syllabus exclusions** (`syllabus_exclusions`, migration 0029). Staff
+  with `tests.write` leave a chapter, or one topic (`topic_tag`) of a chapter,
+  out of question selection for the whole school or one class. Picking for
+  class tests and practice applies them through `lib/syllabus.ts`
+  (school-wide always; a class's when the test names the class, and for
+  practice the student's roster class). Students are not offered chapters
+  left out whole. Existing tests and exams are not changed.
+- **Report card.** The student report adds the old report card's subject
+  snapshot (tests, correct %, accuracy, trend, impression) and points to
+  discuss per subject, computed in the browser from the graded attempts;
+  every attempt with its number; practice totals; and a teacher's note for
+  parents (`report_notes`, one per roster entry, editable by staff with
+  `students.manage`, printed with the card).

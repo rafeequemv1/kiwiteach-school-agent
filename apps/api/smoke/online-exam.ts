@@ -91,5 +91,6 @@ export async function onlineExamChecks(
     await page.reload();
     await page.getByRole('cell', { name: 'Finished' }).waitFor();
     await page.getByText('1 started · 1 finished', { exact: false }).first().waitFor();
+    await page.getByRole('columnheader', { name: 'Integrity' }).waitFor();
   });
 }
