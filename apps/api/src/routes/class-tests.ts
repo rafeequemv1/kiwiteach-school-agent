@@ -107,7 +107,8 @@ export const classTestRoutes = new Hono<AppEnv>()
               chapterId: pick.chapterId,
               difficulty: pick.difficulty,
               topics: pick.topics,
-              classId: body.classId,
+              // A test for one class follows that class's syllabus exclusions too.
+              classId: body.classId ?? (classIds.length === 1 ? classIds[0] : undefined),
               limit: poolSize(pick.count),
             }),
           ),
