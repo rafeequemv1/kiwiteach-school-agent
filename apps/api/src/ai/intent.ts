@@ -7,10 +7,14 @@
  * common Hinglish words, like the old app's intent check.
  */
 const SCHOOL_DATA =
-  /\b(question ?bank|bank|chapters?|class ?tests?|tests?|papers?|online ?exams?|exams?|calendar|schedul\w*|publish\w*|scheduled|classes|class ?\d{1,2}\s?[a-z]?\b|sections?|students?|roll ?(no|number)s?|reports?|results?|scores?|marks|accuracy|weak(est)?|strong(est)?|toppers?|average|performance|revis\w+|how many|kitne|kitna|banao|bana ?do|dikhao|dikha ?do|batao|bata ?do|kaun|kab)\b/i;
+  /\b(question ?bank|bank|chapters?|class ?tests?|tests?|papers?|online ?exams?|exams?|calendar|schedul\w*|publish\w*|classes|sections?|students?|roll ?(no|number)s?|reports?|results?|scores?|marks|accuracy|weak(est)?|strong(est)?|toppers?|average|performance|revis\w+|how many|kitne|kitna|banao|bana ?do|dikhao|dikha ?do|batao|bata ?do|kaun|kab)\b/i;
+
+/** "Show me hard questions from…", "how is Ravi doing", "do we have…": the school's own data. */
+const OWN_DATA =
+  /\b(show|find|search|list|pull|get)\b[^.?!]{0,30}\bquestions?\b|\bhow (is|are)\b[^.?!]{0,40}\bdoing\b|\b(do we have|our school|my school|hamare|hamari|mere)\b/i;
 
 export function wantsTools(question: string): boolean {
-  return SCHOOL_DATA.test(question);
+  return SCHOOL_DATA.test(question) || OWN_DATA.test(question);
 }
 
 /** Now in Indian time, e.g. "2026-12-11 15:04 (Fri)", for the agent's prompt. */
