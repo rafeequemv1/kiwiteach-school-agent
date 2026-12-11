@@ -21,7 +21,9 @@ cpSync(web, path.join(out, 'app'), { recursive: true });
 
 // The website keeps the policy it had on Vercel: it loads analytics, fonts,
 // icons and a chat widget from other hosts. The app allows only itself.
-// The public site: its own files, plus Google Analytics and Piqo analytics.
+// The public site: its own files, plus Google Analytics and Piqo analytics,
+// and Google One Tap on the sign-in page (script, iframe, FedCM calls and
+// its stylesheet, all under accounts.google.com/gsi/).
 // Inline scripts stay allowed for the analytics snippets and JSON-LD in the
 // pre-rendered pages; nothing may use eval.
 const SITE_CSP = [
@@ -30,12 +32,12 @@ const SITE_CSP = [
   "object-src 'none'",
   "frame-ancestors 'self'",
   "form-action 'self'",
-  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.googletagmanager.com https://piqo.app",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.googletagmanager.com https://piqo.app https://accounts.google.com/gsi/client",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data: https://fonts.gstatic.com",
-  "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://piqo.app",
-  "frame-src 'self'",
+  "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://piqo.app https://accounts.google.com/gsi/",
+  "frame-src 'self' https://accounts.google.com/gsi/",
   "worker-src 'self' blob:",
   "media-src 'self' blob: data:",
   "manifest-src 'self'",

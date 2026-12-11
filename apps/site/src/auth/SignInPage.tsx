@@ -16,6 +16,7 @@ import { KiwiTeachLogoMark } from '../features/landing/KiwiTeachLogoMark';
 import { pathForAuthMode } from '../features/landing/marketingRoutes';
 import { landingTheme } from '../features/landing/theme';
 import { kiwiApi } from '../lib/kiwiApi';
+import { useGoogleOneTap } from './useGoogleOneTap';
 
 /**
  * The old sign-in card, same look, at the same addresses (/login, /signup).
@@ -70,6 +71,7 @@ const SignInPage: React.FC<{ initialMode: Mode }> = ({ initialMode }) => {
   const [error, setError] = useState<string | null>(takeRedirectError);
   const [notice, setNotice] = useState<string | null>(null);
   const [google, setGoogle] = useState(false);
+  const [googleClientId, setGoogleClientId] = useState<string | null>(null);
   const [signupRole, setSignupRole] = useState<SignupRole>('student');
   const target = returnPath();
 
@@ -78,10 +80,15 @@ const SignInPage: React.FC<{ initialMode: Mode }> = ({ initialMode }) => {
     fetch('/api/me', { headers: { accept: 'application/json' } })
       .then((res) => res.ok && window.location.replace(target))
       .catch(() => undefined);
-    kiwiApi<{ google: boolean }>('/api/auth/methods')
-      .then((m) => setGoogle(m.google))
+    kiwiApi<{ google: boolean; googleClientId?: string | null }>('/api/auth/methods')
+      .then((m) => {
+        setGoogle(m.google);
+        setGoogleClientId(m.googleClientId ?? null);
+      })
       .catch(() => undefined);
   }, [target]);
+
+  useGoogleOneTap(googleClientId, target, setError);
 
   useEffect(() => {
     const path = pathForAuthMode(mode);

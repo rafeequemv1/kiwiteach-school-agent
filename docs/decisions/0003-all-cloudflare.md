@@ -43,6 +43,23 @@ SQL that names a table).
   a signed, 10-minute `__Host-` cookie. The ID token is verified against
   Google's keys; only verified emails are accepted, and an existing account
   with the same email is linked.
+- _Google One Tap_ (added later): every public page shows Google's One Tap
+  prompt to signed-out visitors, loaded once the browser is idle; the
+  sign-in page runs its own. The page asks
+  `GET /api/auth/google/one-tap/nonce` for a nonce, which also goes into a
+  signed, 5-minute `__Host-` cookie, and posts Google's ID token to
+  `POST /api/auth/google/one-tap`. The token is checked exactly like the
+  redirect flow's (signature, issuer, audience, expiry, verified email) and
+  its nonce must match the cookie, which is then cleared; the same code
+  creates or links the user and starts the session, so new users still
+  choose student or teacher in the app. The nonce route uses the public
+  per-IP limit (it runs on every page view), the sign-in post the sign-in
+  limit. The site's CSP allows `accounts.google.com/gsi/` for the script,
+  its iframe, FedCM calls and stylesheet; the app's CSP is unchanged, since
+  a signed-out `/app` visit goes straight to `/login`. For One Tap to work,
+  the Google Cloud OAuth client must list each site origin, e.g.
+  `https://kiwiteach.rafeequemavoor.workers.dev`, under "Authorized
+  JavaScript origins".
 - _Sessions:_ a random 256-bit token in a `__Host-` cookie (HttpOnly,
   Secure, SameSite=Lax); D1 keeps only its SHA-256. 30 days, extended at
   most once a day. A daily cron deletes ended sessions and old codes.

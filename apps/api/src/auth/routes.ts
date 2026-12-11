@@ -3,6 +3,7 @@ import {
   EmailVerifyBody,
   GOOGLE_CALLBACK_PATH,
   GOOGLE_SIGN_IN_PATH,
+  GoogleOneTapBody,
   routes,
 } from '@kiwiteach/shared';
 import { Hono } from 'hono';
@@ -11,11 +12,15 @@ import { validate } from '../lib/validate';
 import { limitEmail, rateLimitByIp } from '../middleware/rate-limit';
 import { sendCode, verifyCode } from './email-code';
 import { finishGoogle, startGoogle } from './google';
+import { finishOneTap, oneTapNonce } from './google-one-tap';
 import { endSession } from './session';
 
 /** A loose per-IP ceiling: a school lab signs in from one address. */
 const ipCeiling = rateLimitByIp('AUTH_LIMITER');
 const googleLimit = rateLimitByIp('GOOGLE_LIMITER');
+// The One Tap nonce is asked for on every public page a signed-out visitor
+// opens, so it uses the public budget, not the sign-in one.
+const publicLimit = rateLimitByIp('PUBLIC_LIMITER');
 
 /**
  * Sign-in routes. Public: email sign-in is limited per address (plus a loose
@@ -35,12 +40,28 @@ export const authRoutes = new Hono<AppEnv>()
     const userId = await verifyCode(c, email, code);
     return c.json(routes.emailVerify.response.parse({ user: { id: userId, email } }));
   })
-  .get(routes.signInMethods.path, (c) =>
-    c.json(routes.signInMethods.response.parse({ google: c.var.config.google !== null })),
-  )
+  .get(routes.signInMethods.path, (c) => {
+    const google = c.var.config.google;
+    return c.json(
+      routes.signInMethods.response.parse({
+        google: google !== null,
+        googleClientId: google?.clientId ?? null,
+      }),
+    );
+  })
   .post(routes.signOut.path, async (c) => {
     await endSession(c);
     return c.json(routes.signOut.response.parse({ ok: true }));
   })
   .get(GOOGLE_SIGN_IN_PATH, googleLimit, startGoogle)
-  .get(GOOGLE_CALLBACK_PATH, googleLimit, finishGoogle);
+  .get(GOOGLE_CALLBACK_PATH, googleLimit, finishGoogle)
+  .get(routes.googleOneTapNonce.path, publicLimit, async (c) => {
+    c.header('Cache-Control', 'no-store');
+    const nonce = await oneTapNonce(c);
+    return c.json(routes.googleOneTapNonce.response.parse({ nonce }));
+  })
+  .post(routes.googleOneTap.path, googleLimit, validate('json', GoogleOneTapBody), async (c) => {
+    const body = c.req.valid('json');
+    const redirect = await finishOneTap(c, body.credential, body.return);
+    return c.json(routes.googleOneTap.response.parse({ redirect }));
+  });
