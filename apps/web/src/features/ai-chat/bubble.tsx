@@ -2,6 +2,7 @@ import type { ApprovalCard, MadeResult } from '@kiwiteach/shared';
 import { memo } from 'react';
 import { t } from '../../i18n';
 import { ApprovalCards } from './agent/approval-card';
+import { CalendarCard } from './agent/calendar-card';
 import { suggestionsFor } from './agent/suggestions';
 import { type ShownStep, StatusLine, ToolTrace } from './agent/tool-trace';
 import { type CardState, useAgent } from './agent/use-approvals';
@@ -52,6 +53,9 @@ export const Bubble = memo(function Bubble({
             {t('chat.thinking')}
           </p>
         ) : null}
+        {!working && steps.some((s) => s.step.ok && s.step.name === 'exam_calendar') && (
+          <CalendarCard />
+        )}
         <ApprovalCards cards={cards} />
         {msg.stopped && <p className="text-kiwi-muted text-xs">{t('chat.stopped')}</p>}
       </div>

@@ -78,6 +78,10 @@ export function ist(seconds: number): string {
   return `${text} IST`;
 }
 
+/** The Indian calendar day of unix seconds, as YYYY-MM-DD. */
+export const istDay = (seconds: number) =>
+  new Date((seconds + 5.5 * 3600) * 1000).toISOString().slice(0, 10);
+
 /** A question's text, short and plain, for the model. */
 export function shortStem(text: string, max = 140): string {
   const plain = text

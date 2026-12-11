@@ -17,6 +17,16 @@ export function wantsTools(question: string): boolean {
   return SCHOOL_DATA.test(question) || OWN_DATA.test(question);
 }
 
+/**
+ * Whether this answer goes through the agent loop: the calendar always does
+ * (its skill is the calendar tools), drawn formats never do, and an ordinary
+ * answer when the question is about the school's data.
+ */
+export function usesTools(question: string, format: string = 'answer'): boolean {
+  if (format === 'calendar') return true;
+  return format === 'answer' && wantsTools(question);
+}
+
 /** Now in Indian time, e.g. "2026-12-11 15:04 (Fri)", for the agent's prompt. */
 export function istNow(at = Date.now()): string {
   const parts = new Intl.DateTimeFormat('en-GB', {

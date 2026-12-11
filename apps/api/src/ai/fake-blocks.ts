@@ -1,0 +1,31 @@
+/**
+ * The fixed blocks the fake model (AI_FAKE=1) writes for each drawn format,
+ * so tests and the smoke test see the same deck, map, cards, plan and paper.
+ */
+const BLOCKS: [string, string][] = [
+  [
+    'Format: slides.',
+    '```slides\n# Atoms\n- What everything is made of\n---\n# Parts of an atom\n- Protons and neutrons in the nucleus\n- Electrons around it\nNotes: Draw it on the board\n```',
+  ],
+  [
+    'Format: mind map.',
+    '```mindmap\n- Atoms\n  - Particles\n    - Protons\n    - Electrons\n  - Models\n    - Bohr model\n```',
+  ],
+  [
+    'Format: flashcards.',
+    '```flashcards\n# Atoms: flash cards\nQ: What is an atom?\nA: The smallest particle of an element that keeps its properties.\nHint: Think of the Greek word "atomos".\n\nQ: Where are protons found?\nA: In the nucleus, with the neutrons.\n\nQ: What is the charge on an electron?\nA: Negative, $-1.6 \\times 10^{-19}$ C.\n```',
+  ],
+  [
+    'Format: lesson plan.',
+    '```lessonplan\n# Structure of the atom\nClass: 9 | Subject: Science | Duration: 40 min\n## Objectives\n- Name the three particles of an atom\n- Draw the Bohr model of the first ten elements\n## Materials\n- Chart of the periodic table\n- Chalk and board\n## Activities\n- 5 min | Warm-up | Ask what the smallest thing students can think of is\n- 20 min | Teaching | Explain protons, neutrons and electrons with a drawing\n- 10 min | Practice | Students draw the Bohr model of sodium in pairs\n- 5 min | Closure | Recap the three particles and their charges\n## Assessment\n- Exit ticket: draw the Bohr model of oxygen\n## Homework\n- NCERT exercise questions 1 to 4\n```',
+  ],
+  [
+    'Format: descriptive paper.',
+    '```descriptive\n# Structure of the atom: unit test\nClass: 9 | Subject: Science | Time: 45 min\n## Section A: Short answer questions\n1. [2] Define an isotope with one example.\nAnswer: Definition (1); example such as carbon-12 and carbon-14 (1)\n2. [2] Write the electronic configuration of sodium.\nAnswer: 2, 8, 1 (2)\n## Section B: Long answer questions\n3. [5] Describe the Bohr model of the atom and one of its limits.\nAnswer: Fixed orbits (1); energy levels (1); no radiation in an orbit (1); diagram (1); a limit (1)\n```',
+  ],
+];
+
+export function fakeBlock(system: string): string {
+  const found = BLOCKS.find(([marker]) => system.includes(marker));
+  return found ? `\n\n${found[1]}` : '';
+}

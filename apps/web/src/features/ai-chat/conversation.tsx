@@ -13,6 +13,7 @@ import { type AgentActions, AgentContext, useApprovals } from './agent/use-appro
 import { Bubble } from './bubble';
 import { Composer } from './composer';
 import { latestMade, type MadeKind, OpenMadeContext } from './made/made-card';
+import { MADE_KINDS, madeIn } from './made/made-kinds';
 import { CHAT_PATH } from './paths';
 import { useConversation } from './use-conversation';
 
@@ -82,14 +83,16 @@ export function Conversation({
     pane.show(kind);
   };
   const send = (chip?: string) =>
-    void c.send((answer) => {
-      // A new deck or map opens in the panel, as the old app's previews did.
-      const made = latestMade([answer]);
-      const kind: MadeKind | null =
-        made.slides !== null ? 'slides' : made.mindmap !== null ? 'mindmap' : null;
-      if (kind && wide) {
+    void c.send((answer, meta) => {
+      if (!wide) return;
+      // What was just made opens in the panel, as the old app's previews did;
+      // an answer that read the calendar shows the calendar.
+      const kind = madeIn(answer);
+      if (kind) {
         setOpened((o) => ({ ...o, [kind]: undefined }));
         pane.show(kind);
+      } else if (meta?.steps.some((s) => s.ok && s.name === 'exam_calendar')) {
+        pane.show('calendar');
       }
     }, chip);
   const agent: AgentActions = {
@@ -97,6 +100,10 @@ export function Conversation({
     busy: c.busy,
     wide,
     ask: (text) => send(text),
+    openCalendar: () => {
+      if (wide) pane.show('calendar');
+      else navigate(TESTS_PATH);
+    },
     openTest: (testId) => {
       if (!wide) {
         navigate(`${TESTS_PATH}/${schoolId}/${testId}`);
@@ -243,8 +250,12 @@ export function Conversation({
                 tab={pane.tab}
                 onTab={pane.show}
                 schoolId={schoolId}
-                slides={opened.slides ?? latest.slides}
-                mindmap={opened.mindmap ?? latest.mindmap}
+                made={
+                  Object.fromEntries(MADE_KINDS.map((k) => [k, opened[k] ?? latest[k]])) as Record<
+                    MadeKind,
+                    string | null
+                  >
+                }
                 paperChapter={c.paperChapter}
                 paperTest={paperTest}
                 onCloseTest={() => setPaperTest(null)}

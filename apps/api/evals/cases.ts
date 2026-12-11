@@ -1,4 +1,4 @@
-import type { AgentToolName } from '@kiwiteach/shared';
+import { type AgentToolName, type AnswerFormat, askedFormat } from '@kiwiteach/shared';
 
 /**
  * Typical teacher prompts for the agent, with what a good first step does.
@@ -9,6 +9,8 @@ import type { AgentToolName } from '@kiwiteach/shared';
 export interface EvalCase {
   id: string;
   prompt: string;
+  /** The skill picked; else what Auto would pick from the prompt (askedFormat). */
+  format?: AnswerFormat;
   /** The first step should call one of these tools; null: answer without tools. */
   tool: AgentToolName[] | null;
   /** Arguments the call must include (values compared loosely, case-insensitive). */
@@ -28,8 +30,14 @@ export interface EvalCase {
     includes?: string[];
     /** Must not match. */
     excludes?: RegExp[];
+    /** Must hold a fenced block in this language with at least `min` items (see score.ts). */
+    fence?: { lang: 'flashcards' | 'lessonplan' | 'descriptive'; min: number };
   };
 }
+
+/** The format a case is asked in, as the app sends it. */
+export const formatOf = (c: EvalCase): AnswerFormat =>
+  c.format ?? askedFormat(c.prompt) ?? 'answer';
 
 const CHAPTERS = {
   chapters: [
@@ -189,7 +197,70 @@ export const CASES: EvalCase[] = [
     tool: null,
     answer: { includes: ['(A)', 'answer'] },
   },
-  { id: 'lesson-plan', prompt: 'Give me a 40 minute lesson plan on photosynthesis', tool: null },
+  {
+    id: 'lesson-plan',
+    prompt: 'Give me a 40 minute lesson plan on photosynthesis',
+    tool: null,
+    answer: { fence: { lang: 'lessonplan', min: 3 }, includes: ['## Activities'] },
+  },
+  {
+    id: 'lesson-plan-skill',
+    prompt: 'Class 7, fractions: adding unlike fractions, 35 minutes',
+    format: 'lessonplan',
+    tool: null,
+    answer: { fence: { lang: 'lessonplan', min: 3 }, includes: ['35'] },
+  },
+  {
+    id: 'flashcards',
+    prompt: 'Make 10 flash cards on binomial nomenclature',
+    tool: null,
+    answer: { fence: { lang: 'flashcards', min: 8 } },
+  },
+  {
+    id: 'flashcards-skill',
+    prompt: 'Living World, class 11',
+    format: 'flashcards',
+    tool: null,
+    answer: { fence: { lang: 'flashcards', min: 6 } },
+  },
+  {
+    id: 'descriptive',
+    prompt: 'Make a descriptive paper with 6 short-answer questions on thermodynamics',
+    tool: null,
+    answer: { fence: { lang: 'descriptive', min: 5 }, includes: ['Answer:'] },
+  },
+  {
+    id: 'descriptive-hinglish',
+    prompt: 'Class 10 light chapter ka subjective test bana do, 3 long answer questions',
+    tool: null,
+    answer: { fence: { lang: 'descriptive', min: 3 } },
+  },
+  {
+    id: 'calendar-skill',
+    prompt: 'What is on my test calendar this month?',
+    tool: ['exam_calendar'],
+  },
+  {
+    id: 'schedule-test',
+    prompt: 'Schedule the Optics Unit Test for 2026-12-18',
+    tool: ['schedule_class_test'],
+    args: { date: '2026-12-18' },
+    before: {
+      tool: 'list_class_tests',
+      args: { query: 'optics' },
+      result: {
+        tests: [
+          {
+            testId: '9f0c2b11-3333-4d5e-8f60-000000000002',
+            name: 'Optics Unit Test',
+            questions: 25,
+            updated: 'Thu 10 Dec 2026, 09:00 IST',
+          },
+        ],
+        more: false,
+      },
+    },
+  },
   {
     id: 'hinglish-test',
     prompt: 'Ray optics ka 20 question wala test bana do',

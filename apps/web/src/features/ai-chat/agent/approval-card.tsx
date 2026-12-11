@@ -2,7 +2,7 @@ import type { ApprovalCard, MadeResult } from '@kiwiteach/shared';
 import { t } from '../../../i18n';
 import { EXAMS_PATH } from '../../online-tests/paths';
 import { usePath } from '../../shell/route';
-import { skillIcon } from './right-pane';
+import { skillIcon } from './skill-icon';
 import { type CardState, useAgent } from './use-approvals';
 
 const when = (seconds: number) =>
@@ -14,6 +14,18 @@ const when = (seconds: number) =>
     minute: '2-digit',
   });
 
+/** "Fri 18 Dec" for a YYYY-MM-DD day. */
+export const dayLabel = (day: string) => {
+  const [y, m, d] = day.split('-').map(Number);
+  if (!y || !m || !d) return day;
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+};
+
 /** One line describing the change, from the card's own fields. */
 export function describeCard(card: ApprovalCard): string {
   if (card.tool === 'create_class_test') {
@@ -21,6 +33,15 @@ export function describeCard(card: ApprovalCard): string {
     const chapters = card.chapters.map((c) => `${c.name} (${c.count})`).join(', ');
     const line = t('agent.approval.createTest', { name: card.name, count, chapters });
     return card.mix ? `${line} ${t('agent.approval.mix', card.mix)}` : line;
+  }
+  if (card.tool === 'schedule_class_test') {
+    const line = t('skills.approval.schedule', {
+      name: card.name,
+      day: dayLabel(card.scheduledOn ?? ''),
+    });
+    return card.classes.length
+      ? `${line} ${t('skills.approval.forClasses', { classes: card.classes.join(', ') })}`
+      : line;
   }
   return t('agent.approval.publish', {
     name: card.name,
@@ -116,16 +137,26 @@ export function MadeCard({ result }: { result: MadeResult }) {
   const [, navigate] = usePath();
   return (
     <div className="flex w-full max-w-md flex-wrap items-center gap-3 rounded-xl border border-kiwi-border bg-kiwi-surface p-2.5">
-      <img src={skillIcon('paper')} alt="" className="size-9 shrink-0 rounded-[9px]" />
+      <img
+        src={skillIcon(result.kind === 'scheduled_test' ? 'calendar' : 'paper')}
+        alt=""
+        className="size-9 shrink-0 rounded-[9px]"
+      />
       <span className="grid min-w-0 flex-1">
         <span className="truncate font-semibold text-[13px] text-kiwi-text">{result.name}</span>
         <span className="text-[11px] text-kiwi-muted">
           {result.kind === 'class_test'
             ? t('agent.madeTest', { count: result.questionCount })
-            : t('agent.madeExam', { code: result.code })}
+            : result.kind === 'scheduled_test'
+              ? t('skills.madeScheduled', { day: dayLabel(result.scheduledOn) })
+              : t('agent.madeExam', { code: result.code })}
         </span>
       </span>
-      {result.kind === 'class_test' ? (
+      {result.kind === 'scheduled_test' ? (
+        <button type="button" onClick={() => agent?.openCalendar()} className={DARK}>
+          {t('skills.showCalendar')}
+        </button>
+      ) : result.kind === 'class_test' ? (
         <button type="button" onClick={() => agent?.openTest(result.testId)} className={DARK}>
           {agent?.wide ? t('agent.showInPaper') : t('agent.openTest')}
         </button>

@@ -9,7 +9,7 @@ import { answer, MAX_ANSWER_TOKENS, type Prepared } from './answer';
 import { reserveSpend, settleSpend } from './budget';
 import { loadChapter, loadChat, loadPersonal, toSummary } from './chat-db';
 import { pickPassages } from './grounding';
-import { istNow, wantsTools } from './intent';
+import { istNow, usesTools } from './intent';
 import { chatModel, costMicros, estimateTokens } from './model';
 import { buildTurns, type Format, HISTORY_TURNS, titleFrom } from './prompt';
 
@@ -83,7 +83,7 @@ export async function ask(
           .limit(HISTORY_TURNS)
           .execute()
       : [];
-    const agent = (format ?? 'answer') === 'answer' && wantsTools(question);
+    const agent = usesTools(question, format);
     const kept = chat
       ? await db.query
           .selectFrom('ai_chats')

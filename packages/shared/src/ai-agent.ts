@@ -20,7 +20,11 @@ export const READ_TOOLS = [
   'topic_accuracy',
 ] as const;
 /** Tools that change something: they run only after the teacher approves a card. */
-export const WRITE_TOOLS = ['create_class_test', 'publish_online_exam'] as const;
+export const WRITE_TOOLS = [
+  'create_class_test',
+  'publish_online_exam',
+  'schedule_class_test',
+] as const;
 export const AgentToolName = z.enum([...READ_TOOLS, ...WRITE_TOOLS]);
 export type AgentToolName = z.infer<typeof AgentToolName>;
 export const WriteToolName = z.enum(WRITE_TOOLS);
@@ -55,6 +59,8 @@ export const ApprovalCard = z.object({
   opensAt: z.number().nullable(),
   closesAt: z.number().nullable(),
   durationMinutes: z.number().nullable(),
+  /** schedule_class_test: the day the test is written (YYYY-MM-DD). */
+  scheduledOn: z.string().max(10).nullish(),
   expiresAt: z.number(),
 });
 export type ApprovalCard = z.infer<typeof ApprovalCard>;
@@ -74,6 +80,12 @@ export const MadeResult = z.discriminatedUnion('kind', [
     code: z.string(),
     opensAt: z.number(),
     closesAt: z.number(),
+  }),
+  z.object({
+    kind: z.literal('scheduled_test'),
+    testId: z.string(),
+    name: z.string(),
+    scheduledOn: z.string(),
   }),
 ]);
 export type MadeResult = z.infer<typeof MadeResult>;

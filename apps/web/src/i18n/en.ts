@@ -1,5 +1,6 @@
 import { enAgent } from './en-agent';
 import { enAgentTools } from './en-agent-tools';
+import { enAiSkills } from './en-ai-skills';
 import { enBilling } from './en-billing';
 import { enChat } from './en-chat';
 import { enClassTestWorkflow } from './en-class-test-workflow';
@@ -298,6 +299,7 @@ export const en = {
   ...enAgentTools,
   ...enClassTestWorkflow,
   ...enPwaDemo,
+  ...enAiSkills,
 } as const;
 
 export type MessageKey = keyof typeof en;

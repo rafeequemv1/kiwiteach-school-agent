@@ -1,3 +1,4 @@
+import { fakeBlock } from './fake-blocks';
 import type { ChatModel, Turn } from './model';
 import type { ToolCall, ToolSpec } from './tool-calls';
 
@@ -10,8 +11,11 @@ import type { ToolCall, ToolSpec } from './tool-calls';
  *   per step, then answer. `$chapter`, `$test` or `$class` in the arguments
  *   is replaced by the first such id in the latest tool result.
  * - `[[loop:name]]`: call that tool at every step (tests the step cap).
- * - Otherwise "class test" asks for chapters and then a one-question test
- *   from the first one; "exam calendar" reads the calendar.
+ * - Otherwise "schedule … test" lists tests and proposes putting the first
+ *   on the calendar on 2030-01-07; "class test" asks for chapters and then a
+ *   one-question test from the first one; "calendar" reads the calendar.
+ * - Drawn formats (slides, mind map, flash cards, lesson plan, descriptive
+ *   paper) stream a fixed block after the echo (fake-blocks.ts).
  */
 
 const estimate = (text: string) => Math.ceil(text.length / 4);
@@ -36,7 +40,7 @@ function reply(turns: Turn[]): string {
 
 type Script = { name: string; args: string }[];
 
-function scriptFor(question: string): { script: Script; loop: boolean } {
+function scriptFor(question: string, system = ''): { script: Script; loop: boolean } {
   const loop = /\[\[loop:(\w+)\]\]/.exec(question);
   if (loop?.[1]) return { script: [{ name: loop[1], args: '{}' }], loop: true };
   const script: Script = [];
@@ -44,6 +48,15 @@ function scriptFor(question: string): { script: Script; loop: boolean } {
     script.push({ name: m[1] ?? '', args: m[2] ?? '{}' });
   }
   if (script.length > 0) return { script, loop: false };
+  if (/\bschedule\b.*\btest\b/i.test(question)) {
+    return {
+      script: [
+        { name: 'list_class_tests', args: '{}' },
+        { name: 'schedule_class_test', args: '{"testId":"$test","date":"2030-01-07"}' },
+      ],
+      loop: false,
+    };
+  }
   if (/class test/i.test(question)) {
     return {
       script: [
@@ -56,7 +69,7 @@ function scriptFor(question: string): { script: Script; loop: boolean } {
       loop: false,
     };
   }
-  if (/exam calendar/i.test(question)) {
+  if (/calendar/i.test(question) || system.includes('Format: calendar.')) {
     return { script: [{ name: 'exam_calendar', args: '{}' }], loop: false };
   }
   return { script: [], loop: false };
@@ -91,7 +104,7 @@ export const fakeModel: ChatModel = {
     const after = turns.slice(lastUser + 1);
     const done = after.filter((t) => t.role === 'assistant').length;
     const results = after.filter((t) => t.role === 'tool');
-    const { script, loop } = scriptFor(turns[lastUser]?.content ?? '');
+    const { script, loop } = scriptFor(turns[lastUser]?.content ?? '', system);
     const next = loop ? script[0] : script[done];
     if (next && tools.some((t) => t.name === next.name)) {
       const call: ToolCall = {
@@ -110,12 +123,7 @@ export const fakeModel: ChatModel = {
   },
   async *stream(turns) {
     const system = turns.find((t) => t.role === 'system')?.content ?? '';
-    const made = system.includes('Format: slides.')
-      ? '\n\n```slides\n# Atoms\n- What everything is made of\n---\n# Parts of an atom\n- Protons and neutrons in the nucleus\n- Electrons around it\nNotes: Draw it on the board\n```'
-      : system.includes('Format: mind map.')
-        ? '\n\n```mindmap\n- Atoms\n  - Particles\n    - Protons\n    - Electrons\n  - Models\n    - Bohr model\n```'
-        : '';
-    const all = reply(turns) + made;
+    const all = reply(turns) + fakeBlock(system);
     for (let i = 0; i < all.length; i += 12) {
       yield all.slice(i, i + 12);
       await new Promise((r) => setTimeout(r, 5));

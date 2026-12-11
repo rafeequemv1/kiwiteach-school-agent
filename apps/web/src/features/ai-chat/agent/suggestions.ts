@@ -18,10 +18,8 @@ const BY_TOOL: [AgentToolName[], Chip[]][] = [
     ['student_summary', 'list_students', 'list_classes'],
     ['chips.classReport', 'chips.weakTopics'],
   ],
-  [
-    ['list_online_exams', 'exam_calendar'],
-    ['chips.publishExam', 'chips.classReport'],
-  ],
+  [['exam_calendar'], ['chips.scheduleTest', 'chips.publishExam']],
+  [['list_online_exams'], ['chips.publishExam', 'chips.classReport']],
   [
     ['list_class_tests', 'get_class_test'],
     ['chips.publishExam', 'chips.makeTest20'],
@@ -44,6 +42,7 @@ export function suggestionsFor(
     return ['chips.publishTest', 'chips.harderVersion', 'chips.showTests'];
   }
   if (made.some((m) => m.kind === 'online_exam')) return ['chips.calendar', 'chips.classReport'];
+  if (made.some((m) => m.kind === 'scheduled_test')) return ['chips.calendar', 'chips.publishExam'];
   const used = new Set((meta?.steps ?? []).filter((s) => s.ok).map((s) => s.name));
   for (const [tools, chips] of BY_TOOL) {
     if (tools.some((name) => used.has(name))) return chips.slice(0, 3);
