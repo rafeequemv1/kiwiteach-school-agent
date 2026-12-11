@@ -27,13 +27,9 @@ const Settings = z
     GOOGLE_JWKS_JSON: Jwks.optional(),
   })
   .superRefine((s, ctx) => {
-    if (Boolean(s.GOOGLE_CLIENT_ID) !== Boolean(s.GOOGLE_CLIENT_SECRET)) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['GOOGLE_CLIENT_SECRET'],
-        message: 'set both Google settings or neither',
-      });
-    }
+    // Half of the Google settings (e.g. the id in vars before its secret is
+    // set, or in CI where secrets are absent) turns Google sign-in off rather
+    // than taking the whole app down; GET /api/auth/methods then says so.
     if (s.APP_ENV !== 'production') return;
     if (s.GOOGLE_JWKS_JSON) {
       ctx.addIssue({ code: 'custom', path: ['GOOGLE_JWKS_JSON'], message: 'is for tests only' });

@@ -60,12 +60,17 @@ describe('settings', () => {
     expect(await status(production)).toBe(200);
   });
 
+  it('turns Google sign-in off, not the app, with half of the Google settings', async () => {
+    expect(await status({ GOOGLE_CLIENT_SECRET: undefined })).toBe(200);
+    const methods = await callWith({ GOOGLE_CLIENT_SECRET: undefined }, '/api/auth/methods');
+    expect(await methods.json()).toMatchObject({ google: false });
+  });
+
   it('refuses unsafe or incomplete settings', async () => {
     const bad: [string, Partial<Bindings>][] = [
       ['test keys in production', { ...production, GOOGLE_JWKS_JSON: env.GOOGLE_JWKS_JSON }],
       ['http in production', { ...production, APP_URL: 'http://kiwiteach.com' }],
       ['a short secret', { AUTH_SECRET: 'too-short' }],
-      ['half of Google', { GOOGLE_CLIENT_SECRET: undefined }],
       ['an unknown environment', { APP_ENV: 'staging' }],
       ['a bad sender', { EMAIL_FROM: 'not-an-email' }],
     ];
