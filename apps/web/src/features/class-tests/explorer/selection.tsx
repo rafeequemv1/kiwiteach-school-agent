@@ -14,12 +14,18 @@ export function SelectionBar({
   onToggleAll,
   onClear,
   onDelete,
+  deletable = true,
+  deniedText,
 }: {
   picked: ExplorerItem[];
   allVisibleSelected: boolean;
   onToggleAll: () => void;
   onClear: () => void;
   onDelete: (items: ExplorerItem[]) => Promise<unknown>;
+  /** False when some picked test may not be deleted now: Delete is hidden. */
+  deletable?: boolean;
+  /** Why not, shown in place of Delete. */
+  deniedText?: string;
 }) {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -44,14 +50,18 @@ export function SelectionBar({
       <span className="font-medium text-sky-900 text-sm dark:text-sky-100">
         {t('wsTests.selected', { count: picked.length })}
       </span>
-      <button
-        type="button"
-        onClick={() => setConfirming(true)}
-        className={`${BAR_BUTTON} border-red-200 text-red-700 hover:bg-red-50 dark:border-red-500/40 dark:text-red-400 dark:hover:bg-red-500/10`}
-      >
-        <Trash2 aria-hidden="true" className="size-3.5" />
-        {t('wsTests.delete')}
-      </button>
+      {deletable ? (
+        <button
+          type="button"
+          onClick={() => setConfirming(true)}
+          className={`${BAR_BUTTON} border-red-200 text-red-700 hover:bg-red-50 dark:border-red-500/40 dark:text-red-400 dark:hover:bg-red-500/10`}
+        >
+          <Trash2 aria-hidden="true" className="size-3.5" />
+          {t('wsTests.delete')}
+        </button>
+      ) : (
+        deniedText && <span className="text-kiwi-muted text-xs">{deniedText}</span>
+      )}
       <button
         type="button"
         onClick={onToggleAll}

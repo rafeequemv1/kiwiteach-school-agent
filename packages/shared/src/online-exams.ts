@@ -31,6 +31,18 @@ export type ResultsRelease = z.infer<typeof ResultsRelease>;
 /** Most questions one exam may have. */
 export const MAX_EXAM_QUESTIONS = 300;
 
+/**
+ * Saves arriving this long after a deadline still count (slow networks), so an
+ * exam is still running until this long after it closes: the answer key stays
+ * hidden and the exam cannot be deleted until then.
+ */
+export const EXAM_GRACE_SECONDS = 30;
+
+/** True while students may still be writing: from opening until the grace after closing. */
+export function examRunning(e: { opensAt: number; closesAt: number }, now: number): boolean {
+  return now >= e.opensAt && now < e.closesAt + EXAM_GRACE_SECONDS;
+}
+
 const Ok = z.object({ ok: z.literal(true) });
 const Seconds = z.number().int().min(0);
 
@@ -207,6 +219,11 @@ export type ReviewQuestion = z.infer<typeof ReviewQuestion>;
 export const ExamReviewResponse = z.object({
   exam: ExamInfo,
   result: ExamScore,
+  /**
+   * When right answers and explanations show, Unix seconds (the close plus
+   * the grace). Before then each question's correctIndex and explanation are null.
+   */
+  answersAt: z.number(),
   questions: z.array(ReviewQuestion),
 });
 

@@ -19,7 +19,7 @@ import { aiChatChecks } from './ai-chat';
 import { mockTestChecks } from './mock-tests';
 import { onlineExamChecks } from './online-exam';
 import { settingsChecks } from './settings';
-import { studentChecks } from './students';
+import { classChecks, reportChecks } from './students';
 
 const NOW = '2026-01-01T00:00:00Z';
 const DB_ID = '00000000-0000-4000-8000-000000000001';
@@ -332,8 +332,9 @@ async function main() {
       watch: (p: Page) => watch(p, problems),
       signIn,
     };
-    const studentContext = await onlineExamChecks(smoke);
-    await studentChecks(smoke, studentContext);
+    const { studentContext, classUrl } = await classChecks(smoke);
+    await onlineExamChecks(smoke, studentContext);
+    await reportChecks(smoke, classUrl);
     await aiChatChecks(smoke);
     await settingsChecks(smoke);
     await mockTestChecks(smoke);

@@ -144,6 +144,18 @@ describe('staff code', () => {
     expect(await roleOf(newcomer)).toBe('teacher');
   });
 
+  it('turns away a student of the school, even with a teacher account', async () => {
+    // As if they had switched their account to teacher before that was refused.
+    await env.DB.prepare("update users set account_type = 'teacher' where id = ?")
+      .bind(u.aStudent)
+      .run();
+    const look = await callAs<z.infer<typeof CodeLookupResponse>>(u.aStudent, `/api/codes/${code}`);
+    expect(look.body).toMatchObject({ kind: 'staff', joined: false });
+    const res = await callAs<ErrorJson>(u.aStudent, `/api/codes/${code}/join`, { method: 'POST' });
+    expect([res.status, res.body.error.code]).toEqual([409, 'student_member']);
+    expect(await roleOf(u.aStudent)).toBe('student');
+  });
+
   it('turns students away and stops working once replaced', async () => {
     const student = id();
     await sessionFor(student);

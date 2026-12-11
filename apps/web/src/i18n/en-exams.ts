@@ -55,6 +55,8 @@ export const enExams = {
   'exams.average': 'Average {score} of {max}',
   'exams.delete': 'Delete online test',
   'exams.deleteConfirm': 'Yes, delete it and its results',
+  'exams.deleteWhenClosed': 'You can delete this online test after it closes.',
+  'exams.cannotDelete': 'Only school admins can delete online tests, and not while one is running.',
   'exams.notFound': 'This online test could not be found.',
   'exams.minutes': '{n} min',
   // Students
@@ -108,6 +110,7 @@ export const enExams = {
   'take.offline': 'Offline: answers are kept on this device and sent when you reconnect.',
   'take.yourAnswer': 'Your answer',
   'take.notAnswered': 'Not answered',
+  'take.answersLater': 'Right answers and explanations show after the test closes, at {time}.',
   'error.exam_not_found': 'No test has that code. Check it with your teacher.',
   'error.exam_not_open': 'This test has not opened yet.',
   'error.exam_closed': 'This test has closed.',
@@ -116,5 +119,8 @@ export const enExams = {
   'error.already_submitted': 'This test was already submitted.',
   'error.results_not_ready': 'Results for this test are not out yet.',
   'error.no_gradable_questions': 'None of these questions has an answer to mark against.',
+  'error.exam_not_assigned':
+    'This test is not set for you. Ask your teacher to add you to its class.',
+  'error.exam_running': 'This test is running. You can delete it after it closes.',
   'error.too_many_questions': 'An online test can have at most 300 questions.',
 } as const;

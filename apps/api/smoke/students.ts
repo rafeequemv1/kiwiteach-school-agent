@@ -1,14 +1,22 @@
 import type { BrowserContext } from 'playwright';
 import type { SmokeContext } from './online-exam';
 
+const STUDENT_EMAIL = 'smoke-student@example.com';
+
 /**
- * Smoke checks for students and reports: a teacher makes a class and pastes a
- * roster; the student from the online test joins with the class code and is
- * linked by email; the class report then shows the test they took.
+ * Smoke checks for students: a teacher makes a class and pastes a roster; a
+ * student (a second account, in its own browser context) signs in, joins with
+ * the class code and is linked by email. Online tests are only for students
+ * of the school, so this runs before the online test checks. Returns the
+ * student's signed-in browser, and the class page for reportChecks.
  */
-export async function studentChecks(ctx: SmokeContext, studentContext: BrowserContext | null) {
+export async function classChecks(
+  ctx: SmokeContext,
+): Promise<{ studentContext: BrowserContext | null; classUrl: string }> {
   const { page, base, check } = ctx;
   let code = '';
+  let classUrl = '';
+  let studentContext: BrowserContext | null = null;
 
   await check('a teacher makes a class and pastes a roster', async () => {
     await page.goto(`${base}/app/students`);
@@ -30,25 +38,41 @@ export async function studentChecks(ctx: SmokeContext, studentContext: BrowserCo
     await page.getByText('Added 2 students.').waitFor();
     await page.getByRole('button', { name: 'Done' }).click();
     await page.getByRole('cell', { name: 'Asha Smoke' }).waitFor();
+    classUrl = page.url();
   });
 
-  await check('the student joins the class with its code', async () => {
-    // Signed in already by the online test checks; a second code would be rate limited.
-    if (!studentContext) throw new Error('the online test checks did not sign the student in');
-    const context = studentContext;
+  await check('a student signs in and joins the class with its code', async () => {
+    const context = await ctx.browser.newContext();
+    studentContext = context;
     const student = await context.newPage();
     ctx.watch(student);
-    await student.goto(`${base}/app/online-tests`);
+    await ctx.signIn(student, STUDENT_EMAIL);
+    await student.goto(`${base}/app/`);
+    await student
+      .getByRole('button', { name: /student/i })
+      .first()
+      .click();
+    await student.waitForURL(/\/app\/online-tests$/);
     await student.getByLabel('Enter a test code or class code').fill(code);
     await student.getByRole('button', { name: 'Open test' }).click();
     await student.getByRole('heading', { name: 'Join Smoke 12A' }).waitFor();
     await student.getByRole('button', { name: 'Join class' }).click();
     await student.getByText('You joined Smoke 12A at Smoke School.').waitFor();
-    await context.close();
+    await student.close();
   });
 
-  await check('the roster and reports show the joined student', async () => {
+  await check('the roster shows the joined student', async () => {
     await page.reload();
+    await page.getByText('Joined', { exact: true }).waitFor();
+  });
+  return { studentContext, classUrl };
+}
+
+/** After the online test: the class report shows the test the student took. */
+export async function reportChecks(ctx: SmokeContext, classUrl: string) {
+  const { page, check } = ctx;
+  await check('the class report shows the online test taken', async () => {
+    await page.goto(classUrl);
     await page.getByText('Joined', { exact: true }).waitFor();
     await page.getByRole('button', { name: 'Reports' }).click();
     await page.waitForURL(/\/app\/reports\//);

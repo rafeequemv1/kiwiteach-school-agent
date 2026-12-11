@@ -103,8 +103,8 @@ export const enStudents = {
   // Teachers: classes on exams
   'exams.classes': 'Set for classes',
   'exams.classesHint':
-    'Students in these classes see the test without the code. Anyone with the code can still take it.',
-  'exams.noClasses': 'No classes yet; students will join with the code.',
+    'Only students in these classes can take it, and they see it without the code. With no class chosen, any student of your school can take it with the code.',
+  'exams.noClasses': 'No classes yet; any student of your school can take it with the code.',
   'exams.notStarted': 'Not started',
   'exams.notStartedHint': 'From the classes this test is set for.',
   'exams.noAccount': 'no account yet',

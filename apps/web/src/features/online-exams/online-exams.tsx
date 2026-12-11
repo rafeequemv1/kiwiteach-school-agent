@@ -1,4 +1,4 @@
-import type { ResponseOf, routes } from '@kiwiteach/shared';
+import { can, type ResponseOf, type routes } from '@kiwiteach/shared';
 import { t } from '../../i18n';
 import { TESTS_PATH } from '../class-tests/paths';
 import { EXAMS_PATH } from '../online-tests/paths';
@@ -45,6 +45,7 @@ export function OnlineExams({ me }: { me: Me }) {
         key={examSeg}
         schoolId={school.id}
         examId={examSeg}
+        isAdmin={can(school.role, 'members.manage')}
         onBack={() => navigate(EXAMS_PATH)}
       />
     );

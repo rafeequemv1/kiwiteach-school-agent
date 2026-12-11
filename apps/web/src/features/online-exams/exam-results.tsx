@@ -1,4 +1,9 @@
-import { type ExamSummary, formatExamCode, type StudentResult } from '@kiwiteach/shared';
+import {
+  type ExamSummary,
+  examRunning,
+  formatExamCode,
+  type StudentResult,
+} from '@kiwiteach/shared';
 import { ArrowLeft, Copy, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { t } from '../../i18n';
@@ -54,15 +59,17 @@ function statusText(s: StudentResult) {
 export function ExamResults({
   schoolId,
   examId,
+  isAdmin,
   onBack,
 }: {
   schoolId: string;
   examId: string;
+  /** Only school admins may delete an online test (and its results). */
+  isAdmin: boolean;
   onBack: () => void;
 }) {
   const results = useExamResults(schoolId, examId);
   const remove = useDeleteExam(schoolId);
-  const [confirming, setConfirming] = useState(false);
   const back = (
     <QuietButton onClick={onBack} className="inline-flex items-center gap-1 justify-self-start">
       <ArrowLeft aria-hidden="true" className="size-4" />
@@ -186,28 +193,49 @@ export function ExamResults({
         </section>
       )}
 
-      <div className="flex flex-wrap items-center gap-2 border-kiwi-border border-t pt-4">
-        {confirming ? (
-          <>
-            <Button
-              onClick={() => remove.mutate(exam.id, { onSuccess: onBack })}
-              disabled={remove.isPending}
-            >
-              {t('exams.deleteConfirm')}
-            </Button>
-            <QuietButton onClick={() => setConfirming(false)}>{t('common.cancel')}</QuietButton>
-          </>
-        ) : (
-          <QuietButton
-            onClick={() => setConfirming(true)}
-            className="inline-flex items-center gap-1"
-          >
-            <Trash2 aria-hidden="true" className="size-4" />
-            {t('exams.delete')}
-          </QuietButton>
-        )}
-        {remove.isError && <p className="text-kiwi-danger text-sm">{failureText(remove.error)}</p>}
-      </div>
+      {isAdmin && (
+        <DeleteExam
+          running={examRunning(exam, Date.now() / 1000)}
+          pending={remove.isPending}
+          error={remove.error}
+          onDelete={() => remove.mutate(exam.id, { onSuccess: onBack })}
+        />
+      )}
+    </div>
+  );
+}
+
+/** Delete, with a confirmation step; not while students may still be writing. */
+function DeleteExam({
+  running,
+  pending,
+  error,
+  onDelete,
+}: {
+  running: boolean;
+  pending: boolean;
+  error: unknown;
+  onDelete: () => void;
+}) {
+  const [confirming, setConfirming] = useState(false);
+  return (
+    <div className="flex flex-wrap items-center gap-2 border-kiwi-border border-t pt-4">
+      {running ? (
+        <p className="text-kiwi-muted text-sm">{t('exams.deleteWhenClosed')}</p>
+      ) : confirming ? (
+        <>
+          <Button onClick={onDelete} disabled={pending}>
+            {t('exams.deleteConfirm')}
+          </Button>
+          <QuietButton onClick={() => setConfirming(false)}>{t('common.cancel')}</QuietButton>
+        </>
+      ) : (
+        <QuietButton onClick={() => setConfirming(true)} className="inline-flex items-center gap-1">
+          <Trash2 aria-hidden="true" className="size-4" />
+          {t('exams.delete')}
+        </QuietButton>
+      )}
+      {error ? <p className="text-kiwi-danger text-sm">{failureText(error)}</p> : null}
     </div>
   );
 }

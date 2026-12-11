@@ -23,7 +23,7 @@ async function idToken(claims: JWTPayload, options: { audience?: string; issuer?
 /** Starts the flow and returns what Google would get, plus the browser's flow cookie. */
 async function start(returnTo = '/schools') {
   const res = await callWith(
-    { AUTH_LIMITER: allow },
+    { GOOGLE_LIMITER: allow },
     `/api/auth/google/start?return=${encodeURIComponent(returnTo)}`,
   );
   const location = new URL(res.headers.get('location') ?? '');
@@ -44,7 +44,7 @@ function fakeTokenEndpoint(answer: () => Promise<Response>) {
 
 async function callback(flowCookie: string, query: Record<string, string>) {
   const res = await callWith(
-    { AUTH_LIMITER: allow },
+    { GOOGLE_LIMITER: allow },
     `/api/auth/google/callback?${new URLSearchParams(query)}`,
     {
       headers: { cookie: `${FLOW}=${flowCookie}` },
@@ -219,7 +219,7 @@ describe('Google sign-in', () => {
 
   it('tells the app whether Google is set up, and answers 404 when it is not', async () => {
     const off = {
-      AUTH_LIMITER: allow,
+      GOOGLE_LIMITER: allow,
       GOOGLE_CLIENT_ID: undefined,
       GOOGLE_CLIENT_SECRET: undefined,
     };

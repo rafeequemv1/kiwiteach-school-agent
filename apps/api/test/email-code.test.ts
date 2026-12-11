@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 import type { Bindings } from '../src/env';
+import { ipBucket } from '../src/middleware/rate-limit';
 import { type CallOptions, callWith, type ErrorJson, setCookie } from './support';
 
 interface Sent {
@@ -21,7 +22,12 @@ function fakeEnv(options: { failSend?: boolean } = {}) {
       return { messageId: 'test' };
     },
   } as unknown as SendEmail;
-  const overrides: Partial<Bindings> = { EMAIL, AUTH_LIMITER: allow };
+  const overrides: Partial<Bindings> = {
+    EMAIL,
+    AUTH_LIMITER: allow,
+    EMAIL_START_LIMITER: allow,
+    EMAIL_VERIFY_LIMITER: allow,
+  };
   return { sent, overrides };
 }
 
@@ -159,7 +165,7 @@ describe('email sign-in codes', () => {
     }
   });
 
-  it('limits sign-in requests per IP address', async () => {
+  it('puts a loose ceiling on sign-in requests per IP address', async () => {
     const keys: string[] = [];
     const AUTH_LIMITER: RateLimit = {
       limit: async ({ key }) => {
@@ -179,5 +185,76 @@ describe('email sign-in codes', () => {
     expect(res.status).toBe(429);
     expect(keys).toEqual(['ip:203.0.113.7']);
     expect(sent).toHaveLength(0);
+  });
+
+  it('limits each email address, keyed by a hash of it', async () => {
+    const keys: string[] = [];
+    const EMAIL_START_LIMITER: RateLimit = {
+      limit: async ({ key }) => {
+        keys.push(key);
+        return { success: false };
+      },
+    };
+    const { sent, overrides } = fakeEnv();
+    const email = uniqueEmail();
+    const res = await post({ ...overrides, EMAIL_START_LIMITER }, '/api/auth/email/start', {
+      email,
+    });
+    expect(res.status).toBe(429);
+    expect(((await res.json()) as ErrorJson).error.code).toBe('rate_limited');
+    expect(sent).toHaveLength(0);
+    expect(keys).toHaveLength(1);
+    expect(keys[0]).toMatch(/^email:[0-9a-f]{64}$/);
+    expect(keys[0]).not.toContain(email.trim().toLowerCase());
+  });
+});
+
+/** With the real limiters from wrangler.jsonc (simulated locally by Miniflare). */
+describe('sign-in from a school lab', () => {
+  const EMAIL = { send: async () => ({ messageId: 'test' }) } as unknown as SendEmail;
+  const lab = { headers: { 'cf-connecting-ip': '198.51.100.23' } };
+
+  it('lets a whole class behind one address start sign-in within a minute', async () => {
+    const statuses = await Promise.all(
+      Array.from({ length: 40 }, async () => {
+        const res = await post({ EMAIL }, '/api/auth/email/start', { email: uniqueEmail() }, lab);
+        return res.status;
+      }),
+    );
+    expect(statuses).toEqual(Array(40).fill(202));
+  });
+
+  it('refuses one address hammered with requests', async () => {
+    const email = uniqueEmail();
+    const codes: string[] = [];
+    for (let i = 0; i < 8; i++) {
+      const res = await post({ EMAIL }, '/api/auth/email/start', { email }, lab);
+      codes.push(res.status === 202 ? 'sent' : ((await res.json()) as ErrorJson).error.code);
+    }
+    // One code is sent; the 30-second wait refuses the next ones, then the per-address limit.
+    expect(codes[0]).toBe('sent');
+    expect(codes.slice(1, 5)).toEqual(Array(4).fill('code_rate_limited'));
+    expect(codes.slice(5)).toEqual(Array(3).fill('rate_limited'));
+  });
+
+  it('limits code guesses per address too', async () => {
+    const email = uniqueEmail();
+    const statuses: number[] = [];
+    for (let i = 0; i < 12; i++) {
+      const res = await post({ EMAIL }, '/api/auth/email/verify', { email, code: '000000' }, lab);
+      statuses.push(res.status);
+    }
+    expect(statuses.slice(0, 10)).toEqual(Array(10).fill(400));
+    expect(statuses.slice(10)).toEqual([429, 429]);
+  });
+});
+
+describe('rate limit keys', () => {
+  it('buckets IPv6 by /64 and keeps IPv4 whole', () => {
+    expect(ipBucket('203.0.113.7')).toBe('203.0.113.7');
+    expect(ipBucket('::ffff:203.0.113.7')).toBe('203.0.113.7');
+    expect(ipBucket('2001:db8:0:1:aaaa::1')).toBe('2001:db8:0:1::/64');
+    expect(ipBucket('2001:0DB8:0000:0001:bbbb:cccc:dddd:eeee')).toBe('2001:db8:0:1::/64');
+    expect(ipBucket('2001:db8::1')).toBe('2001:db8:0:0::/64');
   });
 });

@@ -5,8 +5,12 @@ import { QuestionCard } from '../question-bank/question-card';
 import { failureText } from '../review/errors';
 import { ScoreCard } from './score-card';
 import { useExamReview } from './use-online-tests';
+import { when } from './when';
 
-/** After results are out: every question with the right answer, the student's answer and why. */
+/**
+ * After results are out: every question with the student's answer and, once
+ * the test has closed for everyone, the right answer and why.
+ */
 export function ExamReview({ code, onBack }: { code: string; onBack: () => void }) {
   const review = useExamReview(code);
   return (
@@ -23,12 +27,18 @@ export function ExamReview({ code, onBack }: { code: string; onBack: () => void 
         <>
           <h1 className="font-semibold text-xl tracking-tight">{review.data.exam.name}</h1>
           <ScoreCard result={review.data.result} />
+          {keyHidden(review.data.questions) && (
+            <p role="status" className="rounded-xl bg-kiwi-hover px-4 py-3 text-sm">
+              {t('take.answersLater', { time: when(review.data.answersAt) })}
+            </p>
+          )}
           {review.data.questions.map((q, i) => (
             <QuestionCard
               key={q.id}
               question={q}
               number={i + 1}
               tags={false}
+              answers={q.correctIndex !== null}
               selected={q.chosen}
               footer={
                 q.chosen === null && (
@@ -41,4 +51,9 @@ export function ExamReview({ code, onBack }: { code: string; onBack: () => void 
       )}
     </div>
   );
+}
+
+/** The server leaves the answers out until the test has closed for everyone. */
+function keyHidden(questions: { correctIndex: number | null }[]): boolean {
+  return questions.length > 0 && questions.every((q) => q.correctIndex === null);
 }

@@ -3,6 +3,7 @@ import {
   type AttemptStatus,
   EXAM_CODE_ALPHABET,
   EXAM_CODE_LENGTH,
+  EXAM_GRACE_SECONDS,
   type ExamInfo,
 } from '@kiwiteach/shared';
 import type { Selectable } from 'kysely';
@@ -64,6 +65,14 @@ export function examInfo(e: ExamRow): ExamInfo {
 /** Results show on submit, or once the window has closed, as the teacher chose. */
 export function resultsReleased(e: ExamRow, t = now()): boolean {
   return e.results === 'on_submit' || t >= e.closes_at;
+}
+
+/**
+ * When students may see right answers and explanations: once no one can still
+ * be writing (the close plus the save grace), even when scores show on submit.
+ */
+export function answersAt(e: ExamRow): number {
+  return e.closes_at + EXAM_GRACE_SECONDS;
 }
 
 export function attemptStatus(e: ExamRow, a: AttemptRow): AttemptStatus {

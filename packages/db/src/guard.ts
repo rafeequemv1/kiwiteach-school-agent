@@ -154,6 +154,11 @@ class Checker {
     return (roles ?? []).some((r) => this.scope.platform?.includes(r));
   }
 
+  /** Platform-wide totals, reachable only once a school membership was checked. */
+  private counter(rule: Rule): boolean {
+    return rule.counter === true && this.scope.schoolId !== undefined;
+  }
+
   /** The scope values a source may be pinned to, by column. */
   private pins(rule: Rule, write: boolean): [string, string][] {
     const { schoolId, userId } = this.scope;
@@ -218,10 +223,15 @@ class Checker {
       (s) => (s.rule.public || s.rule.readOnly) && !(write && this.platform(s.rule.platformWrite)),
     );
     if (write && shared) throw new TenantGuardError(`"${shared.table}" is read-only.`);
+    const counter = sources.find((s) => s.rule.counter);
+    if (counter && query.kind === 'DeleteQueryNode') {
+      throw new TenantGuardError(`"${counter.table}" is never deleted from.`);
+    }
     const pinned = new Set(
       sources.filter(
         (s) =>
           s.rule.public ||
+          this.counter(s.rule) ||
           this.platform(write ? s.rule.platformWrite : s.rule.platformRead) ||
           this.pinnedDirectly(s, sources.length, write),
       ),
@@ -262,7 +272,7 @@ class Checker {
     if (target === 'derived') throw new TenantGuardError('Unsupported insert target.');
     const rule = RULES[target.table];
     if (!rule) throw new TenantGuardError(`Table "${target.table}" is not reachable from the API.`);
-    const platformWrite = this.platform(rule.platformWrite);
+    const platformWrite = this.platform(rule.platformWrite) || this.counter(rule);
     if ((rule.public || rule.readOnly) && !platformWrite) {
       throw new TenantGuardError(`"${target.table}" is read-only.`);
     }

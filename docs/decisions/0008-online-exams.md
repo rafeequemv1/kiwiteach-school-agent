@@ -74,3 +74,24 @@ Online exams here must:
 - Not yet: assigning exams to classes (needs the Students section), changing
   an exam's window after publishing, per-option shuffling, and proctoring
   signals (tab switches).
+
+## Amendment: who may sit an exam, and when the key shows (December 2026)
+
+- **Assigned students only.** Knowing the code is no longer enough to start.
+  When an exam is set for classes (`exam_classes`), a student must be on the
+  roster (`school_students`) of one of them; when it is set for none, they
+  must be a student member of the exam's school. Staff of the school may
+  always start it, as a preview. Anyone else gets 403 `exam_not_assigned`.
+  Students who are not yet members join a class with its code first. An
+  attempt already started can always be resumed.
+- **The key waits for the close.** With results "on submit" a student sees
+  their score at once, but right answers and explanations come back (as
+  `correctIndex` and `explanation`, otherwise null) only from the close plus
+  the 30 s save grace (`answersAt`), so no one who finished early can pass
+  answers to someone still writing.
+- **Deleting** an exam throws away every result: it needs `members.manage`
+  (owners and admins), is refused with 409 `exam_running` from opening until
+  the grace after closing, and is written to `audit_log`.
+- **Start order.** The attempt object begins before the D1 row is written, so
+  a start that fails half way leaves nothing a retry cannot finish; a row whose
+  object never began is begun again with the recorded deadline.

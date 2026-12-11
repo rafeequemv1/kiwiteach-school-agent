@@ -41,6 +41,13 @@ async function memberRole(db: TenantDb, schoolId: string, userId: string) {
   return row?.role;
 }
 
+const studentMember = () =>
+  new ApiError(
+    409,
+    'student_member',
+    'You are a student of this school, so you cannot join it as staff.',
+  );
+
 /** Makes a teacher account a teacher of the school; members keep their role. */
 async function joinStaff(c: Context<AppEnv>, schoolId: string) {
   const user = c.var.user;
@@ -48,7 +55,10 @@ async function joinStaff(c: Context<AppEnv>, schoolId: string) {
     throw new ApiError(403, 'teachers_only', 'Only teacher accounts can join with a staff code.');
   }
   return joiningSchool(c, schoolId, async (db) => {
-    if (!(await memberRole(db, schoolId, user.id))) {
+    const role = await memberRole(db, schoolId, user.id);
+    // A student cannot make themselves staff of their own school.
+    if (role === 'student') throw studentMember();
+    if (!role) {
       await db.query
         .insertInto('memberships')
         .values({ school_id: schoolId, user_id: user.id, role: 'teacher' })
@@ -139,7 +149,8 @@ export const codeRoutes = new Hono<AppEnv>()
       const staff = await joiningSchool(c, schoolId, async (db) => ({
         kind: 'staff' as const,
         schoolName: await schoolName(db, schoolId),
-        joined: (await memberRole(db, schoolId, userId)) !== undefined,
+        // A student member is not staff: joining tells them why not.
+        joined: ((await memberRole(db, schoolId, userId)) ?? 'student') !== 'student',
       }));
       return c.json(routes.lookupCode.response.parse(staff));
     }

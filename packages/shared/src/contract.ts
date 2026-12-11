@@ -145,8 +145,21 @@ export const SIGN_IN_PATH = '/login';
  * Never another site, so a link cannot use our sign-in to redirect elsewhere.
  */
 export function safeReturnPath(value: string | null | undefined): string {
-  if (!value?.startsWith('/') || value.startsWith('//') || value.includes('\\')) return APP_PATH;
-  return value.length > 512 ? APP_PATH : value;
+  if (!value || value.length > 512 || !value.startsWith('/') || value.startsWith('//')) {
+    return APP_PATH;
+  }
+  // Browsers drop tabs and newlines inside URLs ("/\t/evil.com" becomes "//evil.com")
+  // and read a backslash as a slash, so refuse whitespace, control characters and "\\".
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: matching them is the point
+  if (/[\u0000-\u0020\u007f-\u00a0\u2028\u2029\\]/.test(value)) return APP_PATH;
+  try {
+    const base = 'https://x.invalid';
+    const url = new URL(value, base);
+    if (url.origin !== base) return APP_PATH;
+  } catch {
+    return APP_PATH;
+  }
+  return value;
 }
 export const GOOGLE_SIGN_IN_PATH = '/api/auth/google/start';
 export const GOOGLE_CALLBACK_PATH = '/api/auth/google/callback';

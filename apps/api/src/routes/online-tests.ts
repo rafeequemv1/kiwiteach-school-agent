@@ -15,6 +15,7 @@ import { ApiError } from '../errors';
 import type { AttemptView } from '../exams/attempt';
 import {
   type AttemptRow,
+  answersAt,
   attemptObject,
   attemptStatus,
   EXAM_COLUMNS,
@@ -25,8 +26,8 @@ import {
   now,
   resultsReleased,
 } from '../exams/exam-info';
-import { shuffled } from '../exams/grade';
 import { getKey, getPaper } from '../exams/paper-store';
+import { beginAttempt, requireAssigned } from '../exams/start';
 import { asUser } from '../lib/tenant';
 import { validate } from '../lib/validate';
 
@@ -66,7 +67,15 @@ async function session(
   view?: AttemptView | null,
   loaded?: PaperQuestion[],
 ) {
-  const current = view ?? (await attemptObject(c.env, exam.id, c.var.user.id).view());
+  let current = view ?? (await attemptObject(c.env, exam.id, c.var.user.id).view());
+  let paper = loaded;
+  // Started in D1 but the object never began (an older start failed half way):
+  // begin it now with the recorded deadline. Past the deadline it grades at once.
+  if (!current && row.status === 'in_progress') {
+    paper ??= (await getPaper(c.env, exam.id)) ?? undefined;
+    if (!paper) throw new ApiError(404, 'exam_not_found', 'This exam was deleted.');
+    current = await beginAttempt(c, exam, paper, row.started_at, row.deadline);
+  }
   // A cleared object (long after grading): D1 holds the result.
   if (!current) {
     return {
@@ -81,7 +90,7 @@ async function session(
   if (attempt.status === 'submitted') {
     return { exam: examInfo(exam), attempt, questions: [], answers: {}, now: now() };
   }
-  const paper = loaded ?? (await getPaper(c.env, exam.id));
+  paper ??= (await getPaper(c.env, exam.id)) ?? undefined;
   if (!paper) throw new ApiError(404, 'exam_not_found', 'This exam was deleted.');
   const byId = new Map(paper.map((q) => [q.id, q]));
   const questions = current.order.flatMap((id) => byId.get(id) ?? []);
@@ -157,22 +166,31 @@ export const onlineTestRoutes = new Hono<AppEnv>()
       const exam = await examByCode(db, code);
       const existing = await myAttempt(db, exam.id);
       if (existing) return session(c, exam, existing);
+      await requireAssigned(c, exam);
       const t = now();
       if (t < exam.opens_at)
         throw new ApiError(409, 'exam_not_open', 'This exam has not opened yet.');
       if (t >= exam.closes_at) throw new ApiError(409, 'exam_closed', 'This exam has closed.');
       const paper = await getPaper(c.env, exam.id);
       if (!paper) throw new ApiError(404, 'exam_not_found', 'This exam was deleted.');
-      const ids = paper.map((q) => q.id);
-      const deadline = Math.min(t + exam.duration_minutes * 60, exam.closes_at);
+      // The object first, then D1: if this request fails between the two, the
+      // retry finds the object started (begin() is idempotent, keeping the first
+      // deadline) and records that. D1 never holds an attempt with no object.
+      const view = await beginAttempt(
+        c,
+        exam,
+        paper,
+        t,
+        Math.min(t + exam.duration_minutes * 60, exam.closes_at),
+      );
       const row: AttemptRow = {
         exam_id: exam.id,
         user_id: user.id,
         school_id: exam.school_id,
         student_name: (user.displayName ?? user.email).slice(0, 200),
         status: 'in_progress',
-        started_at: t,
-        deadline,
+        started_at: view.startedAt,
+        deadline: view.deadline,
         submitted_at: null,
         submitted_by: null,
         score: null,
@@ -195,16 +213,6 @@ export const onlineTestRoutes = new Hono<AppEnv>()
         })
         .onConflict((oc) => oc.doNothing())
         .execute();
-      // begin() is idempotent: a double click gets the same attempt and deadline.
-      const view = await attemptObject(c.env, exam.id, user.id).begin({
-        examId: exam.id,
-        userId: user.id,
-        startedAt: t,
-        deadline,
-        order: exam.shuffle ? shuffled(ids) : ids,
-        optionCounts: Object.fromEntries(paper.map((q) => [q.id, q.options.length])),
-        marking: { correct: exam.marks_correct, wrong: exam.marks_wrong },
-      });
       return session(c, exam, row, view, paper);
     });
     return c.json(routes.startExam.response.parse(body));
@@ -230,16 +238,26 @@ export const onlineTestRoutes = new Hono<AppEnv>()
       if (!row || !status?.result) {
         throw new ApiError(409, 'results_not_ready', 'Results for this exam are not out yet.');
       }
-      const [paper, key] = await Promise.all([getPaper(c.env, exam.id), getKey(c.env, exam.id)]);
-      if (!paper || !key) throw new ApiError(404, 'exam_not_found', 'This exam was deleted.');
+      // Scores may show on submit, but the key waits until no one can still be
+      // writing: a student who finished early must not pass answers on.
+      const shownAt = answersAt(exam);
+      const withKey = now() >= shownAt;
+      const [paper, key] = await Promise.all([
+        getPaper(c.env, exam.id),
+        withKey ? getKey(c.env, exam.id) : null,
+      ]);
+      if (!paper || (withKey && !key)) {
+        throw new ApiError(404, 'exam_not_found', 'This exam was deleted.');
+      }
       const answers = (row.answers ? JSON.parse(row.answers) : {}) as Answers;
       return {
         exam: examInfo(exam),
         result: status.result,
+        answersAt: shownAt,
         questions: paper.map((q) => ({
           ...q,
-          correctIndex: key.answers[q.id] ?? null,
-          explanation: key.explanations[q.id] ?? null,
+          correctIndex: key?.answers[q.id] ?? null,
+          explanation: key?.explanations[q.id] ?? null,
           topicTag: null,
           chosen: answers[q.id] ?? null,
         })),

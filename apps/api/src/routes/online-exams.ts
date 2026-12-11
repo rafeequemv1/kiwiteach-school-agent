@@ -4,6 +4,7 @@ import {
   CreateExamBody,
   ExamParams,
   type ExamSummary,
+  examRunning,
   MAX_EXAM_QUESTIONS,
   routes,
   SchoolParams,
@@ -303,7 +304,19 @@ export const onlineExamRoutes = new Hono<AppEnv>()
 
   .delete(routes.deleteExam.path, validate('param', ExamParams), async (c) => {
     const { schoolId, examId } = c.req.valid('param');
-    await inSchool(c, schoolId, 'tests.write', async (db) => {
+    // Deleting throws away every student's result: school admins only, and
+    // never while students may still be writing.
+    await inSchool(c, schoolId, 'members.manage', async (db) => {
+      const exam = await db.query
+        .selectFrom('online_exams')
+        .select(['opens_at', 'closes_at'])
+        .where('school_id', '=', schoolId)
+        .where('id', '=', examId)
+        .executeTakeFirst();
+      if (!exam) throw new ApiError(404, 'exam_not_found', 'Exam not found.');
+      if (examRunning({ opensAt: exam.opens_at, closesAt: exam.closes_at }, now())) {
+        throw new ApiError(409, 'exam_running', 'This exam is running; delete it after it closes.');
+      }
       const deleted = await db.query
         .deleteFrom('online_exams')
         .where('school_id', '=', schoolId)
@@ -312,6 +325,16 @@ export const onlineExamRoutes = new Hono<AppEnv>()
       if (Number(deleted.numDeletedRows) === 0) {
         throw new ApiError(404, 'exam_not_found', 'Exam not found.');
       }
+      await db.query
+        .insertInto('audit_log')
+        .values({
+          school_id: schoolId,
+          actor_id: c.var.user.id,
+          action: 'exam.delete',
+          target: examId,
+          request_id: c.var.requestId,
+        })
+        .execute();
     });
     // Attempts still running find no key and record nothing.
     await deletePaper(c.env, examId);

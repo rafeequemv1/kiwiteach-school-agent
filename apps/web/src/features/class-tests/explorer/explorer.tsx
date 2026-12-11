@@ -48,6 +48,8 @@ export function TestExplorer({
   onRetry,
   onOpen,
   onDelete,
+  canDelete,
+  deleteDenied,
   board,
   dateHeader,
   calendarNote,
@@ -64,6 +66,10 @@ export function TestExplorer({
   onRetry: () => void;
   onOpen: (item: ExplorerItem) => void;
   onDelete: (items: ExplorerItem[]) => Promise<unknown>;
+  /** Whether this person may delete a test now; every test when left out. */
+  canDelete?: (item: ExplorerItem) => boolean;
+  /** Shown in place of Delete when canDelete refuses one of the picked tests. */
+  deleteDenied?: string;
   /** Board columns, or null when these tests have no statuses to sort by. */
   board: BoardColumn[] | null;
   dateHeader: string;
@@ -194,6 +200,8 @@ export function TestExplorer({
               onToggleAll={toggleAll}
               onClear={() => setSelected(new Set())}
               onDelete={onDelete}
+              deletable={!canDelete || picked.every(canDelete)}
+              deniedText={deleteDenied}
             />
           )}
           {listy || status !== 'success' ? (
