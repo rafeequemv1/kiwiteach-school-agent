@@ -171,7 +171,7 @@ export function AppShell({ me }: { me: Me }) {
           </button>
           <span className="truncate font-semibold text-[15px]">{t(SECTIONS[active].title)}</span>
         </header>
-        <main className="min-h-0 flex-1 overflow-y-auto">
+        <main className="min-h-0 flex-1 overflow-y-auto bg-kiwi-bg">
           {active === 'ai-chat' ? (
             <AiChat me={me} />
           ) : active === 'overview' ? (

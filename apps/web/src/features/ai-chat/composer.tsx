@@ -1,21 +1,40 @@
-import type { AnswerFormat } from '@kiwiteach/shared';
-import { ArrowUp, BookOpen, Puzzle, Square, X } from 'lucide-react';
-import { type FormEvent, type KeyboardEvent, useRef, useState } from 'react';
+import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 import { t } from '../../i18n';
-import { ChapterPicker } from '../question-bank/chapter-picker';
-import { useBankChapters } from '../question-bank/use-bank';
-import { pathForSection, usePath } from '../shell/route';
-import { useSkills } from '../skills/use-skills';
-import { MakePicker, PaperButton } from './made/make-picker';
-import { PaperPanel } from './made/paper-panel';
+import { composerButtons } from './agent/composer-buttons';
+import {
+  type AgentSkill,
+  MenuRow,
+  MenuShell,
+  PRESETS,
+  parseToken,
+  sameSkill,
+  skillLabel,
+  useSkillOptions,
+} from './agent/composer-menu';
+import { GLYPHS, Glyph } from './agent/glyphs';
+import { type Menu, PlusMenu } from './agent/plus-menu';
+import { useDictation } from './agent/use-dictation';
 
 export interface PickedChapter {
   id: string;
   name: string;
 }
 
-/** The question box: Enter sends, Shift+Enter starts a new line, Stop while answering. */
+interface Row {
+  key: string;
+  name: string;
+  desc: string;
+  icon: ReactNode;
+  pick: () => void;
+}
+
+/**
+ * The old app's prompt bar. "hero" is the tall box centred under the greeting;
+ * "dock" is the one-line pill at the bottom of a chat. + opens chapter, class
+ * test, skills and presets; @ picks a skill and / a preset while typing.
+ */
 export function Composer({
+  variant,
   schoolId,
   text,
   onText,
@@ -25,12 +44,11 @@ export function Composer({
   chapter,
   onChapter,
   chapterLocked,
-  skillId,
+  skill,
   onSkill,
-  format,
-  onFormat,
-  paperChapter,
+  onOpenPaper,
 }: {
+  variant: 'hero' | 'dock';
   schoolId: string;
   text: string;
   onText: (text: string) => void;
@@ -41,199 +59,241 @@ export function Composer({
   onChapter: (chapter: PickedChapter | null) => void;
   /** An existing chat keeps the chapter it started with. */
   chapterLocked: boolean;
-  /** The skill used for the next answer; null for none. */
-  skillId: string | null;
-  onSkill: (skillId: string | null) => void;
-  format: AnswerFormat;
-  onFormat: (format: AnswerFormat) => void;
-  /** The chapter a class test would be made from (the chat's, or the one picked). */
-  paperChapter: PickedChapter | null;
+  skill: AgentSkill;
+  onSkill: (skill: AgentSkill) => void;
+  onOpenPaper: () => void;
 }) {
-  const [picking, setPicking] = useState(false);
-  const [paper, setPaper] = useState(false);
+  const hero = variant === 'hero';
+  const [menu, setMenu] = useState<Menu | 'model' | null>(null);
+  const [dismissed, setDismissed] = useState(false);
+  const [active, setActive] = useState(0);
+  const root = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
+  const options = useSkillOptions();
+  const dictation = useDictation((spoken) => onText(text ? `${text} ${spoken}` : spoken));
 
-  function submit(e: FormEvent) {
-    e.preventDefault();
-    if (!busy && text.trim()) onSend();
-  }
+  const token = !menu && !dismissed ? parseToken(text) : null;
+  const before = token ? text.slice(0, token.start).trimEnd() : text;
+  const rows: Row[] =
+    token?.kind === 'at'
+      ? options
+          .filter(
+            (o) =>
+              !token.query ||
+              o.mention.startsWith(token.query) ||
+              o.name.toLowerCase().includes(token.query),
+          )
+          .map((o) => ({
+            key: o.key,
+            name: `@${o.mention}`,
+            desc: o.desc,
+            icon: o.icon,
+            pick: () => {
+              onSkill(o.pick);
+              onText(before);
+            },
+          }))
+      : token?.kind === 'slash'
+        ? PRESETS.filter(
+            (p) =>
+              !token.query ||
+              p.id.startsWith(token.query) ||
+              t(p.key).toLowerCase().includes(token.query),
+          ).map((p) => ({
+            key: p.id,
+            name: `/${p.id}`,
+            desc: t(p.key),
+            icon: <Glyph>{GLYPHS.clip}</Glyph>,
+            pick: () => onText(t(p.key)),
+          }))
+        : [];
+  const at = Math.min(active, Math.max(0, rows.length - 1));
+
+  // A click outside closes the menus.
+  useEffect(() => {
+    if (!menu) return;
+    const onDoc = (e: MouseEvent) => {
+      if (!root.current?.contains(e.target as Node)) setMenu(null);
+    };
+    document.addEventListener('mousedown', onDoc);
+    return () => document.removeEventListener('mousedown', onDoc);
+  }, [menu]);
+
+  const canSend = !busy && text.trim().length > 0;
   function onKey(e: KeyboardEvent<HTMLTextAreaElement>) {
+    if (token && rows.length > 0) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        setActive((at + (e.key === 'ArrowDown' ? 1 : rows.length - 1)) % rows.length);
+        return;
+      }
+      if ((e.key === 'Enter' && !e.shiftKey) || e.key === 'Tab') {
+        e.preventDefault();
+        rows[at]?.pick();
+        return;
+      }
+    }
+    if (e.key === 'Escape') {
+      setDismissed(true);
+      setMenu(null);
+      return;
+    }
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
-      if (!busy && text.trim()) onSend();
+      if (canSend) onSend();
     }
   }
 
+  const buttons = composerButtons({
+    hero,
+    menu,
+    onMenu: setMenu,
+    focus: () => box.current?.focus(),
+    dictation,
+    busy,
+    canSend,
+    onSend,
+    onStop,
+  });
+  const textarea = (
+    <textarea
+      id="chat-input"
+      ref={box}
+      rows={1}
+      value={text}
+      onChange={(e) => {
+        onText(e.target.value);
+        setDismissed(false);
+        setActive(0);
+        if (menu) setMenu(null);
+      }}
+      onKeyDown={onKey}
+      maxLength={8000}
+      aria-label={t('chat.inputLabel')}
+      placeholder={hero ? t('agent.heroPlaceholder') : t('agent.dockPlaceholder')}
+      className={`${hero ? 'min-h-[68px] px-2 py-2 text-[14px] leading-5' : 'min-h-7 px-1 py-[5px] text-[13px] leading-[18px]'} max-h-60 w-full min-w-0 resize-none bg-transparent text-kiwi-text outline-none [field-sizing:content] [overflow-wrap:anywhere] placeholder:text-kiwi-faint`}
+    />
+  );
+
+  const pills = [
+    skill.kind !== 'auto' && {
+      key: 'skill',
+      label: skillLabel(skill),
+      clear: () => onSkill({ kind: 'auto' }),
+    },
+    chapter && {
+      key: 'chapter',
+      label: t('chat.chapter', { name: chapter.name }),
+      clear: chapterLocked ? null : () => onChapter(null),
+    },
+  ].filter((p): p is { key: string; label: string; clear: (() => void) | null } => Boolean(p));
+
   return (
-    <div className="grid gap-2">
-      {picking && (
-        <ChapterPanel
-          schoolId={schoolId}
-          onPick={(c) => {
-            onChapter(c);
-            setPicking(false);
-            box.current?.focus();
-          }}
-          onClose={() => setPicking(false)}
-        />
-      )}
-      {paper && (
-        <PaperPanel schoolId={schoolId} chapter={paperChapter} onClose={() => setPaper(false)} />
-      )}
-      <form
-        onSubmit={submit}
-        className="grid gap-2 rounded-2xl border border-kiwi-border-strong bg-kiwi-surface p-2 shadow-sm focus-within:border-brand-500"
-      >
-        <label htmlFor="chat-input" className="sr-only">
-          {t('chat.inputLabel')}
-        </label>
-        <textarea
-          id="chat-input"
-          ref={box}
-          rows={2}
-          value={text}
-          onChange={(e) => onText(e.target.value)}
-          onKeyDown={onKey}
-          maxLength={8000}
-          placeholder={t('chat.placeholder')}
-          className="max-h-60 min-h-12 resize-none bg-transparent px-2 py-1.5 text-[15px] outline-none [field-sizing:content]"
-        />
-        <div className="flex flex-wrap items-center gap-2">
-          {chapter ? (
-            <span className="inline-flex min-w-0 items-center gap-1 rounded-full bg-brand-500/10 py-1 pr-1 pl-2.5 text-brand-700 text-xs dark:text-brand-500">
-              <BookOpen aria-hidden="true" className="size-3.5 shrink-0" />
-              <span className="truncate">{t('chat.chapter', { name: chapter.name })}</span>
-              {!chapterLocked && (
+    <div ref={root} className={hero ? 'w-full max-w-2xl' : 'w-full'}>
+      <div className="relative">
+        {token && (
+          <MenuShell
+            footer={token.kind === 'slash' ? t('agent.slashFooter') : t('agent.skillsFooter')}
+          >
+            {rows.length === 0 ? (
+              <div className="flex h-9 items-center px-2 text-[12px] text-kiwi-faint">
+                {t('agent.noMatches', { query: token.query })}
+              </div>
+            ) : (
+              <div className="max-h-72 overflow-y-auto">
+                {rows.map((r, i) => (
+                  <MenuRow
+                    key={r.key}
+                    icon={r.icon}
+                    name={r.name}
+                    desc={r.desc}
+                    active={i === at}
+                    onHover={() => setActive(i)}
+                    onPick={r.pick}
+                  />
+                ))}
+              </div>
+            )}
+          </MenuShell>
+        )}
+        {menu && menu !== 'model' && (
+          <PlusMenu
+            menu={menu}
+            onMenu={setMenu}
+            schoolId={schoolId}
+            chapter={chapter}
+            chapterLocked={chapterLocked}
+            onChapter={(c) => {
+              onChapter(c);
+              setMenu(null);
+              box.current?.focus();
+            }}
+            skill={skill}
+            options={options}
+            onSkill={(s) => {
+              onSkill(sameSkill(s, skill) ? { kind: 'auto' } : s);
+              setMenu(null);
+            }}
+            onPreset={(prompt) => {
+              onText(prompt);
+              setMenu(null);
+              box.current?.focus();
+            }}
+            onOpenPaper={() => {
+              setMenu(null);
+              onOpenPaper();
+            }}
+          />
+        )}
+        <div
+          className={`relative flex flex-col border border-kiwi-border bg-kiwi-surface transition-[border-color] duration-150 focus-within:border-kiwi-border-strong ${hero ? 'gap-2.5 rounded-[22px] p-3.5' : 'gap-1.5 rounded-[24px] p-1.5'}`}
+        >
+          {hero ? (
+            <>
+              {textarea}
+              <div className="flex items-center gap-1">
+                {buttons.plus}
+                {buttons.model}
+                <span className="flex-1" />
+                {buttons.mic}
+                {buttons.send}
+              </div>
+            </>
+          ) : (
+            <div className="flex items-end gap-1">
+              {buttons.plus}
+              {textarea}
+              {buttons.model}
+              {buttons.mic}
+              {buttons.send}
+            </div>
+          )}
+        </div>
+      </div>
+      {pills.length > 0 && (
+        <div className="mt-1.5 flex flex-nowrap items-center justify-end gap-1.5 overflow-x-auto px-0.5">
+          {pills.map((p) => (
+            <span
+              key={p.key}
+              className="inline-flex max-w-[14rem] items-center gap-1 rounded-full border border-kiwi-border bg-kiwi-surface px-2 py-0.5 font-medium text-[11px] text-kiwi-text-2"
+            >
+              <span className="min-w-0 truncate">{p.label}</span>
+              {p.clear && (
                 <button
                   type="button"
-                  aria-label={t('chat.removeChapter')}
-                  onClick={() => onChapter(null)}
-                  className="rounded-full p-0.5 hover:bg-brand-500/20"
+                  onClick={p.clear}
+                  aria-label={t('agent.removePill', { name: p.label })}
+                  className="-mr-1 rounded-full p-0.5 hover:bg-kiwi-hover hover:text-kiwi-text"
                 >
-                  <X aria-hidden="true" className="size-3.5" />
+                  <Glyph size={10} strokeWidth={2.5}>
+                    {GLYPHS.x}
+                  </Glyph>
                 </button>
               )}
             </span>
-          ) : (
-            !chapterLocked && (
-              <button
-                type="button"
-                onClick={() => setPicking((p) => !p)}
-                aria-expanded={picking}
-                className="inline-flex items-center gap-1 rounded-full border border-kiwi-border px-2.5 py-1 text-kiwi-text-2 text-xs hover:bg-kiwi-hover"
-              >
-                <BookOpen aria-hidden="true" className="size-3.5" />
-                {t('chat.useChapter')}
-              </button>
-            )
-          )}
-          <SkillPicker skillId={skillId} onSkill={onSkill} />
-          <MakePicker format={format} onFormat={onFormat} />
-          <PaperButton open={paper} onToggle={() => setPaper((p) => !p)} />
-          {busy ? (
-            <button
-              type="button"
-              onClick={onStop}
-              aria-label={t('chat.stop')}
-              className="ml-auto inline-flex size-9 items-center justify-center rounded-full bg-kiwi-text text-kiwi-bg hover:opacity-90"
-            >
-              <Square aria-hidden="true" className="size-3.5 fill-current" />
-            </button>
-          ) : (
-            <button
-              type="submit"
-              aria-label={t('chat.send')}
-              disabled={!text.trim()}
-              className="ml-auto inline-flex size-9 items-center justify-center rounded-full bg-brand-500 text-white hover:bg-brand-600 disabled:opacity-40"
-            >
-              <ArrowUp aria-hidden="true" className="size-4" />
-            </button>
-          )}
+          ))}
         </div>
-      </form>
-    </div>
-  );
-}
-
-function ChapterPanel({
-  schoolId,
-  onPick,
-  onClose,
-}: {
-  schoolId: string;
-  onPick: (c: PickedChapter) => void;
-  onClose: () => void;
-}) {
-  const bank = useBankChapters(schoolId);
-  return (
-    <section className="grid max-h-80 gap-2 overflow-y-auto rounded-2xl border border-kiwi-border bg-kiwi-surface p-3 shadow-sm">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="font-medium text-sm">{t('chat.pickChapter')}</h2>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={t('common.cancel')}
-          className="rounded-lg p-1 hover:bg-kiwi-hover"
-        >
-          <X aria-hidden="true" className="size-4" />
-        </button>
-      </div>
-      {bank.isPending ? (
-        <p className="text-kiwi-muted text-sm">{t('common.loading')}</p>
-      ) : !bank.data || bank.data.chapters.length === 0 ? (
-        <p className="text-kiwi-muted text-sm">{t('chat.noChapters')}</p>
-      ) : (
-        <ChapterPicker
-          bank={bank.data}
-          chapterId={null}
-          onPick={(c) => onPick({ id: c.id, name: c.name })}
-        />
       )}
-    </section>
-  );
-}
-
-/** Switches one of the teacher's skills on for the chat, or links to make one. */
-function SkillPicker({
-  skillId,
-  onSkill,
-}: {
-  skillId: string | null;
-  onSkill: (skillId: string | null) => void;
-}) {
-  const skills = useSkills();
-  const [, navigate] = usePath();
-  const list = skills.data?.skills ?? [];
-  if (skills.isPending || skills.isError) return null;
-  if (list.length === 0) {
-    return (
-      <button
-        type="button"
-        onClick={() => navigate(pathForSection('skills'))}
-        className="inline-flex items-center gap-1 rounded-full border border-kiwi-border px-2.5 py-1 text-kiwi-text-2 text-xs hover:bg-kiwi-hover"
-      >
-        <Puzzle aria-hidden="true" className="size-3.5" />
-        {t('chat.manageSkills')}
-      </button>
-    );
-  }
-  const known = skillId !== null && list.some((s) => s.id === skillId);
-  return (
-    <label className="inline-flex min-w-0 items-center gap-1 rounded-full border border-kiwi-border py-0.5 pr-1 pl-2.5 text-kiwi-text-2 text-xs focus-within:border-brand-500">
-      <Puzzle aria-hidden="true" className="size-3.5 shrink-0" />
-      <span className="sr-only">{t('chat.skill')}</span>
-      <select
-        value={known ? (skillId ?? '') : ''}
-        onChange={(e) => onSkill(e.target.value || null)}
-        className="min-w-0 max-w-40 truncate bg-transparent py-0.5 outline-none"
-      >
-        <option value="">{t('chat.noSkill')}</option>
-        {list.map((s) => (
-          <option key={s.id} value={s.id}>
-            {s.name}
-          </option>
-        ))}
-      </select>
-    </label>
+    </div>
   );
 }

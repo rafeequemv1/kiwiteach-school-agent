@@ -1,3 +1,4 @@
+import { enAgent } from './en-agent';
 import { enChat } from './en-chat';
 import { enExams } from './en-exams';
 import { enMade } from './en-made';
@@ -263,6 +264,7 @@ export const en = {
   ...enExams,
   ...enStudents,
   ...enChat,
+  ...enAgent,
   ...enSettings,
   ...enMock,
   ...enSettingsExtras,

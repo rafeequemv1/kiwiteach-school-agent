@@ -1,14 +1,13 @@
 import { Fragment, type ReactNode, useMemo } from 'react';
 import { MathText } from '../question-bank/math';
-import { MindMap } from './made/mind-map';
-import { SlideDeck } from './made/slide-deck';
+import { Made } from './made/made-card';
 import { type Block, type Inline, parseBlocks, parseInline } from './markdown';
 
 /** A chat answer: Markdown as React elements, maths through KaTeX, [Cn] as citation chips. */
 export function ChatMarkdown({ text }: { text: string }) {
   const blocks = useMemo(() => parseBlocks(text), [text]);
   return (
-    <div className="grid min-w-0 gap-3 text-[15px] leading-relaxed">
+    <div className="grid min-w-0 gap-2.5 leading-relaxed">
       {blocks.map((b, i) => (
         <BlockView key={`${b.kind}-${i}`} block={b} />
       ))}
@@ -48,8 +47,8 @@ function BlockView({ block: b }: { block: Block }): ReactNode {
       );
     }
     case 'code':
-      if (b.lang === 'slides') return <SlideDeck source={b.text} />;
-      if (b.lang === 'mindmap') return <MindMap source={b.text} />;
+      if (b.lang === 'slides' || b.lang === 'mindmap')
+        return <Made kind={b.lang} source={b.text} />;
       return (
         <pre className="overflow-x-auto rounded-lg bg-kiwi-hover p-3 font-mono text-[13px] leading-snug">
           {b.text}

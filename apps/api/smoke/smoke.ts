@@ -7,6 +7,8 @@
  * the question bank and question review.
  *
  *   pnpm build && pnpm --filter @kiwiteach/api smoke
+ *
+ * SMOKE_HOLD=/tmp/session.json keeps it running afterwards, signed in.
  */
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -335,6 +337,14 @@ async function main() {
     await aiChatChecks(smoke);
     await settingsChecks(smoke);
     await mockTestChecks(smoke);
+    // SMOKE_HOLD=<file>: keep the app running with this data and save the
+    // signed-in session there, for screenshots and manual checks.
+    const hold = process.env.SMOKE_HOLD;
+    if (hold) {
+      await page.context().storageState({ path: hold });
+      console.log(`holding ${worker.base} (session in ${hold}); stop with Ctrl+C`);
+      await new Promise(() => {});
+    }
   } finally {
     await browser.close();
     worker.child.kill();

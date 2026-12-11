@@ -41,7 +41,7 @@ export function AiChat({ me }: { me: Me }) {
   }
   const chatId = target.chatId ?? draft;
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="flex h-full min-h-0 flex-col bg-kiwi-bg">
       {!target.chatId && (
         <SchoolPicker
           schools={schools}
@@ -57,6 +57,7 @@ export function AiChat({ me }: { me: Me }) {
         schoolId={school.id}
         chatId={chatId}
         saved={Boolean(target.chatId)}
+        firstName={me.user.displayName?.trim().split(/\s+/)[0] ?? ''}
       />
     </div>
   );

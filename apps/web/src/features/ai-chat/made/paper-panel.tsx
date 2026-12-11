@@ -1,4 +1,3 @@
-import { X } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { t } from '../../../i18n';
 import { Button, Field } from '../../../ui';
@@ -11,11 +10,9 @@ import { usePath } from '../../shell/route';
 export function PaperPanel({
   schoolId,
   chapter,
-  onClose,
 }: {
   schoolId: string;
   chapter: { id: string; name: string } | null;
-  onClose: () => void;
 }) {
   const [count, setCount] = useState('10');
   const create = useCreateTest(schoolId);
@@ -33,18 +30,8 @@ export function PaperPanel({
   };
 
   return (
-    <section className="grid gap-3 rounded-2xl border border-kiwi-border bg-kiwi-surface p-3 shadow-sm">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="font-medium text-sm">{t('made.paper')}</h2>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={t('common.cancel')}
-          className="rounded-lg p-1 hover:bg-kiwi-hover"
-        >
-          <X aria-hidden="true" className="size-4" />
-        </button>
-      </div>
+    <section className="mx-auto grid w-full max-w-xl gap-3 rounded-2xl border border-kiwi-border bg-kiwi-surface p-4">
+      <h2 className="font-semibold text-[13px]">{t('made.paper')}</h2>
       {!chapter ? (
         <p className="text-kiwi-muted text-sm">{t('made.paperNeedsChapter')}</p>
       ) : made ? (
