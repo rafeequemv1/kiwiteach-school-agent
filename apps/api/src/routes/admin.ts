@@ -73,7 +73,7 @@ export const adminRoutes = new Hono<AppEnv>()
       const rows = await query.execute();
       const ids = rows.map((r) => r.id);
       if (!ids.length) return [];
-      const [members, budgets, spend, grants] = await Promise.all([
+      const [members, budgets, spend, grants, plans] = await Promise.all([
         inChunks(ids, (part) =>
           db.query
             .selectFrom('memberships')
@@ -104,7 +104,15 @@ export const adminRoutes = new Hono<AppEnv>()
             .where('school_id', 'in', part)
             .execute(),
         ),
+        inChunks(ids, (part) =>
+          db.query
+            .selectFrom('school_plans')
+            .select(['school_id', 'plan_key'])
+            .where('school_id', 'in', part)
+            .execute(),
+        ),
       ]);
+      const plan = new Map(plans.map((p) => [p.school_id, p.plan_key]));
       const count = new Map(members.map((m) => [m.school_id, Number(m.n)]));
       const limit = new Map(budgets.map((b) => [b.school_id, b.monthly_limit_micros]));
       const spent = new Map(spend.map((s) => [s.school_id, s.spent_micros]));
@@ -117,6 +125,7 @@ export const adminRoutes = new Hono<AppEnv>()
         limitMicros: limit.get(r.id) ?? 0,
         spentMicros: spent.get(r.id) ?? 0,
         grants: grants.filter((g) => g.school_id === r.id).map((g) => g.kb_id),
+        plan: plan.get(r.id),
       }));
     });
     return c.json(routes.adminSchools.response.parse({ schools }));
