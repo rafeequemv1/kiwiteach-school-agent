@@ -17,15 +17,15 @@ export interface CaseScore {
   reasons: string[];
 }
 
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const quote = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** True when the arguments hold `key` with this value anywhere (strings: contained, any case). */
 export function hasArg(args: Record<string, unknown>, key: string, value: string | number) {
   const json = JSON.stringify(args);
   const pattern =
     typeof value === 'number'
-      ? new RegExp(`"${escape(key)}":"?${value}"?[,}\\]]`)
-      : new RegExp(`"${escape(key)}":"[^"]*${escape(value)}[^"]*"`, 'i');
+      ? new RegExp(`"${quote(key)}":"?${value}"?[,}\\]]`)
+      : new RegExp(`"${quote(key)}":"[^"]*${quote(value)}[^"]*"`, 'i');
   return pattern.test(json);
 }
 
