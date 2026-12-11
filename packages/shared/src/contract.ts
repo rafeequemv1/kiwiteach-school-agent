@@ -4,7 +4,9 @@ import { aiSkillRoutes } from './ai-skills';
 import { classTestRoutes } from './class-tests';
 import { mockTestRoutes } from './mock-tests';
 import { onlineExamRoutes } from './online-exams';
+import { practiceRoutes } from './practice';
 import { BankChaptersResponse, BankQuestionsQuery, BankQuestionsResponse } from './question-bank';
+import { reportExtraRoutes } from './report-extras';
 import {
   EditReviewBody,
   MyReviewsQuery,
@@ -32,6 +34,7 @@ import { ROLES } from './roles';
 import { settingsRoutes } from './settings';
 import { settingsExtraRoutes } from './settings-extras';
 import { studentRoutes } from './students';
+import { syllabusRoutes } from './syllabus';
 
 /**
  * The API contract. Each route is declared once here; the Worker validates
@@ -323,6 +326,9 @@ export const routes = {
   ...settingsRoutes,
   ...mockTestRoutes,
   ...settingsExtraRoutes,
+  ...practiceRoutes,
+  ...syllabusRoutes,
+  ...reportExtraRoutes,
 } as const satisfies Record<string, RouteSpec>;
 
 export type Routes = typeof routes;

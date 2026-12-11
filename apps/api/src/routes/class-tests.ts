@@ -93,7 +93,7 @@ export const classTestRoutes = new Hono<AppEnv>()
         const picked: string[] = [];
         const shortfalls: { chapterName: string; wanted: number; found: number }[] = [];
         for (const pick of body.chapters) {
-          const ids = await pickQuestions(db, schoolId, pick);
+          const ids = await pickQuestions(db, schoolId, { ...pick, classId: body.classId });
           if (ids.length < pick.count) {
             shortfalls.push({
               chapterName: names.get(pick.chapterId) ?? '',

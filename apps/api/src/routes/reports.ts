@@ -1,7 +1,8 @@
 import type { SubjectTally } from '@kiwiteach/shared';
-import { ClassParams, routes, StudentParams } from '@kiwiteach/shared';
+import { ClassParams, ReportNoteBody, routes, StudentParams } from '@kiwiteach/shared';
 import { Hono } from 'hono';
 import type { AppEnv } from '../env';
+import { practiceReport, readNote } from '../lib/report-card';
 import { loadClass, loadStudent, toRosterStudent } from '../lib/roster';
 import { inSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
@@ -78,7 +79,8 @@ export const reportRoutes = new Hono<AppEnv>()
       for (const r of results) {
         if (r.score === null) continue;
         const row = scores.get(r.student_id) ?? {};
-        row[r.id] = r.score;
+        // With retakes, a student's best attempt counts.
+        row[r.id] = Math.max(row[r.id] ?? Number.NEGATIVE_INFINITY, r.score);
         scores.set(r.student_id, row);
       }
       return {
@@ -117,6 +119,7 @@ export const reportRoutes = new Hono<AppEnv>()
               'e.name',
               'e.question_count',
               'e.marks_correct',
+              'a.attempt_no',
               'a.submitted_at',
               'a.score',
               'a.correct_count',
@@ -131,10 +134,24 @@ export const reportRoutes = new Hono<AppEnv>()
             .limit(500)
             .execute()
         : [];
+      // With retakes, the best attempt at each exam counts toward totals.
+      const bestOf = new Map<string, (typeof attempts)[number]>();
+      for (const a of attempts) {
+        const seen = bestOf.get(a.id);
+        if (!seen || (a.score ?? 0) > (seen.score ?? 0)) bestOf.set(a.id, a);
+      }
+      const [practice, note] = await Promise.all([
+        student.user_id ? practiceReport(db, schoolId, student.user_id) : null,
+        readNote(db, schoolId, studentId),
+      ]);
       return {
         student: toRosterStudent(student),
         className: klass?.name ?? null,
+        practice,
+        note,
         attempts: attempts.map((a) => ({
+          attemptNo: a.attempt_no,
+          counted: bestOf.get(a.id) === a,
           examId: a.id,
           examName: a.name,
           submittedAt: a.submitted_at ?? 0,
@@ -148,4 +165,36 @@ export const reportRoutes = new Hono<AppEnv>()
       };
     });
     return c.json(routes.studentReport.response.parse(body));
-  });
+  })
+  .patch(
+    routes.saveReportNote.path,
+    validate('param', StudentParams),
+    validate('json', ReportNoteBody),
+    async (c) => {
+      const { schoolId, studentId } = c.req.valid('param');
+      const { body } = c.req.valid('json');
+      const note = await inSchool(c, schoolId, 'students.manage', async (db) => {
+        await loadStudent(db, schoolId, studentId);
+        if (!body) {
+          await db.query
+            .deleteFrom('report_notes')
+            .where('school_id', '=', schoolId)
+            .where('student_id', '=', studentId)
+            .execute();
+          return null;
+        }
+        const values = {
+          body,
+          updated_by: c.var.user.id,
+          updated_at: Math.floor(Date.now() / 1000),
+        };
+        await db.query
+          .insertInto('report_notes')
+          .values({ school_id: schoolId, student_id: studentId, ...values })
+          .onConflict((oc) => oc.columns(['school_id', 'student_id']).doUpdateSet(values))
+          .execute();
+        return readNote(db, schoolId, studentId);
+      });
+      return c.json(routes.saveReportNote.response.parse({ note }));
+    },
+  );

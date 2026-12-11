@@ -3,6 +3,7 @@ import { sql } from 'kysely';
 import { ApiError } from '../errors';
 import { QUESTION_COLUMNS, toBankQuestion } from './bank-question';
 import { inChunks } from './chunks';
+import { excludedFor } from './syllabus';
 
 /** Class tests: reading one with its questions, and picking questions from the bank. */
 
@@ -22,7 +23,8 @@ export function bank(db: TenantDb, schoolId: string) {
 export async function pickQuestions(
   db: TenantDb,
   schoolId: string,
-  pick: { chapterId: string; count: number; difficulty?: string | null },
+  /** `classId`: also skip what that class's syllabus leaves out (the school's always applies). */
+  pick: { chapterId: string; count: number; difficulty?: string | null; classId?: string | null },
   /** Skip the questions already in this test. */
   excludeTest?: string,
 ): Promise<string[]> {
@@ -34,7 +36,8 @@ export async function pickQuestions(
         .selectFrom('question_flags as f')
         .select('f.question_id')
         .where('f.school_id', '=', schoolId),
-    );
+    )
+    .where((eb) => eb.not(eb.exists(excludedFor(db, schoolId, pick.classId))));
   if (pick.difficulty) query = query.where('q.difficulty', '=', pick.difficulty);
   // A subquery, not a list: D1 allows only 100 bound values in one statement.
   if (excludeTest) {

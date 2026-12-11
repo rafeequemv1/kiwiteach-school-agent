@@ -44,6 +44,8 @@ export const TestChapterPick = z.strictObject({
 export const CreateTestBody = z.strictObject({
   name: z.string().trim().min(1).max(200),
   chapters: z.array(TestChapterPick).min(1).max(40),
+  /** The class it is for: that class's syllabus exclusions apply too. */
+  classId: z.uuid().optional(),
 });
 
 export const TestParams = z.object({ schoolId: z.uuid(), testId: z.uuid() });
