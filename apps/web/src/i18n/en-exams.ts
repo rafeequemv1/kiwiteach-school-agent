@@ -61,7 +61,7 @@ export const enExams = {
   'take.enterCode': 'Enter your test code',
   'take.codeHint': 'Your teacher gives you a 10-character code, like K7Q2M-9X4TP.',
   'take.open': 'Open test',
-  'take.badCode': 'A test code has 10 letters and numbers.',
+  'take.badCode': 'A code has 10 letters and numbers.',
   'take.mine': 'Your tests',
   'take.none': 'Tests you start appear here.',
   'take.loadFailed': 'We could not load this test.',

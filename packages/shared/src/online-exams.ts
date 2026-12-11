@@ -49,6 +49,8 @@ export const CreateExamBody = z
     /** Give each student the questions in their own order. */
     shuffle: z.boolean(),
     results: ResultsRelease,
+    /** Classes whose students see it without the code. */
+    classIds: z.array(z.uuid()).max(30).default([]),
   })
   .refine((b) => b.closesAt > b.opensAt, {
     path: ['closesAt'],
@@ -76,6 +78,7 @@ export const ExamSummary = z.object({
   /** Students who started, and who have been graded. */
   started: z.number(),
   submitted: z.number(),
+  classIds: z.array(z.string()),
 });
 export type ExamSummary = z.infer<typeof ExamSummary>;
 export const ExamsResponse = z.object({ exams: z.array(ExamSummary) });
@@ -112,6 +115,10 @@ export type QuestionStat = z.infer<typeof QuestionStat>;
 export const ExamResultsResponse = z.object({
   exam: ExamSummary,
   students: z.array(StudentResult),
+  /** Roster students of the exam's classes who have not started. */
+  notStarted: z.array(
+    z.object({ name: z.string(), rollNumber: z.string().nullable(), joined: z.boolean() }),
+  ),
   questions: z.array(QuestionStat),
 });
 

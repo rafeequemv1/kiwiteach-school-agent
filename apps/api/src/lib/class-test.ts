@@ -78,7 +78,7 @@ export async function loadTest(db: TenantDb, schoolId: string, testId: string) {
     bank(db, schoolId)
       .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
       .innerJoin('class_test_questions as t', 't.question_id', 'q.id')
-      .select([...QUESTION_COLUMNS, 'c.name as chapter_name'])
+      .select([...QUESTION_COLUMNS, 'c.name as chapter_name', 'c.subject_name'])
       .where('t.school_id', '=', schoolId)
       .where('t.test_id', '=', testId)
       .orderBy('t.position')
@@ -92,7 +92,11 @@ export async function loadTest(db: TenantDb, schoolId: string, testId: string) {
     createdBy: names.get(test.created_by) ?? null,
     createdAt: test.created_at,
     updatedAt: test.updated_at,
-    questions: rows.map((r) => ({ ...toBankQuestion(r), chapterName: r.chapter_name })),
+    questions: rows.map((r) => ({
+      ...toBankQuestion(r),
+      chapterName: r.chapter_name,
+      subjectName: r.subject_name,
+    })),
   };
 }
 

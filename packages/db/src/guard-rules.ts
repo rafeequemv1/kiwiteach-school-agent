@@ -108,7 +108,10 @@ export const RULES: Readonly<Record<string, Rule>> = {
   online_exams: {
     school: ['school_id'],
     secret: ['code'],
-    via: [{ column: 'id', through: 'exam_attempts', throughColumn: 'exam_id' }],
+    via: [
+      { column: 'id', through: 'exam_attempts', throughColumn: 'exam_id' },
+      { column: 'id', through: 'exam_classes', throughColumn: 'exam_id' },
+    ],
     keys: ['id', 'school_id', 'created_by', 'code'],
   },
   // Written only by the student (their requests and their attempt's Durable
@@ -117,5 +120,21 @@ export const RULES: Readonly<Record<string, Rule>> = {
     user: ['user_id'],
     via: [{ column: 'exam_id', through: 'online_exams', throughColumn: 'id' }],
     keys: ['exam_id', 'user_id', 'school_id'],
+  },
+  // Staff manage classes; anyone with a class's code may read that class (to
+  // join it), and students read the classes they are on the roster of.
+  school_classes: {
+    school: ['school_id'],
+    secret: ['join_code'],
+    via: [{ column: 'id', through: 'school_students', throughColumn: 'class_id' }],
+    keys: ['id', 'school_id'],
+  },
+  // The roster. A student reads their own entries (to find assigned exams).
+  school_students: { school: ['school_id'], user: ['user_id'], keys: ['id', 'school_id'] },
+  // Students see exams set for their class through their roster entry.
+  exam_classes: {
+    school: ['school_id'],
+    via: [{ column: 'class_id', through: 'school_students', throughColumn: 'class_id' }],
+    keys: ['exam_id', 'class_id', 'school_id'],
   },
 };

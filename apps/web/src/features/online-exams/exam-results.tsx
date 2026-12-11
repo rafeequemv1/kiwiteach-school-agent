@@ -8,6 +8,7 @@ import { examLink } from '../online-tests/paths';
 import { when } from '../online-tests/when';
 import { failureText } from '../review/errors';
 import { examState, STATE_TONE } from './exam-state';
+import { NotStarted } from './not-started';
 import { useDeleteExam, useExamResults } from './use-online-exams';
 
 const TH = 'px-3 py-2 text-left font-medium text-kiwi-muted text-xs whitespace-nowrap';
@@ -78,7 +79,7 @@ export function ExamResults({
       </div>
     );
   }
-  const { exam, students, questions } = results.data;
+  const { exam, students, questions, notStarted } = results.data;
   const state = examState(exam);
   const graded = students.filter((s) => s.score !== null);
   const average = graded.length
@@ -149,6 +150,8 @@ export function ExamResults({
           </div>
         )}
       </section>
+
+      <NotStarted students={notStarted} />
 
       {graded.length > 0 && (
         <section className="grid gap-2">

@@ -13,18 +13,22 @@ import { requestContext } from './middleware/context';
 import { rateLimitByIp, rateLimitByUser } from './middleware/rate-limit';
 import { sameOrigin } from './middleware/same-origin';
 import { classTestRoutes } from './routes/class-tests';
+import { classRoutes } from './routes/classes';
+import { codeRoutes } from './routes/codes';
 import { contentRoutes } from './routes/content';
 import { meRoutes } from './routes/me';
 import { onlineExamRoutes } from './routes/online-exams';
 import { onlineTestRoutes } from './routes/online-tests';
 import { questionBankRoutes } from './routes/question-bank';
 import { questionReportRoutes } from './routes/question-reports';
+import { reportRoutes } from './routes/reports';
 import { reviewRoutes } from './routes/review';
 import { reviewAdminRoutes } from './routes/review-admin';
 import { reviewMarkRoutes } from './routes/review-marks';
 import { reviewPayoutRoutes } from './routes/review-payouts';
 import { schoolRoutes } from './routes/schools';
 import { staticRoutes } from './routes/static';
+import { studentRoutes } from './routes/students';
 
 /** Routes anyone may call. Every other /api route needs a session: deny by default. */
 const PUBLIC_ROUTES = ['/api/health', '/api/auth/*', '/api/public/*'];
@@ -58,6 +62,10 @@ app.route('/', questionReportRoutes);
 app.route('/', classTestRoutes);
 app.route('/', onlineExamRoutes);
 app.route('/', onlineTestRoutes);
+app.route('/', classRoutes);
+app.route('/', studentRoutes);
+app.route('/', codeRoutes);
+app.route('/', reportRoutes);
 app.route('/', contentRoutes);
 app.route('/', staticRoutes);
 

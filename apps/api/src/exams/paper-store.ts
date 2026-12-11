@@ -13,20 +13,23 @@ export interface StoredKey {
   /** Option counts, to refuse answers that point past the last option. */
   optionCounts: Record<string, number>;
   explanations: Record<string, string | null>;
+  /** Subject of each question, for the per-subject breakdown (exams published since 0009). */
+  subjects?: Record<string, string | null>;
 }
 
 const paperPath = (examId: string) => `online-exams/${examId}/paper.json`;
 const keyPath = (examId: string) => `online-exams/${examId}/key.json`;
 
 /** Splits questions into the paper students see and the key only the server reads. */
-export function splitPaper(questions: readonly BankQuestion[]) {
+export function splitPaper(questions: readonly (BankQuestion & { subjectName?: string | null })[]) {
   const paper: PaperQuestion[] = [];
-  const key: StoredKey = { answers: {}, optionCounts: {}, explanations: {} };
-  for (const { correctIndex, explanation, topicTag: _topic, ...q } of questions) {
+  const key: StoredKey = { answers: {}, optionCounts: {}, explanations: {}, subjects: {} };
+  for (const { correctIndex, explanation, topicTag: _topic, subjectName, ...q } of questions) {
     paper.push(q);
     key.answers[q.id] = correctIndex as number;
     key.optionCounts[q.id] = q.options.length;
     key.explanations[q.id] = explanation;
+    if (key.subjects) key.subjects[q.id] = subjectName ?? null;
   }
   return { paper, key };
 }

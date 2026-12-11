@@ -129,6 +129,7 @@ export const onlineTestRoutes = new Hono<AppEnv>()
           'a.wrong_count',
           'a.unattempted_count',
           'a.answers',
+          'a.breakdown',
         ])
         .where('a.user_id', '=', c.var.user.id)
         .orderBy('a.started_at', 'desc')
@@ -179,6 +180,7 @@ export const onlineTestRoutes = new Hono<AppEnv>()
         wrong_count: null,
         unattempted_count: null,
         answers: null,
+        breakdown: null,
       };
       await db.query
         .insertInto('exam_attempts')

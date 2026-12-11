@@ -10,7 +10,9 @@ import { ExamTake } from '../online-tests/exam-take';
 import { OnlineTests } from '../online-tests/online-tests';
 import { TAKE_PATH, takeTarget } from '../online-tests/paths';
 import { QuestionBank } from '../question-bank/question-bank';
+import { Reports } from '../reports/reports';
 import { Overview } from '../schools/overview';
+import { Students } from '../students/students';
 import { ComingSoon } from './coming-soon';
 import { pathForSection, sectionFromPath, usePath } from './route';
 import { canOpen, homeSection, SECTIONS, type SectionId } from './sections';
@@ -155,6 +157,10 @@ export function AppShell({ me }: { me: Me }) {
             <OnlineExams me={me} />
           ) : active === 'online-tests' ? (
             <OnlineTests />
+          ) : active === 'students' ? (
+            <Students me={me} />
+          ) : active === 'reports' ? (
+            <Reports me={me} />
           ) : active === 'question-bank-review' ? (
             <QuestionBank me={me} />
           ) : (

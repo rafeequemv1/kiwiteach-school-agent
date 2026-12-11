@@ -36,11 +36,43 @@ export interface ExamAttemptsTable {
   wrong_count: number | null;
   unattempted_count: number | null;
   answers: string | null;
+  breakdown: string | null;
+}
+
+/** Classes and the roster (migration 0009). */
+export interface SchoolClassesTable {
+  id: string;
+  school_id: string;
+  name: string;
+  join_code: string;
+  created_at: Generated<number>;
+}
+
+export interface SchoolStudentsTable {
+  id: string;
+  school_id: string;
+  class_id: string | null;
+  name: string;
+  roll_number: string | null;
+  email: string | null;
+  phone: string | null;
+  user_id: string | null;
+  created_at: Generated<number>;
+  updated_at: Generated<number>;
+}
+
+export interface ExamClassesTable {
+  exam_id: string;
+  class_id: string;
+  school_id: string;
 }
 
 export interface OnlineExamDB {
   online_exams: OnlineExamsTable;
   exam_attempts: ExamAttemptsTable;
+  school_classes: SchoolClassesTable;
+  school_students: SchoolStudentsTable;
+  exam_classes: ExamClassesTable;
 }
 
 export const ONLINE_EXAM_COLUMNS = {
@@ -77,5 +109,20 @@ export const ONLINE_EXAM_COLUMNS = {
     'wrong_count',
     'unattempted_count',
     'answers',
+    'breakdown',
   ],
+  school_classes: ['id', 'school_id', 'name', 'join_code', 'created_at'],
+  school_students: [
+    'id',
+    'school_id',
+    'class_id',
+    'name',
+    'roll_number',
+    'email',
+    'phone',
+    'user_id',
+    'created_at',
+    'updated_at',
+  ],
+  exam_classes: ['exam_id', 'class_id', 'school_id'],
 } as const;

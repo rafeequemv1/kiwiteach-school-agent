@@ -3,10 +3,10 @@ import { type FormEvent, useState } from 'react';
 import { t } from '../../i18n';
 import { Button, CenteredMessage, Field } from '../../ui';
 import { usePath } from '../shell/route';
-import { ExamLobby } from './exam-lobby';
+import { CodeGate } from './code-gate';
 import { ExamReview } from './exam-review';
 import { TAKE_PATH, takeTarget } from './paths';
-import { useMyExams } from './use-online-tests';
+import { useAssignedExams, useMyExams } from './use-online-tests';
 import { when } from './when';
 
 /**
@@ -22,7 +22,7 @@ export function OnlineTests() {
   }
   if (target) {
     return (
-      <ExamLobby
+      <CodeGate
         key={target.code}
         code={target.code}
         onTake={() => navigate(`${TAKE_PATH}/${target.code}/take`)}
@@ -58,7 +58,7 @@ function Home({ onOpen }: { onOpen: (code: string) => void }) {
         className="grid gap-3 rounded-2xl border border-kiwi-border bg-kiwi-surface p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end sm:p-5"
       >
         <Field
-          label={t('take.enterCode')}
+          label={t('take.enterCodeAny')}
           hint={t('take.codeHint')}
           errors={invalid ? [t('take.badCode')] : []}
           value={code}
@@ -76,6 +76,8 @@ function Home({ onOpen }: { onOpen: (code: string) => void }) {
           {t('take.open')}
         </Button>
       </form>
+
+      <Assigned onOpen={onOpen} />
 
       <section className="grid gap-3">
         <h2 className="font-semibold">{t('take.mine')}</h2>
@@ -120,5 +122,40 @@ function Home({ onOpen }: { onOpen: (code: string) => void }) {
         )}
       </section>
     </div>
+  );
+}
+
+/** Tests set for this student's classes that they have not started yet. */
+function Assigned({ onOpen }: { onOpen: (code: string) => void }) {
+  const assigned = useAssignedExams();
+  if (!assigned.data || assigned.data.exams.length === 0) return null;
+  const { exams, now } = assigned.data;
+  return (
+    <section className="grid gap-3">
+      <h2 className="font-semibold">{t('take.assigned')}</h2>
+      <ul className="grid gap-2">
+        {exams.map((exam) => (
+          <li key={exam.id}>
+            <button
+              type="button"
+              onClick={() => onOpen(exam.code)}
+              className="flex w-full flex-wrap items-center gap-x-3 gap-y-0.5 rounded-xl border border-brand-500/40 bg-kiwi-surface px-4 py-3 text-left hover:bg-kiwi-hover"
+            >
+              <span className="grid min-w-0 flex-1 gap-0.5">
+                <span className="font-medium">{exam.name}</span>
+                <span className="text-kiwi-muted text-xs">
+                  {t('take.by', { school: exam.schoolName })} · {formatExamCode(exam.code)}
+                </span>
+              </span>
+              <span className="font-semibold text-brand-700 text-sm dark:text-brand-500">
+                {exam.opensAt <= now
+                  ? t('take.assignedOpen')
+                  : t('take.assignedOpens', { when: when(exam.opensAt) })}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
