@@ -13,7 +13,7 @@ import {
 import { findMarks, type Gray, homography, sampleDisc } from './omr-image';
 
 /**
- * Reads one filled OMR sheet from a grey image (decision 0019), the old
+ * Reads one filled OMR sheet from a grey image (decision 0020), the old
  * app's approach without OpenCV: find the four corner squares, map the
  * frame onto the photo, and measure how dark each bubble's centre is
  * against the corner squares (black) and blank paper (white).

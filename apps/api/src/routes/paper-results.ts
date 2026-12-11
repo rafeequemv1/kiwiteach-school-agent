@@ -28,7 +28,7 @@ import { validate } from '../lib/validate';
 import { log } from '../log';
 
 /**
- * Results of a printed class test (decision 0019): sheets read in the browser
+ * Results of a printed class test (decision 0020): sheets read in the browser
  * from a spreadsheet or scans are graded here with their set's key, matched
  * to the roster by roll number, fixed and matched by hand, and deleted.
  */

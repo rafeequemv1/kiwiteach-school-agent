@@ -5,7 +5,7 @@ import { ANSWERS_PATTERN, MAX_ANSWERS } from './paper-grading';
 import { SetCodeSchema } from './paper-print';
 
 /**
- * Results of a printed class test (decision 0019): sheets read from a
+ * Results of a printed class test (decision 0020): sheets read from a
  * spreadsheet or scanned in the browser, graded with their set's key and the
  * test's marking, and matched to the roster by roll number.
  */

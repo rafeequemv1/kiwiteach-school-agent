@@ -49,6 +49,9 @@ export function cssString(text: string): string {
   return `"${clean.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 }
 
+/** The OMR sheet's frame (184 x 252 mm) fits A4 and Letter inside these margins, whatever the paper's. */
+export const OMR_MARGIN = '10mm 12mm';
+
 /** Footer text on each kind of page: the paper, the answer key, the OMR sheet ('' for none). */
 export interface PageFooters {
   paper: string;
@@ -65,16 +68,20 @@ export function pageCss(layout: PaperLayout, footers: PageFooters, pageLabel: st
   const numbers = layout.pageNumbers
     ? `@bottom-right { content: ${cssString(pageLabel)} " " counter(page) " / " counter(pages); ${font} }`
     : '';
-  const page = (name: string, footer: string) => `@page${name} {
+  const page = (
+    name: string,
+    footer: string,
+    margin = `${layout.marginY}mm ${layout.marginX}mm`,
+  ) => `@page${name} {
     size: ${layout.paperSize === 'a4' ? 'A4' : 'letter'};
-    margin: ${layout.marginY}mm ${layout.marginX}mm;
+    margin: ${margin};
     ${numbers}
     ${footer ? `@bottom-left { content: ${cssString(footer)}; ${font} }` : ''}
   }`;
   return `@media print {
   ${page('', footers.paper)}
   ${page(' answer-key', footers.key)}
-  ${page(' omr', footers.omr)}
+  ${page(' omr', footers.omr, OMR_MARGIN)}
 }`;
 }
 

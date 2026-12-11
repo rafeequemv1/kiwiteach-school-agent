@@ -127,8 +127,8 @@ export const ReportExam = z.object({
   name: z.string(),
   opensAt: z.number(),
   maxScore: z.number(),
-  /** Online exam, or a printed class test graded from its OMR sheets. */
-  kind: z.enum(['online', 'paper']).default('online'),
+  /** A printed class test graded from its OMR sheets; online exam when missing. */
+  kind: z.enum(['online', 'paper']).optional(),
 });
 export const ClassReportResponse = z.object({
   class: SchoolClass,
@@ -153,7 +153,7 @@ export const StudentReportResponse = z.object({
     z.object({
       examId: z.string(),
       examName: z.string(),
-      kind: z.enum(['online', 'paper']).default('online'),
+      kind: z.enum(['online', 'paper']).optional(),
       submittedAt: z.number(),
       score: z.number(),
       maxScore: z.number(),

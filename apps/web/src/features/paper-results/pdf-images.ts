@@ -39,11 +39,16 @@ export function pdfPictures(bytes: Uint8Array): PdfPicture[] {
     if (!/\/Subtype\s*\/Image\b/.test(dict)) continue;
     const start = m.index + m[0].length;
     const length = num(dict, 'Length');
-    const end =
+    let end =
       length !== null && text.startsWith('endstream', skipSpace(text, start + length))
         ? start + length
         : text.indexOf('endstream', start);
     if (end < 0) break;
+    if (end !== start + (length ?? -1)) {
+      // Found by searching: drop the end-of-line before "endstream".
+      if (text[end - 1] === '\n') end -= 1;
+      if (text[end - 1] === '\r') end -= 1;
+    }
     streams.lastIndex = end;
     const width = num(dict, 'Width') ?? 0;
     const height = num(dict, 'Height') ?? 0;

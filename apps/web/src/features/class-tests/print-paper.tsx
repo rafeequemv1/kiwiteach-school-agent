@@ -6,6 +6,7 @@ import { CenteredMessage, QuietButton } from '../../ui';
 import { DARK_BUTTON, LIGHT_BUTTON } from '../../workspace';
 import { failureText } from '../review/errors';
 import { logoUrl } from '../settings/use-settings-extras';
+import { OmrRosterPanel, useOmrRoster } from './print/omr-roster-panel';
 import { PaperLayoutPanel } from './print/paper-layout-panel';
 import { buildSet } from './print/paper-model';
 import { OmrSheet } from './print/paper-omr';
@@ -56,6 +57,8 @@ function PrintPaperLoaded({
   const [layout, setLayout] = useState<PaperLayout>(data.layout);
   const [dirty, setDirty] = useState(false);
   const [chosen, setChosen] = useState('A');
+  const [rosterClass, setRosterClass] = useState('');
+  const roster = useOmrRoster(schoolId, layout.omrSheet ? rosterClass : '');
   const save = useSavePaperLayout(schoolId, testId);
   const defaults = useSetPaperSettings(schoolId);
   const desk = useRef<HTMLDivElement>(null);
@@ -157,6 +160,14 @@ function PrintPaperLoaded({
               onChoose={setChosen}
             />
             <PaperLayoutPanel layout={layout} onChange={change} />
+            {layout.omrSheet && (
+              <OmrRosterPanel
+                schoolId={schoolId}
+                classId={rosterClass}
+                onClass={setRosterClass}
+                manySets={sets.length > 1}
+              />
+            )}
             {defaults.error && (
               <p role="alert" className="text-kiwi-danger text-xs">
                 {failureText(defaults.error)}
@@ -182,9 +193,15 @@ function PrintPaperLoaded({
             <Fragment key={set.setCode ?? 'paper'}>
               {layout.coverPage && <CoverSheet ctx={ctx(set)} />}
               <QuestionSheet ctx={ctx(set)} />
-              {layout.omrSheet && <OmrSheet ctx={ctx(set)} />}
+              {layout.omrSheet && roster.length === 0 && <OmrSheet ctx={ctx(set)} />}
             </Fragment>
           ))}
+          {/* Sheets filled in for a class: sets go round in roll number order. */}
+          {layout.omrSheet &&
+            roster.map((student, i) => {
+              const set = sets[i % sets.length] ?? sets[0];
+              return set ? <OmrSheet key={`omr-${i}`} ctx={ctx(set)} student={student} /> : null;
+            })}
           {layout.answerKey &&
             sets.map((set) => <AnswerKeySheet key={`key-${set.setCode}`} ctx={ctx(set)} />)}
         </div>

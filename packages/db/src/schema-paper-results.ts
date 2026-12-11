@@ -1,6 +1,6 @@
 import type { Generated } from 'kysely';
 
-/** Results of printed class tests from their OMR sheets (migration 0040, decision 0019). */
+/** Results of printed class tests from their OMR sheets (migration 0040, decision 0020). */
 
 export interface PaperResultSettingsTable {
   test_id: string;

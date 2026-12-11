@@ -1,103 +1,203 @@
 import { SET_CODES } from '@kiwiteach/shared';
+import type { CSSProperties, ReactNode } from 'react';
 import { t } from '../../../i18n';
+import {
+  BUBBLE,
+  FRAME,
+  MARK_SIZE,
+  MARKS,
+  type OmrPage,
+  ORIENT,
+  omrPages,
+  type Pt,
+  ROLL_BOX,
+  rollDigits,
+  SET_BOX,
+  SHEET_BOX,
+} from '../../paper-results/omr-geometry';
 import type { SheetContext } from './paper-sheets';
-import { sheetStyle } from './paper-style';
+import { OMR_MARGIN, sheetStyle } from './paper-style';
 
-const ROWS_PER_COLUMN = 25;
-const ROLL_DIGITS = 6;
+/**
+ * The OMR answer sheet (decision 0020). Everything is placed in millimetres
+ * from omr-geometry.ts, the same numbers the scan reader samples: four
+ * corner squares to align on, roll number and set bubbles, then A to D for
+ * each question. A sheet for a roster student comes with the name, roll
+ * number and set already filled in.
+ */
 
-function Bubbles({ labels }: { labels: readonly string[] }) {
+export interface OmrStudent {
+  name: string;
+  rollNumber: string | null;
+}
+
+const at = (x: number, y: number, w?: number, h?: number): CSSProperties => ({
+  position: 'absolute',
+  left: `${x}mm`,
+  top: `${y}mm`,
+  ...(w === undefined ? {} : { width: `${w}mm` }),
+  ...(h === undefined ? {} : { height: `${h}mm` }),
+});
+
+function Bubble({ p, label, filled }: { p: Pt; label: string; filled?: boolean }) {
+  const r = BUBBLE / 2;
   return (
-    <span className="inline-flex gap-[1.2mm]">
-      {labels.map((l) => (
-        <span key={l} className="paper-bubble">
-          {l}
-        </span>
-      ))}
+    <span
+      className={`omr-bubble${filled ? ' omr-filled' : ''}`}
+      style={at(p.x - r, p.y - r, BUBBLE, BUBBLE)}
+    >
+      {label}
     </span>
   );
 }
 
-/** A bubble sheet for the set: roll number, set code, then one row of A to D per question. */
-export function OmrSheet({ ctx }: { ctx: SheetContext }) {
-  const { set } = ctx;
-  const count = set.questions.length;
-  const columns = Array.from({ length: Math.ceil(count / ROWS_PER_COLUMN) }, (_, c) =>
-    Array.from(
-      { length: Math.min(ROWS_PER_COLUMN, count - c * ROWS_PER_COLUMN) },
-      (_, r) => c * ROWS_PER_COLUMN + r + 1,
-    ),
-  );
-  const showBrand = ctx.branding.onOmr;
+function Box({
+  box,
+  title,
+}: {
+  box: { x: number; y: number; w: number; h: number };
+  title: string;
+}) {
   return (
-    <section
-      aria-label={t('paper.omr')}
-      className="paper-sheet paper omr"
-      style={{ ...sheetStyle(ctx.layout), fontSize: '9pt', lineHeight: 1.3 }}
-    >
-      <header className="mb-[4mm] flex items-center gap-3 border-black border-b-[1.5pt] pb-[2mm]">
-        {showBrand && ctx.logo && (
-          <img src={ctx.logo} alt="" className="h-[12mm] w-[12mm] object-contain" />
-        )}
-        <div className="flex-1 text-center">
-          <p className="font-bold text-[1.2em] uppercase">{ctx.schoolName}</p>
-          <h2 className="font-bold">{t('paper.omrTitle', { name: ctx.examName })}</h2>
-        </div>
-      </header>
-      <div className="mb-[4mm] grid grid-cols-[minmax(0,1fr)_auto_auto] gap-4">
-        <div className="grid content-start gap-[3mm]">
-          {[t('paper.candidateName'), t('paper.signature')].map((label) => (
-            <p key={label} className="flex items-end gap-2">
-              <span className="shrink-0 font-semibold">{label}</span>
-              <span className="h-[1.2em] flex-1 border-black border-b-[0.5pt]" />
-            </p>
-          ))}
-        </div>
-        <div className="border-[0.5pt] border-black p-[1.5mm]">
-          <p className="mb-[1mm] text-center font-semibold">{t('paper.rollNumber')}</p>
-          <div className="flex gap-[1mm]">
-            {Array.from({ length: ROLL_DIGITS }, (_, d) => (
-              <div key={d} className="grid justify-items-center gap-[0.8mm]">
-                <span className="h-[5mm] w-[4.2mm] border-[0.5pt] border-black" />
-                {Array.from({ length: 10 }, (_, n) => (
-                  <span key={n} className="paper-bubble">
-                    {n}
-                  </span>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="border-[0.5pt] border-black p-[1.5mm]">
-          <p className="mb-[1mm] text-center font-semibold">{t('paper.setCode')}</p>
-          <div className="grid justify-items-center gap-[0.8mm]">
-            {SET_CODES.map((code) => (
-              <span
-                key={code}
-                className="paper-bubble"
-                style={code === set.setCode ? { background: '#000', color: '#fff' } : undefined}
-              >
-                {code}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-      <div className="flex flex-wrap gap-x-[6mm] gap-y-[3mm]">
-        {columns.map((rows) => (
-          <ol
-            key={rows[0]}
-            className="paper-keep grid gap-[1.1mm] border-[0.5pt] border-black p-[1.5mm]"
-          >
-            {rows.map((n) => (
-              <li key={n} className="flex items-center gap-[2mm] tabular-nums">
-                <span className="w-[6mm] text-right font-semibold">{n}</span>
-                <Bubbles labels={['A', 'B', 'C', 'D']} />
-              </li>
-            ))}
-          </ol>
-        ))}
-      </div>
-    </section>
+    <div className="omr-box" style={at(box.x, box.y, box.w, box.h)}>
+      <p className="text-center font-semibold text-[7pt]">{title}</p>
+    </div>
   );
+}
+
+function Square({ p, size }: { p: Pt; size: number }) {
+  return <span className="omr-mark" style={at(p.x - size / 2, p.y - size / 2, size, size)} />;
+}
+
+function Header({ ctx, page }: { ctx: SheetContext; page: OmrPage }) {
+  return (
+    <div className="flex items-center gap-2" style={at(9, 7, 166, 18)}>
+      {ctx.branding.onOmr && ctx.logo && (
+        <img src={ctx.logo} alt="" className="h-[11mm] w-[11mm] object-contain" />
+      )}
+      <div className="min-w-0 flex-1 text-center">
+        <p className="truncate font-bold text-[11pt] uppercase">{ctx.schoolName}</p>
+        <h2 className="truncate font-bold text-[10pt]">
+          {t('paper.omrTitle', { name: ctx.examName })}
+        </h2>
+        {page.pages > 1 && (
+          <p className="text-[7.5pt]">
+            {t('paper.omrSheetOf', { n: page.index + 1, of: page.pages })}
+          </p>
+        )}
+      </div>
+      {ctx.set.setCode && (
+        <span className="border-[1.2pt] border-black px-2 py-0.5 font-bold text-[10pt]">
+          {t('paper.setLabel', { code: ctx.set.setCode })}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function Candidate({ student }: { student?: OmrStudent }) {
+  const line = (label: string, value = '') => (
+    <p className="flex items-end gap-2">
+      <span className="shrink-0 font-semibold">{label}</span>
+      <span className="h-[1.2em] flex-1 truncate border-black border-b-[0.5pt]">{value}</span>
+    </p>
+  );
+  return (
+    <div className="grid content-start gap-[2.5mm] text-[8.5pt]" style={at(9, 31, 80)}>
+      {line(t('paper.candidateName'), student?.name)}
+      {line(t('paper.rollNumber'), student?.rollNumber ?? '')}
+      {line(t('paper.signature'))}
+      <ul className="mt-[1mm] list-disc space-y-[0.6mm] pl-[4mm] text-[7pt] leading-snug">
+        <li>{t('paper.omrHint1')}</li>
+        <li>{t('paper.omrHint2')}</li>
+        <li>{t('paper.omrHint3')}</li>
+      </ul>
+    </div>
+  );
+}
+
+function SheetFrame({ page, ctx, student, setCode }: FrameProps): ReactNode {
+  const digits = rollDigits(student?.rollNumber);
+  return (
+    <div className="relative" style={{ width: `${FRAME.w}mm`, height: `${FRAME.h}mm` }}>
+      {MARKS.map((m) => (
+        <Square key={`${m.x}-${m.y}`} p={m} size={MARK_SIZE} />
+      ))}
+      <Square p={ORIENT} size={ORIENT.size} />
+      <Header ctx={ctx} page={page} />
+      <Candidate student={student} />
+      <Box box={ROLL_BOX} title={t('paper.rollNumber')} />
+      {page.rollBoxes.map((p, d) => (
+        <span key={`box-${p.x}`} className="omr-digit" style={at(p.x - 2.1, p.y - 2.5, 4.2, 5)}>
+          {digits?.[d] ?? ''}
+        </span>
+      ))}
+      {page.roll.map((column, d) =>
+        column.map((p, v) => (
+          <Bubble key={`${d}-${v}`} p={p} label={String(v)} filled={digits?.[d] === v} />
+        )),
+      )}
+      <Box box={SET_BOX} title={t('paper.setCode')} />
+      {page.set.map((p, i) => (
+        <Bubble
+          key={`set-${p.y}`}
+          p={p}
+          label={SET_CODES[i] ?? ''}
+          filled={setCode === SET_CODES[i]}
+        />
+      ))}
+      {page.sheet.length > 0 && (
+        <>
+          <Box box={SHEET_BOX} title={t('paper.omrSheet')} />
+          {page.sheet.map((p, i) => (
+            <Bubble key={`sheet-${p.x}`} p={p} label={String(i + 1)} filled={i === page.index} />
+          ))}
+        </>
+      )}
+      {page.questions.map((q) => (
+        <span key={q.number}>
+          <span className="omr-number" style={{ ...at(q.label.x - 8, q.label.y - 1.8, 8, 3.6) }}>
+            {q.number}
+          </span>
+          {q.bubbles.map((b, k) => (
+            <Bubble key={b.x} p={b} label={SET_CODES[k] ?? ''} />
+          ))}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+interface FrameProps {
+  page: OmrPage;
+  ctx: SheetContext;
+  student?: OmrStudent;
+  setCode: string | null;
+}
+
+/** One printed OMR sheet per page of the test; with `student`, filled in for them. */
+export function OmrSheet({
+  ctx,
+  student,
+  setCode,
+}: {
+  ctx: SheetContext;
+  student?: OmrStudent;
+  /** The set filled in on the sheet; the printed set when left out. */
+  setCode?: string | null;
+}) {
+  const filledSet = setCode === undefined ? ctx.set.setCode : setCode;
+  const label = student
+    ? t('paper.omrFor', { name: student.name })
+    : t('paper.omrTitle', { name: ctx.examName });
+  return omrPages(ctx.set.questions.length).map((page) => (
+    <section
+      key={page.index}
+      aria-label={label}
+      className="paper-sheet paper omr"
+      style={{ ...sheetStyle(ctx.layout), '--sheet-pad': OMR_MARGIN } as CSSProperties}
+    >
+      <SheetFrame page={page} ctx={ctx} student={student} setCode={filledSet} />
+    </section>
+  ));
 }

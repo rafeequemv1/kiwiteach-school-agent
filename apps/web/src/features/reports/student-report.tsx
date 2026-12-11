@@ -6,6 +6,7 @@ import { shortDate } from '../class-tests/test-list';
 import { usePath } from '../shell/route';
 import { classReportPath, STUDENTS_PATH } from '../students/paths';
 import { percent } from './csv';
+import { PaperTag } from './paper-tag';
 import { ReportNote } from './report-note';
 import { ReportPractice } from './report-practice';
 import { SubjectSections } from './subject-sections';
@@ -155,6 +156,7 @@ function History({ attempts }: { attempts: Attempt[] }) {
               <tr key={`${a.examId}:${a.attemptNo}`} className="border-kiwi-border border-t">
                 <td className="px-3 py-2 font-medium">
                   {a.examName}
+                  {a.kind === 'paper' && <PaperTag />}
                   {a.attemptNo > 1 && (
                     <span className="ml-2 text-kiwi-muted text-xs">
                       {t('exams.attemptN', { n: a.attemptNo })}

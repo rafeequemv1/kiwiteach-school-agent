@@ -17,7 +17,7 @@ import { loadVariants, parsed, schoolSettings } from '../routes/paper-print';
 import { loadTest } from './class-test';
 
 /**
- * Grading a printed test's OMR sheets (decision 0019): each set's key in the
+ * Grading a printed test's OMR sheets (decision 0020): each set's key in the
  * order the paper printed it, the test's marking, and matching roll numbers
  * to the roster.
  */

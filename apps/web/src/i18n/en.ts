@@ -7,6 +7,7 @@ import { enContent } from './en-content';
 import { enExams } from './en-exams';
 import { enMade } from './en-made';
 import { enMock } from './en-mock';
+import { enOmr } from './en-omr';
 import { enPaper } from './en-paper';
 import { enPractice } from './en-practice';
 import { enPracticeMore } from './en-practice-more';
@@ -291,6 +292,7 @@ export const en = {
   ...enSkills,
   ...enMade,
   ...enPaper,
+  ...enOmr,
   ...enBilling,
   ...enContent,
   ...enAgentTools,

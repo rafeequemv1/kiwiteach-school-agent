@@ -1,7 +1,7 @@
 /**
  * Where everything sits on a printed OMR sheet, in millimetres from the
  * sheet frame's top-left corner. The print draws from these numbers and the
- * scan reader samples them, so the two always agree (decision 0019).
+ * scan reader samples them, so the two always agree (decision 0020).
  *
  * The frame is 184 x 252 mm, which fits A4 and Letter inside 10 mm margins.
  * Four solid 6 mm squares sit in its corners; a reader finds them, maps the

@@ -2,7 +2,7 @@ import { applyVariant, isPermutation, type VariantOrder } from './paper-variants
 import type { BankQuestion } from './question-bank';
 
 /**
- * Grading filled OMR sheets of a class test (decision 0019). Pure functions,
+ * Grading filled OMR sheets of a class test (decision 0020). Pure functions,
  * shared by the print (which numbers questions) and the API (which grades),
  * so a sheet's question 7 is the same question on paper and in the key.
  *

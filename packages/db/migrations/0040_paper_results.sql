@@ -1,4 +1,4 @@
--- Results of printed class tests from their OMR sheets (decision 0019).
+-- Results of printed class tests from their OMR sheets (decision 0020).
 
 -- How a test's sheets are marked, and the class whose roll numbers they match.
 create table paper_result_settings (

@@ -1,4 +1,9 @@
-import { type PaperLayout, type PaperVariant, type PrintQuestion, printOrder } from '@kiwiteach/shared';
+import {
+  type PaperLayout,
+  type PaperVariant,
+  type PrintQuestion,
+  printOrder,
+} from '@kiwiteach/shared';
 
 /** One printed set: its code (none for a test without sets) and its questions in print order. */
 export interface PrintSet {

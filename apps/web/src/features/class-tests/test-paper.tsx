@@ -1,4 +1,13 @@
-import { ArrowLeft, CalendarDays, Copy, Hand, Printer, Redo2, Undo2 } from 'lucide-react';
+import {
+  ArrowLeft,
+  CalendarDays,
+  ClipboardCheck,
+  Copy,
+  Hand,
+  Printer,
+  Redo2,
+  Undo2,
+} from 'lucide-react';
 import { useState } from 'react';
 import { t } from '../../i18n';
 import { Button, CenteredMessage, QuietButton } from '../../ui';
@@ -189,6 +198,13 @@ export function TestPaper({
           <Printer aria-hidden="true" className="size-4" />
           {t('tests.print')}
         </Button>
+        <QuietButton
+          className={TOOL}
+          onClick={() => navigate(`${TESTS_PATH}/${schoolId}/${testId}/results`)}
+        >
+          <ClipboardCheck aria-hidden="true" className="size-4" />
+          {t('omr.resultsButton')}
+        </QuietButton>
         {confirmDelete ? (
           <>
             <QuietButton onClick={() => setConfirmDelete(false)}>{t('review.cancel')}</QuietButton>

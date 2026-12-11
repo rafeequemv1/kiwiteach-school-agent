@@ -71,16 +71,49 @@
   filter: grayscale(1);
 }
 
-.paper-bubble {
+/* OMR sheet (paper-omr.tsx): placed in millimetres, black marks print as black. */
+.omr-mark,
+.omr-filled {
+  background: #000000;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.omr-bubble {
   display: inline-flex;
-  width: 4.2mm;
-  height: 4.2mm;
   align-items: center;
   justify-content: center;
   border: 0.6pt solid #000000;
   border-radius: 9999px;
-  font-size: 6.5pt;
+  color: #8a8a8a;
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 5pt;
   line-height: 1;
+}
+
+.omr-filled {
+  color: #000000;
+}
+
+.omr-box {
+  border: 0.5pt solid #000000;
+  padding-top: 0.6mm;
+}
+
+.omr-digit {
+  border: 0.5pt solid #000000;
+  font-size: 8pt;
+  line-height: 5mm;
+  text-align: center;
+}
+
+.omr-number {
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 6.5pt;
+  font-weight: 600;
+  line-height: 3.6mm;
+  padding-right: 1mm;
+  text-align: right;
 }
 
 .paper-sheet.answer-key {

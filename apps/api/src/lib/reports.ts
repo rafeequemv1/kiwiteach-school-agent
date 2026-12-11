@@ -26,7 +26,7 @@ function paperDay(day: string | null, gradedAt: number): number {
   return Number.isFinite(at) ? at : gradedAt;
 }
 
-/** Graded OMR sheets of printed tests matched to roster entries (decision 0019). */
+/** Graded OMR sheets of printed tests matched to roster entries (decision 0020). */
 function paperResults(db: TenantDb, schoolId: string) {
   return db.query
     .selectFrom('paper_results as r')
