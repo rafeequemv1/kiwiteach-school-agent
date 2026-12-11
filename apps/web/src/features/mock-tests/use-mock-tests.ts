@@ -4,11 +4,16 @@ import { api } from '../../lib/api';
 
 export const MOCK_PATH = `${APP_PATH}/mock-tests`;
 
-/** /app/mock-tests[/<testId>/take | /results/<attemptId>]. */
+/** /app/mock-tests[/<testId>/take | /results/<attemptId> | /practice/…]. */
 export function mockTarget(
   path: string,
-): { view: 'list' } | { view: 'take'; testId: string } | { view: 'result'; attemptId: string } {
+):
+  | { view: 'list' }
+  | { view: 'practice' }
+  | { view: 'take'; testId: string }
+  | { view: 'result'; attemptId: string } {
   const [first, second] = path.slice(MOCK_PATH.length).split('/').filter(Boolean);
+  if (first === 'practice') return { view: 'practice' };
   if (first === 'results' && second) return { view: 'result', attemptId: second };
   if (first && second === 'take') return { view: 'take', testId: first };
   return { view: 'list' };

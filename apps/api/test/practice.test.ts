@@ -73,7 +73,7 @@ describe('practice', () => {
     const firstIds = new Set(first.body.questions.map((q) => q.id));
     expect(second.body.questions.some((q) => firstIds.has(q.id))).toBe(false);
 
-    const [a, b] = first.body.questions as [{ id: string }, { id: string }];
+    const [a, b] = first.body.questions as unknown as [{ id: string }, { id: string }];
     const done = await callAs<PracticeSet>(
       student,
       `${base}/practice/${first.body.practice.id}/submit`,

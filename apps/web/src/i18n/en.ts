@@ -4,6 +4,7 @@ import { enExams } from './en-exams';
 import { enMade } from './en-made';
 import { enMock } from './en-mock';
 import { enPractice } from './en-practice';
+import { enPracticeMore } from './en-practice-more';
 import { enSettings } from './en-settings';
 import { enSettingsExtras } from './en-settings-extras';
 import { enSkills } from './en-skills';
@@ -276,6 +277,7 @@ export const en = {
   ...enWsStudents,
   ...enWsTests,
   ...enPractice,
+  ...enPracticeMore,
   ...enWsOverview,
   ...enSettings,
   ...enMock,
