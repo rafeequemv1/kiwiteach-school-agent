@@ -2,6 +2,8 @@ import { DIFFICULTIES, type ResponseOf, type routes } from '@kiwiteach/shared';
 import { useState } from 'react';
 import { t } from '../../i18n';
 import { Button, CenteredMessage, QuietButton } from '../../ui';
+import { MyReviews } from '../review/my-reviews';
+import { ReviewQueue } from '../review/review-queue';
 import { type Chapter, ChapterPicker, SELECT } from './chapter-picker';
 import { QuestionList } from './question-list';
 import { type BankFilters, useBankChapters } from './use-bank';
@@ -10,8 +12,48 @@ type Me = ResponseOf<typeof routes.me>;
 const STAFF = new Set(['owner', 'admin', 'teacher']);
 const KINDS = ['mcq', 'assertion', 'matching', 'statements'] as const;
 
-/** The question bank: the old reviewer workspace's browsing half, for a school's teachers. */
+type Mode = 'queue' | 'mine' | 'browse';
+
+/**
+ * The question bank. Teachers browse what their school can use; KiwiTeach's
+ * question reviewers also get the review queue and their own reviews.
+ */
 export function QuestionBank({ me }: { me: Me }) {
+  const reviewer = me.platformRoles.length > 0;
+  const canBrowse = me.schools.some((s) => STAFF.has(s.role));
+  const [mode, setMode] = useState<Mode>(reviewer ? 'queue' : 'browse');
+  if (!reviewer) return <Browse me={me} />;
+  const modes: Mode[] = canBrowse ? ['queue', 'mine', 'browse'] : ['queue', 'mine'];
+  return (
+    <div className="grid min-h-full grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr]">
+      <div
+        role="tablist"
+        aria-label={t('review.modes')}
+        className="flex gap-1 border-kiwi-border border-b px-4 py-2"
+      >
+        {modes.map((m) => (
+          <button
+            key={m}
+            type="button"
+            role="tab"
+            aria-selected={mode === m}
+            onClick={() => setMode(m)}
+            className={`rounded-lg px-3 py-1.5 text-sm ${
+              mode === m ? 'bg-kiwi-hover font-medium' : 'text-kiwi-text-2 hover:bg-kiwi-hover'
+            }`}
+          >
+            {t(`review.tab.${m}`)}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" className="grid min-h-0 grid-cols-[minmax(0,1fr)] content-start">
+        {mode === 'queue' ? <ReviewQueue /> : mode === 'mine' ? <MyReviews /> : <Browse me={me} />}
+      </div>
+    </div>
+  );
+}
+
+function Browse({ me }: { me: Me }) {
   const schools = me.schools.filter((s) => STAFF.has(s.role));
   const [schoolId, setSchoolId] = useState(schools[0]?.id ?? null);
   if (!schoolId) return <CenteredMessage>{t('bank.noSchool')}</CenteredMessage>;

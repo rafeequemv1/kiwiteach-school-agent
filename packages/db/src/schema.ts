@@ -2,9 +2,12 @@ import type { Generated } from 'kysely';
 import {
   type ChaptersTable,
   type KnowledgeBasesTable,
+  type PlatformRolesTable,
   QUESTION_BANK_COLUMNS,
   type QuestionBankGrantsTable,
   type QuestionBankNeetTable,
+  type QuestionReviewMarksTable,
+  REVIEW_COLUMNS,
   type SchoolQuestionBanksView,
 } from './schema-question-bank';
 
@@ -224,6 +227,8 @@ export interface DB {
   question_bank_neet: QuestionBankNeetTable;
   question_bank_grants: QuestionBankGrantsTable;
   school_question_banks: SchoolQuestionBanksView;
+  platform_roles: PlatformRolesTable;
+  question_review_marks: QuestionReviewMarksTable;
 }
 
 /** Views: read like tables, but not tables (no columns check, no STRICT). */
@@ -365,6 +370,7 @@ export const TABLE_COLUMNS = {
     'status',
   ],
   ...QUESTION_BANK_COLUMNS,
+  ...REVIEW_COLUMNS,
 } as const satisfies { [T in keyof AllTables]: readonly Columns<AllTables[T]>[] };
 
 type Listed = typeof TABLE_COLUMNS;

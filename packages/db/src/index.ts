@@ -6,7 +6,7 @@ import type { AuthDB, DB } from './schema';
 
 export { budgetMonth, reserveAiSpend, settleAiSpend } from './ai-budget';
 export { constraintOf, type D1Like } from './d1';
-export { checkTenantQuery, TenantGuardError, type TenantScope } from './guard';
+export { checkTenantQuery, type PlatformRole, TenantGuardError, type TenantScope } from './guard';
 export type * from './schema';
 export { TABLE_COLUMNS, UNREACHABLE_TABLES, VIEWS } from './schema';
 export type * from './schema-question-bank';

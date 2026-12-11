@@ -1,16 +1,10 @@
 import type { TenantDb } from '@kiwiteach/db';
-import {
-  BankQuestionsQuery,
-  QUESTION_KINDS,
-  type QuestionKind,
-  questionKind,
-  routes,
-  SchoolParams,
-} from '@kiwiteach/shared';
+import { BankQuestionsQuery, QUESTION_KINDS, routes, SchoolParams } from '@kiwiteach/shared';
 import { Hono } from 'hono';
 import { sql } from 'kysely';
 import * as z from 'zod';
 import type { AppEnv } from '../env';
+import { QUESTION_COLUMNS, toBankQuestion } from '../lib/bank-question';
 import { decodeCursor, encodeCursor } from '../lib/cursor';
 import { inSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
@@ -31,25 +25,6 @@ function bank(db: TenantDb, schoolId: string) {
     .innerJoin('chapters as c', 'c.kb_id', 'a.kb_id')
     .where('a.school_id', '=', schoolId);
 }
-
-const json = <T>(text: string | null, fallback: T): T => {
-  if (text === null) return fallback;
-  try {
-    return (JSON.parse(text) as T | null) ?? fallback;
-  } catch {
-    return fallback;
-  }
-};
-
-const strings = (value: unknown): string[] | null =>
-  Array.isArray(value) ? value.map((v) => (typeof v === 'string' ? v : String(v ?? ''))) : null;
-
-const imageMap = (value: unknown): Record<string, string> => {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
-  return Object.fromEntries(
-    Object.entries(value).filter((e): e is [string, string] => typeof e[1] === 'string'),
-  );
-};
 
 export const questionBankRoutes = new Hono<AppEnv>()
   .get(routes.bankChapters.path, validate('param', SchoolParams), async (c) => {
@@ -109,24 +84,7 @@ export const questionBankRoutes = new Hono<AppEnv>()
           );
         }
         let page = filtered
-          .select([
-            'q.id',
-            'q.chapter_id',
-            'q.question_type',
-            'q.difficulty',
-            'q.question_text',
-            'q.options',
-            'q.correct_index',
-            'q.explanation',
-            'q.topic_tag',
-            'q.figure_url',
-            'q.stem_image_urls',
-            'q.option_image_urls',
-            'q.figure_layout',
-            'q.column_a',
-            'q.column_b',
-            'q.created_at',
-          ])
+          .select(QUESTION_COLUMNS)
           .orderBy('q.created_at')
           .orderBy('q.id')
           .limit(limit + 1);
@@ -143,23 +101,7 @@ export const questionBankRoutes = new Hono<AppEnv>()
       const last = shown.at(-1);
       const nextCursor =
         rows.length > limit && last ? encodeCursor([last.created_at, last.id]) : null;
-      const questions = shown.map((q) => ({
-        id: q.id,
-        chapterId: q.chapter_id ?? chapterId,
-        kind: questionKind(q.question_type) satisfies QuestionKind,
-        difficulty: q.difficulty,
-        questionText: q.question_text,
-        options: strings(json(q.options, [])) ?? [],
-        correctIndex: q.correct_index,
-        explanation: q.explanation,
-        topicTag: q.topic_tag,
-        figureUrl: q.figure_url,
-        stemImageUrls: imageMap(json(q.stem_image_urls, {})),
-        optionImageUrls: imageMap(json(q.option_image_urls, {})),
-        figureLayout: q.figure_layout,
-        columnA: strings(json(q.column_a, null)),
-        columnB: strings(json(q.column_b, null)),
-      }));
+      const questions = shown.map(toBankQuestion);
       return c.json(routes.bankQuestions.response.parse({ questions, total, nextCursor }));
     },
   );

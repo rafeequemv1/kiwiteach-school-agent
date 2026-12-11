@@ -82,6 +82,9 @@ Done once, in December 2026, with the scripts in `scripts/supabase-export/`
    (served at `/files/...`) and the full export, private buckets included, in
    R2 `kiwiteach-archive`.
 
+4. `load-review-marks.mjs` loads the old question reviews and gives their
+   reviewers the reviewer role (decision 0006).
+
 Tables for features not rebuilt yet (old accounts, schools, tests, agent
 chats, embeddings) are in the archive, not in D1. Each feature loads its rows
 from there when it is rebuilt. People sign in again with the same email.
@@ -93,7 +96,7 @@ from there when it is rebuilt. People sign in again with the same email.
 | `apps/api`           | Worker: API under `/api/*`, sign-in, serves the web app                      |
 | `apps/web`           | React app at `/app`: the old dashboard's frame, sections at `/app/<section>` |
 | `apps/site`          | Public site (landing, tools, blog, NEET), served at `/`                      |
-| `scripts`            | Checks, asset assembly, the Supabase export, question bank grants            |
+| `scripts`            | Checks, asset assembly, the Supabase export, bank grants, platform roles     |
 | `packages/shared`    | API contract, roles, typed client                                            |
 | `packages/db`        | D1 migrations, table types, tenant guard                                     |
 | `packages/questions` | Question text, figure and matching-column rendering (site and app)           |

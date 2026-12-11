@@ -1,5 +1,16 @@
 import * as z from 'zod';
 import { BankChaptersResponse, BankQuestionsQuery, BankQuestionsResponse } from './question-bank';
+import {
+  EditReviewBody,
+  MyReviewsQuery,
+  MyReviewsResponse,
+  PlatformRoleSchema,
+  ReviewChaptersResponse,
+  ReviewMarkResponse,
+  ReviewQueueQuery,
+  ReviewQueueResponse,
+  SubmitReviewBody,
+} from './review';
 import { ROLES } from './roles';
 
 /**
@@ -50,6 +61,8 @@ export const AccountTypeBody = z.strictObject({ accountType: AccountType });
 export const MeResponse = z.object({
   user: MeUser,
   schools: z.array(SchoolSummary),
+  /** KiwiTeach staff roles, outside any school (question reviewers, operators). */
+  platformRoles: z.array(PlatformRoleSchema),
 });
 
 export const SchoolResponse = z.object({ school: SchoolSummary });
@@ -177,6 +190,35 @@ export const routes = {
     path: '/api/schools/:schoolId/question-bank/questions',
     query: BankQuestionsQuery,
     response: BankQuestionsResponse,
+  },
+  reviewChapters: {
+    method: 'GET',
+    path: '/api/review/chapters',
+    response: ReviewChaptersResponse,
+  },
+  reviewQueue: {
+    method: 'GET',
+    path: '/api/review/queue',
+    query: ReviewQueueQuery,
+    response: ReviewQueueResponse,
+  },
+  submitReview: {
+    method: 'POST',
+    path: '/api/review/marks',
+    body: SubmitReviewBody,
+    response: ReviewMarkResponse,
+  },
+  myReviews: {
+    method: 'GET',
+    path: '/api/review/marks/mine',
+    query: MyReviewsQuery,
+    response: MyReviewsResponse,
+  },
+  editReview: {
+    method: 'PATCH',
+    path: '/api/review/marks/:markId',
+    body: EditReviewBody,
+    response: ReviewMarkResponse,
   },
 } as const satisfies Record<string, RouteSpec>;
 

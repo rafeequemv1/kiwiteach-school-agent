@@ -3,7 +3,8 @@
  * (wrangler dev, a local D1 database with a small fixture), opened in Chromium.
  *
  * Fails on any page error, any Content-Security-Policy violation, or a broken
- * main flow: public pages, mock tests, PYQ, sign-in by email code, /app.
+ * main flow: public pages, mock tests, PYQ, sign-in by email code, /app,
+ * the question bank and question review.
  *
  *   pnpm build && pnpm --filter @kiwiteach/api smoke
  */
@@ -213,6 +214,37 @@ async function main() {
       await cards.nth(1).getByRole('table').waitFor();
       await page.getByRole('button', { name: 'Show explanation' }).click();
       await page.getByText('Sum:').waitFor();
+    });
+
+    await check('a question reviewer reviews a question and sees it in My reviews', async () => {
+      wrangler(
+        [
+          'd1',
+          'execute',
+          'DB',
+          '--local',
+          '--command',
+          `insert into platform_roles (user_id, role) select id, 'reviewer' from users where email = '${EMAIL}'`,
+        ],
+        dir,
+      );
+      await page.reload();
+      await page.getByRole('tab', { name: 'Review', exact: true }).waitFor();
+      await page.getByRole('button', { name: new RegExp(BANK_CHAPTER) }).click();
+      await page.getByText('2 left to review').waitFor();
+      const submit = page.getByRole('button', { name: 'Submit review' });
+      if (await submit.isEnabled()) throw new Error('submit enabled before rating');
+      await page.getByRole('button', { name: '4 of 5' }).click();
+      await page.getByRole('button', { name: 'Medium', exact: true }).click();
+      await page.getByRole('button', { name: 'LaTeX' }).click();
+      await submit.click({ timeout: 10_000 });
+      await page.getByText('1 left to review').waitFor();
+      await page.getByRole('tab', { name: 'My reviews' }).click();
+      await page.getByText('Waiting for KiwiTeach').waitFor();
+      // The reviewer's difficulty replaces the question's (it was Easy).
+      const medium = await page.getByText('Medium', { exact: true }).count();
+      if (medium !== 2) throw new Error(`difficulty shown ${medium} times`);
+      await page.getByText('LaTeX', { exact: true }).waitFor();
     });
   } finally {
     await browser.close();
