@@ -22,6 +22,20 @@ export const PUBLIC_BLOG_LINKS = [
   { label: 'How to make a question paper', slug: 'how-to-make-a-question-paper' },
   { label: 'How to write a rubric', slug: 'how-to-write-a-rubric' },
   { label: 'Times tables tricks', slug: 'times-tables-tricks' },
+  { label: 'Learning corners in a large classroom', slug: 'learning-corners-in-large-classrooms' },
+  {
+    label: 'National Science Day experiments and quiz',
+    slug: 'national-science-day-experiments-and-quiz',
+  },
+  { label: 'Classroom games with no materials', slug: 'classroom-games-no-materials' },
+  {
+    label: 'Indian and international place value',
+    slug: 'indian-and-international-place-value-system',
+  },
+  { label: 'Board exam revision timetable', slug: 'board-exam-revision-timetable' },
+  { label: 'Prime and composite numbers', slug: 'prime-and-composite-numbers-class-6' },
+  { label: 'How to make flashcards', slug: 'how-to-make-flashcards' },
+  { label: 'How to make a crossword puzzle', slug: 'how-to-make-a-crossword-puzzle' },
 ];
 
 export const HERO_FLOATING_INSIGHTS = [
