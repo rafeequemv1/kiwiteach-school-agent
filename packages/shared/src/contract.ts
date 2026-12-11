@@ -1,6 +1,7 @@
 import * as z from 'zod';
 import { aiChatRoutes } from './ai-chat';
 import { aiSkillRoutes } from './ai-skills';
+import { billingRoutes } from './billing';
 import { classTestRoutes } from './class-tests';
 import { mockTestRoutes } from './mock-tests';
 import { onlineExamRoutes } from './online-exams';
@@ -323,6 +324,7 @@ export const routes = {
   ...settingsRoutes,
   ...mockTestRoutes,
   ...settingsExtraRoutes,
+  ...billingRoutes,
 } as const satisfies Record<string, RouteSpec>;
 
 export type Routes = typeof routes;
