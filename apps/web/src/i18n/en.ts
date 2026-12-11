@@ -8,6 +8,7 @@ import { enExams } from './en-exams';
 import { enMade } from './en-made';
 import { enMock } from './en-mock';
 import { enPaper } from './en-paper';
+import { enPwaDemo } from './en-pwa-demo';
 import { enSettings } from './en-settings';
 import { enSettingsExtras } from './en-settings-extras';
 import { enSkills } from './en-skills';
@@ -290,6 +291,7 @@ export const en = {
   ...enContent,
   ...enAgentTools,
   ...enClassTestWorkflow,
+  ...enPwaDemo,
 } as const;
 
 export type MessageKey = keyof typeof en;

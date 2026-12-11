@@ -23,6 +23,7 @@ import { contentToolChecks } from './content-tools';
 import { mockTestChecks } from './mock-tests';
 import { onlineExamChecks } from './online-exam';
 import { paperPrintChecks } from './paper-print';
+import { pwaDemoChecks } from './pwa-demo';
 import { settingsChecks } from './settings';
 import { classChecks, reportChecks } from './students';
 
@@ -348,6 +349,7 @@ async function main() {
     await paperPrintChecks(smoke);
     await contentToolChecks(smoke);
     await classTestWorkflowChecks(smoke);
+    await pwaDemoChecks(smoke);
     // SMOKE_HOLD=<file>: keep the app running with this data and save the
     // signed-in session there, for screenshots and manual checks.
     const hold = process.env.SMOKE_HOLD;

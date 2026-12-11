@@ -10,6 +10,7 @@ import { Hono } from 'hono';
 import type { AppEnv } from '../env';
 import { validate } from '../lib/validate';
 import { limitEmail, rateLimitByIp } from '../middleware/rate-limit';
+import { startDemo } from './demo';
 import { sendCode, verifyCode } from './email-code';
 import { finishGoogle, startGoogle } from './google';
 import { finishOneTap, oneTapNonce } from './google-one-tap';
@@ -21,6 +22,7 @@ const googleLimit = rateLimitByIp('GOOGLE_LIMITER');
 // The One Tap nonce is asked for on every public page a signed-out visitor
 // opens, so it uses the public budget, not the sign-in one.
 const publicLimit = rateLimitByIp('PUBLIC_LIMITER');
+const demoLimit = rateLimitByIp('DEMO_LIMITER');
 
 /**
  * Sign-in routes. Public: email sign-in is limited per address (plus a loose
@@ -64,4 +66,9 @@ export const authRoutes = new Hono<AppEnv>()
     const body = c.req.valid('json');
     const redirect = await finishOneTap(c, body.credential, body.return);
     return c.json(routes.googleOneTap.response.parse({ redirect }));
+  })
+  // "Try a demo": a throwaway account and sample school for 24 hours (decision 0018).
+  .post(routes.startDemo.path, demoLimit, async (c) => {
+    c.header('Cache-Control', 'no-store');
+    return c.json(routes.startDemo.response.parse(await startDemo(c)), 201);
   });

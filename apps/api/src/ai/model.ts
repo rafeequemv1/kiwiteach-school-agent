@@ -1,3 +1,4 @@
+import { demoModel } from '../demo/model';
 import type { Bindings } from '../env';
 import { fakeModel } from './fake-model';
 import {
@@ -52,6 +53,8 @@ const PRICES: Record<string, { input: number; output: number }> = {
   '@cf/meta/llama-3.3-70b-instruct-fp8-fast': { input: 300_000, output: 2_300_000 },
   '@cf/qwen/qwen3-30b-a3b-fp8': { input: 60_000, output: 350_000 },
   '@cf/mistralai/mistral-small-3.1-24b-instruct': { input: 360_000, output: 560_000 },
+  // Demo accounts get canned answers (demo/model.ts): nothing is spent.
+  demo: { input: 0, output: 0 },
 };
 const FALLBACK_PRICE = { input: 1_000_000, output: 3_000_000 };
 
@@ -67,7 +70,8 @@ export function costMicros(model: string, usage: Usage): number {
 /** A rough token count: about four characters a token. */
 export const estimateTokens = (text: string) => Math.ceil(text.length / 4);
 
-export function chatModel(env: Bindings): ChatModel {
+export function chatModel(env: Bindings, demo = false): ChatModel {
+  if (demo) return demoModel;
   if (env.AI_FAKE === '1' && env.APP_ENV !== 'production') return fakeModel;
   return workersAi(env.AI, env.AI_CHAT_MODEL || DEFAULT_MODEL);
 }

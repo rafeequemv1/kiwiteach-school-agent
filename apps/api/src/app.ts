@@ -5,6 +5,7 @@ import { HTTPException } from 'hono/http-exception';
 import { secureHeaders } from 'hono/secure-headers';
 import { authRoutes } from './auth/routes';
 import { requireSession } from './auth/session';
+import { demoLimits } from './demo/limits';
 import type { AppEnv } from './env';
 import { ApiError, errorResponse } from './errors';
 import { databaseUnavailable } from './lib/d1';
@@ -72,7 +73,7 @@ app.use(
   ),
   sameOrigin,
 );
-app.use('/api/*', except(PUBLIC_ROUTES, requireSession, rateLimitByUser));
+app.use('/api/*', except(PUBLIC_ROUTES, requireSession, rateLimitByUser, demoLimits));
 // Signed webhooks come from a few provider addresses; their signature is the check.
 app.use('/api/public/*', except(SIGNED_WEBHOOKS, rateLimitByIp('PUBLIC_LIMITER')));
 

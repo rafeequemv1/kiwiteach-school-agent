@@ -16,6 +16,7 @@ import { KiwiTeachLogoMark } from '../features/landing/KiwiTeachLogoMark';
 import { pathForAuthMode } from '../features/landing/marketingRoutes';
 import { landingTheme } from '../features/landing/theme';
 import { kiwiApi } from '../lib/kiwiApi';
+import { TryDemoButton } from './TryDemoButton';
 import { useGoogleOneTap } from './useGoogleOneTap';
 
 /**
@@ -366,6 +367,7 @@ const SignInPage: React.FC<{ initialMode: Mode }> = ({ initialMode }) => {
           >
             {signup ? 'Already have an account? Sign in' : "Don't have an account? Sign up"}
           </Button>
+          <TryDemoButton />
         </CardFooter>
       </Card>
     </div>

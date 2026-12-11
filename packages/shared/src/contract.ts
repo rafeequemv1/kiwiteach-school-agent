@@ -6,6 +6,7 @@ import { classTestWorkflowRoutes } from './class-test-workflow';
 import { classTestRoutes } from './class-tests';
 import { contentAdminRoutes } from './content-admin';
 import { contentToolRoutes } from './content-tools';
+import { demoRoutes } from './demo';
 import { mockTestRoutes } from './mock-tests';
 import { onlineExamRoutes } from './online-exams';
 import { paperPrintRoutes } from './paper-print';
@@ -83,6 +84,8 @@ export const MeUser = z.object({
   email: z.string(),
   displayName: z.string().nullable(),
   accountType: AccountType.nullable(),
+  /** Set for a demo account: when it and its sample school are deleted. */
+  demoExpiresAt: z.number().int().nullable().optional(),
 });
 
 export const AccountTypeBody = z.strictObject({ accountType: AccountType });
@@ -333,6 +336,7 @@ export const routes = {
   ...billingRoutes,
   ...contentToolRoutes,
   ...contentAdminRoutes,
+  ...demoRoutes,
 } as const satisfies Record<string, RouteSpec>;
 
 export type Routes = typeof routes;

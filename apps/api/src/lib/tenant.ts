@@ -132,3 +132,24 @@ export function inBillingSchool<T>(
 ): Promise<T> {
   return fn(createDb(env.DB, { userId: BILLING_WEBHOOK, schoolId }));
 }
+
+/**
+ * Database access inside each school `userId` owns, outside a request: for
+ * the daily job that deletes ended demos (auth/demo.ts). Ownership is read
+ * through the guard first, so the job can reach only that user's schools.
+ */
+export async function inOwnedSchools(
+  env: Bindings,
+  userId: string,
+  fn: (db: TenantDb, schoolId: string) => Promise<unknown>,
+): Promise<void> {
+  const owned = await createDb(env.DB, { userId })
+    .query.selectFrom('memberships')
+    .select('school_id')
+    .where('user_id', '=', userId)
+    .where('role', '=', 'owner')
+    .execute();
+  for (const { school_id } of owned) {
+    await fn(createDb(env.DB, { userId, schoolId: school_id }), school_id);
+  }
+}

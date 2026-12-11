@@ -1,14 +1,17 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { serviceWorker } from './pwa/plugin';
 
 export default defineConfig({
   // The public website owns /; this app lives under /app (see scripts/assemble-assets.mjs).
   base: '/app/',
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), serviceWorker('/app/')],
   // In development the API runs under `wrangler dev`; in production one Worker serves both.
   server: { proxy: { '/api': 'http://localhost:8787' } },
   build: {
+    // Fonts stay files: the app's policy allows fonts from 'self' only, not data: URLs.
+    assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined),
     rolldownOptions: {
       output: {
         // Libraries change far less often than our code. In their own chunk they
