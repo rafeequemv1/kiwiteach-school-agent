@@ -9,6 +9,8 @@ export type Bindings = Env & {
   /** Google sign-in is offered only when both are set. */
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
+  /** Secret. When set, email goes through Resend instead of the EMAIL binding. */
+  RESEND_API_KEY?: string;
   /** Google's signing keys for tests. Refused when APP_ENV is production. */
   GOOGLE_JWKS_JSON?: string;
   /** Workers AI model for the chat; see ai/model.ts for the default. */

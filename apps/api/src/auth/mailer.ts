@@ -1,8 +1,38 @@
 import type { Bindings } from '../env';
 
-/** Sends a sign-in code through the Cloudflare Email Service binding. */
+type MailEnv = Pick<Bindings, 'EMAIL' | 'RESEND_API_KEY'>;
+interface Mail {
+  from: string;
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+}
+
+/**
+ * Sends through Resend when RESEND_API_KEY is set, otherwise through the
+ * Cloudflare Email Service binding. Throws on failure; callers turn that into
+ * email_unavailable. The error never carries the address.
+ */
+async function deliver(env: MailEnv, mail: Mail): Promise<void> {
+  if (!env.RESEND_API_KEY) {
+    await env.EMAIL.send({ ...mail, from: { name: 'KiwiTeach', email: mail.from } });
+    return;
+  }
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${env.RESEND_API_KEY}`,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({ ...mail, from: `KiwiTeach <${mail.from}>`, to: [mail.to] }),
+  });
+  if (!res.ok) throw new Error(`resend_failed_${res.status}`);
+}
+
+/** Sends a sign-in code. */
 export async function sendSignInCode(
-  env: Pick<Bindings, 'EMAIL'>,
+  env: MailEnv,
   from: string,
   to: string,
   code: string,
@@ -15,8 +45,8 @@ export async function sendSignInCode(
   const html = `<p>Your KiwiTeach sign-in code is</p>
 <p style="font-size:28px;font-weight:700;letter-spacing:6px;font-family:monospace">${code}</p>
 <p>It works for 10 minutes. If you did not ask for it, you can ignore this email.</p>`;
-  await env.EMAIL.send({
-    from: { name: 'KiwiTeach', email: from },
+  await deliver(env, {
+    from,
     to,
     subject: `${code} is your KiwiTeach sign-in code`,
     text,
@@ -32,7 +62,7 @@ const escapeHtml = (s: string) =>
 
 /** Tells someone they were invited to a school; they accept after signing in with this email. */
 export async function sendInvite(
-  env: Pick<Bindings, 'EMAIL'>,
+  env: MailEnv,
   from: string,
   to: string,
   invite: { schoolName: string; role: string; inviter: string | null; link: string },
@@ -49,8 +79,8 @@ export async function sendInvite(
   const html = `<p>${escapeHtml(line)}</p>
 <p><a href="${escapeHtml(invite.link)}">Sign in to accept</a> with this email address.</p>
 <p>The invitation lasts 14 days. If you were not expecting it, you can ignore this email.</p>`;
-  await env.EMAIL.send({
-    from: { name: 'KiwiTeach', email: from },
+  await deliver(env, {
+    from,
     to,
     subject: `Join ${invite.schoolName} on KiwiTeach`,
     text,

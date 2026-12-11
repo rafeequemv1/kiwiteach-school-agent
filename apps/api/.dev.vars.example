@@ -6,3 +6,4 @@ AUTH_SECRET=replace-with-a-long-random-local-secret
 # Optional: a Google OAuth client for local sign-in. Leave both out to hide the Google button.
 # GOOGLE_CLIENT_ID=...apps.googleusercontent.com
 # GOOGLE_CLIENT_SECRET=...
+# RESEND_API_KEY=... (optional; email goes through Resend when set)
