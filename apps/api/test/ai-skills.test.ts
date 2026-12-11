@@ -119,3 +119,14 @@ describe('ai skills and memory', () => {
     ).toEqual([]);
   });
 });
+
+describe('answer formats', () => {
+  it('asks the model for a slide deck or a mind map block', async () => {
+    const slides = await ask(crypto.randomUUID(), { question: 'Atoms', format: 'slides' });
+    expect(slides.text).toContain('```slides\n# Atoms');
+    const map = await ask(crypto.randomUUID(), { question: 'Atoms', format: 'mindmap' });
+    expect(map.text).toContain('```mindmap\n- Atoms');
+    const plain = await ask(crypto.randomUUID(), { question: 'Atoms' });
+    expect(plain.text).not.toContain('```');
+  });
+});

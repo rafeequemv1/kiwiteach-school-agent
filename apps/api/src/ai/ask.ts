@@ -16,7 +16,7 @@ import {
   type Turn,
   type Usage,
 } from './model';
-import { buildTurns, HISTORY_TURNS, PROMPT_VERSION, titleFrom } from './prompt';
+import { buildTurns, type Format, HISTORY_TURNS, PROMPT_VERSION, titleFrom } from './prompt';
 
 /** Longest answer, in tokens; also what each question reserves from the budget. */
 const MAX_ANSWER_TOKENS = 2000;
@@ -48,10 +48,12 @@ export async function ask(
     question,
     chapterId,
     skillId,
+    format,
   }: {
     question: string;
     chapterId?: string | null | undefined;
     skillId?: string | null | undefined;
+    format?: Format | undefined;
   },
 ): Promise<Response> {
   const userId = c.var.user.id;
@@ -107,6 +109,7 @@ export async function ask(
           }
         : null,
       personal,
+      format,
     );
 
     const estimate = costMicros(model.id, {

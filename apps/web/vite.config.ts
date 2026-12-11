@@ -13,7 +13,16 @@ export default defineConfig({
       output: {
         // Libraries change far less often than our code. In their own chunk they
         // stay cached across deploys, so returning users re-download only the app.
-        codeSplitting: { groups: [{ name: 'vendor', test: /node_modules/ }] },
+        // PowerPoint export (pptxgenjs and its zip libraries) is left out of the
+        // vendor chunk: it is imported only when a teacher downloads a deck.
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vendor',
+              test: /node_modules[\\/]\.pnpm[\\/](?!(pptxgenjs|jszip|pako|lie|immediate|setimmediate|readable-stream|image-size|https|queue|inherits|isarray|safe-buffer|string_decoder|util-deprecate|core-util-is|process-nextick-args)@)/,
+            },
+          ],
+        },
       },
     },
   },

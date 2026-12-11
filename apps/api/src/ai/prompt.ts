@@ -1,7 +1,7 @@
 import type { Turn } from './model';
 
 /** Changes whenever the system prompt does, recorded with each answer's usage. */
-export const PROMPT_VERSION = 'chat-2';
+export const PROMPT_VERSION = 'chat-3';
 
 const SYSTEM = `You are KiwiTeach, a teaching assistant for teachers in Indian schools (CBSE, ICSE and state boards; NCERT textbooks; NEET and JEE preparation).
 
@@ -24,6 +24,14 @@ const MEMORY = `The teacher asked you to remember these notes about them and the
 
 const SKILL = `The teacher switched on one of their saved skills for this chat. Follow its instructions for every answer, unless they conflict with being accurate or with the rules above.`;
 
+/** Instructions for answers the app draws instead of showing as text. */
+const FORMATS = {
+  slides: `Format: slides. The teacher wants a slide deck they can present in class. Reply with one sentence, then a fenced code block with the language "slides" and nothing after it. Inside it, separate slides with a line of three dashes (---). Each slide starts with "# " and its title, then up to six short bullet points starting with "- ", and may end with one line starting "Notes: " for the teacher. Make 6 to 12 slides: a title slide first and a recap or quick quiz last. Maths in $...$ is allowed in bullets.`,
+  mindmap: `Format: mind map. The teacher wants a mind map. Reply with one sentence, then a fenced code block with the language "mindmap" and nothing after it. Inside it, write a nested bullet list with "- " and two spaces of indent per level: exactly one top item (the topic), 3 to 7 branches under it, and up to 5 short items under each branch, at most four levels deep. Keep every item under six words. No maths, links or formatting inside the block.`,
+} as const;
+
+export type Format = keyof typeof FORMATS | 'answer';
+
 /** The teacher's own skill and memory notes (see ai-skills.ts). */
 export interface Personal {
   skill: { name: string; instructions: string } | null;
@@ -45,6 +53,7 @@ export function buildTurns(
   question: string,
   chapter: ChapterContext | null,
   personal: Personal = { skill: null, memories: [] },
+  format: Format = 'answer',
 ): Turn[] {
   let system = SYSTEM;
   if (personal.memories.length > 0) {
@@ -62,6 +71,7 @@ export function buildTurns(
     const numbered = chapter.passages.map((p, i) => `[C${i + 1}] ${p}`).join('\n\n');
     system += `\n\n${GROUNDING}\n\nChapter: ${title}\n\n<passages>\n${numbered}\n</passages>`;
   }
+  if (format !== 'answer') system += `\n\n${FORMATS[format]}`;
   return [
     { role: 'system', content: system },
     ...history.slice(-HISTORY_TURNS).map((m) => ({

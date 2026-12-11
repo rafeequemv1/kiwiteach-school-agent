@@ -1,3 +1,4 @@
+import type { AnswerFormat } from '@kiwiteach/shared';
 import { ArrowUp, BookOpen, Puzzle, Square, X } from 'lucide-react';
 import { type FormEvent, type KeyboardEvent, useRef, useState } from 'react';
 import { t } from '../../i18n';
@@ -5,6 +6,8 @@ import { ChapterPicker } from '../question-bank/chapter-picker';
 import { useBankChapters } from '../question-bank/use-bank';
 import { pathForSection, usePath } from '../shell/route';
 import { useSkills } from '../skills/use-skills';
+import { MakePicker, PaperButton } from './made/make-picker';
+import { PaperPanel } from './made/paper-panel';
 
 export interface PickedChapter {
   id: string;
@@ -24,6 +27,9 @@ export function Composer({
   chapterLocked,
   skillId,
   onSkill,
+  format,
+  onFormat,
+  paperChapter,
 }: {
   schoolId: string;
   text: string;
@@ -38,8 +44,13 @@ export function Composer({
   /** The skill used for the next answer; null for none. */
   skillId: string | null;
   onSkill: (skillId: string | null) => void;
+  format: AnswerFormat;
+  onFormat: (format: AnswerFormat) => void;
+  /** The chapter a class test would be made from (the chat's, or the one picked). */
+  paperChapter: PickedChapter | null;
 }) {
   const [picking, setPicking] = useState(false);
+  const [paper, setPaper] = useState(false);
   const box = useRef<HTMLTextAreaElement>(null);
 
   function submit(e: FormEvent) {
@@ -66,6 +77,9 @@ export function Composer({
           onClose={() => setPicking(false)}
         />
       )}
+      {paper && (
+        <PaperPanel schoolId={schoolId} chapter={paperChapter} onClose={() => setPaper(false)} />
+      )}
       <form
         onSubmit={submit}
         className="grid gap-2 rounded-2xl border border-kiwi-border-strong bg-kiwi-surface p-2 shadow-sm focus-within:border-brand-500"
@@ -84,7 +98,7 @@ export function Composer({
           placeholder={t('chat.placeholder')}
           className="max-h-60 min-h-12 resize-none bg-transparent px-2 py-1.5 text-[15px] outline-none [field-sizing:content]"
         />
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {chapter ? (
             <span className="inline-flex min-w-0 items-center gap-1 rounded-full bg-brand-500/10 py-1 pr-1 pl-2.5 text-brand-700 text-xs dark:text-brand-500">
               <BookOpen aria-hidden="true" className="size-3.5 shrink-0" />
@@ -114,6 +128,8 @@ export function Composer({
             )
           )}
           <SkillPicker skillId={skillId} onSkill={onSkill} />
+          <MakePicker format={format} onFormat={onFormat} />
+          <PaperButton open={paper} onToggle={() => setPaper((p) => !p)} />
           {busy ? (
             <button
               type="button"

@@ -1,5 +1,7 @@
 import { Fragment, type ReactNode, useMemo } from 'react';
 import { MathText } from '../question-bank/math';
+import { MindMap } from './made/mind-map';
+import { SlideDeck } from './made/slide-deck';
 import { type Block, type Inline, parseBlocks, parseInline } from './markdown';
 
 /** A chat answer: Markdown as React elements, maths through KaTeX, [Cn] as citation chips. */
@@ -46,6 +48,8 @@ function BlockView({ block: b }: { block: Block }): ReactNode {
       );
     }
     case 'code':
+      if (b.lang === 'slides') return <SlideDeck source={b.text} />;
+      if (b.lang === 'mindmap') return <MindMap source={b.text} />;
       return (
         <pre className="overflow-x-auto rounded-lg bg-kiwi-hover p-3 font-mono text-[13px] leading-snug">
           {b.text}

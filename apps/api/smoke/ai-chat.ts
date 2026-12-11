@@ -43,4 +43,39 @@ export async function aiChatChecks(ctx: SmokeContext) {
     await page.getByText('Using the skill Lesson plan.').waitFor();
     await page.getByText('I remember 1 note.').waitFor();
   });
+
+  await check('the chat makes slides, a mind map and a class test', async () => {
+    await page.goto(`${base}/app/ai-chat`);
+    await page.getByLabel('Make').selectOption({ label: 'Slides' });
+    await page.getByLabel('Your question').fill('Slides on atoms');
+    await page.keyboard.press('Enter');
+    await page.getByRole('region', { name: 'Slide 1 of 2' }).waitFor();
+    await page.getByRole('button', { name: 'Next slide' }).click();
+    await page.getByRole('region', { name: 'Slide 2 of 2' }).waitFor();
+    await page.getByText('Notes: Draw it on the board').waitFor();
+    const [deck] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download PowerPoint' }).click(),
+    ]);
+    if (deck.suggestedFilename() !== 'Atoms.pptx') {
+      throw new Error(`deck file: ${deck.suggestedFilename()}`);
+    }
+
+    await page.getByLabel('Make').selectOption({ label: 'Mind map' });
+    await page.getByLabel('Your question').fill('A mind map of atoms');
+    await page.keyboard.press('Enter');
+    await page.getByRole('img', { name: 'Mind map: Atoms' }).waitFor();
+
+    await page.goto(`${base}/app/ai-chat`);
+    await page.getByRole('button', { name: 'Use a chapter' }).click();
+    await page.getByRole('button', { name: new RegExp(ctx.chapter) }).click();
+    await page.getByRole('button', { name: 'Make a class test' }).click();
+    await page.getByLabel('Number of questions').fill('1');
+    await page.getByRole('button', { name: 'Make the test' }).click();
+    await page.getByText(/^Made “.+” with 1 questions\.$/).waitFor();
+    await page.getByRole('button', { name: 'Open the test' }).click();
+    await page.waitForURL(/\/app\/paper-tests\/[^/]+\/[^/]+$/);
+    await page.getByRole('button', { name: 'Delete test' }).click();
+    await page.getByRole('button', { name: 'Yes, delete it' }).click();
+  });
 }

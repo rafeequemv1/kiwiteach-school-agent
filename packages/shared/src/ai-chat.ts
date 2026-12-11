@@ -54,7 +54,10 @@ export const AskBody = z.strictObject({
   chapterId: z.string().min(1).max(64).nullable().optional(),
   /** Use this skill from now on in the chat; null switches the skill off. */
   skillId: z.uuid().nullable().optional(),
+  /** What to make: an ordinary answer, a slide deck or a mind map (drawn by the app). */
+  format: z.enum(['answer', 'slides', 'mindmap']).optional(),
 });
+export type AnswerFormat = NonNullable<z.infer<typeof AskBody>['format']>;
 export type AskBody = z.input<typeof AskBody>;
 
 /** One line of the answer stream. */

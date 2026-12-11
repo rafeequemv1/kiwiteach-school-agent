@@ -1,4 +1,4 @@
-import { ApiCallError } from '@kiwiteach/shared';
+import { type AnswerFormat, ApiCallError } from '@kiwiteach/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { Sparkles } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -49,6 +49,7 @@ export function Conversation({
   const [chapter, setChapter] = useState<PickedChapter | null>(null);
   const [info, setInfo] = useState<ChatInfo | null>(null);
   // undefined: keep the skill the chat already has.
+  const [format, setFormat] = useState<AnswerFormat>('answer');
   const [pickedSkill, setPickedSkill] = useState<string | null | undefined>(undefined);
   const abort = useRef<AbortController | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
@@ -99,6 +100,7 @@ export function Conversation({
           question,
           chapterId: messages.length === 0 ? (chapter?.id ?? null) : undefined,
           skillId,
+          format,
         },
         (e) => {
           if (e.type === 'chat') {
@@ -204,6 +206,13 @@ export function Conversation({
           chapterLocked={messages.length > 0 || busy}
           skillId={skillId}
           onSkill={setPickedSkill}
+          format={format}
+          onFormat={setFormat}
+          paperChapter={
+            loaded.data?.chat.chapterId && loaded.data.chat.chapterName
+              ? { id: loaded.data.chat.chapterId, name: loaded.data.chat.chapterName }
+              : chapter
+          }
         />
         <p className="text-center text-[11px] text-kiwi-muted">{t('chat.disclaimer')}</p>
       </div>
