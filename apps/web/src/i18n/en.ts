@@ -2,6 +2,7 @@ import { enChat } from './en-chat';
 import { enExams } from './en-exams';
 import { enMock } from './en-mock';
 import { enSettings } from './en-settings';
+import { enSettingsExtras } from './en-settings-extras';
 import { enStudents } from './en-students';
 
 /** Every string the UI shows. Add a language by copying this file with the same keys. */
@@ -262,6 +263,7 @@ export const en = {
   ...enChat,
   ...enSettings,
   ...enMock,
+  ...enSettingsExtras,
 } as const;
 
 export type MessageKey = keyof typeof en;

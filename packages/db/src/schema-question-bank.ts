@@ -2,6 +2,7 @@ import type { Generated } from 'kysely';
 import type { PlatformRole } from './guard';
 import { AI_CHAT_COLUMNS, type AiChatDB } from './schema-ai-chat';
 import { ONLINE_EXAM_COLUMNS, type OnlineExamDB } from './schema-online-exams';
+import { SCHOOL_EXTRAS_COLUMNS, type SchoolExtrasDB } from './schema-schools';
 
 // The question bank (migrations/0002_content.sql and 0004_question_bank.sql).
 // Content columns are as moved from Supabase: ids UUID text, times ISO-8601
@@ -255,7 +256,7 @@ export interface ClassTestQuestionsTable {
 
 /** Tables for teachers' question reports and class tests (part of DB). */
 /** Tables added after the question bank: class tests, online exams, the AI chat. */
-export interface ClassTestDB extends OnlineExamDB, AiChatDB {
+export interface ClassTestDB extends OnlineExamDB, AiChatDB, SchoolExtrasDB {
   question_flags: QuestionFlagsTable;
   class_tests: ClassTestsTable;
   class_test_questions: ClassTestQuestionsTable;
@@ -267,4 +268,5 @@ export const CLASS_TEST_COLUMNS = {
   class_test_questions: ['test_id', 'school_id', 'question_id', 'position'],
   ...ONLINE_EXAM_COLUMNS,
   ...AI_CHAT_COLUMNS,
+  ...SCHOOL_EXTRAS_COLUMNS,
 } as const;

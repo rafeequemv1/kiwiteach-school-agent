@@ -72,9 +72,14 @@ export const RULES: Readonly<Record<string, Rule>> = {
   ai_usage: SCHOOL_OWNED,
   pyq_questions_neet: PUBLIC_CONTENT,
   b2c_mock_databases: PUBLIC_CONTENT,
-  b2c_mock_tests: PUBLIC_CONTENT,
+  // Operators publish, hide and price mock tests.
+  b2c_mock_tests: { ...PUBLIC_CONTENT, platformWrite: ['operator'] },
   b2c_mock_test_questions: PUBLIC_CONTENT,
-  b2c_mock_test_reports: { user: ['user_id'], keys: ['id', 'user_id', 'mock_test_id'] },
+  b2c_mock_test_reports: {
+    user: ['user_id'],
+    platformRead: ['operator'],
+    keys: ['id', 'user_id', 'mock_test_id'],
+  },
   // Which collections each school may use: granted by operators, never by the API.
   question_bank_grants: {
     school: ['school_id'],
@@ -159,6 +164,8 @@ export const RULES: Readonly<Record<string, Rule>> = {
     via: [{ column: 'class_id', through: 'school_students', throughColumn: 'class_id' }],
     keys: ['exam_id', 'class_id', 'school_id'],
   },
+  // A school's invitations; the invited person reads theirs by their verified email.
+  school_invites: { school: ['school_id'], secret: ['email'], keys: ['school_id', 'email'] },
   // AI chats are private to the teacher who started them, even within a school.
   ai_chats: { user: ['user_id'], keys: ['id', 'user_id', 'school_id'] },
   ai_messages: { user: ['user_id'], keys: ['id', 'chat_id', 'user_id'] },

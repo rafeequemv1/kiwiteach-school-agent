@@ -56,8 +56,6 @@ export const enSettings = {
   'settings.aiTeacherRow': '{questions} questions · {cost}',
   'settings.aiAsk': 'To raise the limit, write to KiwiTeach.',
   'settings.formerMember': 'Former member',
-  'admin.schools': 'Schools',
-  'admin.users': 'Staff roles',
   'admin.approvals': 'Review approvals',
   'admin.approvalsHint': 'Approve question reviews and record reviewer pay in Question Bank.',
   'admin.openApprovals': 'Open review approvals',

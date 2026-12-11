@@ -1,6 +1,7 @@
 import type { SmokeContext } from './online-exam';
 
 const TEACHER_EMAIL = 'smoke-colleague@example.com';
+const INVITEE_EMAIL = 'smoke-invitee@example.com';
 
 /**
  * Smoke checks for Settings and Admin: the owner makes a staff code, a
@@ -15,7 +16,7 @@ export async function settingsChecks(ctx: SmokeContext) {
     await page.goto(`${base}/app/settings`);
     await page.getByRole('heading', { name: 'Settings', exact: true }).waitFor();
     await page.getByLabel('Your name').fill('Smoke Owner');
-    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await page.getByRole('button', { name: 'Save', exact: true }).first().click();
     await page.getByText('Saved.').first().waitFor();
     await page.getByRole('button', { name: 'Make a code' }).click();
     const shown = page.locator('span.font-mono');
@@ -55,9 +56,45 @@ export async function settingsChecks(ctx: SmokeContext) {
       .waitFor();
     await page.goto(`${base}/app/admin`);
     await page.getByRole('heading', { name: 'Admin' }).waitFor();
+    await page.getByRole('tab', { name: 'Schools' }).click();
     await page.getByRole('button', { name: /Smoke School/ }).click();
     await page.getByLabel('Monthly AI limit (US$)').fill('12.50');
     await page.getByRole('button', { name: 'Save limit' }).click();
     await page.getByText(/of \$12\.50 this month/).waitFor();
+  });
+
+  await check('the owner invites a teacher by email and they accept', async () => {
+    await page.goto(`${base}/app/settings`);
+    await page.getByLabel('Email address').fill(INVITEE_EMAIL);
+    await page.getByRole('button', { name: 'Send invitation' }).click();
+    await page.getByText(/^Invitation (sent|saved)/).waitFor();
+    await page.getByText(INVITEE_EMAIL).waitFor();
+    const context = await ctx.browser.newContext();
+    const invitee = await context.newPage();
+    ctx.watch(invitee);
+    try {
+      await ctx.signIn(invitee, INVITEE_EMAIL);
+      await invitee.goto(`${base}/app/`);
+      await invitee
+        .getByRole('button', { name: /teacher/i })
+        .first()
+        .click();
+      await invitee.waitForURL(/\/app\/ai-chat$/);
+      await invitee.goto(`${base}/app/settings`);
+      await invitee.getByText(/invited you to Smoke School as Teacher/).waitFor();
+      await invitee.getByRole('button', { name: 'Accept' }).click();
+      await invitee.getByRole('button', { name: 'Accept' }).waitFor({ state: 'detached' });
+      await invitee.getByText('Smoke School').first().waitFor();
+    } finally {
+      await context.close();
+    }
+  });
+
+  await check('the operator sees the overview and the mock tests', async () => {
+    await page.goto(`${base}/app/admin`);
+    await page.getByRole('tab', { name: 'Overview' }).click();
+    await page.getByText('People signed up').waitFor();
+    await page.getByRole('tab', { name: 'Mock tests' }).click();
+    await page.getByRole('checkbox', { name: 'Published: Smoke Mock Test' }).waitFor();
   });
 }

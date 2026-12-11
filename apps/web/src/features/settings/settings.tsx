@@ -6,6 +6,7 @@ import { failureText } from '../review/errors';
 import { ConfirmButton } from '../students/confirm-button';
 import { Card } from './card';
 import { SchoolAdmin } from './school-admin';
+import { MyInvites } from './school-invites';
 import { StaffJoin } from './staff-join';
 import { useLeaveSchool, useSignOutOthers, useUpdateProfile } from './use-settings';
 
@@ -91,6 +92,7 @@ function MySchools({ me }: { me: Me }) {
   const leave = useLeaveSchool();
   return (
     <Card title={t('settings.mySchools')}>
+      <MyInvites />
       {me.schools.length === 0 ? (
         <p className="text-kiwi-muted text-sm">{t('settings.noSchools')}</p>
       ) : (

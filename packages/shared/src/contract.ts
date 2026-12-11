@@ -29,6 +29,7 @@ import {
 } from './review-admin';
 import { ROLES } from './roles';
 import { settingsRoutes } from './settings';
+import { settingsExtraRoutes } from './settings-extras';
 import { studentRoutes } from './students';
 
 /**
@@ -61,6 +62,10 @@ export const SchoolSummary = z.object({
   name: z.string(),
   slug: z.string(),
   role: RoleSchema,
+  /** #rrggbb, set in Settings. */
+  brandColor: z.string().nullable().default(null),
+  /** Changes when the logo changes (for caching); null without a logo. */
+  logoVersion: z.string().nullable().default(null),
 });
 
 /** Student or teacher: the old sign-up asked, and the app asks once if not. */
@@ -278,6 +283,7 @@ export const routes = {
   ...aiChatRoutes,
   ...settingsRoutes,
   ...mockTestRoutes,
+  ...settingsExtraRoutes,
 } as const satisfies Record<string, RouteSpec>;
 
 export type Routes = typeof routes;

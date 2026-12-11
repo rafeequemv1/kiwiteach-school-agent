@@ -6,6 +6,9 @@ import { SELECT } from '../question-bank/chapter-picker';
 import { failureText } from '../review/errors';
 import { ConfirmButton } from '../students/confirm-button';
 import { Card } from './card';
+import { SchoolAudit } from './school-audit';
+import { DeleteSchool, SchoolBranding } from './school-branding';
+import { SchoolInvites } from './school-invites';
 import { SchoolMembers } from './school-members';
 import {
   dollars,
@@ -46,9 +49,13 @@ export function SchoolAdmin({ me, schools }: { me: Me; schools: School[] }) {
         )}
       </div>
       {school.role === 'owner' && <RenameSchool key={`n${school.id}`} school={school} />}
+      {school.role === 'owner' && <SchoolBranding key={`b${school.id}`} school={school} />}
+      <SchoolInvites key={`i${school.id}`} schoolId={school.id} actor={school.role} />
       <StaffCode key={`c${school.id}`} schoolId={school.id} />
       <SchoolMembers key={`m${school.id}`} me={me} school={school} />
       <AiUsage key={`a${school.id}`} schoolId={school.id} />
+      <SchoolAudit key={`l${school.id}`} schoolId={school.id} />
+      {school.role === 'owner' && <DeleteSchool key={`d${school.id}`} school={school} />}
     </div>
   );
 }

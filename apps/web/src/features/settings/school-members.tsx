@@ -6,6 +6,7 @@ import { failureText } from '../review/errors';
 import { ConfirmButton } from '../students/confirm-button';
 import { Card } from './card';
 import { useMembers, useRemoveMember, useSetMemberRole } from './use-settings';
+import { useSetMemberStatus } from './use-settings-extras';
 
 type Me = ResponseOf<typeof routes.me>;
 type School = Me['schools'][number];
@@ -21,10 +22,11 @@ export function SchoolMembers({ me, school }: { me: Me; school: School }) {
   const members = useMembers(school.id);
   const setRole = useSetMemberRole(school.id);
   const remove = useRemoveMember(school.id);
+  const setStatus = useSetMemberStatus(school.id);
   const list = members.data?.pages.flatMap((p) => p.members) ?? [];
   const roles: Role[] =
     school.role === 'owner' ? ['admin', 'teacher', 'student'] : ['teacher', 'student'];
-  const failure = setRole.error ?? remove.error;
+  const failure = setRole.error ?? remove.error ?? setStatus.error;
 
   return (
     <Card title={t('settings.members')}>
@@ -78,6 +80,17 @@ export function SchoolMembers({ me, school }: { me: Me; school: School }) {
                       </option>
                     ))}
                   </select>
+                  <QuietButton
+                    disabled={setStatus.isPending}
+                    onClick={() =>
+                      setStatus.mutate({
+                        userId: m.userId,
+                        status: m.status === 'suspended' ? 'active' : 'suspended',
+                      })
+                    }
+                  >
+                    {t(m.status === 'suspended' ? 'settings.restore' : 'settings.suspend')}
+                  </QuietButton>
                   <ConfirmButton
                     danger
                     question={t('settings.removeConfirm', { name })}

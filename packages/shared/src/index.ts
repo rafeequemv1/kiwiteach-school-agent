@@ -9,4 +9,5 @@ export * from './review';
 export * from './review-admin';
 export * from './roles';
 export * from './settings';
+export * from './settings-extras';
 export * from './students';

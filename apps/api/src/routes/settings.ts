@@ -23,7 +23,7 @@ import { validate } from '../lib/validate';
 
 const ok = { ok: true } as const;
 
-function audit(
+export function audit(
   c: Context<AppEnv>,
   db: TenantDb,
   schoolId: string,
@@ -48,7 +48,7 @@ function audit(
  * Who may change whom: nobody changes the owner, and only the owner makes,
  * changes or removes admins. Admins manage teachers and students.
  */
-async function targetMember(db: TenantDb, schoolId: string, userId: string, actor: Role) {
+export async function targetMember(db: TenantDb, schoolId: string, userId: string, actor: Role) {
   const row = await db.query
     .selectFrom('memberships')
     .select('role')
