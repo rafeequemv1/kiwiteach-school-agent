@@ -47,9 +47,12 @@ export function Made({ kind, source }: { kind: MadeKind; source: string }) {
 /** The last ```slides and ```mindmap blocks in the chat's answers, newest wins. */
 export function latestMade(answers: string[]): Record<MadeKind, string | null> {
   const found: Record<MadeKind, string | null> = { slides: null, mindmap: null };
-  const fence = /```(slides|mindmap)[^\n]*\n([\s\S]*?)(?:```|$)/g;
+  // Models sometimes write ```Slides, ```slide or ```mind-map: accept those too.
+  const fence = /```(slides?|mind[-_ ]?map)[^\n]*\n([\s\S]*?)(?:```|$)/gi;
   for (const text of answers) {
-    for (const m of text.matchAll(fence)) found[m[1] as MadeKind] = m[2] ?? '';
+    for (const m of text.matchAll(fence)) {
+      found[m[1]?.toLowerCase().startsWith('slide') ? 'slides' : 'mindmap'] = m[2] ?? '';
+    }
   }
   return found;
 }

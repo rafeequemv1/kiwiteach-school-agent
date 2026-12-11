@@ -23,6 +23,19 @@ export function leadingFormat(question: string): { format: AnswerFormat | null; 
   };
 }
 
+/**
+ * In Auto, what the teacher asked to be made: "make a PPT on cells" wants a
+ * deck and "mind map of the cell" a map, without picking a skill first.
+ */
+export function askedFormat(question: string): AnswerFormat | null {
+  const q = question.toLowerCase();
+  if (/\b(mind[\s-]?maps?|concept[\s-]?maps?)\b/.test(q)) return 'mindmap';
+  if (/\b(pptx?|power\s?points?|slides?|slide[\s-]?decks?|decks?|presentations?)\b/.test(q)) {
+    return 'slides';
+  }
+  return null;
+}
+
 /** One chat's messages, the answer streaming in, and what the next question uses. */
 export function useConversation(schoolId: string, chatId: string, saved: boolean) {
   const [, navigate] = usePath();
@@ -74,7 +87,11 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
     if (!typed || busy) return;
     const lead = leadingFormat(typed);
     const question = lead.rest;
-    const format: AnswerFormat = lead.format ?? (skill.kind === 'format' ? skill.format : 'answer');
+    const format: AnswerFormat =
+      lead.format ??
+      (skill.kind === 'format' ? skill.format : null) ??
+      (skill.kind === 'auto' ? askedFormat(question) : null) ??
+      'answer';
     if (!saved) setStartedHere(true);
     setText('');
     setError(null);

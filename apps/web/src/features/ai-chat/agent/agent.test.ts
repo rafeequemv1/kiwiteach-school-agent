@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { latestMade } from '../made/made-card';
-import { leadingFormat } from '../use-conversation';
+import { askedFormat, leadingFormat } from '../use-conversation';
 import { parseToken } from './composer-menu';
 import { estimateUsage } from './context-meter';
 import { greeting } from './greeting';
@@ -22,6 +22,23 @@ describe('the AI chat screen', () => {
       format: null,
       rest: 'email me@slides.com',
     });
+  });
+
+  it('makes slides or a mind map when asked in plain words', () => {
+    expect(askedFormat('Make a PPT on photosynthesis')).toBe('slides');
+    expect(askedFormat('create slides for class 9 atoms')).toBe('slides');
+    expect(askedFormat('a presentation on the cell')).toBe('slides');
+    expect(askedFormat('PowerPoint for chapter 3')).toBe('slides');
+    expect(askedFormat('draw a mind map of the living world')).toBe('mindmap');
+    expect(askedFormat('mind-map: kinematics')).toBe('mindmap');
+    expect(askedFormat('explain photosynthesis')).toBeNull();
+    expect(askedFormat('what is a sliding friction')).toBeNull();
+  });
+
+  it('reads deck and map blocks written a little differently', () => {
+    const made = latestMade(['```Slides\n# A\n```', '```mind-map\n- B\n```']);
+    expect(made.slides).toContain('# A');
+    expect(made.mindmap).toContain('- B');
   });
 
   it('finds the newest deck and map for the panel', () => {
