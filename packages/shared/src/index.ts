@@ -2,6 +2,7 @@ export * from './ai-chat';
 export * from './class-tests';
 export * from './client';
 export * from './contract';
+export * from './mock-tests';
 export * from './online-exams';
 export * from './question-bank';
 export * from './review';

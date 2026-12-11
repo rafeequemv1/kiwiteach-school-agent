@@ -1,5 +1,6 @@
 import { enChat } from './en-chat';
 import { enExams } from './en-exams';
+import { enMock } from './en-mock';
 import { enSettings } from './en-settings';
 import { enStudents } from './en-students';
 
@@ -260,6 +261,7 @@ export const en = {
   ...enStudents,
   ...enChat,
   ...enSettings,
+  ...enMock,
 } as const;
 
 export type MessageKey = keyof typeof en;

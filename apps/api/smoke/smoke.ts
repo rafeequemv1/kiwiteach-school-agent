@@ -14,6 +14,7 @@ import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { startWorker, wrangler } from '../spike/worker';
 import { aiChatChecks } from './ai-chat';
+import { mockTestChecks } from './mock-tests';
 import { onlineExamChecks } from './online-exam';
 import { settingsChecks } from './settings';
 import { studentChecks } from './students';
@@ -333,6 +334,7 @@ async function main() {
     await studentChecks(smoke, studentContext);
     await aiChatChecks(smoke);
     await settingsChecks(smoke);
+    await mockTestChecks(smoke);
   } finally {
     await browser.close();
     worker.child.kill();

@@ -8,6 +8,9 @@ import { ChatRecents } from '../ai-chat/chat-recents';
 import { ClassTests } from '../class-tests/class-tests';
 import { printTarget, TESTS_PATH } from '../class-tests/paths';
 import { PrintPaper } from '../class-tests/print-paper';
+import { MockTake } from '../mock-tests/mock-take';
+import { MockTests } from '../mock-tests/mock-tests';
+import { MOCK_PATH, mockTarget } from '../mock-tests/use-mock-tests';
 import { OnlineExams } from '../online-exams/online-exams';
 import { ExamTake } from '../online-tests/exam-take';
 import { OnlineTests } from '../online-tests/online-tests';
@@ -118,6 +121,17 @@ export function AppShell({ me }: { me: Me }) {
     return <ExamTake code={take.code} onExit={() => navigate(`${TAKE_PATH}/${take.code}`)} />;
   }
 
+  const mock = active === 'mock-tests' ? mockTarget(path) : null;
+  if (mock?.view === 'take') {
+    return (
+      <MockTake
+        testId={mock.testId}
+        onDone={(attemptId) => navigate(`${MOCK_PATH}/results/${attemptId}`, { replace: true })}
+        onBack={() => navigate(MOCK_PATH)}
+      />
+    );
+  }
+
   return (
     <div className="flex h-dvh min-h-0 bg-kiwi-bg">
       <div className="hidden h-full lg:block">
@@ -173,6 +187,8 @@ export function AppShell({ me }: { me: Me }) {
             <Reports me={me} />
           ) : active === 'question-bank-review' ? (
             <QuestionBank me={me} />
+          ) : active === 'mock-tests' ? (
+            <MockTests />
           ) : active === 'settings' ? (
             <Settings me={me} />
           ) : active === 'admin' ? (
