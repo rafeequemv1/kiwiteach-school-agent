@@ -1,4 +1,5 @@
 import type { Generated } from 'kysely';
+import { BILLING_COLUMNS, type BillingDB } from './schema-billing';
 import {
   type ChaptersTable,
   CLASS_TEST_COLUMNS,
@@ -205,7 +206,7 @@ export interface MockTestReportsTable {
 }
 
 /** Tables the API reaches through the tenant guard. */
-export interface DB extends ClassTestDB {
+export interface DB extends ClassTestDB, BillingDB {
   users: UsersTable;
   schools: SchoolsTable;
   memberships: MembershipsTable;
@@ -369,6 +370,7 @@ export const TABLE_COLUMNS = {
   ...QUESTION_BANK_COLUMNS,
   ...REVIEW_COLUMNS,
   ...CLASS_TEST_COLUMNS,
+  ...BILLING_COLUMNS,
 } as const satisfies { [T in keyof AllTables]: readonly Columns<AllTables[T]>[] };
 
 type Listed = typeof TABLE_COLUMNS;

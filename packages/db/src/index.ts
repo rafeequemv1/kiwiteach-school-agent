@@ -10,6 +10,7 @@ export { checkTenantQuery, type PlatformRole, TenantGuardError, type TenantScope
 export type * from './schema';
 export { TABLE_COLUMNS, UNREACHABLE_TABLES, VIEWS } from './schema';
 export type * from './schema-ai-chat';
+export type * from './schema-billing';
 export type * from './schema-online-exams';
 export type * from './schema-question-bank';
 
