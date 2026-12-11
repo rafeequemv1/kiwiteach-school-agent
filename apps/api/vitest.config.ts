@@ -10,9 +10,12 @@ export default defineConfig(async () => {
     plugins: [
       cloudflareTest(({ inject }) => ({
         wrangler: { configPath: './wrangler.jsonc' },
+        // Workers AI exists only remotely; tests use the fake model (AI_FAKE).
+        remoteBindings: false,
         miniflare: {
           bindings: {
             APP_ENV: 'test',
+            AI_FAKE: '1',
             APP_URL: TEST_ORIGIN,
             AUTH_SECRET: 'test-only-secret-that-is-at-least-32-chars',
             GOOGLE_CLIENT_ID: TEST_GOOGLE_CLIENT_ID,

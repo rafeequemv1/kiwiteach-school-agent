@@ -11,6 +11,10 @@ export type Bindings = Env & {
   GOOGLE_CLIENT_SECRET?: string;
   /** Google's signing keys for tests. Refused when APP_ENV is production. */
   GOOGLE_JWKS_JSON?: string;
+  /** Workers AI model for the chat; see ai/model.ts for the default. */
+  AI_CHAT_MODEL?: string;
+  /** '1' uses a fake chat model (tests and the smoke test). Ignored in production. */
+  AI_FAKE?: string;
 };
 
 export interface AuthUser {

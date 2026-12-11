@@ -1,5 +1,6 @@
 import type { ResponseOf, routes } from '@kiwiteach/shared';
-import { ChevronLeft, Plus, Search, X } from 'lucide-react';
+import { ChevronLeft, Plus, X } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { t } from '../../i18n';
 import { AccountMenu } from './account-menu';
 import { SectionIcon } from './icons';
@@ -19,6 +20,8 @@ interface SidebarProps {
   onToggleCollapsed: () => void;
   onClose: () => void;
   onOpen: (id: SectionId) => void;
+  /** The Chats list (search and recent chats), shown to teachers. */
+  chats?: ReactNode;
 }
 
 /** The old app's left panel: brand, New chat, Workspace, Chats, Settings and the account menu. */
@@ -30,6 +33,7 @@ export function Sidebar({
   onToggleCollapsed,
   onClose,
   onOpen,
+  chats,
 }: SidebarProps) {
   const accountType = me.user.accountType ?? 'teacher';
   const teacher = accountType === 'teacher';
@@ -153,25 +157,7 @@ export function Sidebar({
         </ul>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col">
-        {teacher && !narrow && (
-          <>
-            <label className="mb-1.5 flex h-8 shrink-0 items-center gap-2 rounded-lg border border-kiwi-border bg-kiwi-surface-muted px-2">
-              <Search aria-hidden="true" className="size-3.5 shrink-0 text-kiwi-muted" />
-              <span className="sr-only">{t('shell.searchChats')}</span>
-              <input
-                type="search"
-                placeholder={t('shell.searchChats')}
-                className="min-w-0 flex-1 bg-transparent text-[12px] outline-none placeholder:text-kiwi-faint"
-              />
-            </label>
-            <p className="mb-0.5 px-1 font-medium text-[10px] text-kiwi-muted uppercase tracking-[0.08em]">
-              {t('shell.chats')}
-            </p>
-            <p className="px-1 py-1 text-[12px] text-kiwi-muted">{t('shell.noChats')}</p>
-          </>
-        )}
-      </div>
+      <div className="flex min-h-0 flex-1 flex-col">{teacher && !narrow && chats}</div>
 
       <div className="mt-2 grid min-w-0 shrink-0 gap-0.5 border-kiwi-border border-t pt-2">
         <a

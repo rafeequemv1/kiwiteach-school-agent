@@ -1,5 +1,6 @@
 import type { Generated } from 'kysely';
 import type { PlatformRole } from './guard';
+import { AI_CHAT_COLUMNS, type AiChatDB } from './schema-ai-chat';
 import { ONLINE_EXAM_COLUMNS, type OnlineExamDB } from './schema-online-exams';
 
 // The question bank (migrations/0002_content.sql and 0004_question_bank.sql).
@@ -253,8 +254,8 @@ export interface ClassTestQuestionsTable {
 }
 
 /** Tables for teachers' question reports and class tests (part of DB). */
-/** Class tests, and the online exams published from them. */
-export interface ClassTestDB extends OnlineExamDB {
+/** Tables added after the question bank: class tests, online exams, the AI chat. */
+export interface ClassTestDB extends OnlineExamDB, AiChatDB {
   question_flags: QuestionFlagsTable;
   class_tests: ClassTestsTable;
   class_test_questions: ClassTestQuestionsTable;
@@ -265,4 +266,5 @@ export const CLASS_TEST_COLUMNS = {
   class_tests: ['id', 'school_id', 'created_by', 'name', 'created_at', 'updated_at'],
   class_test_questions: ['test_id', 'school_id', 'question_id', 'position'],
   ...ONLINE_EXAM_COLUMNS,
+  ...AI_CHAT_COLUMNS,
 } as const;

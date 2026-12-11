@@ -46,6 +46,9 @@
   // Files moved from Supabase Storage, under <old bucket>/<old path>.
   "r2_buckets": [{ "binding": "FILES", "bucket_name": "kiwiteach-files" }],
 
+  // Workers AI runs the teacher chat. Calls are billed to this account.
+  "ai": { "binding": "AI" },
+
   // One object per online exam attempt (src/exams/attempt.ts): autosaves,
   // the deadline and grading live there, so simultaneous exams scale out.
   "durable_objects": {
@@ -74,6 +77,11 @@
       "name": "PUBLIC_LIMITER",
       "namespace_id": "1003",
       "simple": { "limit": 120, "period": 60 }
+    },
+    {
+      "name": "AI_LIMITER",
+      "namespace_id": "1004",
+      "simple": { "limit": 10, "period": 60 }
     }
   ],
 

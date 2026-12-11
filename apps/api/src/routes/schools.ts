@@ -12,6 +12,9 @@ import { validate } from '../lib/validate';
 /** The last row of a page: (name used for sorting, user id). */
 const MemberCursor = z.tuple([z.string().max(120), Uuid]);
 
+/** Each new school's monthly AI allowance: US$5 in micro-dollars (see migration 0010). */
+const STARTING_AI_BUDGET = 5_000_000;
+
 export const schoolRoutes = new Hono<AppEnv>()
   .post(routes.createSchool.path, validate('json', CreateSchoolBody), async (c) => {
     const { name, slug } = c.req.valid('json');
@@ -23,7 +26,9 @@ export const schoolRoutes = new Hono<AppEnv>()
       return db.batch([
         q.insertInto('schools').values({ id, name, slug, created_by: userId }),
         q.insertInto('memberships').values({ school_id: id, user_id: userId, role: 'owner' }),
-        q.insertInto('ai_budgets').values({ school_id: id }),
+        q
+          .insertInto('ai_budgets')
+          .values({ school_id: id, monthly_limit_micros: STARTING_AI_BUDGET }),
         q.insertInto('audit_log').values({
           school_id: id,
           actor_id: userId,

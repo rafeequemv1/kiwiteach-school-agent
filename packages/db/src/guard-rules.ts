@@ -137,4 +137,7 @@ export const RULES: Readonly<Record<string, Rule>> = {
     via: [{ column: 'class_id', through: 'school_students', throughColumn: 'class_id' }],
     keys: ['exam_id', 'class_id', 'school_id'],
   },
+  // AI chats are private to the teacher who started them, even within a school.
+  ai_chats: { user: ['user_id'], keys: ['id', 'user_id', 'school_id'] },
+  ai_messages: { user: ['user_id'], keys: ['id', 'chat_id', 'user_id'] },
 };

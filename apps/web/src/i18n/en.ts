@@ -1,3 +1,4 @@
+import { enChat } from './en-chat';
 import { enExams } from './en-exams';
 import { enStudents } from './en-students';
 
@@ -256,6 +257,7 @@ export const en = {
   'link.mockTests': 'Free mock tests',
   ...enExams,
   ...enStudents,
+  ...enChat,
 } as const;
 
 export type MessageKey = keyof typeof en;
