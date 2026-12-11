@@ -5,6 +5,8 @@ export * from './client';
 export * from './contract';
 export * from './mock-tests';
 export * from './online-exams';
+export * from './paper-print';
+export * from './paper-variants';
 export * from './question-bank';
 export * from './review';
 export * from './review-admin';

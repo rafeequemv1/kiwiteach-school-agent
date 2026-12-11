@@ -13,6 +13,7 @@ import {
   type ReviewerPayoutsTable,
   type SchoolQuestionBanksView,
 } from './schema-question-bank';
+import { PAPER_PRINT_COLUMNS, type PaperPrintDB } from './schema-paper-print';
 import { SCHOOL_COLUMNS, type SchoolsTable } from './schema-schools';
 
 /**
@@ -205,7 +206,7 @@ export interface MockTestReportsTable {
 }
 
 /** Tables the API reaches through the tenant guard. */
-export interface DB extends ClassTestDB {
+export interface DB extends ClassTestDB, PaperPrintDB {
   users: UsersTable;
   schools: SchoolsTable;
   memberships: MembershipsTable;
@@ -369,6 +370,7 @@ export const TABLE_COLUMNS = {
   ...QUESTION_BANK_COLUMNS,
   ...REVIEW_COLUMNS,
   ...CLASS_TEST_COLUMNS,
+  ...PAPER_PRINT_COLUMNS,
 } as const satisfies { [T in keyof AllTables]: readonly Columns<AllTables[T]>[] };
 
 type Listed = typeof TABLE_COLUMNS;

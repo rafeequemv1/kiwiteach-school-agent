@@ -139,6 +139,9 @@ export const RULES: Readonly<Record<string, Rule>> = {
   },
   class_tests: { school: ['school_id'], keys: ['id', 'school_id', 'created_by'] },
   class_test_questions: { school: ['school_id'], keys: ['test_id', 'school_id'] },
+  school_paper_settings: SCHOOL_OWNED,
+  class_test_layouts: { school: ['school_id'], keys: ['test_id', 'school_id'] },
+  class_test_variants: { school: ['school_id'], keys: ['test_id', 'school_id'] },
   // Teachers manage their school's exams; a student reads one by its code, or
   // through their own attempt.
   online_exams: {

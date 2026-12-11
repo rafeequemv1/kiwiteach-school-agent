@@ -4,6 +4,7 @@ import { aiSkillRoutes } from './ai-skills';
 import { classTestRoutes } from './class-tests';
 import { mockTestRoutes } from './mock-tests';
 import { onlineExamRoutes } from './online-exams';
+import { paperPrintRoutes } from './paper-print';
 import { BankChaptersResponse, BankQuestionsQuery, BankQuestionsResponse } from './question-bank';
 import {
   EditReviewBody,
@@ -323,6 +324,7 @@ export const routes = {
   ...settingsRoutes,
   ...mockTestRoutes,
   ...settingsExtraRoutes,
+  ...paperPrintRoutes,
 } as const satisfies Record<string, RouteSpec>;
 
 export type Routes = typeof routes;
