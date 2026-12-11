@@ -7,6 +7,10 @@ import { enSettings } from './en-settings';
 import { enSettingsExtras } from './en-settings-extras';
 import { enSkills } from './en-skills';
 import { enStudents } from './en-students';
+import { enWsOverview } from './en-ws-overview';
+import { enWsSettings } from './en-ws-settings';
+import { enWsStudents } from './en-ws-students';
+import { enWsTests } from './en-ws-tests';
 
 /** Every string the UI shows. Add a language by copying this file with the same keys. */
 export const en = {
@@ -265,6 +269,10 @@ export const en = {
   ...enStudents,
   ...enChat,
   ...enAgent,
+  ...enWsSettings,
+  ...enWsStudents,
+  ...enWsTests,
+  ...enWsOverview,
   ...enSettings,
   ...enMock,
   ...enSettingsExtras,
