@@ -13,6 +13,7 @@ export { TABLE_COLUMNS, UNREACHABLE_TABLES, VIEWS } from './schema';
 export type * from './schema-ai-chat';
 export type * from './schema-billing';
 export type * from './schema-online-exams';
+export type * from './schema-practice';
 export type * from './schema-question-bank';
 
 export interface Db<T = DB> {

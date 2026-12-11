@@ -1,5 +1,6 @@
 import { constraintOf, type TenantDb } from '@kiwiteach/db';
 import { type CreateExamBody, type ExamSummary, MAX_EXAM_QUESTIONS } from '@kiwiteach/shared';
+import { sql } from 'kysely';
 import type * as z from 'zod';
 import type { Bindings } from '../env';
 import { ApiError } from '../errors';
@@ -39,6 +40,9 @@ function summary(
     classIds: classes.get(e.id) ?? [],
     started: Number(e.started),
     submitted: Number(e.submitted),
+    maxAttempts: e.max_attempts,
+    requireFullscreen: e.require_fullscreen === 1,
+    violationLimit: e.violation_limit,
   };
 }
 
@@ -49,8 +53,11 @@ export function examsWithCounts(db: TenantDb, schoolId: string) {
     .leftJoin('exam_attempts as a', 'a.exam_id', 'e.id')
     .select((eb) => [
       ...EXAM_COLUMNS,
-      eb.fn.count<number>('a.user_id').as('started'),
-      eb.fn.count<number>('a.submitted_at').as('submitted'),
+      // Students, not attempts: a retake is the same student again.
+      eb.fn.count<number>('a.user_id').distinct().as('started'),
+      sql<number>`count(distinct case when ${eb.ref('a.submitted_at')} is not null then ${eb.ref('a.user_id')} end)`.as(
+        'submitted',
+      ),
     ])
     .where('e.school_id', '=', schoolId)
     .groupBy('e.id');
@@ -156,6 +163,9 @@ export async function createExam(
           shuffle: body.shuffle ? 1 : 0,
           results: body.results,
           question_count: gradable.length,
+          max_attempts: body.maxAttempts,
+          require_fullscreen: body.requireFullscreen ? 1 : 0,
+          violation_limit: body.violationLimit,
         })
         .execute();
       if (classIds.length > 0) {

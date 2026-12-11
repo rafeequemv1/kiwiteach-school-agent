@@ -60,7 +60,10 @@ beforeAll(async () => {
     method: 'POST',
     body: { sets: 2, shuffleOptions: true },
   });
-  const paper = await callAs<PaperResponse & ErrorJson>(teacher, `${base}/tests/${testId}/paper`);
+  const paper = await callAs<z.infer<typeof PaperResponse> & ErrorJson>(
+    teacher,
+    `${base}/tests/${testId}/paper`,
+  );
   const letters = (code: string) =>
     answerKey(
       paper.body.test.questions,

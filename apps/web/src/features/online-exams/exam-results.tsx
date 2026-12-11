@@ -1,19 +1,14 @@
-import {
-  type ExamSummary,
-  examRunning,
-  formatExamCode,
-  type StudentResult,
-} from '@kiwiteach/shared';
+import { type ExamSummary, examRunning, formatExamCode } from '@kiwiteach/shared';
 import { ArrowLeft, Copy, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { t } from '../../i18n';
 import { Button, CenteredMessage, QuietButton } from '../../ui';
-import { clock } from '../online-tests/exam-runner';
 import { examLink } from '../online-tests/paths';
 import { when } from '../online-tests/when';
 import { failureText } from '../review/errors';
 import { examState, STATE_TONE } from './exam-state';
 import { NotStarted } from './not-started';
+import { StudentTable } from './student-table';
 import { useDeleteExam, useExamResults } from './use-online-exams';
 
 const TH = 'px-3 py-2 text-left font-medium text-kiwi-muted text-xs whitespace-nowrap';
@@ -48,11 +43,6 @@ function Share({ exam }: { exam: ExamSummary }) {
       <p className="text-kiwi-muted text-sm">{t('exams.shareHint')}</p>
     </section>
   );
-}
-
-function statusText(s: StudentResult) {
-  if (s.status === 'in_progress') return t('exams.writing');
-  return s.submittedBy === 'time' ? t('exams.timeUp') : t('exams.finished');
 }
 
 /** One online test for its teacher: share it, watch students start and finish, see results. */
@@ -106,6 +96,18 @@ export function ExamResults({
               window: `${when(exam.opensAt)} – ${when(exam.closesAt)}`,
             })}
           </p>
+          {(exam.maxAttempts > 1 || exam.requireFullscreen || exam.violationLimit !== null) && (
+            <p className="text-kiwi-muted text-sm">
+              {[
+                exam.maxAttempts > 1 && t('exams.rulesLine', { n: exam.maxAttempts }),
+                exam.requireFullscreen && t('exams.fullscreenLine'),
+                exam.violationLimit !== null &&
+                  t('exams.violationLine', { n: exam.violationLimit }),
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </p>
+          )}
         </div>
         <span className={`rounded-full px-2.5 py-1 font-medium text-xs ${STATE_TONE[state]}`}>
           {t(`exams.state.${state}`)}
@@ -125,36 +127,7 @@ export function ExamResults({
         {students.length === 0 ? (
           <p className="text-kiwi-muted text-sm">{t('exams.noStudents')}</p>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-kiwi-border bg-kiwi-surface">
-            <table className="w-full text-sm">
-              <thead className="border-kiwi-border border-b">
-                <tr>
-                  <th className={TH}>{t('exams.col.student')}</th>
-                  <th className={TH}>{t('exams.col.status')}</th>
-                  <th className={TH}>{t('exams.col.score')}</th>
-                  <th className={TH}>{t('exams.col.right')}</th>
-                  <th className={TH}>{t('exams.col.wrong')}</th>
-                  <th className={TH}>{t('exams.col.blank')}</th>
-                  <th className={TH}>{t('exams.col.time')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {students.map((s, i) => (
-                  <tr key={i} className="border-kiwi-border border-b last:border-0">
-                    <td className="max-w-56 truncate px-3 py-2 font-medium">{s.studentName}</td>
-                    <td className={TD}>{statusText(s)}</td>
-                    <td className={`${TD} font-semibold`}>{s.score ?? '—'}</td>
-                    <td className={TD}>{s.correct ?? '—'}</td>
-                    <td className={TD}>{s.wrong ?? '—'}</td>
-                    <td className={TD}>{s.unattempted ?? '—'}</td>
-                    <td className={TD}>
-                      {s.submittedAt ? clock(s.submittedAt - s.startedAt) : '—'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <StudentTable exam={exam} students={students} />
         )}
       </section>
 

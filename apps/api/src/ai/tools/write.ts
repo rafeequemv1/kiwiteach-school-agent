@@ -228,6 +228,10 @@ export const publishOnlineExamTool = writeTool({
       ...args,
       name: args.name ?? 'Online exam',
       closesAt: args.closesAt ?? args.opensAt + args.durationMinutes * 60 + EXTRA_WINDOW,
+      // The chat publishes the plain kind: one attempt, no fullscreen rule.
+      maxAttempts: 1,
+      requireFullscreen: false,
+      violationLimit: null,
     });
     return {
       kind: 'online_exam',

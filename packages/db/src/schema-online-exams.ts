@@ -19,24 +19,33 @@ export interface OnlineExamsTable {
   results: 'on_submit' | 'after_close';
   question_count: number;
   created_at: Generated<number>;
+  /** Migration 0027: retakes and integrity. */
+  max_attempts: Generated<number>;
+  require_fullscreen: Generated<number>;
+  violation_limit: number | null;
 }
 
 export interface ExamAttemptsTable {
   exam_id: string;
   user_id: string;
+  /** 1 for the first try; retakes count up (migration 0027). */
+  attempt_no: Generated<number>;
   school_id: string;
   student_name: string;
   status: 'in_progress' | 'submitted';
   started_at: number;
   deadline: number;
   submitted_at: number | null;
-  submitted_by: 'student' | 'time' | null;
+  submitted_by: 'student' | 'time' | 'integrity' | null;
   score: number | null;
   correct_count: number | null;
   wrong_count: number | null;
   unattempted_count: number | null;
   answers: string | null;
   breakdown: string | null;
+  fullscreen_exits: number | null;
+  tab_switches: number | null;
+  clipboard_events: number | null;
 }
 
 /** Classes and the roster (migration 0009). */
@@ -93,10 +102,14 @@ export const ONLINE_EXAM_COLUMNS = {
     'results',
     'question_count',
     'created_at',
+    'max_attempts',
+    'require_fullscreen',
+    'violation_limit',
   ],
   exam_attempts: [
     'exam_id',
     'user_id',
+    'attempt_no',
     'school_id',
     'student_name',
     'status',
@@ -110,6 +123,9 @@ export const ONLINE_EXAM_COLUMNS = {
     'unattempted_count',
     'answers',
     'breakdown',
+    'fullscreen_exits',
+    'tab_switches',
+    'clipboard_events',
   ],
   school_classes: ['id', 'school_id', 'name', 'join_code', 'created_at'],
   school_students: [

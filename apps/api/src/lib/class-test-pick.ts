@@ -7,11 +7,12 @@ import {
 } from '@kiwiteach/shared';
 import { sql } from 'kysely';
 import { bank } from './class-test';
+import { excludedFor } from './syllabus';
 
 /**
  * Picking a chapter's questions for a class test: the asked count, matching
  * the difficulty, style and figure mix where the bank allows, never a question
- * the school reported, and questions none of the school's tests used first.
+ * the school reported or its syllabus leaves out, and questions none of the school's tests used first.
  */
 
 export interface Candidate {
@@ -30,6 +31,8 @@ export interface CandidateFilter {
   kind?: Exclude<QuestionKind, 'other'>;
   /** Skip the questions already in this test. */
   excludeTest?: string;
+  /** Also skip what this class's syllabus leaves out (the school's always applies). */
+  classId?: string | null;
   limit: number;
 }
 
@@ -48,7 +51,8 @@ export async function candidates(
         .selectFrom('question_flags as f')
         .select('f.question_id')
         .where('f.school_id', '=', schoolId),
-    );
+    )
+    .where((eb) => eb.not(eb.exists(excludedFor(db, schoolId, f.classId))));
   if (f.difficulty) query = query.where('q.difficulty', '=', f.difficulty);
   if (f.topics && f.topics.length > 0) query = query.where('q.topic_tag', 'in', [...f.topics]);
   if (f.kind) query = query.where('q.question_type', 'in', [...QUESTION_KINDS[f.kind]]);

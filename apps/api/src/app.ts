@@ -37,6 +37,7 @@ import { onlineExamRoutes } from './routes/online-exams';
 import { onlineTestRoutes } from './routes/online-tests';
 import { paperPrintRoutes } from './routes/paper-print';
 import { paperResultRoutes } from './routes/paper-results';
+import { practiceRoutes } from './routes/practice';
 import { questionBankRoutes } from './routes/question-bank';
 import { questionReportRoutes } from './routes/question-reports';
 import { reportRoutes } from './routes/reports';
@@ -49,6 +50,7 @@ import { schoolRoutes } from './routes/schools';
 import { settingsRoutes } from './routes/settings';
 import { staticRoutes } from './routes/static';
 import { studentRoutes } from './routes/students';
+import { syllabusRoutes } from './routes/syllabus';
 
 /** Routes anyone may call. Every other /api route needs a session: deny by default. */
 const PUBLIC_ROUTES = ['/api/health', '/api/auth/*', '/api/public/*'];
@@ -93,6 +95,8 @@ app.route('/', inviteRoutes);
 app.route('/', aiChatRoutes);
 app.route('/', aiSkillRoutes);
 app.route('/', questionBankRoutes);
+app.route('/', practiceRoutes);
+app.route('/', syllabusRoutes);
 app.route('/', reviewRoutes);
 app.route('/', reviewMarkRoutes);
 app.route('/', reviewAdminRoutes);

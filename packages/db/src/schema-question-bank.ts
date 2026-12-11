@@ -8,6 +8,7 @@ import {
 } from './schema-class-test-workflow';
 import { CONTENT_TOOL_COLUMNS, type ContentToolsDB } from './schema-content-tools';
 import { ONLINE_EXAM_COLUMNS, type OnlineExamDB } from './schema-online-exams';
+import { PRACTICE_COLUMNS, type PracticeDB } from './schema-practice';
 import { SCHOOL_EXTRAS_COLUMNS, type SchoolExtrasDB } from './schema-schools';
 
 // The question bank (migrations/0002_content.sql and 0004_question_bank.sql).
@@ -281,7 +282,8 @@ export interface ClassTestDB
     AiChatDB,
     SchoolExtrasDB,
     ContentToolsDB,
-    ClassTestWorkflowDB {
+    ClassTestWorkflowDB,
+    PracticeDB {
   question_flags: QuestionFlagsTable;
   class_tests: ClassTestsTable;
   class_test_questions: ClassTestQuestionsTable;
@@ -306,4 +308,5 @@ export const CLASS_TEST_COLUMNS = {
   ...SCHOOL_EXTRAS_COLUMNS,
   ...CONTENT_TOOL_COLUMNS,
   ...CLASS_TEST_WORKFLOW_COLUMNS,
+  ...PRACTICE_COLUMNS,
 } as const;

@@ -5,6 +5,7 @@ import { Button, CenteredMessage, QuietButton } from '../../ui';
 import { useClassTests } from '../class-tests/use-class-tests';
 import { SELECT } from '../question-bank/chapter-picker';
 import { ClassChoice } from './class-choice';
+import { DEFAULT_RULES, ExamRulesFields } from './exam-rules';
 import { useCreateExam } from './use-online-exams';
 
 const BOX = 'h-10 w-full rounded-lg border border-kiwi-border-strong bg-kiwi-surface px-3 text-sm';
@@ -50,6 +51,7 @@ export function ExamCreator({
   const [shuffle, setShuffle] = useState(true);
   const [results, setResults] = useState<ResultsRelease>('after_close');
   const [classIds, setClassIds] = useState<string[]>([]);
+  const [rules, setRules] = useState(DEFAULT_RULES);
 
   if (tests.isPending) return <CenteredMessage>{t('common.loading')}</CenteredMessage>;
   if (tests.isError) return <CenteredMessage>{t('tests.loadFailed')}</CenteredMessage>;
@@ -78,6 +80,7 @@ export function ExamCreator({
         shuffle,
         results,
         classIds,
+        ...rules,
       },
       { onSuccess: (data) => onDone(data.exam.id, data.skipped) },
     );
@@ -217,6 +220,7 @@ export function ExamCreator({
               </label>
             ))}
           </fieldset>
+          <ExamRulesFields value={rules} onChange={setRules} />
           <ClassChoice schoolId={schoolId} value={classIds} onChange={setClassIds} />
           {message && (
             <p role="alert" className="text-kiwi-danger text-sm">

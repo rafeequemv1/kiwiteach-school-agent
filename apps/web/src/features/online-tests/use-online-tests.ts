@@ -49,11 +49,26 @@ export function useStartExam(code: string) {
   });
 }
 
-export function useExamReview(code: string) {
+export function useExamReview(code: string, attempt?: number) {
   return useQuery({
-    queryKey: ['exam-review', code],
-    queryFn: ({ signal }) => api(routes.examReview, { params: { code }, signal }),
+    queryKey: ['exam-review', code, attempt ?? null],
+    queryFn: ({ signal }) =>
+      api(routes.examReview, { params: { code }, query: { attempt }, signal }),
     retry: false,
+  });
+}
+
+/** Starts the next attempt (asking twice for the same number returns the same attempt). */
+export function useRetakeExam(code: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (attemptNo: number) =>
+      api(routes.retakeExam, { params: { code }, body: { attemptNo } }),
+    onSuccess: (data) => {
+      client.setQueryData(['exam-session', code], data);
+      void client.invalidateQueries({ queryKey: ['exam-lobby', code] });
+      void client.invalidateQueries({ queryKey: ['my-exams'] });
+    },
   });
 }
 
