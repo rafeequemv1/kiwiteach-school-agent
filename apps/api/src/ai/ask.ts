@@ -6,7 +6,7 @@ import { ApiError } from '../errors';
 import { inSchool } from '../lib/tenant';
 import { errorFields, log } from '../log';
 import { limit, tooMany } from '../middleware/rate-limit';
-import { loadChapter, loadChat, toSummary } from './chat-db';
+import { loadChapter, loadChat, loadPersonal, toSummary } from './chat-db';
 import { pickPassages } from './grounding';
 import {
   type ChatModel,
@@ -16,7 +16,7 @@ import {
   type Turn,
   type Usage,
 } from './model';
-import { buildTurns, HISTORY_TURNS, PROMPT_VERSION, titleFrom } from './prompt';
+import { buildTurns, type Format, HISTORY_TURNS, PROMPT_VERSION, titleFrom } from './prompt';
 
 /** Longest answer, in tokens; also what each question reserves from the budget. */
 const MAX_ANSWER_TOKENS = 2000;
@@ -44,7 +44,17 @@ interface Prepared {
 export async function ask(
   c: Context<AppEnv>,
   { schoolId, chatId }: { schoolId: string; chatId: string },
-  { question, chapterId }: { question: string; chapterId?: string | null | undefined },
+  {
+    question,
+    chapterId,
+    skillId,
+    format,
+  }: {
+    question: string;
+    chapterId?: string | null | undefined;
+    skillId?: string | null | undefined;
+    format?: Format | undefined;
+  },
 ): Promise<Response> {
   const userId = c.var.user.id;
   if (!(await limit(c.env.AI_LIMITER, `ai:${userId}`))) tooMany(c);
@@ -73,6 +83,11 @@ export async function ask(
     if (!chat && chapterRef && !chapter) {
       throw new ApiError(404, 'chapter_not_found', 'That chapter is not in your question bank.');
     }
+    const skillRef = skillId !== undefined ? skillId : (chat?.skill_id ?? null);
+    const personal = await loadPersonal(db, userId, skillRef);
+    if (skillRef && !personal.skill) {
+      throw new ApiError(404, 'skill_not_found', 'That skill no longer exists.');
+    }
     const history = chat
       ? await db.query
           .selectFrom('ai_messages')
@@ -93,6 +108,8 @@ export async function ask(
             passages: chapter.raw_text ? pickPassages(chapter.raw_text, question) : [],
           }
         : null,
+      personal,
+      format,
     );
 
     const estimate = costMicros(model.id, {
@@ -115,7 +132,7 @@ export async function ask(
         chat
           ? db.query
               .updateTable('ai_chats')
-              .set({ updated_at: now })
+              .set({ updated_at: now, skill_id: skillRef })
               .where('user_id', '=', userId)
               .where('id', '=', chatId)
           : db.query.insertInto('ai_chats').values({
@@ -124,6 +141,7 @@ export async function ask(
               user_id: userId,
               title,
               chapter_id: chapter?.id ?? null,
+              skill_id: skillRef,
             }),
         db.query
           .insertInto('ai_messages')
@@ -138,8 +156,15 @@ export async function ask(
       throw err;
     }
     const summary = chat
-      ? { ...toSummary(chat), updatedAt: now }
-      : { id: chatId, title, chapterId: chapter?.id ?? null, pinned: false, updatedAt: now };
+      ? { ...toSummary(chat), skillId: skillRef, updatedAt: now }
+      : {
+          id: chatId,
+          title,
+          chapterId: chapter?.id ?? null,
+          pinned: false,
+          skillId: skillRef,
+          updatedAt: now,
+        };
     return {
       db,
       turns,

@@ -5,7 +5,8 @@ import * as z from 'zod';
 import { errorMessage, t } from '../../i18n';
 import { api } from '../../lib/api';
 import { slugify } from '../../lib/slug';
-import { Button, Field } from '../../ui';
+import { Field } from '../../ui';
+import { DARK_BUTTON } from '../../workspace';
 
 type FieldErrors = Partial<Record<'name' | 'slug', string[]>>;
 
@@ -49,11 +50,11 @@ export function CreateSchoolForm() {
         : null;
 
   return (
-    <section aria-labelledby="create-school" className="grid gap-4">
-      <h2 id="create-school" className="font-semibold text-lg">
+    <section aria-labelledby="create-school" className="grid gap-3 p-4">
+      <h3 id="create-school" className="font-semibold text-kiwi-text text-sm">
         {t('createSchool.title')}
-      </h2>
-      <form onSubmit={onSubmit} noValidate className="grid gap-4 sm:max-w-md">
+      </h3>
+      <form onSubmit={onSubmit} noValidate className="grid gap-3 text-sm">
         <Field
           label={t('createSchool.name')}
           autoComplete="organization"
@@ -76,9 +77,13 @@ export function CreateSchoolForm() {
             setSlugTouched(true);
           }}
         />
-        <Button type="submit" disabled={create.isPending} className="justify-self-start">
+        <button
+          type="submit"
+          disabled={create.isPending}
+          className={`${DARK_BUTTON} justify-self-start`}
+        >
           {create.isPending ? t('createSchool.creating') : t('createSchool.submit')}
-        </Button>
+        </button>
         {create.isSuccess && (
           <p role="status" className="text-emerald-700 dark:text-emerald-400">
             {t('createSchool.created', { name: create.data.school.name })}

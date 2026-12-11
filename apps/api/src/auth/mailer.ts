@@ -23,3 +23,37 @@ export async function sendSignInCode(
     html,
   });
 }
+
+const escapeHtml = (s: string) =>
+  s.replace(
+    /[&<>"']/g,
+    (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch] ?? ch,
+  );
+
+/** Tells someone they were invited to a school; they accept after signing in with this email. */
+export async function sendInvite(
+  env: Pick<Bindings, 'EMAIL'>,
+  from: string,
+  to: string,
+  invite: { schoolName: string; role: string; inviter: string | null; link: string },
+): Promise<void> {
+  const who = invite.inviter ? `${invite.inviter} invited you` : 'You have been invited';
+  const line = `${who} to join ${invite.schoolName} on KiwiTeach as ${invite.role === 'admin' ? 'an admin' : `a ${invite.role}`}.`;
+  const text = [
+    line,
+    '',
+    `Sign in with this email address to accept: ${invite.link}`,
+    '',
+    'The invitation lasts 14 days. If you were not expecting it, you can ignore this email.',
+  ].join('\n');
+  const html = `<p>${escapeHtml(line)}</p>
+<p><a href="${escapeHtml(invite.link)}">Sign in to accept</a> with this email address.</p>
+<p>The invitation lasts 14 days. If you were not expecting it, you can ignore this email.</p>`;
+  await env.EMAIL.send({
+    from: { name: 'KiwiTeach', email: from },
+    to,
+    subject: `Join ${invite.schoolName} on KiwiTeach`,
+    text,
+    html,
+  });
+}

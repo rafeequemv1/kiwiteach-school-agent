@@ -2,6 +2,7 @@ import type { ResponseOf, routes } from '@kiwiteach/shared';
 import { ChevronLeft, Plus, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { t } from '../../i18n';
+import { logoUrl } from '../settings/use-settings-extras';
 import { AccountMenu } from './account-menu';
 import { SectionIcon } from './icons';
 import { SECTIONS, type SectionId, workspaceNav } from './sections';
@@ -38,8 +39,9 @@ export function Sidebar({
   const accountType = me.user.accountType ?? 'teacher';
   const teacher = accountType === 'teacher';
   const narrow = collapsed && !drawer;
-  const canAdmin = me.schools.some((s) => s.role === 'owner' || s.role === 'admin');
-  const workspaceName = me.schools[0]?.name ?? t('app.name');
+  const canAdmin = me.platformRoles.includes('operator');
+  const workspace = me.schools[0];
+  const workspaceName = workspace?.name ?? t('app.name');
 
   return (
     <nav
@@ -56,9 +58,20 @@ export function Sidebar({
             narrow ? 'w-full justify-center' : 'flex-1'
           }`}
         >
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-brand-500 font-semibold text-[13px] text-white shadow-sm">
-            {workspaceName.slice(0, 1).toUpperCase()}
-          </span>
+          {workspace?.logoVersion ? (
+            <img
+              src={logoUrl(workspace.id, workspace.logoVersion)}
+              alt=""
+              className="size-8 shrink-0 rounded-[10px] bg-white object-contain shadow-sm"
+            />
+          ) : (
+            <span
+              className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-brand-500 font-semibold text-[13px] text-white shadow-sm"
+              style={workspace?.brandColor ? { backgroundColor: workspace.brandColor } : undefined}
+            >
+              {workspaceName.slice(0, 1).toUpperCase()}
+            </span>
+          )}
           {!narrow && (
             <span className="min-w-0 flex-1">
               <span className="block truncate font-semibold text-[13px] leading-tight tracking-tight">

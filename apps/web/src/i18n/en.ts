@@ -1,6 +1,16 @@
+import { enAgent } from './en-agent';
 import { enChat } from './en-chat';
 import { enExams } from './en-exams';
+import { enMade } from './en-made';
+import { enMock } from './en-mock';
+import { enSettings } from './en-settings';
+import { enSettingsExtras } from './en-settings-extras';
+import { enSkills } from './en-skills';
 import { enStudents } from './en-students';
+import { enWsOverview } from './en-ws-overview';
+import { enWsSettings } from './en-ws-settings';
+import { enWsStudents } from './en-ws-students';
+import { enWsTests } from './en-ws-tests';
 
 /** Every string the UI shows. Add a language by copying this file with the same keys. */
 export const en = {
@@ -258,6 +268,16 @@ export const en = {
   ...enExams,
   ...enStudents,
   ...enChat,
+  ...enAgent,
+  ...enWsSettings,
+  ...enWsStudents,
+  ...enWsTests,
+  ...enWsOverview,
+  ...enSettings,
+  ...enMock,
+  ...enSettingsExtras,
+  ...enSkills,
+  ...enMade,
 } as const;
 
 export type MessageKey = keyof typeof en;

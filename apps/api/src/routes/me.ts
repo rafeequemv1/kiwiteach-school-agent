@@ -14,7 +14,7 @@ export const meRoutes = new Hono<AppEnv>()
       db.query
         .selectFrom('memberships as m')
         .innerJoin('schools as s', 's.id', 'm.school_id')
-        .select(['s.id', 's.name', 's.slug', 'm.role'])
+        .select(['s.id', 's.name', 's.slug', 'm.role', 's.brand_color', 's.logo_key'])
         .where('m.user_id', '=', user.id)
         .where('m.status', '=', 'active')
         .orderBy('s.name')
@@ -23,7 +23,12 @@ export const meRoutes = new Hono<AppEnv>()
         .execute(),
     );
     const platformRoles = await platformRolesOf(c);
-    return c.json(routes.me.response.parse({ user, schools, platformRoles }));
+    const summaries = schools.map(({ brand_color, logo_key, ...s }) => ({
+      ...s,
+      brandColor: brand_color,
+      logoVersion: logo_key?.split('/').at(-1) ?? null,
+    }));
+    return c.json(routes.me.response.parse({ user, schools: summaries, platformRoles }));
   })
   /** Student or teacher; people can change it later. */
   .patch(routes.setAccountType.path, validate('json', AccountTypeBody), async (c) => {

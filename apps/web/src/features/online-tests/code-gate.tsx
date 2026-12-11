@@ -37,6 +37,16 @@ export function CodeGate({
   if (lookup.data.kind === 'exam') {
     return <ExamLobby code={code} onTake={onTake} onReview={onReview} onBack={onBack} />;
   }
+  if (lookup.data.kind === 'staff') {
+    return (
+      <CenteredMessage>
+        <span className="grid justify-items-center gap-3">
+          {t('join.staffCode')}
+          <Button onClick={onBack}>{t('take.backToTests')}</Button>
+        </span>
+      </CenteredMessage>
+    );
+  }
   return <JoinClass code={code} info={lookup.data} onBack={onBack} />;
 }
 

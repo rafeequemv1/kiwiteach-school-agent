@@ -12,7 +12,7 @@ export async function studentChecks(ctx: SmokeContext, studentContext: BrowserCo
 
   await check('a teacher makes a class and pastes a roster', async () => {
     await page.goto(`${base}/app/students`);
-    await page.getByRole('heading', { name: 'All students' }).waitFor();
+    await page.getByRole('heading', { name: 'Student directory' }).waitFor();
     await page.getByRole('button', { name: 'New class' }).click();
     await page.getByLabel('Class name').fill('Smoke 12A');
     await page.getByRole('button', { name: 'Add class' }).click();
@@ -21,7 +21,7 @@ export async function studentChecks(ctx: SmokeContext, studentContext: BrowserCo
     code = (await page.locator('p.font-mono').innerText()).replace('-', '').trim();
     if (!/^[A-Z2-9]{10}$/.test(code)) throw new Error(`bad class code: ${code}`);
 
-    await page.getByRole('button', { name: 'Paste from a spreadsheet' }).click();
+    await page.getByRole('button', { name: 'Bulk import' }).click();
     await page
       .getByRole('textbox', { name: 'Paste from a spreadsheet' })
       .fill('Name\tRoll No\tEmail\nAsha Smoke\t1\t\nSmoke Student\t2\tsmoke-student@example.com');

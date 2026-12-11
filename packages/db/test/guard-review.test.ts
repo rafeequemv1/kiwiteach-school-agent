@@ -98,20 +98,27 @@ describe('tenant guard: platform staff', () => {
     ).toThrow(/read-only/);
   });
 
-  it('never lets anyone grant roles or question sets through the API', () => {
-    const operator = as(s.users.bOwner, ['operator']);
+  it('lets only operators grant roles and question sets', () => {
+    const reviewer = as(s.users.bOwner, ['reviewer']);
     expect(() =>
-      operator
+      reviewer
         .insertInto('platform_roles')
         .values({ user_id: s.users.bOwner, role: 'operator' })
         .compile(),
     ).toThrow(/read-only/);
     expect(() =>
-      operator
+      reviewer
         .insertInto('question_bank_grants')
         .values({ school_id: s.schoolA, kb_id: 'x' })
         .compile(),
     ).toThrow(/read-only|not limited/);
+    const operator = as(s.users.bOwner, ['operator']);
+    expect(() =>
+      operator
+        .insertInto('question_bank_grants')
+        .values({ school_id: s.schoolA, kb_id: 'x' })
+        .compile(),
+    ).not.toThrow();
   });
 
   it("reads a user's own roles only", () => {

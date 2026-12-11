@@ -7,6 +7,8 @@
  * the question bank and question review.
  *
  *   pnpm build && pnpm --filter @kiwiteach/api smoke
+ *
+ * SMOKE_HOLD=/tmp/session.json keeps it running afterwards, signed in.
  */
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -14,7 +16,9 @@ import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { startWorker, wrangler } from '../spike/worker';
 import { aiChatChecks } from './ai-chat';
+import { mockTestChecks } from './mock-tests';
 import { onlineExamChecks } from './online-exam';
+import { settingsChecks } from './settings';
 import { studentChecks } from './students';
 
 const NOW = '2026-01-01T00:00:00Z';
@@ -295,7 +299,7 @@ async function main() {
 
     await check('a class test is built, skips the reported question, and prints', async () => {
       await page.goto(`${worker.base}/app/paper-tests`);
-      await page.getByText('No class tests yet', { exact: false }).waitFor();
+      await page.getByText('No tests yet', { exact: false }).waitFor();
       await page.getByRole('button', { name: 'New test' }).first().click();
       await page.getByLabel('Test name').fill('Smoke unit test');
       await page.getByRole('button', { name: new RegExp(BANK_CHAPTER) }).click();
@@ -316,7 +320,7 @@ async function main() {
       await page.getByRole('button', { name: 'All tests' }).click();
       await page.getByRole('button', { name: 'Delete test' }).click();
       await page.getByRole('button', { name: 'Yes, delete it' }).click();
-      await page.getByText('No class tests yet', { exact: false }).waitFor();
+      await page.getByText('No tests yet', { exact: false }).waitFor();
     });
 
     const smoke = {
@@ -331,6 +335,16 @@ async function main() {
     const studentContext = await onlineExamChecks(smoke);
     await studentChecks(smoke, studentContext);
     await aiChatChecks(smoke);
+    await settingsChecks(smoke);
+    await mockTestChecks(smoke);
+    // SMOKE_HOLD=<file>: keep the app running with this data and save the
+    // signed-in session there, for screenshots and manual checks.
+    const hold = process.env.SMOKE_HOLD;
+    if (hold) {
+      await page.context().storageState({ path: hold });
+      console.log(`holding ${worker.base} (session in ${hold}); stop with Ctrl+C`);
+      await new Promise(() => {});
+    }
   } finally {
     await browser.close();
     worker.child.kill();

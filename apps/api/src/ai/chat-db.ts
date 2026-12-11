@@ -9,6 +9,7 @@ export const CHAT_COLUMNS = [
   'title',
   'chapter_id',
   'pinned',
+  'skill_id',
   'updated_at',
 ] as const;
 
@@ -18,6 +19,7 @@ export interface ChatRow {
   title: string;
   chapter_id: string | null;
   pinned: number;
+  skill_id: string | null;
   updated_at: number;
 }
 
@@ -26,6 +28,7 @@ export const toSummary = (r: ChatRow): ChatSummary => ({
   title: r.title,
   chapterId: r.chapter_id,
   pinned: r.pinned === 1,
+  skillId: r.skill_id,
   updatedAt: r.updated_at,
 });
 
@@ -49,4 +52,29 @@ export function loadChapter(db: TenantDb, schoolId: string, chapterId: string) {
     .where('a.school_id', '=', schoolId)
     .where('c.id', '=', chapterId)
     .executeTakeFirst();
+}
+
+/** Most memories put in front of the model, newest first. */
+const PROMPT_MEMORIES = 30;
+
+/** The teacher's skill (if it is theirs) and their memories, for the prompt. */
+export async function loadPersonal(db: TenantDb, userId: string, skillId: string | null) {
+  const [skill, memories] = await Promise.all([
+    skillId
+      ? db.query
+          .selectFrom('ai_skills')
+          .select(['id', 'name', 'instructions'])
+          .where('user_id', '=', userId)
+          .where('id', '=', skillId)
+          .executeTakeFirst()
+      : undefined,
+    db.query
+      .selectFrom('ai_memories')
+      .select('content')
+      .where('user_id', '=', userId)
+      .orderBy('id', 'desc')
+      .limit(PROMPT_MEMORIES)
+      .execute(),
+  ]);
+  return { skill: skill ?? null, memories: memories.map((m) => m.content).reverse() };
 }

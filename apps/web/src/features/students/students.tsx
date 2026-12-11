@@ -1,19 +1,24 @@
-import type { ResponseOf, routes, SchoolClass } from '@kiwiteach/shared';
-import { Plus, Users } from 'lucide-react';
-import { type FormEvent, useState } from 'react';
+import type { ResponseOf, RosterStudent, routes } from '@kiwiteach/shared';
+import { useDeferredValue, useState } from 'react';
 import { t } from '../../i18n';
-import { Button, CenteredMessage } from '../../ui';
-import { failureText } from '../review/errors';
+import { Button } from '../../ui';
+import { PAGE, PageHeader, Panel } from '../../workspace';
 import { usePath } from '../shell/route';
 import { ClassHeader } from './class-header';
+import { Filters } from './filters';
+import { HeaderActions, type View } from './header-actions';
+import { ImportStudents } from './import-students';
+import { Modal } from './modal';
 import { STUDENTS_PATH, segments } from './paths';
 import { Roster } from './roster';
-import { SchoolPicker, staffSchools } from './school-picker';
-import { useClasses, useCreateClass } from './use-students';
+import { staffSchools } from './school-picker';
+import { StudentForm } from './student-form';
+import { useClasses } from './use-students';
 
 type Me = ResponseOf<typeof routes.me>;
+type Dialog = { kind: 'add' } | { kind: 'import' } | { kind: 'edit'; student: RosterStudent };
 
-/** Students: /app/students/<school>/<class> shows a class and its roster; no class shows everyone. */
+/** Students: /app/students/<school>/<class> filters the directory to a class; no class shows everyone. */
 export function Students({ me }: { me: Me }) {
   const schools = staffSchools(me);
   const [path, navigate] = usePath();
@@ -22,170 +27,153 @@ export function Students({ me }: { me: Me }) {
 
   if (!school) {
     return (
-      <div className="mx-auto grid w-full max-w-3xl gap-3 p-4 sm:p-6">
-        <h1 className="font-semibold text-xl tracking-tight">{t('section.students')}</h1>
-        <p className="text-kiwi-muted text-sm">{t('students.noSchool')}</p>
+      <div className={PAGE}>
+        <PageHeader title={t('ws.students.title')} subtitle={t('ws.students.subtitle')} />
+        <div className="p-4">
+          <Panel title={t('ws.students.panel')}>
+            <p className="px-4 py-16 text-center text-kiwi-muted text-sm">
+              {t('students.noSchool')}
+            </p>
+          </Panel>
+        </div>
       </div>
     );
   }
   return (
-    <div className="grid min-h-full grid-cols-[minmax(0,1fr)] content-start">
-      <SchoolPicker
-        schools={schools}
-        value={school.id}
-        onChange={(id) => navigate(`${STUDENTS_PATH}/${id}`)}
-      />
-      <SchoolStudents
-        key={school.id}
-        schoolId={school.id}
-        classId={classSeg ?? null}
-        onClass={(id) => navigate(`${STUDENTS_PATH}/${school.id}${id ? `/${id}` : ''}`)}
-      />
-    </div>
+    <SchoolStudents
+      key={school.id}
+      schools={schools}
+      schoolId={school.id}
+      classId={classSeg ?? null}
+      onSchool={(id) => navigate(`${STUDENTS_PATH}/${id}`)}
+      onClass={(id) => navigate(`${STUDENTS_PATH}/${school.id}${id ? `/${id}` : ''}`)}
+    />
   );
 }
 
 function SchoolStudents({
+  schools,
   schoolId,
   classId,
+  onSchool,
   onClass,
 }: {
+  schools: { id: string; name: string }[];
   schoolId: string;
   classId: string | null;
+  onSchool: (schoolId: string) => void;
   onClass: (classId: string | null) => void;
 }) {
   const classes = useClasses(schoolId);
-  if (classes.isPending) return <CenteredMessage>{t('common.loading')}</CenteredMessage>;
-  if (classes.isError) {
-    return (
-      <CenteredMessage>
-        <span className="grid justify-items-center gap-3">
-          {t('students.loadFailed')}
-          <Button onClick={() => classes.refetch()}>{t('common.retry')}</Button>
-        </span>
-      </CenteredMessage>
-    );
-  }
-  const list = classes.data.classes;
+  const [view, setView] = useState<View>('list');
+  const [search, setSearch] = useState('');
+  const q = useDeferredValue(search.trim());
+  const [dialog, setDialog] = useState<Dialog | null>(null);
+  const list = classes.data?.classes ?? [];
   const current = list.find((c) => c.id === classId) ?? null;
+  const close = () => setDialog(null);
+  const schoolName = schools.find((s) => s.id === schoolId)?.name ?? '';
+
   return (
-    <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] content-start gap-5 p-4 sm:p-6 md:grid-cols-[14rem_minmax(0,1fr)]">
-      <ClassList
-        schoolId={schoolId}
-        classes={list}
-        current={current?.id ?? null}
-        onPick={onClass}
+    <div className={PAGE}>
+      <PageHeader
+        title={t('ws.students.title')}
+        subtitle={t('ws.students.subtitle')}
+        actions={
+          <HeaderActions
+            view={view}
+            onView={setView}
+            disabled={!classes.data}
+            onImport={() => setDialog({ kind: 'import' })}
+            onAdd={() => setDialog({ kind: 'add' })}
+          />
+        }
       />
-      <div className="grid min-w-0 content-start gap-4">
-        {current ? (
-          <ClassHeader schoolId={schoolId} schoolClass={current} onDeleted={() => onClass(null)} />
-        ) : (
-          <h1 className="font-semibold text-xl tracking-tight">{t('students.all')}</h1>
-        )}
-        <Roster schoolId={schoolId} classes={list} classId={current?.id ?? null} />
-      </div>
-    </div>
-  );
-}
-
-function ClassList({
-  schoolId,
-  classes,
-  current,
-  onPick,
-}: {
-  schoolId: string;
-  classes: SchoolClass[];
-  current: string | null;
-  onPick: (classId: string | null) => void;
-}) {
-  const create = useCreateClass(schoolId);
-  const [adding, setAdding] = useState(false);
-  const [name, setName] = useState('');
-  const item = (active: boolean) =>
-    `flex w-full items-baseline gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-kiwi-hover ${active ? 'bg-kiwi-hover font-semibold' : ''}`;
-
-  function submit(e: FormEvent) {
-    e.preventDefault();
-    create.mutate(name, {
-      onSuccess: (data) => {
-        setName('');
-        setAdding(false);
-        onPick(data.class.id);
-      },
-    });
-  }
-
-  return (
-    <nav aria-label={t('students.classes')} className="grid content-start gap-1">
-      <button
-        type="button"
-        className={item(current === null)}
-        aria-current={current === null || undefined}
-        onClick={() => onPick(null)}
-      >
-        <Users aria-hidden="true" className="size-4 self-center text-kiwi-muted" />
-        {t('students.all')}
-      </button>
-      <h2 className="mt-3 px-3 font-medium text-kiwi-muted text-xs">{t('students.classes')}</h2>
-      <ul className="grid gap-1">
-        {classes.map((c) => (
-          <li key={c.id}>
-            <button
-              type="button"
-              className={item(c.id === current)}
-              aria-current={c.id === current || undefined}
-              onClick={() => onPick(c.id)}
-            >
-              <span className="min-w-0 flex-1 truncate">{c.name}</span>
-              <span className="text-kiwi-muted text-xs tabular-nums">{c.studentCount}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      {adding ? (
-        <form onSubmit={submit} className="mt-1 grid gap-2 px-1">
-          <label className="grid gap-1 text-xs font-medium">
-            {t('students.className')}
-            <input
-              // biome-ignore lint/a11y/noAutofocus: opened by the button just pressed
-              autoFocus
-              required
-              maxLength={100}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder={t('students.classPlaceholder')}
-              className="h-9 rounded-lg border border-kiwi-border-strong bg-kiwi-surface px-2 text-sm font-normal"
-            />
-          </label>
-          {create.error && (
-            <p role="alert" className="text-kiwi-danger text-xs">
-              {failureText(create.error)}
-            </p>
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row">
+        <Filters
+          schools={schools}
+          schoolId={schoolId}
+          onSchool={onSchool}
+          classes={list}
+          classId={current?.id ?? null}
+          onClass={onClass}
+          search={search}
+          onSearch={setSearch}
+        />
+        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] content-start gap-4 overflow-y-auto px-4 pb-4">
+          {classes.isPending ? (
+            <Panel title={t('ws.students.panel')}>
+              <p className="py-16 text-center text-kiwi-muted text-sm">
+                {t('ws.students.loading')}
+              </p>
+            </Panel>
+          ) : classes.isError ? (
+            <Panel title={t('ws.students.panel')}>
+              <div className="grid justify-items-center gap-3 py-16 text-center text-kiwi-muted text-sm">
+                {t('students.loadFailed')}
+                <Button onClick={() => classes.refetch()}>{t('common.retry')}</Button>
+              </div>
+            </Panel>
+          ) : (
+            <>
+              {current && (
+                <ClassHeader
+                  key={current.id}
+                  schoolId={schoolId}
+                  schoolClass={current}
+                  onDeleted={() => onClass(null)}
+                />
+              )}
+              <Roster
+                schoolId={schoolId}
+                schoolName={schoolName}
+                classes={list}
+                classId={current?.id ?? null}
+                q={q}
+                view={view}
+                onAdd={() => setDialog({ kind: 'add' })}
+                onImport={() => setDialog({ kind: 'import' })}
+                onEdit={(student) => setDialog({ kind: 'edit', student })}
+                onClearFilters={() => {
+                  setSearch('');
+                  onClass(null);
+                }}
+              />
+            </>
           )}
-          <div className="flex gap-2">
-            <Button type="submit" className="px-3 py-1.5 text-sm" disabled={create.isPending}>
-              {t('students.addClass')}
-            </Button>
-            <button
-              type="button"
-              className="rounded-lg px-3 py-1.5 text-kiwi-muted text-sm hover:bg-kiwi-hover"
-              onClick={() => setAdding(false)}
-            >
-              {t('common.cancel')}
-            </button>
-          </div>
-        </form>
-      ) : (
-        <button
-          type="button"
-          className="mt-1 flex items-center gap-2 rounded-lg px-3 py-2 text-brand-700 text-sm hover:bg-kiwi-hover dark:text-brand-300"
-          onClick={() => setAdding(true)}
+        </div>
+      </div>
+      {dialog && (
+        <Modal
+          label={
+            dialog.kind === 'import'
+              ? t('ws.students.importTitle')
+              : dialog.kind === 'edit'
+                ? t('students.edit')
+                : t('students.add')
+          }
+          wide={dialog.kind === 'import'}
+          onClose={close}
         >
-          <Plus aria-hidden="true" className="size-4" />
-          {t('students.newClass')}
-        </button>
+          {dialog.kind === 'import' ? (
+            <ImportStudents
+              schoolId={schoolId}
+              classes={list}
+              classId={current?.id ?? null}
+              onClose={close}
+            />
+          ) : (
+            <StudentForm
+              key={dialog.kind === 'edit' ? dialog.student.id : 'new'}
+              schoolId={schoolId}
+              classes={list}
+              classId={current?.id ?? null}
+              student={dialog.kind === 'edit' ? dialog.student : undefined}
+              onClose={close}
+            />
+          )}
+        </Modal>
       )}
-    </nav>
+    </div>
   );
 }

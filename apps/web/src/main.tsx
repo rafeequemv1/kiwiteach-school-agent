@@ -4,6 +4,14 @@ import { createRoot } from 'react-dom/client';
 import { App } from './app';
 import { applyTheme, initialTheme } from './features/shell/theme';
 import { shouldRetry } from './lib/api';
+// The old app's fonts, self-hosted (the app's CSP allows fonts from 'self' only).
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-500.css';
+import '@fontsource/inter/latin-600.css';
+import '@fontsource/inter/latin-700.css';
+import '@fontsource/lora/latin-400.css';
+import '@fontsource/lora/latin-500.css';
+import '@fontsource/lora/latin-600.css';
 import './styles.css';
 
 const queryClient = new QueryClient({

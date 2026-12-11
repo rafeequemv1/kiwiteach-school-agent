@@ -16,7 +16,7 @@ export type Block =
   | { kind: 'heading'; level: 1 | 2 | 3; text: string }
   | { kind: 'paragraph'; text: string }
   | { kind: 'list'; ordered: boolean; start: number; items: string[] }
-  | { kind: 'code'; text: string }
+  | { kind: 'code'; text: string; lang: string }
   | { kind: 'math'; text: string }
   | { kind: 'quote'; text: string }
   | { kind: 'table'; header: string[]; rows: string[][] }
@@ -47,12 +47,13 @@ export function parseBlocks(source: string): Block[] {
       continue;
     }
     if (trimmed.startsWith('```')) {
+      const lang = trimmed.slice(3).trim().toLowerCase();
       const body: string[] = [];
       i++;
       while (i < lines.length && !(lines[i] ?? '').trim().startsWith('```'))
         body.push(lines[i++] ?? '');
       i++;
-      blocks.push({ kind: 'code', text: body.join('\n') });
+      blocks.push({ kind: 'code', text: body.join('\n'), lang });
       continue;
     }
     if (trimmed.startsWith('$$')) {

@@ -2,11 +2,15 @@ import type { ResponseOf, routes } from '@kiwiteach/shared';
 import { Menu } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { t } from '../../i18n';
+import { Admin } from '../admin/admin';
 import { AiChat } from '../ai-chat/ai-chat';
 import { ChatRecents } from '../ai-chat/chat-recents';
 import { ClassTests } from '../class-tests/class-tests';
 import { printTarget, TESTS_PATH } from '../class-tests/paths';
 import { PrintPaper } from '../class-tests/print-paper';
+import { MockTake } from '../mock-tests/mock-take';
+import { MockTests } from '../mock-tests/mock-tests';
+import { MOCK_PATH, mockTarget } from '../mock-tests/use-mock-tests';
 import { OnlineExams } from '../online-exams/online-exams';
 import { ExamTake } from '../online-tests/exam-take';
 import { OnlineTests } from '../online-tests/online-tests';
@@ -14,6 +18,8 @@ import { TAKE_PATH, takeTarget } from '../online-tests/paths';
 import { QuestionBank } from '../question-bank/question-bank';
 import { Reports } from '../reports/reports';
 import { Overview } from '../schools/overview';
+import { Settings } from '../settings/settings';
+import { Skills } from '../skills/skills';
 import { Students } from '../students/students';
 import { ComingSoon } from './coming-soon';
 import { pathForSection, sectionFromPath, usePath } from './route';
@@ -35,13 +41,11 @@ function readCollapsed(): boolean {
 /** The signed-in app: the old dashboard's frame, with each section at /app/<section>. */
 export function AppShell({ me }: { me: Me }) {
   const accountType = me.user.accountType ?? 'teacher';
-  const schoolAdmin = me.schools.some((s) => s.role === 'owner' || s.role === 'admin');
+  const operator = me.platformRoles.includes('operator');
   const [path, navigate] = usePath();
   const requested = sectionFromPath(path);
   const active =
-    requested && canOpen(requested, accountType, schoolAdmin)
-      ? requested
-      : homeSection(accountType);
+    requested && canOpen(requested, accountType, operator) ? requested : homeSection(accountType);
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -118,6 +122,17 @@ export function AppShell({ me }: { me: Me }) {
     return <ExamTake code={take.code} onExit={() => navigate(`${TAKE_PATH}/${take.code}`)} />;
   }
 
+  const mock = active === 'mock-tests' ? mockTarget(path) : null;
+  if (mock?.view === 'take') {
+    return (
+      <MockTake
+        testId={mock.testId}
+        onDone={(attemptId) => navigate(`${MOCK_PATH}/results/${attemptId}`, { replace: true })}
+        onBack={() => navigate(MOCK_PATH)}
+      />
+    );
+  }
+
   return (
     <div className="flex h-dvh min-h-0 bg-kiwi-bg">
       <div className="hidden h-full lg:block">
@@ -156,7 +171,7 @@ export function AppShell({ me }: { me: Me }) {
           </button>
           <span className="truncate font-semibold text-[15px]">{t(SECTIONS[active].title)}</span>
         </header>
-        <main className="min-h-0 flex-1 overflow-y-auto">
+        <main className="min-h-0 flex-1 overflow-y-auto bg-kiwi-bg">
           {active === 'ai-chat' ? (
             <AiChat me={me} />
           ) : active === 'overview' ? (
@@ -173,6 +188,14 @@ export function AppShell({ me }: { me: Me }) {
             <Reports me={me} />
           ) : active === 'question-bank-review' ? (
             <QuestionBank me={me} />
+          ) : active === 'mock-tests' ? (
+            <MockTests />
+          ) : active === 'skills' ? (
+            <Skills />
+          ) : active === 'settings' ? (
+            <Settings me={me} />
+          ) : active === 'admin' ? (
+            <Admin />
           ) : (
             <ComingSoon section={SECTIONS[active]} />
           )}

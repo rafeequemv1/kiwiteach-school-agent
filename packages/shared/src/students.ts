@@ -101,8 +101,14 @@ export const CodeLookupResponse = z.discriminatedUnion('kind', [
     /** Already in this class. */
     joined: z.boolean(),
   }),
+  /** A school's staff code: joining makes a teacher a member of the school. */
+  z.object({ kind: z.literal('staff'), schoolName: z.string(), joined: z.boolean() }),
 ]);
-export const JoinClassResponse = z.object({ className: z.string(), schoolName: z.string() });
+/** `className` is null when the code was a school's staff code. */
+export const JoinClassResponse = z.object({
+  className: z.string().nullable(),
+  schoolName: z.string(),
+});
 
 export const AssignedExamsResponse = z.object({ exams: z.array(ExamInfo), now: z.number() });
 

@@ -36,7 +36,7 @@ describe('who sees what', () => {
     expect(homeSection('student')).toBe('online-tests');
   });
 
-  it('keeps students out of teacher sections and admin to school admins', () => {
+  it('keeps students out of teacher sections and admin to operators', () => {
     expect(canOpen('students', 'student', false)).toBe(false);
     expect(canOpen('mock-tests', 'student', false)).toBe(true);
     expect(canOpen('settings', 'student', false)).toBe(true);

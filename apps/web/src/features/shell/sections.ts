@@ -132,11 +132,13 @@ export function homeSection(accountType: AccountType): SectionId {
 }
 
 /** Sections this person may open; others send them to their home section. */
-export function canOpen(id: SectionId, accountType: AccountType, schoolAdmin: boolean): boolean {
+export function canOpen(id: SectionId, accountType: AccountType, operator: boolean): boolean {
   if (id === 'settings') return true;
+  // The platform admin pages are for KiwiTeach operators; schools manage themselves in Settings.
+  if (id === 'admin') return operator;
   if (accountType === 'student') return id === 'online-tests' || id === 'mock-tests';
   if (id === 'online-tests' || id === 'mock-tests') return false;
-  return id !== 'admin' || schoolAdmin;
+  return true;
 }
 
 export function isSectionId(value: string): value is SectionId {

@@ -1,5 +1,5 @@
 import { type CreateTestBody, type ResponseOf, routes } from '@kiwiteach/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import type * as z from 'zod';
 import { api } from '../../lib/api';
 
@@ -9,6 +9,17 @@ export function useClassTests(schoolId: string) {
   return useQuery({
     queryKey: ['class-tests', schoolId],
     queryFn: ({ signal }) => api(routes.classTests, { params: { schoolId }, signal }),
+  });
+}
+
+/** Every listed school's tests at once, for the explorer's "All" institutes filter. */
+export function useAllClassTests(schoolIds: string[]) {
+  return useQueries({
+    queries: schoolIds.map((schoolId) => ({
+      queryKey: ['class-tests', schoolId],
+      queryFn: ({ signal }: { signal: AbortSignal }) =>
+        api(routes.classTests, { params: { schoolId }, signal }),
+    })),
   });
 }
 
@@ -60,5 +71,14 @@ export function useDeleteTest(schoolId: string) {
   return useMutation({
     mutationFn: (testId: string) => api(routes.deleteTest, { params: { schoolId, testId } }),
     onSuccess: () => client.invalidateQueries({ queryKey: ['class-tests', schoolId] }),
+  });
+}
+
+/** Delete a test of any of the person's schools (the explorer's bulk delete). */
+export function useDeleteSchoolTest() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { schoolId: string; testId: string }) => api(routes.deleteTest, { params: v }),
+    onSuccess: (_, v) => client.invalidateQueries({ queryKey: ['class-tests', v.schoolId] }),
   });
 }
