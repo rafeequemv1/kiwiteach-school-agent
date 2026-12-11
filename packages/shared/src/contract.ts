@@ -11,6 +11,18 @@ import {
   ReviewQueueResponse,
   SubmitReviewBody,
 } from './review';
+import {
+  AdminEditQuestionBody,
+  AdminQuestionResponse,
+  AdminReviewersResponse,
+  AdminReviewsQuery,
+  AdminReviewsResponse,
+  PayoutResponse,
+  PayoutsResponse,
+  RecordPayoutBody,
+  ResolveReviewBody,
+  ResolveReviewResponse,
+} from './review-admin';
 import { ROLES } from './roles';
 
 /**
@@ -219,6 +231,40 @@ export const routes = {
     path: '/api/review/marks/:markId',
     body: EditReviewBody,
     response: ReviewMarkResponse,
+  },
+  adminReviews: {
+    method: 'GET',
+    path: '/api/admin/reviews',
+    query: AdminReviewsQuery,
+    response: AdminReviewsResponse,
+  },
+  resolveReview: {
+    method: 'POST',
+    path: '/api/admin/reviews/:markId/status',
+    body: ResolveReviewBody,
+    response: ResolveReviewResponse,
+  },
+  adminEditQuestion: {
+    method: 'PATCH',
+    path: '/api/admin/questions/:questionId',
+    body: AdminEditQuestionBody,
+    response: AdminQuestionResponse,
+  },
+  adminReviewers: {
+    method: 'GET',
+    path: '/api/admin/reviewers',
+    response: AdminReviewersResponse,
+  },
+  reviewerPayouts: {
+    method: 'GET',
+    path: '/api/admin/reviewers/:userId/payouts',
+    response: PayoutsResponse,
+  },
+  recordPayout: {
+    method: 'POST',
+    path: '/api/admin/reviewers/:userId/payouts',
+    body: RecordPayoutBody,
+    response: PayoutResponse,
   },
 } as const satisfies Record<string, RouteSpec>;
 

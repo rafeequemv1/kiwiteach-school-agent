@@ -6,6 +6,7 @@ import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { QUESTION_COLUMNS, toBankQuestion } from '../lib/bank-question';
 import { decodeCursor, encodeCursor } from '../lib/cursor';
+import { questionUpdate as updateFor } from '../lib/question-fix';
 import { flagColumns, MARK_COLUMNS, toReviewMark } from '../lib/review-mark';
 import { asPlatform } from '../lib/tenant';
 import { validate } from '../lib/validate';
@@ -85,21 +86,7 @@ export const reviewMarkRoutes = new Hono<AppEnv>()
           ...(body.difficulty !== undefined ? { difficulty: body.difficulty } : {}),
           updated_at: now,
         };
-        const fix = body.question ?? {};
-        const optionCount =
-          fix.options?.length ?? (JSON.parse(own.options ?? '[]') as unknown[]).length;
-        if (fix.correctIndex !== undefined && fix.correctIndex >= optionCount) {
-          throw new ApiError(400, 'invalid_input', 'The answer must be one of the options.', {
-            details: { correctIndex: ['Pick one of the options.'] },
-          });
-        }
-        const questionUpdate = {
-          ...(fix.questionText !== undefined ? { question_text: fix.questionText } : {}),
-          ...(fix.options !== undefined ? { options: JSON.stringify(fix.options) } : {}),
-          ...(fix.correctIndex !== undefined ? { correct_index: fix.correctIndex } : {}),
-          ...(fix.explanation !== undefined ? { explanation: fix.explanation || null } : {}),
-          ...(body.difficulty !== undefined ? { difficulty: body.difficulty } : {}),
-        };
+        const questionUpdate = updateFor(body.question ?? {}, body.difficulty, own.options);
         await db.batch([
           db.query
             .updateTable('question_review_marks')

@@ -8,6 +8,7 @@ import {
   type QuestionBankNeetTable,
   type QuestionReviewMarksTable,
   REVIEW_COLUMNS,
+  type ReviewerPayoutsTable,
   type SchoolQuestionBanksView,
 } from './schema-question-bank';
 
@@ -229,6 +230,7 @@ export interface DB {
   school_question_banks: SchoolQuestionBanksView;
   platform_roles: PlatformRolesTable;
   question_review_marks: QuestionReviewMarksTable;
+  reviewer_payouts: ReviewerPayoutsTable;
 }
 
 /** Views: read like tables, but not tables (no columns check, no STRICT). */

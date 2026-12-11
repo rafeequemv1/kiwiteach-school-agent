@@ -246,6 +246,35 @@ async function main() {
       if (medium !== 2) throw new Error(`difficulty shown ${medium} times`);
       await page.getByText('LaTeX', { exact: true }).waitFor();
     });
+
+    await check('an operator approves the review and records a payment', async () => {
+      wrangler(
+        [
+          'd1',
+          'execute',
+          'DB',
+          '--local',
+          '--command',
+          `insert into platform_roles (user_id, role) select id, 'operator' from users where email = '${EMAIL}'`,
+        ],
+        dir,
+      );
+      await page.reload();
+      await page.getByRole('tab', { name: 'Approvals' }).click();
+      await page.getByText('Reviews: 1').waitFor();
+      await page.getByRole('button', { name: 'Approve' }).click();
+      await page.getByText('Reviews: 0').waitFor();
+      await page.getByRole('tab', { name: 'Reviewers & pay' }).click();
+      // One review earns ₹1 (₹500 per 300, rounded down).
+      await page.getByRole('table').getByRole('button', { name: EMAIL }).click();
+      await page.getByText('₹1 is due now.').waitFor();
+      const save = page.getByRole('button', { name: 'Record payment' });
+      if (await save.isEnabled()) throw new Error('payment saved without confirmation');
+      await page.getByLabel(/I have sent ₹1/).check();
+      await save.click();
+      await page.getByText('₹0 is due now.').waitFor();
+      await page.getByText(/^by /).waitFor();
+    });
   } finally {
     await browser.close();
     worker.child.kill();
