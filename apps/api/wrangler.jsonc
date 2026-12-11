@@ -27,11 +27,14 @@
   },
 
   // Production values. For `wrangler dev`, override them in .dev.vars (see .dev.vars.example).
-  // Secrets are not here: set AUTH_SECRET and GOOGLE_CLIENT_SECRET with `wrangler secret put`.
+  // Secrets are not here: set AUTH_SECRET, GOOGLE_CLIENT_SECRET and RESEND_API_KEY
+  // as secrets (dashboard or `wrangler secret put`), never as plain variables.
   "vars": {
     "APP_ENV": "production",
     "APP_URL": "https://kiwiteach.rafeequemavoor.workers.dev",
-    "EMAIL_FROM": "login@kiwiteach.com"
+    "EMAIL_FROM": "login@kiwiteach.com",
+    // Public OAuth client id; GOOGLE_CLIENT_SECRET is a secret set in the dashboard.
+    "GOOGLE_CLIENT_ID": "776420064499-2ld7v1dtfnn713so6fh25939e4gebjjh.apps.googleusercontent.com"
   },
 
   "d1_databases": [
