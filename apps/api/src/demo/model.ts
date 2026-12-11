@@ -93,4 +93,9 @@ export const demoModel: ChatModel = {
     }
     return { inputTokens: 0, outputTokens: 0 };
   },
+  // No tools in the demo: every step is the canned answer.
+  async step(turns) {
+    const text = demoAnswer(turns.at(-1)?.content ?? '') + SIGN_UP;
+    return { text, toolCalls: [], usage: { inputTokens: 0, outputTokens: 0 } };
+  },
 };

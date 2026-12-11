@@ -33,8 +33,7 @@ export interface UsersTable {
   account_type: AccountType | null;
   created_at: Generated<number>;
   updated_at: Generated<number>;
-  /** Set only on demo accounts (migration 0036): when they are deleted. */
-  demo_expires_at: Generated<number | null>;
+  demo_expires_at: Generated<number | null>; // demo accounts only (0036): deletion time
 }
 
 export type AccountType = 'student' | 'teacher';

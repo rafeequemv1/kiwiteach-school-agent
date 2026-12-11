@@ -1,4 +1,5 @@
 import type { TenantDb } from '@kiwiteach/db';
+import { sql } from 'kysely';
 import { ApiError } from '../errors';
 import { QUESTION_COLUMNS, toBankQuestion } from './bank-question';
 import { inChunks } from './chunks';
