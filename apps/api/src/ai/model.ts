@@ -1,3 +1,4 @@
+import { demoModel } from '../demo/model';
 import type { Bindings } from '../env';
 
 /**
@@ -31,6 +32,8 @@ export const DEFAULT_MODEL = '@cf/meta/llama-4-scout-17b-16e-instruct';
  */
 const PRICES: Record<string, { input: number; output: number }> = {
   [DEFAULT_MODEL]: { input: 300_000, output: 900_000 },
+  // Demo accounts get canned answers (demo/model.ts): nothing is spent.
+  demo: { input: 0, output: 0 },
 };
 const FALLBACK_PRICE = { input: 1_000_000, output: 3_000_000 };
 
@@ -46,7 +49,8 @@ export function costMicros(model: string, usage: Usage): number {
 /** A rough token count: about four characters a token. */
 export const estimateTokens = (text: string) => Math.ceil(text.length / 4);
 
-export function chatModel(env: Bindings): ChatModel {
+export function chatModel(env: Bindings, demo = false): ChatModel {
+  if (demo) return demoModel;
   if (env.AI_FAKE === '1' && env.APP_ENV !== 'production') return fakeModel;
   return workersAi(env.AI, env.AI_CHAT_MODEL || DEFAULT_MODEL);
 }

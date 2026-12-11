@@ -19,19 +19,23 @@ const MAX_TOKEN_LENGTH = 128;
 
 type Ctx = Context<AppEnv>;
 
-function writeCookie(c: Ctx, token: string) {
+function writeCookie(c: Ctx, token: string, maxAge = SESSION_SECONDS) {
   setCookie(c, SESSION_COOKIE, token, {
     prefix: 'host',
     httpOnly: true,
     secure: true,
     sameSite: 'Lax',
     path: '/',
-    maxAge: SESSION_SECONDS,
+    maxAge,
   });
 }
 
-/** Signs the user in on this browser. */
-export async function startSession(c: Ctx, userId: string): Promise<void> {
+/** Signs the user in on this browser (a demo for less than the usual 30 days). */
+export async function startSession(
+  c: Ctx,
+  userId: string,
+  seconds = SESSION_SECONDS,
+): Promise<void> {
   const token = randomToken();
   const now = nowSeconds();
   await createAuthDb(c.env.DB)
@@ -41,10 +45,10 @@ export async function startSession(c: Ctx, userId: string): Promise<void> {
       user_id: userId,
       created_at: now,
       refreshed_at: now,
-      expires_at: now + SESSION_SECONDS,
+      expires_at: now + seconds,
     })
     .execute();
-  writeCookie(c, token);
+  writeCookie(c, token, seconds);
 }
 
 /** Signs this browser out. Safe to call when there is no session. */
@@ -83,11 +87,19 @@ export const requireSession = createMiddleware<AppEnv>(async (c, next) => {
   const row = await db
     .selectFrom('sessions as s')
     .innerJoin('users as u', 'u.id', 's.user_id')
-    .select(['u.id', 'u.email', 'u.display_name', 'u.account_type', 's.refreshed_at'])
+    .select([
+      'u.id',
+      'u.email',
+      'u.display_name',
+      'u.account_type',
+      'u.demo_expires_at',
+      's.refreshed_at',
+    ])
     .where('s.token_hash', '=', tokenHash)
     .where('s.expires_at', '>', now)
     .executeTakeFirst();
-  if (!row) {
+  // A demo ends at its time even if the daily job has not deleted it yet.
+  if (!row || (row.demo_expires_at !== null && row.demo_expires_at <= now)) {
     deleteCookie(c, SESSION_COOKIE, { prefix: 'host', path: '/', secure: true });
     throw new ApiError(401, 'session_expired', 'Your session has ended. Please sign in again.');
   }
@@ -96,8 +108,9 @@ export const requireSession = createMiddleware<AppEnv>(async (c, next) => {
     email: row.email,
     displayName: row.display_name,
     accountType: row.account_type,
+    demoExpiresAt: row.demo_expires_at,
   });
-  if (now - row.refreshed_at > REFRESH_AFTER_SECONDS) {
+  if (row.demo_expires_at === null && now - row.refreshed_at > REFRESH_AFTER_SECONDS) {
     // Sliding expiry, written at most once a day per session to keep D1 writes low.
     c.executionCtx.waitUntil(
       db

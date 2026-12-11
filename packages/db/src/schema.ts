@@ -1,4 +1,5 @@
 import type { Generated } from 'kysely';
+import { DEMO_STARTS_COLUMNS, type DemoStartsTable, USERS_COLUMNS } from './schema-demo';
 import {
   type ChaptersTable,
   CLASS_TEST_COLUMNS,
@@ -30,6 +31,8 @@ export interface UsersTable {
   account_type: AccountType | null;
   created_at: Generated<number>;
   updated_at: Generated<number>;
+  /** Set only on demo accounts (migration 0036): when they are deleted. */
+  demo_expires_at: Generated<number | null>;
 }
 
 export type AccountType = 'student' | 'teacher';
@@ -237,6 +240,7 @@ export interface AuthDB {
   user_identities: UserIdentitiesTable;
   email_codes: EmailCodesTable;
   sessions: SessionsTable;
+  demo_starts: DemoStartsTable;
 }
 
 export type AllTables = Omit<DB, (typeof VIEWS)[number]> & AuthDB;
@@ -245,10 +249,11 @@ type Columns<T> = Extract<keyof T, string>;
 
 /** Every column of every table, checked both ways against the interfaces above. */
 export const TABLE_COLUMNS = {
-  users: ['id', 'email', 'display_name', 'account_type', 'created_at', 'updated_at'],
+  users: USERS_COLUMNS,
   user_identities: ['provider', 'subject', 'user_id', 'created_at'],
   email_codes: ['email', 'code_hash', 'attempts', 'expires_at', 'created_at', 'send_day', 'sends'],
   sessions: ['token_hash', 'user_id', 'created_at', 'refreshed_at', 'expires_at'],
+  demo_starts: DEMO_STARTS_COLUMNS,
   schools: SCHOOL_COLUMNS,
   memberships: ['school_id', 'user_id', 'role', 'status', 'created_at'],
   audit_log: [

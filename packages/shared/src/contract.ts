@@ -2,6 +2,7 @@ import * as z from 'zod';
 import { aiChatRoutes } from './ai-chat';
 import { aiSkillRoutes } from './ai-skills';
 import { classTestRoutes } from './class-tests';
+import { demoRoutes } from './demo';
 import { mockTestRoutes } from './mock-tests';
 import { onlineExamRoutes } from './online-exams';
 import { BankChaptersResponse, BankQuestionsQuery, BankQuestionsResponse } from './question-bank';
@@ -78,6 +79,8 @@ export const MeUser = z.object({
   email: z.string(),
   displayName: z.string().nullable(),
   accountType: AccountType.nullable(),
+  /** Set for a demo account: when it and its sample school are deleted. */
+  demoExpiresAt: z.number().int().nullable().optional(),
 });
 
 export const AccountTypeBody = z.strictObject({ accountType: AccountType });
@@ -323,6 +326,7 @@ export const routes = {
   ...settingsRoutes,
   ...mockTestRoutes,
   ...settingsExtraRoutes,
+  ...demoRoutes,
 } as const satisfies Record<string, RouteSpec>;
 
 export type Routes = typeof routes;

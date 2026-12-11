@@ -3,6 +3,7 @@ export * from './ai-skills';
 export * from './class-tests';
 export * from './client';
 export * from './contract';
+export * from './demo';
 export * from './mock-tests';
 export * from './online-exams';
 export * from './question-bank';

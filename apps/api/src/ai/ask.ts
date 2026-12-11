@@ -59,7 +59,7 @@ export async function ask(
 ): Promise<Response> {
   const userId = c.var.user.id;
   if (!(await limit(c.env.AI_LIMITER, `ai:${userId}`))) tooMany(c);
-  const model = chatModel(c.env);
+  const model = chatModel(c.env, c.var.user.demoExpiresAt !== null);
 
   const prepared = await inSchool(c, schoolId, 'ai.use', async (db): Promise<Prepared> => {
     // Counted in ai_usage, which deleting a chat does not erase. An answer is

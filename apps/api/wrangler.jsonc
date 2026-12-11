@@ -105,12 +105,18 @@
       "simple": { "limit": 120, "period": 60 }
     },
     {
+      // Per IP address, for starting a demo (also capped per day in D1; decision 0018).
+      "name": "DEMO_LIMITER",
+      "namespace_id": "1036",
+      "simple": { "limit": 3, "period": 60 }
+    },
+    {
       "name": "AI_LIMITER",
       "namespace_id": "1004",
       "simple": { "limit": 10, "period": 60 }
     }
   ],
 
-  // Daily housekeeping: delete ended sessions and old sign-in codes.
+  // Daily housekeeping: delete ended sessions, old sign-in codes and ended demos.
   "triggers": { "crons": ["17 21 * * *"] }
 }

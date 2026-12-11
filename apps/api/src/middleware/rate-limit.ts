@@ -64,13 +64,13 @@ export function ipBucket(ip: string): string {
   return `${groups.map((g) => g.replace(/^0+(?=.)/, '')).join(':')}::/64`;
 }
 
-type IpLimiter = 'AUTH_LIMITER' | 'GOOGLE_LIMITER' | 'PUBLIC_LIMITER';
+type IpLimiter = 'AUTH_LIMITER' | 'GOOGLE_LIMITER' | 'PUBLIC_LIMITER' | 'DEMO_LIMITER';
 
 /**
  * Per-IP limit for routes anyone may call (see wrangler.jsonc): AUTH_LIMITER
  * is a loose flood ceiling for email sign-in, which is also limited per
  * address; GOOGLE_LIMITER for Google sign-in; PUBLIC_LIMITER for the public
- * exam content.
+ * exam content; DEMO_LIMITER for starting a demo.
  */
 export const rateLimitByIp = (binding: IpLimiter) =>
   createMiddleware<AppEnv>(async (c, next) => {

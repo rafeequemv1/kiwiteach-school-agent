@@ -5,6 +5,7 @@ import { HTTPException } from 'hono/http-exception';
 import { secureHeaders } from 'hono/secure-headers';
 import { authRoutes } from './auth/routes';
 import { requireSession } from './auth/session';
+import { demoLimits } from './demo/limits';
 import type { AppEnv } from './env';
 import { ApiError, errorResponse } from './errors';
 import { databaseUnavailable } from './lib/d1';
@@ -62,7 +63,7 @@ app.use(
   ),
   sameOrigin,
 );
-app.use('/api/*', except(PUBLIC_ROUTES, requireSession, rateLimitByUser));
+app.use('/api/*', except(PUBLIC_ROUTES, requireSession, rateLimitByUser, demoLimits));
 app.use('/api/public/*', rateLimitByIp('PUBLIC_LIMITER'));
 
 app.get('/api/health', (c) => c.json({ status: 'ok' }));

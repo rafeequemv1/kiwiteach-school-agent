@@ -1,4 +1,4 @@
-/** Installing the app and its updates (decision 0018). */
+/** Installing the app, its updates, and demo mode (decision 0018). */
 export const enPwaDemo = {
   'pwa.installTitle': 'Install as app',
   'pwa.installBody': 'Add KiwiTeach to your home screen.',
@@ -11,4 +11,10 @@ export const enPwaDemo = {
   'pwa.updateReady': 'New version of KiwiTeach',
   'pwa.reload': 'Reload',
   'pwa.later': 'Later',
+  'demo.label': 'Demo — data resets',
+  'demo.body': 'Sample school only. Everything here is deleted {when}.',
+  'demo.signUp': 'Create your account',
+  'error.demo_blocked': 'That is not part of the demo. Create a free account to use it.',
+  'error.demo_limit': 'Too many demos from here today. Please create an account.',
+  'error.demo_busy': 'The demo is busy right now. Please try again later.',
 } as const;

@@ -24,6 +24,8 @@ export interface AuthUser {
   email: string;
   displayName: string | null;
   accountType: 'student' | 'teacher' | null;
+  /** Set for a demo account (decision 0018): when it ends. */
+  demoExpiresAt: number | null;
 }
 
 export interface AppEnv {

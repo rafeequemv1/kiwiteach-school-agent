@@ -5,6 +5,7 @@ import { t } from '../../i18n';
 import { CenteredMessage } from '../../ui';
 import { ChatRecents } from '../ai-chat/chat-recents';
 import { printTarget, TESTS_PATH } from '../class-tests/paths';
+import { DemoBanner } from '../demo/demo-banner';
 import { MOCK_PATH, mockTarget } from '../mock-tests/use-mock-tests';
 import { TAKE_PATH, takeTarget } from '../online-tests/paths';
 import { InstallBanner, UpdatePrompt } from '../pwa/pwa-prompts';
@@ -180,6 +181,7 @@ export function AppShell({ me }: { me: Me }) {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
+        <DemoBanner me={me} />
         <InstallBanner />
         <UpdatePrompt />
         <header className="flex shrink-0 items-center gap-3 border-kiwi-border border-b bg-kiwi-sidebar px-3 py-2 lg:hidden">
