@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { t } from '../../../i18n';
 import { MindMap } from '../made/mind-map';
+import { PaneTest } from '../made/pane-test';
 import { PaperPanel } from '../made/paper-panel';
 import { SlideDeck } from '../made/slide-deck';
 import { GLYPHS, Glyph } from './glyphs';
@@ -65,6 +66,8 @@ export function RightPane({
   slides,
   mindmap,
   paperChapter,
+  paperTest = null,
+  onCloseTest,
 }: {
   tab: PaneTab;
   onTab: (tab: PaneTab) => void;
@@ -73,8 +76,15 @@ export function RightPane({
   slides: string | null;
   mindmap: string | null;
   paperChapter: { id: string; name: string } | null;
+  /** A test the assistant made, shown in the Paper tab. */
+  paperTest?: string | null;
+  onCloseTest?: () => void;
 }) {
-  const has = { paper: Boolean(paperChapter), slides: Boolean(slides), mindmap: Boolean(mindmap) };
+  const has = {
+    paper: Boolean(paperChapter || paperTest),
+    slides: Boolean(slides),
+    mindmap: Boolean(mindmap),
+  };
   return (
     <section
       aria-label={t(TABS.find((x) => x.id === tab)?.label ?? 'agent.tab.paper')}
@@ -131,6 +141,10 @@ export function RightPane({
       ) : tab === 'mindmap' && mindmap ? (
         <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
           <MindMap source={mindmap} />
+        </div>
+      ) : tab === 'paper' && paperTest ? (
+        <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
+          <PaneTest schoolId={schoolId} testId={paperTest} onClose={() => onCloseTest?.()} />
         </div>
       ) : tab === 'paper' && paperChapter ? (
         <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">

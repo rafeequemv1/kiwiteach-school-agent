@@ -1,5 +1,5 @@
 import type { TenantDb } from '@kiwiteach/db';
-import type { ChatSummary } from '@kiwiteach/shared';
+import { type ChatSummary, MessageMeta } from '@kiwiteach/shared';
 
 /** Reads shared by the chat routes. Every query pins the teacher's own user id. */
 
@@ -77,4 +77,15 @@ export async function loadPersonal(db: TenantDb, userId: string, skillId: string
       .execute(),
   ]);
   return { skill: skill ?? null, memories: memories.map((m) => m.content).reverse() };
+}
+
+/** A saved answer's tool steps and approval cards, or null if unreadable. */
+export function readMeta(text: string | null): MessageMeta | null {
+  if (!text) return null;
+  try {
+    const parsed = MessageMeta.safeParse(JSON.parse(text));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
 }

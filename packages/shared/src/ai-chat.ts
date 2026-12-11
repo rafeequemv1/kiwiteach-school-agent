@@ -1,4 +1,5 @@
 import * as z from 'zod';
+import { AgentEvents, ApproveBody, ApprovedCard, ApproveResponse, MessageMeta } from './ai-agent';
 import type { RouteSpec } from './contract';
 
 /**
@@ -29,6 +30,8 @@ export const ChatMessage = z.object({
   content: z.string(),
   stopped: z.boolean(),
   createdAt: z.number(),
+  /** The answer's tool steps and approval cards (agent answers only). */
+  meta: MessageMeta.nullable().default(null),
 });
 export type ChatMessage = z.infer<typeof ChatMessage>;
 
@@ -37,6 +40,7 @@ export const ChatParams = z.object({ schoolId: z.uuid(), chatId: z.uuid() });
 export const ChatResponse = z.object({
   chat: ChatSummary.extend({ chapterName: z.string().nullable() }),
   messages: z.array(ChatMessage),
+  approved: z.array(ApprovedCard).default([]),
 });
 export const ChatPatch = z
   .strictObject({
@@ -67,6 +71,7 @@ export const ChatEvent = z.discriminatedUnion('type', [
   z.object({ type: z.literal('delta'), text: z.string() }),
   z.object({ type: z.literal('done'), messageId: z.number(), stopped: z.boolean() }),
   z.object({ type: z.literal('error'), code: z.string(), message: z.string() }),
+  ...AgentEvents,
 ]);
 export type ChatEvent = z.infer<typeof ChatEvent>;
 
@@ -80,4 +85,10 @@ export const aiChatRoutes = {
     response: Ok,
   },
   deleteChat: { method: 'DELETE', path: '/api/schools/:schoolId/chats/:chatId', response: Ok },
+  approveTool: {
+    method: 'POST',
+    path: '/api/schools/:schoolId/chats/:chatId/approve',
+    body: ApproveBody,
+    response: ApproveResponse,
+  },
 } as const satisfies Record<string, RouteSpec>;

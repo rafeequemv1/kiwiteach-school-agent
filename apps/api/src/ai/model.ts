@@ -1,4 +1,14 @@
 import type { Bindings } from '../env';
+import { fakeModel } from './fake-model';
+import {
+  parseStep,
+  type StepResult,
+  type ToolSpec,
+  toWorkersMessages,
+  toWorkersTools,
+} from './tool-calls';
+
+export type { StepResult, ToolCall, ToolSpec } from './tool-calls';
 
 /**
  * The chat model behind an interface, so the route does not care whether it
@@ -6,8 +16,10 @@ import type { Bindings } from '../env';
  */
 
 export interface Turn {
-  role: 'system' | 'user' | 'assistant';
+  role: 'system' | 'user' | 'assistant' | 'tool';
   content: string;
+  /** For a tool result: the id of the call it answers. */
+  toolCallId?: string;
 }
 
 export interface Usage {
@@ -19,6 +31,11 @@ export interface ChatModel {
   readonly id: string;
   /** Yields text as it arrives; returns token counts if the model reports them. */
   stream(turns: Turn[], maxTokens: number): AsyncGenerator<string, Usage | null>;
+  /**
+   * One step of the agent loop, not streamed: either text or tool calls. With
+   * no tools it is a plain answer (also used for the thread summary).
+   */
+  step(turns: Turn[], tools: ToolSpec[], maxTokens: number): Promise<StepResult>;
 }
 
 /** Workers AI model for the chat, unless AI_CHAT_MODEL names another. */
@@ -31,6 +48,10 @@ export const DEFAULT_MODEL = '@cf/meta/llama-4-scout-17b-16e-instruct';
  */
 const PRICES: Record<string, { input: number; output: number }> = {
   [DEFAULT_MODEL]: { input: 300_000, output: 900_000 },
+  // Other Workers AI models that call tools, for AI_CHAT_MODEL (decision 0015).
+  '@cf/meta/llama-3.3-70b-instruct-fp8-fast': { input: 300_000, output: 2_300_000 },
+  '@cf/qwen/qwen3-30b-a3b-fp8': { input: 60_000, output: 350_000 },
+  '@cf/mistralai/mistral-small-3.1-24b-instruct': { input: 360_000, output: 560_000 },
 };
 const FALLBACK_PRICE = { input: 1_000_000, output: 3_000_000 };
 
@@ -56,9 +77,18 @@ type RunAi = { run(model: string, input: unknown): Promise<unknown> };
 function workersAi(ai: Ai, id: string): ChatModel {
   return {
     id,
+    async step(turns, tools, maxTokens) {
+      const body = await (ai as unknown as RunAi).run(id, {
+        messages: toWorkersMessages(turns),
+        ...(tools.length > 0 && { tools: toWorkersTools(tools) }),
+        max_tokens: maxTokens,
+        temperature: 0.2,
+      });
+      return parseStep(body, tools);
+    },
     async *stream(turns, maxTokens) {
       const body = await (ai as unknown as RunAi).run(id, {
-        messages: turns,
+        messages: toWorkersMessages(turns),
         max_tokens: maxTokens,
         temperature: 0.4,
         stream: true,
@@ -121,35 +151,3 @@ export async function* serverSentData(body: ReadableStream<Uint8Array>): AsyncGe
   }
   if (buffer.startsWith('data:')) yield buffer.slice(5).trim();
 }
-
-/**
- * A stand-in model for tests and the smoke test (AI_FAKE=1, never in
- * production): echoes the question, cites the first passage if it has one,
- * and streams in small pieces.
- */
-const fakeModel: ChatModel = {
-  id: 'fake',
-  async *stream(turns) {
-    const question = turns.at(-1)?.content ?? '';
-    const system = turns.find((t) => t.role === 'system')?.content ?? '';
-    const grounded = system.includes('[C1]');
-    const skill = /\nSkill: (.+)\n/.exec(system)?.[1];
-    const notes = (/<memory>\n([\s\S]*?)\n<\/memory>/.exec(system)?.[1] ?? '').split('\n');
-    const reply = `**Answer.** You asked: ${question.slice(0, 80)}. The area is $\\pi r^2$.${
-      grounded ? ' This is in the chapter [C1].' : ''
-    }${skill ? ` Using the skill ${skill}.` : ''}${
-      notes[0] ? ` I remember ${notes.length} note${notes.length === 1 ? '' : 's'}.` : ''
-    }`;
-    const made = system.includes('Format: slides.')
-      ? '\n\n```slides\n# Atoms\n- What everything is made of\n---\n# Parts of an atom\n- Protons and neutrons in the nucleus\n- Electrons around it\nNotes: Draw it on the board\n```'
-      : system.includes('Format: mind map.')
-        ? '\n\n```mindmap\n- Atoms\n  - Particles\n    - Protons\n    - Electrons\n  - Models\n    - Bohr model\n```'
-        : '';
-    const all = reply + made;
-    for (let i = 0; i < all.length; i += 12) {
-      yield all.slice(i, i + 12);
-      await new Promise((r) => setTimeout(r, 5));
-    }
-    return { inputTokens: estimateTokens(turns.map((t) => t.content).join('')), outputTokens: 30 };
-  },
-};

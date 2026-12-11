@@ -1,3 +1,4 @@
+export * from './ai-agent';
 export * from './ai-chat';
 export * from './ai-skills';
 export * from './billing';

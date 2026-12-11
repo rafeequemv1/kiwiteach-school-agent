@@ -15,6 +15,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { startWorker, wrangler } from '../spike/worker';
+import { aiAgentChecks } from './ai-agent';
 import { aiChatChecks } from './ai-chat';
 import { billingChecks, billingVars } from './billing';
 import { contentToolChecks } from './content-tools';
@@ -339,6 +340,7 @@ async function main() {
     await onlineExamChecks(smoke, studentContext);
     await reportChecks(smoke, classUrl);
     await aiChatChecks(smoke);
+    await aiAgentChecks(smoke);
     await settingsChecks(smoke);
     await billingChecks(smoke);
     await mockTestChecks(smoke);

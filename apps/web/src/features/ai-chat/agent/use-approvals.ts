@@ -1,0 +1,82 @@
+import {
+  ApiCallError,
+  type ApprovalCard,
+  type ApprovedCard,
+  type MadeResult,
+  routes,
+} from '@kiwiteach/shared';
+import { useQueryClient } from '@tanstack/react-query';
+import { createContext, useContext, useMemo, useState } from 'react';
+import type * as z from 'zod';
+import { errorMessage, t } from '../../../i18n';
+import { api } from '../../../lib/api';
+import { failureText } from '../../review/errors';
+
+/** Where an approval card stands. Cancelling is kept on this screen only: the card just expires. */
+export type CardState =
+  | { status: 'working' }
+  | { status: 'approved'; result: MadeResult | null }
+  | { status: 'cancelled' }
+  | { status: 'failed'; message: string };
+
+export interface AgentActions {
+  cards: Record<string, CardState>;
+  approve(card: ApprovalCard): void;
+  cancel(card: ApprovalCard): void;
+  /** Show a made test in the Paper pane (wide screens) or open its page. */
+  openTest(testId: string): void;
+  /** Send a suggestion chip as the next question. */
+  ask(text: string): void;
+  busy: boolean;
+  /** The Paper pane is available (wide screens). */
+  wide: boolean;
+}
+
+export const AgentContext = createContext<AgentActions | null>(null);
+export const useAgent = () => useContext(AgentContext);
+
+/** Approving and cancelling the chat's cards, merged with those approved before. */
+export function useApprovals(
+  schoolId: string,
+  chatId: string,
+  saved: z.infer<typeof ApprovedCard>[] | undefined,
+) {
+  const client = useQueryClient();
+  const [local, setLocal] = useState<Record<string, CardState>>({});
+  const cards = useMemo(() => {
+    const out: Record<string, CardState> = {};
+    for (const a of saved ?? []) out[a.key] = { status: 'approved', result: a.result };
+    // What the server recorded wins: it has the result even after a reload.
+    return { ...local, ...out };
+  }, [saved, local]);
+  const set = (key: string, state: CardState) => setLocal((l) => ({ ...l, [key]: state }));
+
+  async function approve(card: ApprovalCard) {
+    set(card.key, { status: 'working' });
+    try {
+      const { result } = await api(routes.approveTool, {
+        params: { schoolId, chatId },
+        body: { token: card.token },
+      });
+      set(card.key, { status: 'approved', result });
+      void client.invalidateQueries({ queryKey: ['class-tests', schoolId] });
+    } catch (err) {
+      if (err instanceof ApiCallError && err.code === 'approval_used') {
+        set(card.key, { status: 'approved', result: null });
+      } else {
+        const message =
+          err instanceof ApiCallError
+            ? (errorMessage(err.code) ?? err.message)
+            : (failureText(err) ?? t('error.generic'));
+        set(card.key, { status: 'failed', message });
+      }
+    }
+    void client.invalidateQueries({ queryKey: ['chat', schoolId, chatId] });
+  }
+
+  return {
+    cards,
+    approve: (card: ApprovalCard) => void approve(card),
+    cancel: (card: ApprovalCard) => set(card.key, { status: 'cancelled' }),
+  };
+}
