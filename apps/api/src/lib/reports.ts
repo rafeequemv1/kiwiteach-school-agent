@@ -1,5 +1,6 @@
 import type { TenantDb } from '@kiwiteach/db';
 import type { SubjectTally } from '@kiwiteach/shared';
+import { practiceReport, readNote } from './report-card';
 import { loadClass, loadStudent, toRosterStudent } from './roster';
 
 /**
@@ -69,7 +70,8 @@ export async function classReport(db: TenantDb, schoolId: string, classId: strin
   for (const r of results) {
     if (r.score === null) continue;
     const row = scores.get(r.student_id) ?? {};
-    row[r.id] = r.score;
+    // With retakes, a student's best attempt counts.
+    row[r.id] = Math.max(row[r.id] ?? Number.NEGATIVE_INFINITY, r.score);
     scores.set(r.student_id, row);
   }
   return {
@@ -104,6 +106,7 @@ export async function studentReport(db: TenantDb, schoolId: string, studentId: s
           'e.name',
           'e.question_count',
           'e.marks_correct',
+          'a.attempt_no',
           'a.submitted_at',
           'a.score',
           'a.correct_count',
@@ -118,10 +121,24 @@ export async function studentReport(db: TenantDb, schoolId: string, studentId: s
         .limit(500)
         .execute()
     : [];
+  // With retakes, the best attempt at each exam counts toward totals.
+  const bestOf = new Map<string, (typeof attempts)[number]>();
+  for (const a of attempts) {
+    const seen = bestOf.get(a.id);
+    if (!seen || (a.score ?? 0) > (seen.score ?? 0)) bestOf.set(a.id, a);
+  }
+  const [practice, note] = await Promise.all([
+    student.user_id ? practiceReport(db, schoolId, student.user_id) : null,
+    readNote(db, schoolId, studentId),
+  ]);
   return {
     student: toRosterStudent(student),
     className: klass?.name ?? null,
+    practice,
+    note,
     attempts: attempts.map((a) => ({
+      attemptNo: a.attempt_no,
+      counted: bestOf.get(a.id) === a,
       examId: a.id,
       examName: a.name,
       submittedAt: a.submitted_at ?? 0,

@@ -5,6 +5,7 @@ import {
   EXAM_CODE_LENGTH,
   EXAM_GRACE_SECONDS,
   type ExamInfo,
+  type Integrity,
 } from '@kiwiteach/shared';
 import type { Selectable } from 'kysely';
 import type { Bindings } from '../env';
@@ -33,6 +34,9 @@ export const EXAM_COLUMNS = [
   'e.results',
   'e.question_count',
   'e.created_at',
+  'e.max_attempts',
+  'e.require_fullscreen',
+  'e.violation_limit',
 ] as const;
 
 export const now = () => Math.floor(Date.now() / 1000);
@@ -59,6 +63,9 @@ export function examInfo(e: ExamRow): ExamInfo {
     marksCorrect: e.marks_correct,
     marksWrong: e.marks_wrong,
     results: e.results,
+    maxAttempts: e.max_attempts,
+    requireFullscreen: e.require_fullscreen === 1,
+    violationLimit: e.violation_limit,
   };
 }
 
@@ -78,6 +85,7 @@ export function answersAt(e: ExamRow): number {
 export function attemptStatus(e: ExamRow, a: AttemptRow): AttemptStatus {
   const graded = a.status === 'submitted' && a.score !== null;
   return {
+    attemptNo: a.attempt_no,
     status: a.status,
     startedAt: a.started_at,
     deadline: a.deadline,
@@ -106,16 +114,39 @@ export async function examByCode(db: TenantDb, code: string): Promise<ExamRow> {
   return exam;
 }
 
-export async function myAttempt(db: TenantDb, examId: string): Promise<AttemptRow | undefined> {
+/** This student's attempts at this exam, newest first. */
+export function myAttempts(db: TenantDb, examId: string): Promise<AttemptRow[]> {
   return db.query
     .selectFrom('exam_attempts')
     .selectAll()
     .where('exam_id', '=', examId)
     .where('user_id', '=', db.scope.userId)
-    .executeTakeFirst();
+    .orderBy('attempt_no', 'desc')
+    .execute();
 }
 
-/** This student's attempt object for this exam. */
-export function attemptObject(env: Bindings, examId: string, userId: string) {
-  return env.EXAM_ATTEMPT.get(env.EXAM_ATTEMPT.idFromName(`${examId}:${userId}`));
+/** This student's latest attempt at this exam. */
+export async function myAttempt(db: TenantDb, examId: string): Promise<AttemptRow | undefined> {
+  return (await myAttempts(db, examId))[0];
+}
+
+/**
+ * This student's attempt object for one try at this exam. The first keeps the
+ * name it had before retakes existed, so attempts started then still resolve.
+ */
+export function attemptObject(env: Bindings, examId: string, userId: string, attemptNo = 1) {
+  const name = attemptNo === 1 ? `${examId}:${userId}` : `${examId}:${userId}:${attemptNo}`;
+  return env.EXAM_ATTEMPT.get(env.EXAM_ATTEMPT.idFromName(name));
+}
+
+/** The integrity counters recorded with a graded attempt, or null before grading. */
+export function integrityOf(a: AttemptRow): Integrity | null {
+  if (a.fullscreen_exits === null && a.tab_switches === null && a.clipboard_events === null) {
+    return null;
+  }
+  return {
+    fullscreenExits: a.fullscreen_exits ?? 0,
+    tabSwitches: a.tab_switches ?? 0,
+    clipboard: a.clipboard_events ?? 0,
+  };
 }

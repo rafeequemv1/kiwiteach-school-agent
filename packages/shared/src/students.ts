@@ -1,6 +1,7 @@
 import * as z from 'zod';
 import type { RouteSpec } from './contract';
 import { ExamInfo } from './online-exams';
+import { PracticeReport, ReportNote } from './report-extras';
 
 /**
  * Students: a school's classes and roster, joining a class with its code, and
@@ -157,8 +158,13 @@ export const StudentReportResponse = z.object({
       wrong: z.number(),
       unattempted: z.number(),
       subjects: z.record(z.string(), SubjectTally),
+      attemptNo: z.number().default(1),
+      /** The student's best attempt at this exam: the one subject totals count. */
+      counted: z.boolean().default(true),
     }),
   ),
+  practice: PracticeReport.nullable().default(null),
+  note: ReportNote.nullable().default(null),
 });
 export type StudentReportResponse = z.infer<typeof StudentReportResponse>;
 

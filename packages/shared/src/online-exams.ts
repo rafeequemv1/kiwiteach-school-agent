@@ -46,6 +46,32 @@ export function examRunning(e: { opensAt: number; closesAt: number }, now: numbe
 const Ok = z.object({ ok: z.literal(true) });
 const Seconds = z.number().int().min(0);
 
+/** Most tries a teacher may allow at one exam. */
+export const MAX_EXAM_ATTEMPTS = 10;
+export const AttemptNo = z.number().int().min(1).max(MAX_EXAM_ATTEMPTS);
+
+/**
+ * What the browser counted during an attempt: leaving fullscreen, switching
+ * to another tab or window, and copy, cut or paste. Counters only go up.
+ */
+export const Integrity = z.object({
+  fullscreenExits: z.number().int().min(0).max(10_000),
+  tabSwitches: z.number().int().min(0).max(10_000),
+  clipboard: z.number().int().min(0).max(10_000),
+});
+export type Integrity = z.infer<typeof Integrity>;
+export const integrityTotal = (i: Integrity | null | undefined) =>
+  i ? i.fullscreenExits + i.tabSwitches + i.clipboard : 0;
+
+/** Exam rules beyond timing: retakes, fullscreen and the violation limit. */
+const ExamRules = {
+  /** 1: one official attempt. More lets a student retake while the exam is open. */
+  maxAttempts: AttemptNo,
+  requireFullscreen: z.boolean(),
+  /** Hand the attempt in after this many integrity events; null never does. */
+  violationLimit: z.number().int().min(1).max(50).nullable(),
+};
+
 // Teachers
 
 export const CreateExamBody = z
@@ -63,6 +89,9 @@ export const CreateExamBody = z
     results: ResultsRelease,
     /** Classes whose students see it without the code. */
     classIds: z.array(z.uuid()).max(30).default([]),
+    maxAttempts: ExamRules.maxAttempts.default(1),
+    requireFullscreen: ExamRules.requireFullscreen.default(false),
+    violationLimit: ExamRules.violationLimit.default(null),
   })
   .refine((b) => b.closesAt > b.opensAt, {
     path: ['closesAt'],
@@ -91,6 +120,7 @@ export const ExamSummary = z.object({
   started: z.number(),
   submitted: z.number(),
   classIds: z.array(z.string()),
+  ...ExamRules,
 });
 export type ExamSummary = z.infer<typeof ExamSummary>;
 export const ExamsResponse = z.object({ exams: z.array(ExamSummary) });
@@ -100,17 +130,32 @@ export const CreateExamResponse = z.object({
   skipped: z.number(),
 });
 
-export const StudentResult = z.object({
-  studentName: z.string(),
+export const SubmittedBy = z.enum(['student', 'time', 'integrity']);
+
+/** One try by one student, as the teacher sees it. */
+export const AttemptResult = z.object({
+  attemptNo: z.number(),
   status: z.enum(['in_progress', 'submitted']),
   startedAt: z.number(),
   deadline: z.number(),
   submittedAt: z.number().nullable(),
-  submittedBy: z.enum(['student', 'time']).nullable(),
+  submittedBy: SubmittedBy.nullable(),
   score: z.number().nullable(),
   correct: z.number().nullable(),
   wrong: z.number().nullable(),
   unattempted: z.number().nullable(),
+  /** Null until the attempt is graded. */
+  integrity: Integrity.nullable(),
+});
+export type AttemptResult = z.infer<typeof AttemptResult>;
+
+/** A student's latest attempt, with their best score and earlier attempts. */
+export const StudentResult = AttemptResult.extend({
+  studentName: z.string(),
+  attempts: z.number(),
+  bestScore: z.number().nullable(),
+  /** Earlier attempts, newest first. */
+  previous: z.array(AttemptResult),
 });
 export type StudentResult = z.infer<typeof StudentResult>;
 
@@ -152,6 +197,7 @@ export const ExamInfo = z.object({
   marksCorrect: z.number(),
   marksWrong: z.number(),
   results: ResultsRelease,
+  ...ExamRules,
 });
 export type ExamInfo = z.infer<typeof ExamInfo>;
 
@@ -165,6 +211,7 @@ export const ExamScore = z.object({
 export type ExamScore = z.infer<typeof ExamScore>;
 
 export const AttemptStatus = z.object({
+  attemptNo: z.number().default(1),
   status: z.enum(['in_progress', 'submitted']),
   startedAt: z.number(),
   deadline: z.number(),
@@ -176,7 +223,12 @@ export type AttemptStatus = z.infer<typeof AttemptStatus>;
 
 export const ExamLobbyResponse = z.object({
   exam: ExamInfo,
+  /** The latest attempt. */
   attempt: AttemptStatus.nullable(),
+  /** Every attempt, newest first. */
+  attempts: z.array(AttemptStatus).default([]),
+  /** The exam is open, the last attempt is handed in, and attempts are left. */
+  canRetake: z.boolean().default(false),
   /** Server time, Unix seconds, so the browser can correct its clock. */
   now: z.number(),
 });
@@ -205,12 +257,27 @@ export type ExamSessionResponse = z.infer<typeof ExamSessionResponse>;
 
 export const SaveAnswersBody = z.strictObject({
   answers: Answers.refine((a) => Object.keys(a).length <= MAX_EXAM_QUESTIONS),
+  attempt: AttemptNo.default(1),
+  integrity: Integrity.optional(),
 });
-export const SaveAnswersResponse = z.object({ savedAt: z.number(), deadline: z.number() });
+export const SaveAnswersResponse = z.object({
+  savedAt: z.number(),
+  deadline: z.number(),
+  /** True when this save reached the violation limit and the attempt was handed in. */
+  submitted: z.boolean().default(false),
+});
+/** Which attempt a submit or review is for; a review without it shows the latest. */
+export const AttemptQuery = z.object({
+  attempt: z.coerce.number<number>().pipe(AttemptNo).optional(),
+});
+export const RetakeBody = z.strictObject({ attemptNo: AttemptNo.min(2) });
 
 export const MyExam = z.object({
   exam: ExamInfo,
+  /** The latest attempt. */
   attempt: AttemptStatus,
+  /** Best released score across attempts. */
+  bestScore: z.number().nullable().default(null),
 });
 export const MyExamsResponse = z.object({ exams: z.array(MyExam), now: z.number() });
 
@@ -218,6 +285,7 @@ export const ReviewQuestion = BankQuestion.extend({ chosen: z.number().nullable(
 export type ReviewQuestion = z.infer<typeof ReviewQuestion>;
 export const ExamReviewResponse = z.object({
   exam: ExamInfo,
+  attemptNo: z.number().default(1),
   result: ExamScore,
   /**
    * When right answers and explanations show, Unix seconds (the close plus
@@ -264,7 +332,14 @@ export const onlineExamRoutes = {
   examReview: {
     method: 'GET',
     path: '/api/online-tests/:code/review',
+    query: AttemptQuery,
     response: ExamReviewResponse,
+  },
+  retakeExam: {
+    method: 'POST',
+    path: '/api/online-tests/:code/retake',
+    body: RetakeBody,
+    response: ExamSessionResponse,
   },
   saveAnswers: {
     method: 'POST',
@@ -275,6 +350,7 @@ export const onlineExamRoutes = {
   submitExam: {
     method: 'POST',
     path: '/api/online-tests/attempts/:examId/submit',
+    query: AttemptQuery,
     response: AttemptStatus,
   },
 } as const satisfies Record<string, RouteSpec>;

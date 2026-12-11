@@ -1,17 +1,11 @@
-import {
-  type Answers,
-  CreateExamBody,
-  ExamParams,
-  examRunning,
-  routes,
-  SchoolParams,
-} from '@kiwiteach/shared';
+import { CreateExamBody, ExamParams, examRunning, routes, SchoolParams } from '@kiwiteach/shared';
 import { Hono } from 'hono';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { createExam, examsWithCounts, loadExam, withNames } from '../exams/create-exam';
 import { now } from '../exams/exam-info';
 import { deletePaper, getKey, getPaper } from '../exams/paper-store';
+import { questionTally, studentResults } from '../exams/results';
 import { inSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
 
@@ -59,8 +53,6 @@ export const onlineExamRoutes = new Hono<AppEnv>()
           .selectAll('a')
           .where('e.school_id', '=', schoolId)
           .where('e.id', '=', examId)
-          .orderBy('a.score', 'desc')
-          .orderBy('a.started_at')
           .execute(),
         getPaper(c.env, examId),
         getKey(c.env, examId),
@@ -96,30 +88,10 @@ export const onlineExamRoutes = new Hono<AppEnv>()
         .orderBy('s.name')
         .limit(2000)
         .execute();
-      const tally = new Map<string, { answered: number; correct: number }>();
-      for (const a of attempts) {
-        if (!a.answers) continue;
-        for (const [id, chosen] of Object.entries(JSON.parse(a.answers) as Answers)) {
-          const t = tally.get(id) ?? { answered: 0, correct: 0 };
-          t.answered++;
-          if (key?.answers[id] === chosen) t.correct++;
-          tally.set(id, t);
-        }
-      }
+      const tally = questionTally(attempts, key?.answers);
       return {
         exam,
-        students: attempts.map((a) => ({
-          studentName: a.student_name,
-          status: a.status,
-          startedAt: a.started_at,
-          deadline: a.deadline,
-          submittedAt: a.submitted_at,
-          submittedBy: a.submitted_by,
-          score: a.score,
-          correct: a.correct_count,
-          wrong: a.wrong_count,
-          unattempted: a.unattempted_count,
-        })),
+        students: studentResults(attempts),
         notStarted: notStarted.map((n) => ({
           name: n.name,
           rollNumber: n.roll_number,
