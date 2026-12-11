@@ -1,4 +1,4 @@
-import type { Browser, Page } from 'playwright';
+import type { Browser, BrowserContext, Page } from 'playwright';
 
 /**
  * Smoke checks for online tests: a teacher publishes a class test online, a
@@ -18,9 +18,11 @@ export interface SmokeContext {
 
 const STUDENT_EMAIL = 'smoke-student@example.com';
 
-export async function onlineExamChecks(ctx: SmokeContext) {
+/** Runs the checks; returns the student's signed-in browser for later checks. */
+export async function onlineExamChecks(ctx: SmokeContext): Promise<BrowserContext | null> {
   const { page, base, check } = ctx;
   let code = '';
+  let studentContext: BrowserContext | null = null;
 
   await check('a teacher publishes a class test as an online test', async () => {
     await page.goto(`${base}/app/paper-tests`);
@@ -53,6 +55,7 @@ export async function onlineExamChecks(ctx: SmokeContext) {
 
   await check('a student joins by code, answers, submits and sees the result', async () => {
     const context = await ctx.browser.newContext();
+    studentContext = context;
     const student = await context.newPage();
     ctx.watch(student);
     await ctx.signIn(student, STUDENT_EMAIL);
@@ -62,7 +65,9 @@ export async function onlineExamChecks(ctx: SmokeContext) {
       .first()
       .click();
     await student.waitForURL(/\/app\/online-tests$/);
-    await student.getByLabel('Enter your test code').fill(`${code.slice(0, 5)}-${code.slice(5)}`);
+    await student
+      .getByLabel('Enter a test code or class code')
+      .fill(`${code.slice(0, 5)}-${code.slice(5)}`);
     await student.getByRole('button', { name: 'Open test' }).click();
     await student.getByRole('button', { name: 'Start test' }).click();
     await student.waitForURL(/\/take$/);
@@ -74,7 +79,7 @@ export async function onlineExamChecks(ctx: SmokeContext) {
     await student.getByText(/You scored -?\d+ out of 4/).waitFor({ timeout: 10_000 });
     await student.getByRole('button', { name: 'Review answers' }).click();
     await student.getByText('Your answer', { exact: true }).first().waitFor({ state: 'attached' });
-    await context.close();
+    await student.close();
   });
 
   await check('the teacher sees the result come in', async () => {
@@ -82,4 +87,5 @@ export async function onlineExamChecks(ctx: SmokeContext) {
     await page.getByRole('cell', { name: 'Finished' }).waitFor();
     await page.getByText('1 started · 1 finished', { exact: false }).first().waitFor();
   });
+  return studentContext;
 }

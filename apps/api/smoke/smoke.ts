@@ -14,6 +14,7 @@ import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { startWorker, wrangler } from '../spike/worker';
 import { onlineExamChecks } from './online-exam';
+import { studentChecks } from './students';
 
 const NOW = '2026-01-01T00:00:00Z';
 const DB_ID = '00000000-0000-4000-8000-000000000001';
@@ -317,15 +318,17 @@ async function main() {
       await page.getByText('No class tests yet', { exact: false }).waitFor();
     });
 
-    await onlineExamChecks({
+    const smoke = {
       page,
       browser,
       base: worker.base,
       chapter: BANK_CHAPTER,
       check,
-      watch: (p) => watch(p, problems),
+      watch: (p: Page) => watch(p, problems),
       signIn,
-    });
+    };
+    const studentContext = await onlineExamChecks(smoke);
+    await studentChecks(smoke, studentContext);
   } finally {
     await browser.close();
     worker.child.kill();

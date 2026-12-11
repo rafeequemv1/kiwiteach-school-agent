@@ -1,9 +1,9 @@
 import { DurableObject } from 'cloudflare:workers';
-import type { Answers, ExamScore } from '@kiwiteach/shared';
+import type { Answers, ExamScore, SubjectTally } from '@kiwiteach/shared';
 import type { Bindings } from '../env';
 import { asUserId } from '../lib/tenant';
 import { errorFields, log } from '../log';
-import { cleanAnswers, grade, type Marking } from './grade';
+import { bySubject, cleanAnswers, grade, type Marking } from './grade';
 import { getKey } from './paper-store';
 
 /**
@@ -36,6 +36,7 @@ export interface AttemptStart {
 }
 
 export interface AttemptFinal extends ExamScore {
+  subjects?: Record<string, SubjectTally>;
   submittedAt: number;
   submittedBy: 'student' | 'time';
   recorded: boolean;
@@ -137,6 +138,7 @@ export class ExamAttempt extends DurableObject<Bindings> {
     const score = grade(key?.answers ?? {}, answers, meta.marking);
     const final: AttemptFinal = {
       ...score,
+      subjects: key?.subjects ? bySubject(key.answers, answers, key.subjects) : undefined,
       submittedAt: by === 'time' ? meta.deadline : Math.min(now(), meta.deadline),
       submittedBy: by,
       // A deleted exam has no key and no row left to record into.
@@ -162,6 +164,7 @@ export class ExamAttempt extends DurableObject<Bindings> {
             wrong_count: final.wrong,
             unattempted_count: final.unattempted,
             answers: JSON.stringify(answers),
+            breakdown: final.subjects ? JSON.stringify(final.subjects) : null,
           })
           .where('exam_id', '=', meta.examId)
           .where('user_id', '=', meta.userId)

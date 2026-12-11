@@ -26,6 +26,7 @@ import {
   ResolveReviewResponse,
 } from './review-admin';
 import { ROLES } from './roles';
+import { studentRoutes } from './students';
 
 /**
  * The API contract. Each route is declared once here; the Worker validates
@@ -270,6 +271,7 @@ export const routes = {
   },
   ...classTestRoutes,
   ...onlineExamRoutes,
+  ...studentRoutes,
 } as const satisfies Record<string, RouteSpec>;
 
 export type Routes = typeof routes;

@@ -48,3 +48,33 @@ export function useExamReview(code: string) {
     retry: false,
   });
 }
+
+/** What a code opens: a test, or a class to join. */
+export function useCodeLookup(code: string) {
+  return useQuery({
+    queryKey: ['code', code],
+    queryFn: ({ signal }) => api(routes.lookupCode, { params: { code }, signal }),
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
+}
+
+export function useJoinClass(code: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => api(routes.joinClass, { params: { code } }),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ['code', code] });
+      void client.invalidateQueries({ queryKey: ['assigned-exams'] });
+      void client.invalidateQueries({ queryKey: ['me'] });
+    },
+  });
+}
+
+/** Tests set for the classes this student is in, not yet started. */
+export function useAssignedExams() {
+  return useQuery({
+    queryKey: ['assigned-exams'],
+    queryFn: ({ signal }) => api(routes.assignedExams, { signal }),
+  });
+}

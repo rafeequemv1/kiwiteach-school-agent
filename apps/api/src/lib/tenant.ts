@@ -57,6 +57,19 @@ export function forNewSchool<T>(
   return fn(createDb(c.env.DB, { userId: c.var.user.id, schoolId }));
 }
 
+/**
+ * Database access inside a school the user is joining with a class code.
+ * Call only after the code was found (that is the permission): the guard then
+ * limits every query to that school, as for a member.
+ */
+export function joiningSchool<T>(
+  c: Ctx,
+  schoolId: string,
+  fn: (db: TenantDb) => Promise<T>,
+): Promise<T> {
+  return fn(createDb(c.env.DB, { userId: c.var.user.id, schoolId }));
+}
+
 /** The signed-in user's platform roles (reviewer, operator), read through the guard. */
 export async function platformRolesOf(c: Ctx): Promise<PlatformRole[]> {
   const userId = c.var.user.id;

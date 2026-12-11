@@ -25,7 +25,11 @@ import { validate } from '../lib/validate';
 
 type Counted = ExamRow & { started: number | string | bigint; submitted: number | string | bigint };
 
-function summary(e: Counted, names: Map<string, string | null>): ExamSummary {
+function summary(
+  e: Counted,
+  names: Map<string, string | null>,
+  classes: Map<string, string[]>,
+): ExamSummary {
   return {
     id: e.id,
     name: e.name,
@@ -42,6 +46,7 @@ function summary(e: Counted, names: Map<string, string | null>): ExamSummary {
     maxScore: e.question_count * e.marks_correct,
     createdBy: names.get(e.created_by) ?? null,
     createdAt: e.created_at,
+    classIds: classes.get(e.id) ?? [],
     started: Number(e.started),
     submitted: Number(e.submitted),
   };
@@ -62,12 +67,22 @@ function examsWithCounts(db: TenantDb, schoolId: string) {
 }
 
 async function withNames(db: TenantDb, schoolId: string, rows: Counted[]) {
-  const names = await creatorNames(
-    db,
-    schoolId,
-    rows.map((r) => r.created_by),
-  );
-  return rows.map((r) => summary(r, names));
+  const [names, links] = await Promise.all([
+    creatorNames(
+      db,
+      schoolId,
+      rows.map((r) => r.created_by),
+    ),
+    db.query
+      .selectFrom('exam_classes')
+      .select(['exam_id', 'class_id'])
+      .where('school_id', '=', schoolId)
+      .limit(10_000)
+      .execute(),
+  ]);
+  const classes = new Map<string, string[]>();
+  for (const l of links) classes.set(l.exam_id, [...(classes.get(l.exam_id) ?? []), l.class_id]);
+  return rows.map((r) => summary(r, names, classes));
 }
 
 async function loadExam(db: TenantDb, schoolId: string, examId: string) {
@@ -123,6 +138,18 @@ export const onlineExamRoutes = new Hono<AppEnv>()
             `An online exam can have at most ${MAX_EXAM_QUESTIONS} questions.`,
           );
         }
+        const classIds = [...new Set(body.classIds)];
+        if (classIds.length > 0) {
+          const found = await db.query
+            .selectFrom('school_classes')
+            .select('id')
+            .where('school_id', '=', schoolId)
+            .where('id', 'in', classIds)
+            .execute();
+          if (found.length !== classIds.length) {
+            throw new ApiError(404, 'class_not_found', 'One of those classes no longer exists.');
+          }
+        }
         const school = await db.query
           .selectFrom('schools')
           .select('name')
@@ -154,6 +181,14 @@ export const onlineExamRoutes = new Hono<AppEnv>()
                 question_count: gradable.length,
               })
               .execute();
+            if (classIds.length > 0) {
+              await db.query
+                .insertInto('exam_classes')
+                .values(
+                  classIds.map((id) => ({ exam_id: examId, class_id: id, school_id: schoolId })),
+                )
+                .execute();
+            }
             break;
           } catch (err) {
             if (tries >= 2 || constraintOf(err)?.kind !== 'unique') {
@@ -188,6 +223,37 @@ export const onlineExamRoutes = new Hono<AppEnv>()
         getPaper(c.env, examId),
         getKey(c.env, examId),
       ]);
+      // Roster students of the exam's classes with no attempt yet.
+      const notStarted = await db.query
+        .selectFrom('school_students as s')
+        .select(['s.name', 's.roll_number', 's.user_id'])
+        .where('s.school_id', '=', schoolId)
+        .where('s.class_id', 'in', (eb) =>
+          eb
+            .selectFrom('exam_classes as k')
+            .select('k.class_id')
+            .where('k.school_id', '=', schoolId)
+            .where('k.exam_id', '=', examId),
+        )
+        .where((eb) =>
+          eb.or([
+            eb('s.user_id', 'is', null),
+            eb(
+              's.user_id',
+              'not in',
+              eb
+                .selectFrom('online_exams as e')
+                .innerJoin('exam_attempts as a', 'a.exam_id', 'e.id')
+                .select('a.user_id')
+                .where('e.school_id', '=', schoolId)
+                .where('e.id', '=', examId),
+            ),
+          ]),
+        )
+        .orderBy('s.roll_number')
+        .orderBy('s.name')
+        .limit(2000)
+        .execute();
       const tally = new Map<string, { answered: number; correct: number }>();
       for (const a of attempts) {
         if (!a.answers) continue;
@@ -211,6 +277,11 @@ export const onlineExamRoutes = new Hono<AppEnv>()
           correct: a.correct_count,
           wrong: a.wrong_count,
           unattempted: a.unattempted_count,
+        })),
+        notStarted: notStarted.map((n) => ({
+          name: n.name,
+          rollNumber: n.roll_number,
+          joined: n.user_id !== null,
         })),
         questions: (paper ?? []).map((q, i) => ({
           questionId: q.id,

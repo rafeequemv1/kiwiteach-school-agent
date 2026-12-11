@@ -1,4 +1,5 @@
 import { enExams } from './en-exams';
+import { enStudents } from './en-students';
 
 /** Every string the UI shows. Add a language by copying this file with the same keys. */
 export const en = {
@@ -254,6 +255,7 @@ export const en = {
   'link.neetPyq': 'NEET previous year papers',
   'link.mockTests': 'Free mock tests',
   ...enExams,
+  ...enStudents,
 } as const;
 
 export type MessageKey = keyof typeof en;

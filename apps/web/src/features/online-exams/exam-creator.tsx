@@ -4,6 +4,7 @@ import { errorMessage, t } from '../../i18n';
 import { Button, CenteredMessage, QuietButton } from '../../ui';
 import { useClassTests } from '../class-tests/use-class-tests';
 import { SELECT } from '../question-bank/chapter-picker';
+import { ClassChoice } from './class-choice';
 import { useCreateExam } from './use-online-exams';
 
 const BOX = 'h-10 w-full rounded-lg border border-kiwi-border-strong bg-kiwi-surface px-3 text-sm';
@@ -48,6 +49,7 @@ export function ExamCreator({
   const [wrong, setWrong] = useState(1);
   const [shuffle, setShuffle] = useState(true);
   const [results, setResults] = useState<ResultsRelease>('after_close');
+  const [classIds, setClassIds] = useState<string[]>([]);
 
   if (tests.isPending) return <CenteredMessage>{t('common.loading')}</CenteredMessage>;
   if (tests.isError) return <CenteredMessage>{t('tests.loadFailed')}</CenteredMessage>;
@@ -75,6 +77,7 @@ export function ExamCreator({
         marksWrong: wrong,
         shuffle,
         results,
+        classIds,
       },
       { onSuccess: (data) => onDone(data.exam.id, data.skipped) },
     );
@@ -214,6 +217,7 @@ export function ExamCreator({
               </label>
             ))}
           </fieldset>
+          <ClassChoice schoolId={schoolId} value={classIds} onChange={setClassIds} />
           {message && (
             <p role="alert" className="text-kiwi-danger text-sm">
               {message}

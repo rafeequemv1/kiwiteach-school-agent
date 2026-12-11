@@ -1,4 +1,4 @@
-import type { Answers, ExamScore } from '@kiwiteach/shared';
+import type { Answers, ExamScore, SubjectTally } from '@kiwiteach/shared';
 
 /** Exam grading. Pure, so tests can check it without a database. */
 
@@ -28,6 +28,26 @@ export function grade(key: AnswerKey, answers: Answers, marking: Marking): ExamS
     wrong,
     unattempted: ids.length - correct - wrong,
   };
+}
+
+/** Right, wrong and blank per subject; questions without a subject are left out. */
+export function bySubject(
+  key: AnswerKey,
+  answers: Answers,
+  subjects: Readonly<Record<string, string | null>>,
+): Record<string, SubjectTally> {
+  const out: Record<string, SubjectTally> = {};
+  for (const id of Object.keys(key)) {
+    const subject = subjects[id];
+    if (!subject) continue;
+    const t = out[subject] ?? { correct: 0, wrong: 0, unattempted: 0 };
+    out[subject] = t;
+    const chosen = answers[id];
+    if (chosen === undefined) t.unattempted++;
+    else if (chosen === key[id]) t.correct++;
+    else t.wrong++;
+  }
+  return out;
 }
 
 /** Keeps only answers to the exam's questions with a valid option index. */
