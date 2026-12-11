@@ -69,3 +69,26 @@
     @apply bg-kiwi-bg font-sans text-kiwi-text antialiased;
   }
 }
+
+/* A printed question paper is always black on white, whatever the theme. */
+.paper {
+  color-scheme: light;
+  --kiwi-surface: #ffffff;
+  --kiwi-hover: #f4f4f5;
+  --kiwi-border: #d4d4d8;
+  --kiwi-text: #000000;
+  --kiwi-text-secondary: #18181b;
+  --kiwi-text-muted: #3f3f46;
+  color: #000000;
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  .paper article {
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+  }
+}

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { t } from '../../i18n';
 import { Button, CenteredMessage, QuietButton } from '../../ui';
 import { MyReviews } from '../review/my-reviews';
+import { QuestionReports } from '../review/question-reports';
 import { ReviewApprovals } from '../review/review-approvals';
 import { ReviewQueue } from '../review/review-queue';
 import { ReviewerPay } from '../review/reviewer-pay';
@@ -14,7 +15,7 @@ type Me = ResponseOf<typeof routes.me>;
 const STAFF = new Set(['owner', 'admin', 'teacher']);
 const KINDS = ['mcq', 'assertion', 'matching', 'statements'] as const;
 
-type Mode = 'queue' | 'mine' | 'approvals' | 'pay' | 'browse';
+type Mode = 'queue' | 'mine' | 'approvals' | 'reports' | 'pay' | 'browse';
 
 /**
  * The question bank. Teachers browse what their school can use; KiwiTeach's
@@ -29,7 +30,7 @@ export function QuestionBank({ me }: { me: Me }) {
   const modes: Mode[] = [
     'queue',
     'mine',
-    ...(operator ? (['approvals', 'pay'] as const) : []),
+    ...(operator ? (['approvals', 'reports', 'pay'] as const) : []),
     ...(canBrowse ? (['browse'] as const) : []),
   ];
   return (
@@ -58,6 +59,7 @@ export function QuestionBank({ me }: { me: Me }) {
         {mode === 'queue' && <ReviewQueue />}
         {mode === 'mine' && <MyReviews />}
         {mode === 'approvals' && <ReviewApprovals />}
+        {mode === 'reports' && <QuestionReports />}
         {mode === 'pay' && <ReviewerPay />}
         {mode === 'browse' && <Browse me={me} />}
       </div>

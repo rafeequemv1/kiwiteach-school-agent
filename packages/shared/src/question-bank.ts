@@ -75,6 +75,8 @@ export type BankQuestion = z.infer<typeof BankQuestion>;
 
 export const BankQuestionsResponse = z.object({
   questions: z.array(BankQuestion),
+  /** What this school has reported, by question id ("out_of_syllabus", "incorrect_figure"). */
+  reports: z.record(z.string(), z.array(z.string())),
   /** Questions matching the filters, across all pages. */
   total: z.number(),
   nextCursor: z.string().nullable(),

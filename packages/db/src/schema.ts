@@ -1,6 +1,8 @@
 import type { Generated } from 'kysely';
 import {
   type ChaptersTable,
+  CLASS_TEST_COLUMNS,
+  type ClassTestDB,
   type KnowledgeBasesTable,
   type PlatformRolesTable,
   QUESTION_BANK_COLUMNS,
@@ -210,7 +212,7 @@ export interface MockTestReportsTable {
 }
 
 /** Tables the API reaches through the tenant guard. */
-export interface DB {
+export interface DB extends ClassTestDB {
   users: UsersTable;
   schools: SchoolsTable;
   memberships: MembershipsTable;
@@ -373,6 +375,7 @@ export const TABLE_COLUMNS = {
   ],
   ...QUESTION_BANK_COLUMNS,
   ...REVIEW_COLUMNS,
+  ...CLASS_TEST_COLUMNS,
 } as const satisfies { [T in keyof AllTables]: readonly Columns<AllTables[T]>[] };
 
 type Listed = typeof TABLE_COLUMNS;

@@ -2,6 +2,9 @@ import type { ResponseOf, routes } from '@kiwiteach/shared';
 import { Menu } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { t } from '../../i18n';
+import { ClassTests } from '../class-tests/class-tests';
+import { printTarget, TESTS_PATH } from '../class-tests/paths';
+import { PrintPaper } from '../class-tests/print-paper';
 import { QuestionBank } from '../question-bank/question-bank';
 import { Overview } from '../schools/overview';
 import { ComingSoon } from './coming-soon';
@@ -81,6 +84,20 @@ export function AppShell({ me }: { me: Me }) {
 
   const sidebarProps = { me, active, onOpen: open, onToggleCollapsed: toggleCollapsed };
 
+  // A test paper to print gets the whole page, without the app frame.
+  const print = active === 'paper-tests' ? printTarget(path) : null;
+  const printSchool = print && me.schools.find((s) => s.id === print.schoolId);
+  if (print && printSchool) {
+    return (
+      <PrintPaper
+        schoolId={print.schoolId}
+        schoolName={printSchool.name}
+        testId={print.testId}
+        onBack={() => navigate(`${TESTS_PATH}/${print.schoolId}/${print.testId}`)}
+      />
+    );
+  }
+
   return (
     <div className="flex h-dvh min-h-0 bg-kiwi-bg">
       <div className="hidden h-full lg:block">
@@ -122,6 +139,8 @@ export function AppShell({ me }: { me: Me }) {
         <main className="min-h-0 flex-1 overflow-y-auto">
           {active === 'overview' ? (
             <Overview me={me} />
+          ) : active === 'paper-tests' ? (
+            <ClassTests me={me} />
           ) : active === 'question-bank-review' ? (
             <QuestionBank me={me} />
           ) : (
