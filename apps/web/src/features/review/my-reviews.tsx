@@ -1,18 +1,13 @@
-import { REVIEW_FLAGS, type ResponseOf, type routes } from '@kiwiteach/shared';
+import type { ResponseOf, routes } from '@kiwiteach/shared';
 import { useState } from 'react';
 import { t } from '../../i18n';
 import { Button, CenteredMessage, QuietButton } from '../../ui';
 import { QuestionCard } from '../question-bank/question-card';
 import { EditReview } from './edit-review';
+import { MarkSummary, STATUS_TONE } from './mark-summary';
 import { useMyReviews } from './use-review';
 
 type Review = ResponseOf<typeof routes.myReviews>['reviews'][number];
-
-const STATUS_TONE = {
-  open: 'text-kiwi-muted',
-  approved: 'text-emerald-700 dark:text-emerald-400',
-  dismissed: 'text-rose-700 dark:text-rose-300',
-} as const;
 
 /** The reviewer's own reviews, newest first, each one editable. */
 export function MyReviews() {
@@ -51,7 +46,6 @@ export function MyReviews() {
 function ReviewItem({ review, number }: { review: Review; number: number }) {
   const [editing, setEditing] = useState(false);
   const { mark, question } = review;
-  const flags = REVIEW_FLAGS.filter((f) => mark.flags[f]);
   return (
     <div className="grid gap-3">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
@@ -66,37 +60,7 @@ function ReviewItem({ review, number }: { review: Review; number: number }) {
       {editing ? (
         <EditReview review={review} onClose={() => setEditing(false)} />
       ) : (
-        <div className="flex flex-wrap items-center gap-2 text-[13px]">
-          {mark.qualityRating !== null && (
-            <span>
-              <span className="sr-only">
-                {t('review.rating')}: {t('review.stars', { n: mark.qualityRating })}
-              </span>
-              <span aria-hidden="true" className="text-amber-500">
-                {'★'.repeat(mark.qualityRating)}
-                <span className="text-kiwi-muted">{'★'.repeat(5 - mark.qualityRating)}</span>
-              </span>
-            </span>
-          )}
-          {mark.difficulty && (
-            <span className="rounded-full border border-kiwi-border px-2 py-0.5">
-              {mark.difficulty}
-            </span>
-          )}
-          {flags.length === 0 ? (
-            <span className="text-emerald-700 dark:text-emerald-400">{t('review.looksGood')}</span>
-          ) : (
-            flags.map((f) => (
-              <span
-                key={f}
-                className="rounded-full bg-rose-500/10 px-2 py-0.5 text-rose-700 dark:text-rose-300"
-              >
-                {t(`review.flag.${f}`)}
-              </span>
-            ))
-          )}
-          {mark.notes && <span className="text-kiwi-text-2">{mark.notes}</span>}
-        </div>
+        <MarkSummary mark={mark} />
       )}
     </div>
   );

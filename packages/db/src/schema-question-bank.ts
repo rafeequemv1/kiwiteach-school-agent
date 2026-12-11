@@ -182,8 +182,27 @@ export interface QuestionReviewMarksTable {
   updated_at: Generated<number>;
 }
 
+export interface ReviewerPayoutsTable {
+  id: string;
+  reviewer_id: string;
+  amount_rupees: number;
+  note: string | null;
+  paid_at: number;
+  paid_by: string;
+  created_at: Generated<number>;
+}
+
 export const REVIEW_COLUMNS = {
   platform_roles: ['user_id', 'role', 'created_at'],
+  reviewer_payouts: [
+    'id',
+    'reviewer_id',
+    'amount_rupees',
+    'note',
+    'paid_at',
+    'paid_by',
+    'created_at',
+  ],
   question_review_marks: [
     'id',
     'question_id',

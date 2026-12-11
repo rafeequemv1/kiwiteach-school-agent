@@ -125,4 +125,30 @@ describe('tenant guard: platform staff', () => {
     ).not.toThrow();
     expect(() => db.selectFrom('platform_roles').select('role').compile()).toThrow(/not limited/);
   });
+
+  it('lets only operators record payouts; reviewers read their own', async () => {
+    const payout = {
+      id: crypto.randomUUID(),
+      reviewer_id: s.users.aTeacher,
+      amount_rupees: 500,
+      paid_at: 1_800_000_000,
+      paid_by: s.users.outsider,
+    };
+    expect(() =>
+      as(s.users.aTeacher, ['reviewer']).insertInto('reviewer_payouts').values(payout).compile(),
+    ).toThrow();
+    await as(s.users.outsider, ['operator'])
+      .insertInto('reviewer_payouts')
+      .values(payout)
+      .execute();
+    const own = await as(s.users.aTeacher, ['reviewer'])
+      .selectFrom('reviewer_payouts')
+      .select('amount_rupees')
+      .where('reviewer_id', '=', s.users.aTeacher)
+      .execute();
+    expect(own).toEqual([{ amount_rupees: 500 }]);
+    expect(() =>
+      as(s.users.bTeacher, ['reviewer']).selectFrom('reviewer_payouts').select('id').compile(),
+    ).toThrow(/not limited/);
+  });
 });

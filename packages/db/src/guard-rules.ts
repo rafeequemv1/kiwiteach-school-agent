@@ -39,6 +39,8 @@ export const RULES: Readonly<Record<string, Rule>> = {
   users: {
     user: ['id'],
     via: [{ column: 'id', through: 'memberships', throughColumn: 'user_id' }],
+    // Operators see reviewers' names and emails to manage reviews and pay.
+    platformRead: ['operator'],
     keys: ['id', 'email'],
   },
   schools: {
@@ -76,5 +78,13 @@ export const RULES: Readonly<Record<string, Rule>> = {
     platformRead: STAFF,
     platformWrite: ['operator'],
     keys: ['id', 'question_id', 'reviewer_id'],
+  },
+  // Recorded by operators; each reviewer reads their own.
+  reviewer_payouts: {
+    user: ['reviewer_id'],
+    readOnly: true,
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
+    keys: ['id', 'reviewer_id', 'paid_by'],
   },
 };

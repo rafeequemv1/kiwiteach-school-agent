@@ -16,7 +16,9 @@ import { contentRoutes } from './routes/content';
 import { meRoutes } from './routes/me';
 import { questionBankRoutes } from './routes/question-bank';
 import { reviewRoutes } from './routes/review';
+import { reviewAdminRoutes } from './routes/review-admin';
 import { reviewMarkRoutes } from './routes/review-marks';
+import { reviewPayoutRoutes } from './routes/review-payouts';
 import { schoolRoutes } from './routes/schools';
 import { staticRoutes } from './routes/static';
 
@@ -46,6 +48,8 @@ app.route('/', schoolRoutes);
 app.route('/', questionBankRoutes);
 app.route('/', reviewRoutes);
 app.route('/', reviewMarkRoutes);
+app.route('/', reviewAdminRoutes);
+app.route('/', reviewPayoutRoutes);
 app.route('/', contentRoutes);
 app.route('/', staticRoutes);
 

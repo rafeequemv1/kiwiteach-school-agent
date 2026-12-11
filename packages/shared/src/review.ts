@@ -14,6 +14,11 @@ export type PlatformRole = z.infer<typeof PlatformRoleSchema>;
 export const REVIEW_MIN_MS = 5_000;
 export const REVIEW_PAY = { rupees: 500, reviews: 300 } as const;
 
+/** Rupees earned for a number of reviews, pro rata as the old app paid (₹500 per 300). */
+export function reviewEarnings(reviews: number): number {
+  return Math.floor((Math.max(0, Math.floor(reviews)) * REVIEW_PAY.rupees) / REVIEW_PAY.reviews);
+}
+
 /** What a reviewer can flag, in the old form's order. */
 export const REVIEW_FLAGS = [
   'outOfSyllabus',
@@ -51,6 +56,8 @@ export const ReviewChaptersResponse = z.object({
   collections: z.array(BankCollection),
   chapters: z.array(ReviewChapter),
   myReviewCount: z.number(),
+  /** Rupees KiwiTeach has recorded as paid to this reviewer. */
+  myPaidRupees: z.number(),
 });
 
 export const ReviewQueueQuery = z.object({

@@ -3,7 +3,9 @@ import { useState } from 'react';
 import { t } from '../../i18n';
 import { Button, CenteredMessage, QuietButton } from '../../ui';
 import { MyReviews } from '../review/my-reviews';
+import { ReviewApprovals } from '../review/review-approvals';
 import { ReviewQueue } from '../review/review-queue';
+import { ReviewerPay } from '../review/reviewer-pay';
 import { type Chapter, ChapterPicker, SELECT } from './chapter-picker';
 import { QuestionList } from './question-list';
 import { type BankFilters, useBankChapters } from './use-bank';
@@ -12,7 +14,7 @@ type Me = ResponseOf<typeof routes.me>;
 const STAFF = new Set(['owner', 'admin', 'teacher']);
 const KINDS = ['mcq', 'assertion', 'matching', 'statements'] as const;
 
-type Mode = 'queue' | 'mine' | 'browse';
+type Mode = 'queue' | 'mine' | 'approvals' | 'pay' | 'browse';
 
 /**
  * The question bank. Teachers browse what their school can use; KiwiTeach's
@@ -23,13 +25,19 @@ export function QuestionBank({ me }: { me: Me }) {
   const canBrowse = me.schools.some((s) => STAFF.has(s.role));
   const [mode, setMode] = useState<Mode>(reviewer ? 'queue' : 'browse');
   if (!reviewer) return <Browse me={me} />;
-  const modes: Mode[] = canBrowse ? ['queue', 'mine', 'browse'] : ['queue', 'mine'];
+  const operator = me.platformRoles.includes('operator');
+  const modes: Mode[] = [
+    'queue',
+    'mine',
+    ...(operator ? (['approvals', 'pay'] as const) : []),
+    ...(canBrowse ? (['browse'] as const) : []),
+  ];
   return (
     <div className="grid min-h-full grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr]">
       <div
         role="tablist"
         aria-label={t('review.modes')}
-        className="flex gap-1 border-kiwi-border border-b px-4 py-2"
+        className="flex gap-1 overflow-x-auto border-kiwi-border border-b px-4 py-2"
       >
         {modes.map((m) => (
           <button
@@ -38,7 +46,7 @@ export function QuestionBank({ me }: { me: Me }) {
             role="tab"
             aria-selected={mode === m}
             onClick={() => setMode(m)}
-            className={`rounded-lg px-3 py-1.5 text-sm ${
+            className={`shrink-0 rounded-lg px-3 py-1.5 text-sm ${
               mode === m ? 'bg-kiwi-hover font-medium' : 'text-kiwi-text-2 hover:bg-kiwi-hover'
             }`}
           >
@@ -47,7 +55,11 @@ export function QuestionBank({ me }: { me: Me }) {
         ))}
       </div>
       <div role="tabpanel" className="grid min-h-0 grid-cols-[minmax(0,1fr)] content-start">
-        {mode === 'queue' ? <ReviewQueue /> : mode === 'mine' ? <MyReviews /> : <Browse me={me} />}
+        {mode === 'queue' && <ReviewQueue />}
+        {mode === 'mine' && <MyReviews />}
+        {mode === 'approvals' && <ReviewApprovals />}
+        {mode === 'pay' && <ReviewerPay />}
+        {mode === 'browse' && <Browse me={me} />}
       </div>
     </div>
   );

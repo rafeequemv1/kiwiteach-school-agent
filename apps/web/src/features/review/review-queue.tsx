@@ -1,31 +1,31 @@
-import { REVIEW_PAY } from '@kiwiteach/shared';
+import { REVIEW_PAY, reviewEarnings } from '@kiwiteach/shared';
 import { useEffect, useState } from 'react';
 import { t } from '../../i18n';
 import { Button, CenteredMessage, QuietButton } from '../../ui';
 import { ChapterPicker } from '../question-bank/chapter-picker';
 import { QuestionCard } from '../question-bank/question-card';
+import { rupees } from './money';
 import { ReviewForm } from './review-form';
 import { useReviewChapters, useReviewQueue } from './use-review';
 
-/** Reviews so far, what they have earned and progress toward the next batch. */
-export function Earnings({ count }: { count: number }) {
-  const batches = Math.floor(count / REVIEW_PAY.reviews);
+/** Reviews so far, what they have earned (₹500 per 300, pro rata), paid, and still due. */
+export function Earnings({ count, paid }: { count: number; paid: number }) {
+  const earned = reviewEarnings(count);
   const progress = count % REVIEW_PAY.reviews;
   return (
-    <div className="grid gap-2 rounded-xl border border-kiwi-border bg-kiwi-surface p-3">
-      <p className="text-sm">
-        <strong className="font-semibold">₹{batches * REVIEW_PAY.rupees}</strong>{' '}
+    <div className="grid gap-2 rounded-xl border border-kiwi-border bg-kiwi-surface p-3 text-sm">
+      <p>
+        <strong className="font-semibold">{rupees(earned)}</strong>{' '}
         <span className="text-kiwi-muted">
-          {t('review.earnings', {
-            count,
-            rupees: REVIEW_PAY.rupees,
-            per: REVIEW_PAY.reviews,
-            progress,
-          })}
+          {t('review.earned', { count, rupees: REVIEW_PAY.rupees, per: REVIEW_PAY.reviews })}
         </span>
+      </p>
+      <p className="text-kiwi-muted">
+        {t('review.paidDue', { paid: rupees(paid), due: rupees(Math.max(0, earned - paid)) })}
       </p>
       <div
         role="progressbar"
+        aria-label={t('review.nextBatch', { progress, per: REVIEW_PAY.reviews })}
         aria-valuemin={0}
         aria-valuemax={REVIEW_PAY.reviews}
         aria-valuenow={progress}
@@ -64,7 +64,7 @@ export function ReviewQueue() {
       <aside
         className={`grid content-start gap-4 border-kiwi-border border-b p-4 md:sticky md:top-0 md:max-h-dvh md:overflow-y-auto md:border-r md:border-b-0 md:grid ${chapter ? 'hidden' : ''}`}
       >
-        <Earnings count={data.myReviewCount} />
+        <Earnings count={data.myReviewCount} paid={data.myPaidRupees} />
         <ChapterPicker
           bank={data}
           chapterId={chapterId}

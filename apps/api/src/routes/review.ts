@@ -24,7 +24,7 @@ export const reviewRoutes = new Hono<AppEnv>()
   .get(routes.reviewChapters.path, async (c) => {
     const userId = c.var.user.id;
     const result = await asPlatform(c, STAFF, async (db) => {
-      const [collections, chapters, mine] = await Promise.all([
+      const [collections, chapters, mine, paid] = await Promise.all([
         db.query
           .selectFrom('knowledge_bases as k')
           .select(['k.id', 'k.name'])
@@ -58,11 +58,17 @@ export const reviewRoutes = new Hono<AppEnv>()
           .select((eb) => eb.fn.countAll<number>().as('n'))
           .where('reviewer_id', '=', userId)
           .executeTakeFirstOrThrow(),
+        db.query
+          .selectFrom('reviewer_payouts')
+          .select((eb) => eb.fn.sum<number | null>('amount_rupees').as('rupees'))
+          .where('reviewer_id', '=', userId)
+          .executeTakeFirstOrThrow(),
       ]);
       return {
         collections,
         chapters: chapters.map((ch) => ({ ...ch, myCount: Number(ch.myCount ?? 0) })),
         myReviewCount: mine.n,
+        myPaidRupees: Number(paid.rupees ?? 0),
       };
     });
     return c.json(routes.reviewChapters.response.parse(result));
