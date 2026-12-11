@@ -44,6 +44,9 @@ export async function startWorker(dir: string, vars: Record<string, string> = {}
       `APP_URL:${vars.APP_URL ?? `http://127.0.0.1:${port}`}`,
       `AUTH_SECRET:${randomBytes(32).toString('hex')}`,
       'AI_FAKE:1',
+      ...Object.entries(vars)
+        .filter(([name]) => name !== 'APP_URL')
+        .map(([name, value]) => `${name}:${value}`),
     ],
     {
       env: {
