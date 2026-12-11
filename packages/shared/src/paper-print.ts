@@ -103,6 +103,8 @@ export const PaperResponse = z.object({
   layout: PaperLayout,
   layoutSaved: z.boolean(),
   branding: PaperBranding,
+  /** The signed-in member may change the school's branding and default layout. */
+  canSetDefaults: z.boolean(),
   /** Empty: one paper in the test's own order. */
   variants: z.array(PaperVariant),
 });

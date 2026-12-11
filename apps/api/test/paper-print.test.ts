@@ -62,6 +62,8 @@ describe('paper printing', () => {
     expect(first.body.branding).toEqual(DEFAULT_PAPER_BRANDING);
     expect(first.body.schoolName).toBe('Alpha School');
     expect(first.body.variants).toEqual([]);
+    expect(first.body.canSetDefaults).toBe(false);
+    expect((await callAs<Paper>(owner, paper())).body.canSetDefaults).toBe(true);
     expect(first.body.test.questions).toHaveLength(8);
     expect(first.body.test.questions[0]?.subjectName).toBe('Physics');
 

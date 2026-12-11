@@ -1,4 +1,6 @@
+import type { TenantDb } from '@kiwiteach/db';
 import {
+  can,
   DEFAULT_PAPER_BRANDING,
   DEFAULT_PAPER_LAYOUT,
   makeVariant,
@@ -13,7 +15,6 @@ import {
   SET_CODES,
   TestParams,
 } from '@kiwiteach/shared';
-import type { TenantDb } from '@kiwiteach/db';
 import { Hono } from 'hono';
 import type * as z from 'zod';
 import type { AppEnv } from '../env';
@@ -115,7 +116,7 @@ export const paperPrintRoutes = new Hono<AppEnv>()
 
   .get(routes.testPaper.path, validate('param', TestParams), async (c) => {
     const { schoolId, testId } = c.req.valid('param');
-    const paper = await inSchool(c, schoolId, 'tests.write', async (db) => {
+    const paper = await inSchool(c, schoolId, 'tests.write', async (db, role) => {
       const test = await loadTest(db, schoolId, testId);
       const [settings, own, variants, school] = await Promise.all([
         schoolSettings(db, schoolId),
@@ -139,6 +140,7 @@ export const paperPrintRoutes = new Hono<AppEnv>()
         layout: parsed(PaperLayout, own?.layout ?? null, settings.defaults),
         layoutSaved: own !== undefined,
         branding: settings.branding,
+        canSetDefaults: can(role, 'school.manage'),
         variants,
       };
     });

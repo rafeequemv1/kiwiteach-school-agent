@@ -4,6 +4,7 @@ import { failureText } from '../review/errors';
 import { ConfirmButton } from '../students/confirm-button';
 import { AiUsage } from './ai-usage';
 import { Card, SectionHead } from './box';
+import { PaperBrandingCard } from './paper-branding';
 import { RenameSchool, StaffCode } from './school-admin';
 import { SchoolAudit } from './school-audit';
 import { DeleteSchool, SchoolBranding } from './school-branding';
@@ -105,7 +106,10 @@ export function BrandingTab({ school }: { school: School | null }) {
     <div className="grid gap-4">
       <SectionHead title={t('wsSettings.nav.branding')} subtitle={t('wsSettings.brandingSub')} />
       {school?.role === 'owner' ? (
-        <SchoolBranding key={`b${school.id}`} school={school} />
+        <>
+          <SchoolBranding key={`b${school.id}`} school={school} />
+          <PaperBrandingCard key={`p${school.id}`} schoolId={school.id} />
+        </>
       ) : (
         <Note text={t(school ? 'wsSettings.notOwner' : 'wsSettings.notManager')} />
       )}

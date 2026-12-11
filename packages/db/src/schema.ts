@@ -1,4 +1,5 @@
 import type { Generated } from 'kysely';
+import { PAPER_PRINT_COLUMNS, type PaperPrintDB } from './schema-paper-print';
 import {
   type ChaptersTable,
   CLASS_TEST_COLUMNS,
@@ -13,7 +14,6 @@ import {
   type ReviewerPayoutsTable,
   type SchoolQuestionBanksView,
 } from './schema-question-bank';
-import { PAPER_PRINT_COLUMNS, type PaperPrintDB } from './schema-paper-print';
 import { SCHOOL_COLUMNS, type SchoolsTable } from './schema-schools';
 
 /**
