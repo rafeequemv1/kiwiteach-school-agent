@@ -126,5 +126,7 @@ and "class test" lists chapters then proposes a test.
 - **MCP servers** (0013).
 - The old app's other tools: folders, duplicating, deleting, unscheduling or
   re-assigning tests, editing a paper question by question, OMR, artifacts,
-  flashcards and lesson-plan tools, charts and the admin debug view.
+  charts and the admin debug view. Flash cards, lesson plans, descriptive
+  papers and the calendar (with a `schedule_class_test` tool) came later, in
+  0019.
 - Streaming inside tool steps, and chips written by the model.
