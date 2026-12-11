@@ -9,13 +9,14 @@ import { ReviewQueue } from '../review/review-queue';
 import { ReviewerPay } from '../review/reviewer-pay';
 import { type Chapter, ChapterPicker, SELECT } from './chapter-picker';
 import { QuestionList } from './question-list';
+import { ContentTools } from './tools/content-tools';
 import { type BankFilters, useBankChapters } from './use-bank';
 
 type Me = ResponseOf<typeof routes.me>;
 const STAFF = new Set(['owner', 'admin', 'teacher']);
 const KINDS = ['mcq', 'assertion', 'matching', 'statements'] as const;
 
-type Mode = 'queue' | 'mine' | 'approvals' | 'reports' | 'pay' | 'browse';
+type Mode = 'queue' | 'mine' | 'approvals' | 'reports' | 'pay' | 'content' | 'browse';
 
 /**
  * The question bank. Teachers browse what their school can use; KiwiTeach's
@@ -30,7 +31,7 @@ export function QuestionBank({ me }: { me: Me }) {
   const modes: Mode[] = [
     'queue',
     'mine',
-    ...(operator ? (['approvals', 'reports', 'pay'] as const) : []),
+    ...(operator ? (['approvals', 'reports', 'pay', 'content'] as const) : []),
     ...(canBrowse ? (['browse'] as const) : []),
   ];
   return (
@@ -61,6 +62,7 @@ export function QuestionBank({ me }: { me: Me }) {
         {mode === 'approvals' && <ReviewApprovals />}
         {mode === 'reports' && <QuestionReports />}
         {mode === 'pay' && <ReviewerPay />}
+        {mode === 'content' && <ContentTools />}
         {mode === 'browse' && <Browse me={me} />}
       </div>
     </div>

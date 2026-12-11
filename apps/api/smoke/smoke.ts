@@ -17,6 +17,7 @@ import { chromium, type Page } from 'playwright';
 import { startWorker, wrangler } from '../spike/worker';
 import { aiChatChecks } from './ai-chat';
 import { billingChecks, billingVars } from './billing';
+import { contentToolChecks } from './content-tools';
 import { mockTestChecks } from './mock-tests';
 import { onlineExamChecks } from './online-exam';
 import { paperPrintChecks } from './paper-print';
@@ -342,6 +343,7 @@ async function main() {
     await billingChecks(smoke);
     await mockTestChecks(smoke);
     await paperPrintChecks(smoke);
+    await contentToolChecks(smoke);
     // SMOKE_HOLD=<file>: keep the app running with this data and save the
     // signed-in session there, for screenshots and manual checks.
     const hold = process.env.SMOKE_HOLD;

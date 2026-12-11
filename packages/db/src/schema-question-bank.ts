@@ -1,6 +1,7 @@
 import type { Generated } from 'kysely';
 import type { PlatformRole } from './guard';
 import { AI_CHAT_COLUMNS, type AiChatDB } from './schema-ai-chat';
+import { CONTENT_TOOL_COLUMNS, type ContentToolsDB } from './schema-content-tools';
 import { ONLINE_EXAM_COLUMNS, type OnlineExamDB } from './schema-online-exams';
 import { SCHOOL_EXTRAS_COLUMNS, type SchoolExtrasDB } from './schema-schools';
 
@@ -77,6 +78,12 @@ export interface QuestionBankNeetTable {
   stem_image_urls: string;
   figure_layout: string;
   tags: string;
+  /** Content tools (migration 0030): retired questions stay for old tests. */
+  retired_at: number | null;
+  retired_by: string | null;
+  retire_reason: 'wrong' | 'duplicate' | 'out_of_syllabus' | 'other' | null;
+  duplicate_of: string | null;
+  stem_hash: string | null;
 }
 
 export interface QuestionBankGrantsTable {
@@ -152,6 +159,11 @@ export const QUESTION_BANK_COLUMNS = {
     'stem_image_urls',
     'figure_layout',
     'tags',
+    'retired_at',
+    'retired_by',
+    'retire_reason',
+    'duplicate_of',
+    'stem_hash',
   ],
   question_bank_grants: ['school_id', 'kb_id', 'created_at'],
 } as const;
@@ -256,7 +268,7 @@ export interface ClassTestQuestionsTable {
 
 /** Tables for teachers' question reports and class tests (part of DB). */
 /** Tables added after the question bank: class tests, online exams, the AI chat. */
-export interface ClassTestDB extends OnlineExamDB, AiChatDB, SchoolExtrasDB {
+export interface ClassTestDB extends OnlineExamDB, AiChatDB, SchoolExtrasDB, ContentToolsDB {
   question_flags: QuestionFlagsTable;
   class_tests: ClassTestsTable;
   class_test_questions: ClassTestQuestionsTable;
@@ -269,4 +281,5 @@ export const CLASS_TEST_COLUMNS = {
   ...ONLINE_EXAM_COLUMNS,
   ...AI_CHAT_COLUMNS,
   ...SCHOOL_EXTRAS_COLUMNS,
+  ...CONTENT_TOOL_COLUMNS,
 } as const;

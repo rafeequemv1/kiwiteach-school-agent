@@ -3,6 +3,8 @@ import { aiChatRoutes } from './ai-chat';
 import { aiSkillRoutes } from './ai-skills';
 import { billingRoutes } from './billing';
 import { classTestRoutes } from './class-tests';
+import { contentAdminRoutes } from './content-admin';
+import { contentToolRoutes } from './content-tools';
 import { mockTestRoutes } from './mock-tests';
 import { onlineExamRoutes } from './online-exams';
 import { paperPrintRoutes } from './paper-print';
@@ -327,6 +329,8 @@ export const routes = {
   ...settingsExtraRoutes,
   ...paperPrintRoutes,
   ...billingRoutes,
+  ...contentToolRoutes,
+  ...contentAdminRoutes,
 } as const satisfies Record<string, RouteSpec>;
 
 export type Routes = typeof routes;

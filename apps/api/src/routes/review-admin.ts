@@ -118,7 +118,7 @@ export const reviewAdminRoutes = new Hono<AppEnv>()
     validate('json', AdminEditQuestionBody),
     async (c) => {
       const { questionId } = c.req.valid('param');
-      const { difficulty, ...fix } = c.req.valid('json');
+      const { difficulty, topicTag, ...fix } = c.req.valid('json');
       const question = await asPlatform(c, OPERATOR, async (db) => {
         const current = await db.query
           .selectFrom('question_bank_neet as q')
@@ -126,7 +126,10 @@ export const reviewAdminRoutes = new Hono<AppEnv>()
           .where('q.id', '=', questionId)
           .executeTakeFirst();
         if (!current) throw new ApiError(404, 'question_not_found', 'Question not found.');
-        const update = questionUpdate(fix, difficulty, current.options);
+        const update = {
+          ...questionUpdate(fix, difficulty, current.options),
+          ...(topicTag !== undefined ? { topic_tag: topicTag || null } : {}),
+        };
         if (Object.keys(update).length > 0) {
           await db.query
             .updateTable('question_bank_neet')

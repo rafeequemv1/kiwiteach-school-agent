@@ -38,7 +38,10 @@ export const questionBankRoutes = new Hono<AppEnv>()
         .orderBy('k.name')
         .execute();
       const chapters = await bank(db, schoolId)
-        .leftJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
+        // Retired questions are hidden (decision 0016).
+        .leftJoin('question_bank_neet as q', (j) =>
+          j.onRef('q.chapter_id', '=', 'c.id').on('q.retired_at', 'is', null),
+        )
         .select((eb) => [
           'c.id',
           'c.kb_id as collectionId',
@@ -71,7 +74,8 @@ export const questionBankRoutes = new Hono<AppEnv>()
       const { rows, total, flags } = await inSchool(c, schoolId, 'questions.read', async (db) => {
         let filtered = bank(db, schoolId)
           .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
-          .where('c.id', '=', chapterId);
+          .where('c.id', '=', chapterId)
+          .where('q.retired_at', 'is', null);
         if (difficulty) filtered = filtered.where('q.difficulty', '=', difficulty);
         if (kind) filtered = filtered.where('q.question_type', 'in', [...QUESTION_KINDS[kind]]);
         if (figure) {
