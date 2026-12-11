@@ -107,8 +107,8 @@ export type MatchingPaperResolved = {
 function matchingColumnsLookCorrupted(colA: string[], colB: string[], rawText: string): boolean {
   // Extra unmatched options in one column (e.g. 4 vs 5) are normal; large skew is not.
   if (Math.abs(colA.length - colB.length) > 2) return true;
-  if (colA.length === 1 && countMatchingRowLabels(colA[0], 'alpha') > 1) return true;
-  if (colB.length === 1 && countMatchingRowLabels(colB[0], 'roman') > 1) return true;
+  if (colA.length === 1 && countMatchingRowLabels(colA[0] ?? '', 'alpha') > 1) return true;
+  if (colB.length === 1 && countMatchingRowLabels(colB[0] ?? '', 'roman') > 1) return true;
   const cells = [...colA, ...colB];
   if (cells.some((c) => /\\begin\{(?:tabular|array)\}/i.test(c || ''))) return true;
   if (

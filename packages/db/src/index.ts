@@ -8,7 +8,8 @@ export { budgetMonth, reserveAiSpend, settleAiSpend } from './ai-budget';
 export { constraintOf, type D1Like } from './d1';
 export { checkTenantQuery, TenantGuardError, type TenantScope } from './guard';
 export type * from './schema';
-export { TABLE_COLUMNS, UNREACHABLE_TABLES } from './schema';
+export { TABLE_COLUMNS, UNREACHABLE_TABLES, VIEWS } from './schema';
+export type * from './schema-question-bank';
 
 export interface Db<T = DB> {
   /** Kysely query builder. For `DB`, every query passes the tenant guard. */

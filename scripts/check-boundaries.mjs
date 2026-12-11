@@ -21,6 +21,11 @@ const rules = [
     why: 'shared runs in the browser and the Worker, so it may depend on zod only.',
   },
   {
+    files: /^packages\/questions\/src\//,
+    forbid: [/^(?!katex($|\/)|\.\.?\/)/],
+    why: 'questions renders text in the browser for the site and the app: KaTeX only.',
+  },
+  {
     files: /^packages\/db\/src\//,
     forbid: [/^hono/, /^react/, /^@kiwiteach\/(?!db)/],
     why: 'db is the bottom layer: no web framework, UI or app code.',

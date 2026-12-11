@@ -38,7 +38,7 @@ export function latexEnvironmentToKatex(env: string): string {
     const trimmed = row.trim();
     if (!trimmed) return '';
     const rulePrefix = trimmed.match(/^((?:\\(?:hline|toprule|midrule|bottomrule)\s*)+)/);
-    const rules = rulePrefix ? rulePrefix[1] : '';
+    const rules = rulePrefix?.[1] ?? '';
     const rest = trimmed.slice(rules.length);
     if (!rest.trim()) return rules.trim();
     const cells = rest.split('&').map(tabularCellToKatex);

@@ -1,4 +1,12 @@
 import type { Generated } from 'kysely';
+import {
+  type ChaptersTable,
+  type KnowledgeBasesTable,
+  QUESTION_BANK_COLUMNS,
+  type QuestionBankGrantsTable,
+  type QuestionBankNeetTable,
+  type SchoolQuestionBanksView,
+} from './schema-question-bank';
 
 /**
  * Table types for migrations/0001_foundation.sql, written by hand.
@@ -211,7 +219,15 @@ export interface DB {
   b2c_mock_tests: MockTestsTable;
   b2c_mock_test_questions: MockTestQuestionsTable;
   b2c_mock_test_reports: MockTestReportsTable;
+  knowledge_bases: KnowledgeBasesTable;
+  chapters: ChaptersTable;
+  question_bank_neet: QuestionBankNeetTable;
+  question_bank_grants: QuestionBankGrantsTable;
+  school_question_banks: SchoolQuestionBanksView;
 }
+
+/** Views: read like tables, but not tables (no columns check, no STRICT). */
+export const VIEWS = ['school_question_banks'] as const;
 
 /** Tables only the sign-in code may touch. */
 export interface AuthDB {
@@ -221,7 +237,7 @@ export interface AuthDB {
   sessions: SessionsTable;
 }
 
-export type AllTables = DB & AuthDB;
+export type AllTables = Omit<DB, (typeof VIEWS)[number]> & AuthDB;
 
 type Columns<T> = Extract<keyof T, string>;
 
@@ -348,6 +364,7 @@ export const TABLE_COLUMNS = {
     'answers',
     'status',
   ],
+  ...QUESTION_BANK_COLUMNS,
 } as const satisfies { [T in keyof AllTables]: readonly Columns<AllTables[T]>[] };
 
 type Listed = typeof TABLE_COLUMNS;
@@ -360,14 +377,11 @@ void _noMissingColumns;
 
 /**
  * Tables moved from Supabase that the API cannot reach yet (no guard rule, no
- * types): they wait for the question bank and syllabus features.
+ * types): they wait for the syllabus features.
  */
 export const UNREACHABLE_TABLES = [
-  'knowledge_bases',
   'kb_classes',
   'subjects',
-  'chapters',
   'syllabus_sets',
   'syllabus_entries',
-  'question_bank_neet',
 ] as const;

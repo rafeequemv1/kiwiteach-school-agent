@@ -1,0 +1,137 @@
+import { DIFFICULTIES, type ResponseOf, type routes } from '@kiwiteach/shared';
+import { useState } from 'react';
+import { t } from '../../i18n';
+import { Button, CenteredMessage, QuietButton } from '../../ui';
+import { type Chapter, ChapterPicker, SELECT } from './chapter-picker';
+import { QuestionList } from './question-list';
+import { type BankFilters, useBankChapters } from './use-bank';
+
+type Me = ResponseOf<typeof routes.me>;
+const STAFF = new Set(['owner', 'admin', 'teacher']);
+const KINDS = ['mcq', 'assertion', 'matching', 'statements'] as const;
+
+/** The question bank: the old reviewer workspace's browsing half, for a school's teachers. */
+export function QuestionBank({ me }: { me: Me }) {
+  const schools = me.schools.filter((s) => STAFF.has(s.role));
+  const [schoolId, setSchoolId] = useState(schools[0]?.id ?? null);
+  if (!schoolId) return <CenteredMessage>{t('bank.noSchool')}</CenteredMessage>;
+  return (
+    <div className="grid min-h-full grid-cols-[minmax(0,1fr)] content-start">
+      {schools.length > 1 && (
+        <div className="border-kiwi-border border-b px-4 py-2">
+          <label className="flex max-w-sm items-center gap-2 text-kiwi-muted text-xs">
+            {t('bank.school')}
+            <select
+              className={`${SELECT} w-full`}
+              value={schoolId}
+              onChange={(e) => setSchoolId(e.target.value)}
+            >
+              {schools.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      )}
+      <SchoolBank key={schoolId} schoolId={schoolId} />
+    </div>
+  );
+}
+
+function SchoolBank({ schoolId }: { schoolId: string }) {
+  const bank = useBankChapters(schoolId);
+  const [chapter, setChapter] = useState<Chapter | null>(null);
+  const [difficulty, setDifficulty] = useState<BankFilters['difficulty']>();
+  const [kind, setKind] = useState<BankFilters['kind']>();
+  const [figure, setFigure] = useState(false);
+
+  if (bank.isPending) return <CenteredMessage>{t('common.loading')}</CenteredMessage>;
+  if (bank.isError) {
+    return (
+      <CenteredMessage>
+        <span className="grid justify-items-center gap-3">
+          {t('bank.loadFailed')}
+          <Button onClick={() => bank.refetch()}>{t('common.retry')}</Button>
+        </span>
+      </CenteredMessage>
+    );
+  }
+  if (bank.data.collections.length === 0) {
+    return <CenteredMessage>{t('bank.noCollections')}</CenteredMessage>;
+  }
+
+  const filters: BankFilters | null = chapter
+    ? { chapterId: chapter.id, difficulty, kind, figure: figure ? 'true' : undefined }
+    : null;
+
+  return (
+    <div className="grid min-h-0 grid-cols-[minmax(0,1fr)] md:grid-cols-[17rem_minmax(0,1fr)]">
+      {/* On a phone the chapter list steps aside once a chapter is open. */}
+      <aside
+        className={`border-kiwi-border border-b p-4 md:sticky md:top-0 md:max-h-dvh md:overflow-y-auto md:border-r md:border-b-0 md:block ${chapter ? 'hidden' : ''}`}
+      >
+        <ChapterPicker bank={bank.data} chapterId={chapter?.id ?? null} onPick={setChapter} />
+      </aside>
+      <section className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4 p-4 sm:p-6">
+        {chapter ? (
+          <>
+            <div className="grid gap-3">
+              <QuietButton
+                className="justify-self-start md:hidden"
+                onClick={() => setChapter(null)}
+              >
+                {t('bank.allChapters')}
+              </QuietButton>
+              <h1 className="font-semibold text-xl tracking-tight">{chapter.name}</h1>
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  aria-label={t('bank.difficulty')}
+                  className={`${SELECT} w-auto`}
+                  value={difficulty ?? ''}
+                  onChange={(e) =>
+                    setDifficulty((e.target.value || undefined) as typeof difficulty)
+                  }
+                >
+                  <option value="">
+                    {t('bank.difficulty')}: {t('bank.all')}
+                  </option>
+                  {DIFFICULTIES.map((d) => (
+                    <option key={d}>{d}</option>
+                  ))}
+                </select>
+                <select
+                  aria-label={t('bank.kind')}
+                  className={`${SELECT} w-auto`}
+                  value={kind ?? ''}
+                  onChange={(e) => setKind((e.target.value || undefined) as typeof kind)}
+                >
+                  <option value="">
+                    {t('bank.kind')}: {t('bank.all')}
+                  </option>
+                  {KINDS.map((k) => (
+                    <option key={k} value={k}>
+                      {t(`bank.kind.${k}`)}
+                    </option>
+                  ))}
+                </select>
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={figure}
+                    onChange={(e) => setFigure(e.target.checked)}
+                  />
+                  {t('bank.figuresOnly')}
+                </label>
+              </div>
+            </div>
+            <QuestionList schoolId={schoolId} filters={filters} />
+          </>
+        ) : (
+          <p className="py-10 text-center text-kiwi-muted text-sm">{t('bank.pickChapter')}</p>
+        )}
+      </section>
+    </div>
+  );
+}

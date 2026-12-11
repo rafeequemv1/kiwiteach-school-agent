@@ -14,6 +14,7 @@ import { rateLimitByIp, rateLimitByUser } from './middleware/rate-limit';
 import { sameOrigin } from './middleware/same-origin';
 import { contentRoutes } from './routes/content';
 import { meRoutes } from './routes/me';
+import { questionBankRoutes } from './routes/question-bank';
 import { schoolRoutes } from './routes/schools';
 import { staticRoutes } from './routes/static';
 
@@ -40,6 +41,7 @@ app.get('/api/health', (c) => c.json({ status: 'ok' }));
 app.route('/', authRoutes);
 app.route('/', meRoutes);
 app.route('/', schoolRoutes);
+app.route('/', questionBankRoutes);
 app.route('/', contentRoutes);
 app.route('/', staticRoutes);
 

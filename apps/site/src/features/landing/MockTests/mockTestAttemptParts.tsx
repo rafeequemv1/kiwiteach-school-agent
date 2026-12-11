@@ -1,9 +1,9 @@
-import { Lock } from 'lucide-react';
-import type { B2cMockQuestion } from '../../../services/b2cMockTests';
 import {
   parsePseudoLatexAndMath,
   parsePseudoLatexAndMathAllowSafeHtml,
-} from '../../../utils/latexParser';
+} from '@kiwiteach/questions/latex';
+import { Lock } from 'lucide-react';
+import type { B2cMockQuestion } from '../../../services/b2cMockTests';
 
 export const GUEST_PREVIEW_LIMIT = 3;
 

@@ -68,8 +68,8 @@ function extractInlineDashMatching(raw: string): ExtractedMatchingColumns | null
     const m = line.match(rowRe);
     if (m) {
       found = true;
-      colA.push(m[1].trim());
-      colB.push(`(${m[2]}) ${m[3].trim()}`);
+      colA.push((m[1] ?? '').trim());
+      colB.push(`(${m[2]}) ${(m[3] ?? '').trim()}`);
       continue;
     }
     if (!found) stemLines.push(line);
@@ -97,7 +97,7 @@ function extractMatchingFromMarkdownPipeTable(raw: string): ExtractedMatchingCol
   const tableLines: string[] = [];
   let tableStart = -1;
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i].trim();
+    const line = (lines[i] ?? '').trim();
     if (!/^\|/.test(line) || !/\|/.test(line.slice(1))) {
       if (tableLines.length >= 2) break;
       tableLines.length = 0;
@@ -124,7 +124,7 @@ function extractMatchingFromMarkdownPipeTable(raw: string): ExtractedMatchingCol
   let dataRows = rows;
   let headerLeft = 'List I';
   let headerRight = 'List II';
-  const first = rows[0];
+  const first = rows[0] ?? [];
   const looksHeader =
     /list|column/i.test(first.join(' ')) || first.every((c) => !c || /^(?:list|column)/i.test(c));
   if (looksHeader) {
@@ -133,8 +133,8 @@ function extractMatchingFromMarkdownPipeTable(raw: string): ExtractedMatchingCol
     if (nonEmpty[1]) headerRight = nonEmpty[1].replace(/\s*\(.*?\)\s*$/, '').trim() || headerRight;
     // 4-col header: List-I | | List-II | |
     if (nonEmpty.length >= 2 && first.length >= 4) {
-      headerLeft = (first[0] || nonEmpty[0]).trim() || headerLeft;
-      headerRight = (first[2] || nonEmpty[1]).trim() || headerRight;
+      headerLeft = (first[0] || nonEmpty[0] || '').trim() || headerLeft;
+      headerRight = (first[2] || nonEmpty[1] || '').trim() || headerRight;
     }
     dataRows = rows.slice(1);
   }
@@ -200,9 +200,9 @@ function extractInterleavedListMatching(raw: string): ExtractedMatchingColumns |
   const colB: string[] = [];
   let m: RegExpExecArray | null;
   for (m = tokenRe.exec(body); m !== null; m = tokenRe.exec(body)) {
-    const label = m[1].toUpperCase();
+    const label = (m[1] ?? '').toUpperCase();
     const text = (m[2] || '').trim();
-    const cell = text ? `${m[1]} ${text}` : m[1];
+    const cell = text ? `${m[1]} ${text}` : (m[1] ?? '');
     if (/^[A-D]\.$/.test(label)) colA.push(cell);
     else if (/^(?:IV|III|II|I)\.$/.test(label)) colB.push(cell);
   }
@@ -251,8 +251,8 @@ function extractMatchingFromLatexTabular(raw: string): ExtractedMatchingColumns 
   for (const row of rows) {
     const parts = row.split('&').map((p) => cleanLatexTableCell(p));
     if (parts.length < 2) continue;
-    const left = parts[0];
-    const right = parts[1];
+    const left = parts[0] ?? '';
+    const right = parts[1] ?? '';
     if (!left && !right) continue;
     if (isLatexTableHeaderRow(left, right)) continue;
     if (left && !isOrphanLatexRowBreakArtifact(left)) colA.push(left);

@@ -273,10 +273,10 @@ describe('tenant guard: shared exam content and mock reports', () => {
     expect(own.map((r) => r.user_id)).toEqual([s.users.aOwner]);
   });
 
-  it('keeps the question bank and syllabus out of reach', () => {
+  it('keeps the syllabus out of reach', () => {
     expect(() =>
       user(s.users.aOwner)
-        .query.selectFrom(sql`question_bank_neet`.as('q') as never)
+        .query.selectFrom(sql`syllabus_entries`.as('e') as never)
         .compile(),
     ).toThrow();
   });

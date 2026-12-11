@@ -1,7 +1,7 @@
 import {
   normalizeOptionImageUrls,
   type OptionImageUrlMap,
-} from '../../../../utils/optionImageUrls';
+} from '@kiwiteach/questions/option-images';
 import type { Question } from '../../types';
 
 /** Helpers and constants shared by the online exam session (InteractiveQuizSession). */

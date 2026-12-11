@@ -6,13 +6,14 @@ one is enforced by a test, a lint script or CI. Read
 
 ## Layout
 
-| Path              | What it is                                                                                                                                                                                                       |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/api`        | Cloudflare Worker: Hono API under `/api/*`, sign-in, and it serves the web app                                                                                                                                   |
-| `apps/web`        | React app at `/app` (Vite, Tailwind). Talks only to `/api` on its own origin. The old dashboard's sections live at `/app/<section>` (`features/shell/sections.ts`); one not rebuilt yet shows a coming-soon page |
-| `apps/site`       | Public site at `/`, from the old app; same lint and size rules (decision 0004)                                                                                                                                   |
-| `packages/shared` | The API contract (zod schemas, routes), roles and permissions, `callApi`                                                                                                                                         |
-| `packages/db`     | D1 migrations, table types, the tenant guard, `createDb`                                                                                                                                                         |
+| Path                 | What it is                                                                                                                                                                                                       |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/api`           | Cloudflare Worker: Hono API under `/api/*`, sign-in, and it serves the web app                                                                                                                                   |
+| `apps/web`           | React app at `/app` (Vite, Tailwind). Talks only to `/api` on its own origin. The old dashboard's sections live at `/app/<section>` (`features/shell/sections.ts`); one not rebuilt yet shows a coming-soon page |
+| `apps/site`          | Public site at `/`, from the old app; same lint and size rules (decision 0004)                                                                                                                                   |
+| `packages/shared`    | The API contract (zod schemas, routes), roles and permissions, `callApi`                                                                                                                                         |
+| `packages/db`        | D1 migrations, table types, the tenant guard, `createDb`                                                                                                                                                         |
+| `packages/questions` | Renders question text (the old app's LaTeX shorthand, KaTeX), figures and matching columns; used by the site and the app                                                                                         |
 
 ## Commands
 

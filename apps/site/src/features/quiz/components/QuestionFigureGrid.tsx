@@ -1,10 +1,10 @@
-import { useState } from 'react';
 import {
   type FigureLayout,
   type FigureSlot,
   figureGridClassName,
   resolveFigureGridKind,
-} from '../../../utils/questionFigures';
+} from '@kiwiteach/questions/figures';
+import { useState } from 'react';
 
 export function QuestionFigureLightbox({
   src,

@@ -1,5 +1,5 @@
 import { type ResponseOf, routes } from '@kiwiteach/shared';
-import { ChevronsUpDown, Globe, LogOut, Moon, ShieldCheck, Sun } from 'lucide-react';
+import { ChevronsUpDown, Globe, Library, LogOut, Moon, ShieldCheck, Sun } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { t } from '../../i18n';
 import { api } from '../../lib/api';
@@ -23,10 +23,13 @@ export function AccountMenu({
   me,
   collapsed,
   onAdmin,
+  onQuestionBank,
 }: {
   me: Me;
   collapsed: boolean;
   onAdmin: (() => void) | null;
+  /** Teachers: the old menu's "Reviewer view", now the question bank. */
+  onQuestionBank: (() => void) | null;
 }) {
   const [open, setOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -79,6 +82,20 @@ export function AccountMenu({
               )}
               <span>{t(theme === 'dark' ? 'shell.lightTheme' : 'shell.darkTheme')}</span>
             </button>
+            {onQuestionBank && (
+              <button
+                type="button"
+                role="menuitem"
+                className={ITEM}
+                onClick={() => {
+                  setOpen(false);
+                  onQuestionBank();
+                }}
+              >
+                <Library aria-hidden="true" className="size-4" />
+                <span>{t('section.review')}</span>
+              </button>
+            )}
             {onAdmin && (
               <button
                 type="button"

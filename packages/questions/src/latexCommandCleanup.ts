@@ -76,14 +76,14 @@ export function unwrapTextWrappedMathCommands(str: string): string {
         for (const mc of UNWRAP_INNER_MATH_PREFIXES) {
           if (!rest.startsWith(mc)) continue;
           let p = contentStart + mc.length;
-          while (p < result.length && /\s/.test(result[p])) p++;
+          while (p < result.length && /\s/.test(result[p] ?? '')) p++;
           if (p >= result.length || result[p] !== '{') continue;
           const endCmd = endOfBalancedGroup(result, p);
           if (endCmd === null || endCmd > closeK) continue;
           let spanEnd = endCmd;
           if (mc === '\\dfrac' || mc === '\\frac') {
             let p2 = spanEnd;
-            while (p2 < result.length && /\s/.test(result[p2])) p2++;
+            while (p2 < result.length && /\s/.test(result[p2] ?? '')) p2++;
             if (p2 < closeK && result[p2] === '{') {
               const end2 = endOfBalancedGroup(result, p2);
               if (end2 !== null && end2 <= closeK) spanEnd = end2;

@@ -141,7 +141,7 @@ export const parsePseudoLatexAndMath = (text: string): string => {
         throwOnError: false,
         errorColor: '#000000', // FORCE BLACK for errors (no red font in paper)
         displayMode: isDisplayMode,
-        trust: true,
+        trust: false, // no \href, \url, \includegraphics or \html*: no links or markup from text
         strict: false,
         // Do not override \\ce — breaks mhchem contrib. \\frac→\\dfrac for normal math only.
         macros: { ...KATEX_PAPER_MACROS },
@@ -166,7 +166,7 @@ export const parsePseudoLatexAndMath = (text: string): string => {
           throwOnError: false,
           errorColor: '#000000',
           displayMode: false,
-          trust: true,
+          trust: false, // no \href, \url, \includegraphics or \html*: no links or markup from text
           strict: false,
           macros: { ...KATEX_PAPER_MACROS },
         },
@@ -197,7 +197,7 @@ export const parsePseudoLatexAndMath = (text: string): string => {
         throwOnError: false,
         errorColor: '#000000',
         displayMode: false,
-        trust: true,
+        trust: false, // no \href, \url, \includegraphics or \html*: no links or markup from text
         strict: false,
         output: hadSentinel ? 'html' : 'htmlAndMathml',
         macros: { ...KATEX_PAPER_MACROS },

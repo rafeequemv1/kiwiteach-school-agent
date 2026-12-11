@@ -1,0 +1,22 @@
+{
+  "name": "@kiwiteach/questions",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./latex": "./src/latexParser.ts",
+    "./figures": "./src/questionFigures.ts",
+    "./option-images": "./src/optionImageUrls.ts",
+    "./matching": "./src/matchingPaperColumns.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "katex": "0.16.33"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}

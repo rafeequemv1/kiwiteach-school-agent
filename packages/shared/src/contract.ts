@@ -1,4 +1,5 @@
 import * as z from 'zod';
+import { BankChaptersResponse, BankQuestionsQuery, BankQuestionsResponse } from './question-bank';
 import { ROLES } from './roles';
 
 /**
@@ -165,6 +166,17 @@ export const routes = {
     path: '/api/schools/:schoolId/members',
     query: MembersQuery,
     response: MembersResponse,
+  },
+  bankChapters: {
+    method: 'GET',
+    path: '/api/schools/:schoolId/question-bank/chapters',
+    response: BankChaptersResponse,
+  },
+  bankQuestions: {
+    method: 'GET',
+    path: '/api/schools/:schoolId/question-bank/questions',
+    query: BankQuestionsQuery,
+    response: BankQuestionsResponse,
   },
 } as const satisfies Record<string, RouteSpec>;
 

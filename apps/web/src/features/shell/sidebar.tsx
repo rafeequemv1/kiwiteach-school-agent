@@ -198,7 +198,12 @@ export function Sidebar({
             </span>
           )}
         </a>
-        <AccountMenu me={me} collapsed={narrow} onAdmin={canAdmin ? () => onOpen('admin') : null} />
+        <AccountMenu
+          me={me}
+          collapsed={narrow}
+          onAdmin={canAdmin ? () => onOpen('admin') : null}
+          onQuestionBank={teacher ? () => onOpen('question-bank-review') : null}
+        />
       </div>
     </nav>
   );

@@ -1,7 +1,7 @@
+import type { FigureLayout } from '@kiwiteach/questions/figures';
+import type { OptionImageUrlMap } from '@kiwiteach/questions/option-images';
 import type { QuestionBankStudentBatchFilter } from '../../services/questionBankStudentBatch';
 import type { QuestionSourcePassage } from '../../services/questionSourcePassages';
-import type { OptionImageUrlMap } from '../../utils/optionImageUrls';
-import type { FigureLayout } from '../../utils/questionFigures';
 
 export type QuestionType = 'mcq' | 'reasoning' | 'matching' | 'statements' | 'descriptive';
 

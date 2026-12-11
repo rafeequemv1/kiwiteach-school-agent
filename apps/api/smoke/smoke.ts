@@ -19,6 +19,7 @@ const TEST_ID = '00000000-0000-4000-8000-000000000002';
 const TEST_TITLE = 'Smoke Mock Test';
 const TEST_SLUG = 'smoke-mock';
 const EMAIL = 'smoke@example.com';
+const BANK_CHAPTER = 'Some Basic Concepts of Chemistry';
 
 const PAGES = [
   '/',
@@ -63,6 +64,23 @@ INSERT INTO pyq_questions_neet (id, created_at, updated_at, question_text, optio
   question_type, subject_name, year, metadata, question_format, sample_key, tags)
   VALUES ('00000000-0000-4000-8000-000000000200', ${q(NOW)}, ${q(NOW)}, 'Smoke PYQ question',
     '["one","two","three","four"]', 0, 'mcq', 'Physics', 2012, '{}', 'text', 0.5, '[]');
+INSERT INTO knowledge_bases (id, name, created_at, is_catalog)
+  VALUES ('00000000-0000-4000-8000-000000000300', 'Smoke catalog', ${q(NOW)}, 1);
+INSERT INTO chapters (id, subject_id, class_id, kb_id, name, class_name, subject_name, chapter_number, created_at)
+  VALUES ('00000000-0000-4000-8000-000000000301', 's', 'c', '00000000-0000-4000-8000-000000000300',
+    ${q(BANK_CHAPTER)}, 'Class 11', 'Chemistry', 1, ${q(NOW)});
+INSERT INTO question_bank_neet (id, chapter_id, question_text, options, correct_index, difficulty,
+  question_type, explanation, column_a, column_b, created_at, source, option_image_urls, visual_type,
+  sample_key, student_batch, figure_high_density, concept_index, stem_image_urls, figure_layout, tags)
+  VALUES
+  ('00000000-0000-4000-8000-000000000310', '00000000-0000-4000-8000-000000000301',
+    ${q('Water is $\\ce{H2O}$; its molar mass is about $18\\,\\text{g mol}^{-1}$.')},
+    '["16","18","20","22"]', 1, 'Easy', 'mcq', ${q('Sum: $2(1) + 16 = 18$.')}, NULL, NULL,
+    '2026-01-01T00:00:01Z', 'smoke', '{}', 'none', 0.5, 'regular', 0, 1, '{}', 'auto', '[]'),
+  ('00000000-0000-4000-8000-000000000311', '00000000-0000-4000-8000-000000000301',
+    'Match List I with List II.', '["A-1, B-2","A-2, B-1","A-1, B-1","A-2, B-2"]', 0, 'Hard', 'match',
+    NULL, ${q(JSON.stringify(['$\\ce{NaCl}$', '$\\ce{CO2}$']))}, '["Ionic","Covalent"]',
+    '2026-01-01T00:00:02Z', 'smoke', '{}', 'none', 0.5, 'regular', 0, 1, '{}', 'auto', '[]');
 `;
   const file = join(dir, 'seed.sql');
   writeFileSync(file, sql);
@@ -177,6 +195,24 @@ async function main() {
       await page.goto(`${worker.base}/dashboard/students`);
       await page.waitForURL(/\/app\/students$/);
       await page.getByRole('heading', { name: 'Students' }).waitFor();
+    });
+
+    await check('question bank shows a chapter with maths and a matching table', async () => {
+      await page.goto(`${worker.base}/app/overview`);
+      await page.getByLabel('School name').fill('Smoke School');
+      await page.getByLabel('Web address').fill('smoke-school');
+      await page.getByRole('button', { name: 'Create school' }).click();
+      await page.getByText('Smoke School is ready.').waitFor();
+      await page.getByTitle('Account menu').click();
+      await page.getByRole('menuitem', { name: 'Question bank' }).click();
+      await page.waitForURL(/\/app\/question-bank-review$/);
+      await page.getByRole('button', { name: new RegExp(BANK_CHAPTER) }).click();
+      await page.getByText('2 questions').waitFor();
+      const cards = page.getByRole('article');
+      if ((await cards.first().locator('.katex').count()) === 0) throw new Error('no maths');
+      await cards.nth(1).getByRole('table').waitFor();
+      await page.getByRole('button', { name: 'Show explanation' }).click();
+      await page.getByText('Sum:').waitFor();
     });
   } finally {
     await browser.close();

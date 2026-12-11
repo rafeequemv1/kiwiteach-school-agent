@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@kiwiteach/questions": "workspace:*",
     "@kiwiteach/shared": "workspace:*",
     "@tanstack/react-query": "5.108.4",
     "lucide-react": "0.576.0",

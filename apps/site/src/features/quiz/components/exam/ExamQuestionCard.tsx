@@ -1,20 +1,20 @@
-import { Check as CheckIcon, Map as MapIcon } from 'lucide-react';
-import { type Dispatch, type SetStateAction, useMemo } from 'react';
-import { parsePseudoLatexAndMathAllowTables } from '../../../../utils/latexParser';
+import {
+  figureGridClassName,
+  resolveFigureGridKind,
+  resolveFigureLayout,
+  resolveStemImageSlotsForDisplay,
+} from '@kiwiteach/questions/figures';
+import { parsePseudoLatexAndMathAllowTables } from '@kiwiteach/questions/latex';
 import {
   isMatchingQuestionType,
   matchingCellHasLeadingLabel,
   matchingColARowLabel,
   matchingColBRowLabel,
   resolveMatchingPaperColumns,
-} from '../../../../utils/matchingPaperColumns';
-import { hasOptionImageUrls, optionImageUrlsAt } from '../../../../utils/optionImageUrls';
-import {
-  figureGridClassName,
-  resolveFigureGridKind,
-  resolveFigureLayout,
-  resolveStemImageSlotsForDisplay,
-} from '../../../../utils/questionFigures';
+} from '@kiwiteach/questions/matching';
+import { hasOptionImageUrls, optionImageUrlsAt } from '@kiwiteach/questions/option-images';
+import { Check as CheckIcon, Map as MapIcon } from 'lucide-react';
+import { type Dispatch, type SetStateAction, useMemo } from 'react';
 import { renderWithSmiles } from '../../../../utils/smilesRenderer';
 import type { Question } from '../../types';
 import { QuestionFigureGrid } from '../QuestionFigureGrid';

@@ -1,0 +1,159 @@
+import { resolveFigureLayout, resolveStemImageSlotsForDisplay } from '@kiwiteach/questions/figures';
+import {
+  matchingColARowLabel,
+  matchingColBRowLabel,
+  matchingTableCellHtml,
+  resolveMatchingPaperColumns,
+} from '@kiwiteach/questions/matching';
+import { optionImageUrlsAt } from '@kiwiteach/questions/option-images';
+import type { BankQuestion } from '@kiwiteach/shared';
+import { useState } from 'react';
+import { t } from '../../i18n';
+import { MathText, renderMath } from './math';
+
+const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+const PILL = 'rounded-full border border-kiwi-border px-2 py-0.5 text-[11px] text-kiwi-muted';
+
+/** One question as the old reviewer preview showed it: stem, figures, options, answer. */
+export function QuestionCard({ question, number }: { question: BankQuestion; number: number }) {
+  const [explain, setExplain] = useState(false);
+  const matching =
+    question.kind === 'matching'
+      ? resolveMatchingPaperColumns({
+          text: question.questionText,
+          columnA: question.columnA ?? undefined,
+          columnB: question.columnB ?? undefined,
+        })
+      : null;
+  const figures = resolveStemImageSlotsForDisplay({
+    figure_url: question.figureUrl,
+    stem_image_urls: question.stemImageUrls,
+  });
+  const grid = resolveFigureLayout({ figure_layout: question.figureLayout }) === 'grid_2x2';
+
+  return (
+    <article
+      aria-label={t('bank.questionNumber', { n: number })}
+      className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 rounded-2xl border border-kiwi-border bg-kiwi-surface p-4 sm:p-5"
+    >
+      <header className="flex flex-wrap items-center gap-2">
+        <span className="font-semibold text-kiwi-muted text-xs">{number}.</span>
+        <span className={PILL}>{t(`bank.kind.${question.kind}`)}</span>
+        {question.difficulty && <span className={PILL}>{question.difficulty}</span>}
+        {question.topicTag && <span className={`${PILL} truncate`}>{question.topicTag}</span>}
+      </header>
+
+      <div className="overflow-x-auto text-[15px] leading-relaxed">
+        <MathText text={matching?.stemForPaper ?? question.questionText} />
+      </div>
+
+      {matching && (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[20rem] border-collapse text-sm">
+            <thead>
+              <tr className="border-kiwi-border border-b text-left">
+                <th className="w-1/2 py-1 pr-3 font-semibold">{matching.headerLeft}</th>
+                <th className="w-1/2 py-1 pr-3 font-semibold">{matching.headerRight}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {matching.colA.map((left, i) => (
+                <tr key={i} className="border-kiwi-border border-b last:border-0 align-top">
+                  <td className="py-1 pr-3">
+                    <MatchCell
+                      html={matchingTableCellHtml(
+                        left,
+                        matchingColARowLabel(i, matching.colALabelKind),
+                        renderMath,
+                      )}
+                    />
+                  </td>
+                  <td className="py-1 pr-3">
+                    <MatchCell
+                      html={matchingTableCellHtml(
+                        matching.colB[i] ?? '',
+                        matchingColBRowLabel(i, matching.colBLabelKind),
+                        renderMath,
+                      )}
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {figures.length > 0 && (
+        <div className={`grid gap-2 ${grid || figures.length > 1 ? 'grid-cols-2' : ''}`}>
+          {figures.map((f) => (
+            <img
+              key={f.index}
+              src={f.src}
+              alt={t('bank.figure', { label: f.label })}
+              loading="lazy"
+              className="max-h-72 w-auto max-w-full rounded-lg border border-kiwi-border bg-white object-contain"
+            />
+          ))}
+        </div>
+      )}
+
+      {question.options.length > 0 && (
+        <ol className="grid gap-1.5 sm:grid-cols-2">
+          {question.options.map((option, i) => {
+            const correct = i === question.correctIndex;
+            const images = optionImageUrlsAt(question.optionImageUrls, i);
+            return (
+              <li
+                // Options are positional (A, B, C, D).
+                key={i}
+                className={`flex gap-2 rounded-xl border px-3 py-2 text-sm ${
+                  correct ? 'border-emerald-500/60 bg-emerald-500/10' : 'border-kiwi-border'
+                }`}
+              >
+                <span className="font-semibold text-kiwi-muted">{LETTERS[i] ?? i + 1}</span>
+                <span className="grid min-w-0 gap-1">
+                  {option && <MathText text={option} />}
+                  {images.map((src) => (
+                    <img
+                      key={src}
+                      src={src}
+                      alt={`${LETTERS[i] ?? i + 1}`}
+                      loading="lazy"
+                      className="max-h-40 w-auto max-w-full rounded bg-white object-contain"
+                    />
+                  ))}
+                </span>
+                {correct && <span className="sr-only">{t('bank.answer')}</span>}
+              </li>
+            );
+          })}
+        </ol>
+      )}
+
+      {question.explanation && (
+        <div className="grid gap-2">
+          <button
+            type="button"
+            aria-expanded={explain}
+            onClick={() => setExplain((v) => !v)}
+            className="justify-self-start rounded-lg text-brand-600 text-sm hover:underline dark:text-brand-500"
+          >
+            {t(explain ? 'bank.hideExplanation' : 'bank.showExplanation')}
+          </button>
+          {explain && (
+            <div className="rounded-xl bg-kiwi-hover px-3 py-2 text-sm leading-relaxed">
+              <MathText text={question.explanation} />
+            </div>
+          )}
+        </div>
+      )}
+    </article>
+  );
+}
+
+function MatchCell({ html }: { html: string }) {
+  // Built only from escaped KaTeX output.
+  return <span className="math-content" dangerouslySetInnerHTML={{ __html: html }} />;
+}

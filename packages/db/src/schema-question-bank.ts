@@ -1,0 +1,153 @@
+import type { Generated } from 'kysely';
+
+// The question bank (migrations/0002_content.sql and 0004_question_bank.sql).
+// Content columns are as moved from Supabase: ids UUID text, times ISO-8601
+// text, JSON as JSON text, booleans 0/1. The API reads these and never writes.
+
+export interface KnowledgeBasesTable {
+  id: string;
+  user_id: string | null;
+  name: string;
+  description: string | null;
+  created_at: string;
+  is_catalog: number;
+}
+
+export interface ChaptersTable {
+  id: string;
+  subject_id: string;
+  subject_name: string | null;
+  class_id: string;
+  class_name: string | null;
+  kb_id: string;
+  kb_name: string | null;
+  name: string;
+  chapter_number: number | null;
+  raw_text: string | null;
+  pdf_path: string | null;
+  pdf_name: string | null;
+  doc_path: string | null;
+  doc_name: string | null;
+  figures_metadata: string | null;
+  status: string | null;
+  created_at: string;
+  biology_branch: string | null;
+}
+
+export interface QuestionBankNeetTable {
+  id: string;
+  chapter_id: string | null;
+  question_text: string;
+  options: string | null;
+  correct_index: number | null;
+  difficulty: string | null;
+  question_type: string | null;
+  explanation: string | null;
+  figure_url: string | null;
+  column_a: string | null;
+  column_b: string | null;
+  correct_matches: string | null;
+  page_number: number | null;
+  created_at: string;
+  chapter_name: string | null;
+  subject_name: string | null;
+  class_name: string | null;
+  user_id: string | null;
+  source_figure_url: string | null;
+  topic_tag: string | null;
+  prompt_set_id: string | null;
+  prompt_generation_source: string | null;
+  generation_model: string | null;
+  prompt_set_name: string | null;
+  source_figure_index: number | null;
+  source: string;
+  option_image_urls: string;
+  visual_type: string;
+  sample_key: number;
+  student_batch: string;
+  figure_high_density: number;
+  concept_index: number;
+  time_to_solve: number | null;
+  source_passages: string | null;
+  quality_rating: number | null;
+  stem_image_urls: string;
+  figure_layout: string;
+  tags: string;
+}
+
+export interface QuestionBankGrantsTable {
+  school_id: string;
+  kb_id: string;
+  created_at: Generated<number>;
+}
+
+/** A view: the grants plus every catalog collection, for every school. */
+export interface SchoolQuestionBanksView {
+  school_id: string;
+  kb_id: string;
+}
+
+export const QUESTION_BANK_COLUMNS = {
+  knowledge_bases: ['id', 'user_id', 'name', 'description', 'created_at', 'is_catalog'],
+  chapters: [
+    'id',
+    'subject_id',
+    'subject_name',
+    'class_id',
+    'class_name',
+    'kb_id',
+    'kb_name',
+    'name',
+    'chapter_number',
+    'raw_text',
+    'pdf_path',
+    'pdf_name',
+    'doc_path',
+    'doc_name',
+    'figures_metadata',
+    'status',
+    'created_at',
+    'biology_branch',
+  ],
+  question_bank_neet: [
+    'id',
+    'chapter_id',
+    'question_text',
+    'options',
+    'correct_index',
+    'difficulty',
+    'question_type',
+    'explanation',
+    'figure_url',
+    'column_a',
+    'column_b',
+    'correct_matches',
+    'page_number',
+    'created_at',
+    'chapter_name',
+    'subject_name',
+    'class_name',
+    'user_id',
+    'source_figure_url',
+    'topic_tag',
+    'prompt_set_id',
+    'prompt_generation_source',
+    'generation_model',
+    'prompt_set_name',
+    'source_figure_index',
+    'source',
+    'option_image_urls',
+    'visual_type',
+    'sample_key',
+    'student_batch',
+    'figure_high_density',
+    'concept_index',
+    'time_to_solve',
+    'source_passages',
+    'quality_rating',
+    'stem_image_urls',
+    'figure_layout',
+    'tags',
+  ],
+  question_bank_grants: ['school_id', 'kb_id', 'created_at'],
+} as const;

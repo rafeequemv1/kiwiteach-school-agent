@@ -69,6 +69,9 @@ importers:
       '@fontsource-variable/geist':
         specifier: 5.2.8
         version: 5.2.8
+      '@kiwiteach/questions':
+        specifier: workspace:*
+        version: link:../../packages/questions
       class-variance-authority:
         specifier: 0.7.1
         version: 0.7.1
@@ -81,9 +84,6 @@ importers:
       jspdf:
         specifier: 2.5.2
         version: 2.5.2
-      katex:
-        specifier: 0.16.33
-        version: 0.16.33
       lucide-react:
         specifier: 0.576.0
         version: 0.576.0(react@19.3.1)
@@ -130,6 +130,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@kiwiteach/questions':
+        specifier: workspace:*
+        version: link:../../packages/questions
       '@kiwiteach/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -195,6 +198,19 @@ importers:
       wrangler:
         specifier: 4.168.0
         version: 4.168.0(@types/node@22.20.7)(vitest@4.1.12(@types/node@22.20.7)(msw@2.15.0(@types/node@22.20.7)(typescript@5.9.3))(vite@8.3.8(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)))
+
+  packages/questions:
+    dependencies:
+      katex:
+        specifier: 0.16.33
+        version: 0.16.33
+    devDependencies:
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 4.1.12
+        version: 4.1.12(@types/node@22.20.7)(msw@2.15.0(@types/node@22.20.7)(typescript@5.9.3))(vite@8.3.8(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
 
   packages/shared:
     dependencies:

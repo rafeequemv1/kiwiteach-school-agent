@@ -2,6 +2,7 @@ import type { ResponseOf, routes } from '@kiwiteach/shared';
 import { Menu } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { t } from '../../i18n';
+import { QuestionBank } from '../question-bank/question-bank';
 import { Overview } from '../schools/overview';
 import { ComingSoon } from './coming-soon';
 import { pathForSection, sectionFromPath, usePath } from './route';
@@ -119,7 +120,13 @@ export function AppShell({ me }: { me: Me }) {
           <span className="truncate font-semibold text-[15px]">{t(SECTIONS[active].title)}</span>
         </header>
         <main className="min-h-0 flex-1 overflow-y-auto">
-          {active === 'overview' ? <Overview me={me} /> : <ComingSoon section={SECTIONS[active]} />}
+          {active === 'overview' ? (
+            <Overview me={me} />
+          ) : active === 'question-bank-review' ? (
+            <QuestionBank me={me} />
+          ) : (
+            <ComingSoon section={SECTIONS[active]} />
+          )}
         </main>
       </div>
     </div>

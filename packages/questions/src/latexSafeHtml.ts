@@ -126,7 +126,7 @@ export function sanitizeSafeHtmlTree(root: HTMLElement): void {
           const allowed = (attr.value || '')
             .split(/\s+/)
             .filter(
-              (c) =>
+              (c: string) =>
                 c === 'table-scroll' ||
                 c === 'math-content' ||
                 c === 'desc-flowchart' ||

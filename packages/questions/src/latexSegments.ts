@@ -49,7 +49,7 @@ export function protectMhchemSegments(s: string): { t: string; parts: string[] }
     }
     out += s.slice(i, k);
     let p = k + 3;
-    while (p < s.length && /\s/.test(s[p])) p++;
+    while (p < s.length && /\s/.test(s[p] ?? '')) p++;
     if (p < s.length && s[p] === '{') {
       const close = endOfBalancedGroup(s, p);
       if (close !== null) {
@@ -101,7 +101,7 @@ function findNextTextLikeCommand(s: string, from: number): { index: number; cmd:
       if (k === -1) break;
       const after = k + cmd.length;
       // `\text` must not match the prefix of `\textbf` / `\textit` / …
-      if (after < s.length && /[A-Za-z]/.test(s[after])) {
+      if (after < s.length && /[A-Za-z]/.test(s[after] ?? '')) {
         searchAt = k + 1;
         continue;
       }
@@ -126,7 +126,7 @@ export function protectTextLikeSegments(s: string): { t: string; parts: string[]
     }
     out += s.slice(i, hit.index);
     let p = hit.index + hit.cmd.length;
-    while (p < s.length && /\s/.test(s[p])) p++;
+    while (p < s.length && /\s/.test(s[p] ?? '')) p++;
     if (p < s.length && s[p] === '{') {
       const close = endOfBalancedGroup(s, p);
       if (close !== null) {
@@ -160,7 +160,7 @@ export function isInsideSimpleScriptGroup(text: string, offset: number): boolean
 
 export function isImmediatelyAfterScriptOperator(text: string, offset: number): boolean {
   let i = offset - 1;
-  while (i >= 0 && /\s/.test(text[i])) i--;
+  while (i >= 0 && /\s/.test(text[i] ?? '')) i--;
   return text[i] === '^' || text[i] === '_';
 }
 
@@ -207,10 +207,10 @@ export function convertBalancedParenSlashes(s: string): string {
       const endN = findBalancedParenEnd(s, i);
       if (endN != null) {
         let p = endN + 1;
-        while (p < s.length && /\s/.test(s[p])) p += 1;
+        while (p < s.length && /\s/.test(s[p] ?? '')) p += 1;
         if (s[p] === '/') {
           p += 1;
-          while (p < s.length && /\s/.test(s[p])) p += 1;
+          while (p < s.length && /\s/.test(s[p] ?? '')) p += 1;
           if (s[p] === '(') {
             const endD = findBalancedParenEnd(s, p);
             if (endD != null) {
@@ -244,7 +244,7 @@ export function convertBalancedSqrtParens(s: string): string {
     }
     out += s.slice(i, k);
     let p = k + 5;
-    while (p < s.length && /\s/.test(s[p])) p += 1;
+    while (p < s.length && /\s/.test(s[p] ?? '')) p += 1;
     if (p < s.length && s[p] === '(') {
       const end = findBalancedParenEnd(s, p);
       if (end != null) {
