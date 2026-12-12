@@ -1,5 +1,7 @@
 import { APP_PATH } from '@kiwiteach/shared';
 import { t } from '../../i18n';
+import { AdminKnowledge } from '../knowledge/knowledge-page';
+import { AdminQuestionDb } from '../knowledge/question-db-page';
 import { usePath } from '../shell/route';
 import { AdminAiModels } from './admin-ai-models';
 import { AdminBilling } from './admin-billing';
@@ -24,7 +26,7 @@ export function adminPageFromPath(pathname: string): AdminPage {
   return isAdminPage(slug) ? slug : 'overview';
 }
 
-const WIDE: AdminPage[] = ['blog', 'billing', 'schools'];
+const WIDE: AdminPage[] = ['blog', 'billing', 'schools', 'knowledge', 'question-db'];
 
 /** The platform admin area for KiwiTeach operators, laid out like the old admin. */
 export function Admin() {
@@ -80,5 +82,9 @@ function AdminBody({ page }: { page: AdminPage }) {
       return <AdminBlog />;
     case 'mock':
       return <AdminMockTests />;
+    case 'knowledge':
+      return <AdminKnowledge />;
+    case 'question-db':
+      return <AdminQuestionDb />;
   }
 }

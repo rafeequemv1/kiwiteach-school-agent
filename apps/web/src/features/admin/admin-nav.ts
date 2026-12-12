@@ -1,7 +1,9 @@
 import type { LucideIcon } from 'lucide-react';
 import {
+  BookOpen,
   Briefcase,
   ClipboardCheck,
+  DatabaseZap,
   FileBarChart,
   FileText,
   FlaskConical,
@@ -31,6 +33,8 @@ export const ADMIN_PAGES = [
   'billing',
   'prompts',
   'mock',
+  'knowledge',
+  'question-db',
 ] as const;
 export type AdminPage = (typeof ADMIN_PAGES)[number];
 
@@ -70,6 +74,13 @@ export const ADMIN_NAV: { title: MessageKey; items: AdminNavItem[] }[] = [
         label: 'adminNav.review',
         icon: ClipboardCheck,
       },
+    ],
+  },
+  {
+    title: 'adminNav.group.libraries',
+    items: [
+      { kind: 'page', id: 'knowledge', icon: BookOpen },
+      { kind: 'page', id: 'question-db', icon: DatabaseZap },
     ],
   },
   {

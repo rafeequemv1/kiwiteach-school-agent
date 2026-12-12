@@ -1,5 +1,6 @@
 import type { Generated } from 'kysely';
 import { BLOG_COLUMNS, type BlogDB } from './schema-blog';
+import { KNOWLEDGE_COLUMNS, type KnowledgeDB } from './schema-knowledge';
 
 /** KiwiTeach's own settings (migrations 0050 to 0052, decision 0021). Times are Unix seconds. */
 
@@ -44,7 +45,7 @@ export interface PlatformAuditLogTable {
 }
 
 /** Operator-run tables, including the blog (schema-blog.ts). */
-export interface PlatformDB extends BlogDB {
+export interface PlatformDB extends BlogDB, KnowledgeDB {
   platform_branding: PlatformBrandingTable;
   platform_ai_settings: PlatformAiSettingsTable;
   prompt_versions: PromptVersionsTable;
@@ -53,6 +54,7 @@ export interface PlatformDB extends BlogDB {
 
 export const PLATFORM_COLUMNS = {
   ...BLOG_COLUMNS,
+  ...KNOWLEDGE_COLUMNS,
   platform_branding: [
     'id',
     'product_name',
