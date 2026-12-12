@@ -1,6 +1,7 @@
 import { accessTokenRoutes } from './access-tokens';
 import { aiFileRoutes } from './ai-files';
 import { aiForgeRoutes } from './ai-forge';
+import { aiMcqTestRoutes } from './ai-mcq-tests';
 import { bankMapRoutes } from './bank-map';
 import { bgJobRoutes } from './bg-jobs';
 import { businessOwnerRoutes } from './business-owner';
@@ -25,4 +26,5 @@ export const laterRoutes = {
   ...figureImportRoutes,
   ...bankMapRoutes,
   ...writtenTestRoutes,
+  ...aiMcqTestRoutes,
 } as const;

@@ -1,3 +1,4 @@
+import { aiMcqChecks } from './ai-mcq';
 import { aiOutputChecks } from './ai-outputs';
 import type { SmokeContext } from './online-exam';
 
@@ -77,6 +78,7 @@ export async function aiSkillChecks(ctx: SmokeContext) {
       await page.evaluate(`fetch('/api/schools/${school}/tests/${test}', { method: 'DELETE' })`);
     },
   );
+  await aiMcqChecks(ctx);
   // Saved outputs and MCP (smoke.ts is at its size limit).
   await aiOutputChecks(ctx);
 }

@@ -5,6 +5,7 @@ export * from './ai-files';
 export * from './ai-forge';
 export * from './ai-formats';
 export * from './ai-mcp';
+export * from './ai-mcq-tests';
 export * from './ai-outputs';
 export * from './ai-skills';
 export * from './bank-map';

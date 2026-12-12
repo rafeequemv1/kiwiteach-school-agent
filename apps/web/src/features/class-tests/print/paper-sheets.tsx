@@ -17,6 +17,10 @@ export interface SheetContext {
   set: PrintSet;
   /** Bank details by question id (time, rating, source figure), printed when the layout asks. */
   meta: Record<string, PrintQuestionMeta>;
+  /** Instructions printed under the header (a paper without a cover page, as the AI chat's). */
+  headerInstructions?: string[];
+  /** The subject, printed in the header's details row. */
+  subject?: string;
 }
 
 export function Sheet({
@@ -70,6 +74,7 @@ export function PaperHeader({
   const { layout, set } = ctx;
   const details = [
     layout.className && t('paper.class', { value: layout.className }),
+    ctx.subject && t('paper.subject', { value: ctx.subject }),
     layout.date && t('paper.date', { value: layout.date }),
     layout.duration && t('paper.duration', { value: layout.duration }),
     t('paper.maxMarks', { value: maxMarks(layout, set.questions.length) }),
@@ -93,6 +98,18 @@ export function PaperHeader({
           <span key={d}>{d}</span>
         ))}
       </p>
+      {(ctx.headerInstructions?.length ?? 0) > 0 && (
+        <div className="mt-[0.4em] text-[0.9em]">
+          <p className="font-bold">{t('paper.instructions')}</p>
+          <ol className="list-decimal pl-[1.4em]">
+            {ctx.headerInstructions?.map((line, i) => (
+              <li key={i}>
+                <MathText text={line} />
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
     </header>
   );
 }

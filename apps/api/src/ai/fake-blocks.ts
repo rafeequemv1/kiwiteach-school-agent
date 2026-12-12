@@ -77,3 +77,51 @@ export function fakeBlock(system: string): string {
   const found = BLOCKS.find(([marker]) => system.includes(marker));
   return found ? `\n\n${found[1]}` : '';
 }
+
+/**
+ * An MCQ paper written as free Markdown, the shape a model wrote live when
+ * the school had no question bank, cut off in its last question (as an
+ * answer that ran out of tokens is). The fake model writes it for a question
+ * asking for a "sample mcq" paper, so the smoke test sees the Paper tab read it.
+ */
+export const FAKE_MCQ_MARKDOWN = [
+  'Here is a sample MCQ question paper.',
+  '',
+  '## Sample MCQ Question Paper: Light – Reflection and Refraction',
+  '**Class: 10 | Subject: Science | Time: 30 minutes | Max Marks: 10**',
+  '',
+  '### Instructions:',
+  '* All questions are compulsory.',
+  '* Each question carries 1 mark.',
+  '',
+  '### Section A: MCQs (10 questions)',
+  '',
+  '1. Which mirror is used as a rear-view mirror in vehicles?',
+  '(A) Plane mirror',
+  '(B) Convex mirror',
+  '(C) Concave mirror',
+  '(D) Cylindrical mirror',
+  '',
+  '2. The focal length of a spherical mirror of radius of curvature $R$ is:',
+  '(A) $f = 2R$',
+  '(B) $f = R$',
+  '(C) $f = \\frac{R}{2}$',
+  '(D) $f = \\frac{R}{4}$',
+  '',
+  '3. The SI unit of the power of a lens is:',
+  '(A) Watt',
+  '(B) Dioptre',
+  '(C) Metre',
+  '(D) Joule',
+  '',
+  '4. Light travels fastest in:',
+  '(A) Water',
+  '(B) Glass',
+  '(C) Vacuum',
+  '(D) Diamond',
+  '',
+  '5. The refractive index of water is $1.33$. The speed of light in water is about:',
+  '(A) $2.25 \\times 10^8$ m/s',
+  '(B) $3 \\times 10^8$ m/s',
+  '',
+].join('\n');
