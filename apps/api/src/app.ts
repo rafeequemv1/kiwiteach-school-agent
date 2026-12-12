@@ -19,6 +19,9 @@ import { adminExtraRoutes } from './routes/admin-extras';
 import { aiChatRoutes } from './routes/ai-chat';
 import { aiSkillRoutes } from './routes/ai-skills';
 import { billingRoutes, SIGNED_WEBHOOKS } from './routes/billing';
+import { blogAdminRoutes } from './routes/blog-admin';
+import { blogImageRoutes } from './routes/blog-images';
+import { blogPublicRoutes } from './routes/blog-public';
 import { blueprintRoutes } from './routes/blueprints';
 import { classTestFolderRoutes } from './routes/class-test-folders';
 import { classTestQuestionRoutes } from './routes/class-test-questions';
@@ -61,13 +64,16 @@ export const app = new Hono<AppEnv>();
 /** The logo upload takes a larger body and sets its own limit (routes/school-extras.ts). */
 const isLogoUpload = (c: Context<AppEnv>) =>
   c.req.method === 'PUT' && /^\/api\/schools\/[^/]+\/logo$/.test(c.req.path);
+/** Blog post writes and images set their own limits (routes/blog-admin.ts, blog-images.ts). */
+const isBlogWrite = (c: Context<AppEnv>) =>
+  c.req.method !== 'GET' && c.req.path.startsWith('/api/admin/blog');
 
 app.use(
   '/api/*',
   requestContext,
   secureHeaders(),
   except(
-    isLogoUpload,
+    (c: Context<AppEnv>) => isLogoUpload(c) || isBlogWrite(c),
     bodyLimit({
       maxSize: MAX_BODY_BYTES,
       onError: (c) =>
@@ -119,6 +125,9 @@ app.route('/', studentRoutes);
 app.route('/', codeRoutes);
 app.route('/', reportRoutes);
 app.route('/', contentRoutes);
+app.route('/', blogImageRoutes);
+app.route('/', blogAdminRoutes);
+app.route('/', blogPublicRoutes);
 app.route('/', staticRoutes);
 
 app.notFound((c) => errorResponse(c, new ApiError(404, 'not_found', 'Not found.')));

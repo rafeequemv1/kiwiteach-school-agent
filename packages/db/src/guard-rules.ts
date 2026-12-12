@@ -17,6 +17,11 @@ export interface Rule {
    * may see that row without belonging to its school. Never allows writes.
    */
   secret?: readonly string[];
+  /**
+   * Rows anyone may read when the query pins `column` to one of `values`
+   * (`=` or `in`): published blog posts, never drafts. Never allows writes.
+   */
+  visibleWhen?: { column: string; values: readonly string[] };
   /** Readable by everyone, writable by no one (shared exam content). */
   public?: true;
   /** Never written through the API (licensed content, grants made by operators). */
@@ -122,6 +127,13 @@ export const RULES: Readonly<Record<string, Rule>> = {
   question_bank_neet: {
     ...licensed('chapter_id', 'chapters', 'id'),
     platformWrite: STAFF,
+    keys: ['id'],
+  },
+  // Blog posts: operators write them; anyone reads the published ones (decision 0022).
+  blog_posts: {
+    visibleWhen: { column: 'status', values: ['published', 'scheduled'] },
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
     keys: ['id'],
   },
   // Operators grant and take away staff roles.
