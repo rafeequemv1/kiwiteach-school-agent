@@ -1,3 +1,4 @@
+import { adminLabChecks } from './admin-labs';
 import type { SmokeContext } from './online-exam';
 import { platformChecks } from './platform';
 
@@ -111,4 +112,5 @@ export async function settingsChecks(ctx: SmokeContext) {
   });
   // KiwiTeach's own branding and prompts (platform.ts).
   await platformChecks(ctx);
+  await adminLabChecks(ctx);
 }

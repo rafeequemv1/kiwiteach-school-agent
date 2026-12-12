@@ -48,6 +48,8 @@ export interface AiSkillsTable {
   instructions: string;
   created_at: Generated<number>;
   updated_at: Generated<number>;
+  /** The platform skill this was installed from (migration 0066). */
+  platform_skill_id: Generated<string | null>;
 }
 
 export interface AiMemoriesTable {
@@ -99,7 +101,15 @@ export const AI_CHAT_COLUMNS = {
     'created_at',
     'meta',
   ],
-  ai_skills: ['id', 'user_id', 'name', 'instructions', 'created_at', 'updated_at'],
+  ai_skills: [
+    'id',
+    'user_id',
+    'name',
+    'instructions',
+    'created_at',
+    'updated_at',
+    'platform_skill_id',
+  ],
   ai_memories: ['id', 'user_id', 'content', 'created_at'],
   ai_platform_spend: ['month', 'spent_micros', 'reserved_micros', 'hold'],
   ai_tool_approvals: ['key', 'chat_id', 'school_id', 'user_id', 'tool', 'result', 'created_at'],

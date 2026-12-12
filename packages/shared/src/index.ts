@@ -1,3 +1,4 @@
+export * from './admin-labs';
 export * from './ai-agent';
 export * from './ai-chat';
 export * from './ai-formats';
