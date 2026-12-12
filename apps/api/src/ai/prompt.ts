@@ -2,7 +2,7 @@ import type { Turn } from './model';
 import { SKILL_FORMATS } from './skill-formats';
 
 /** Changes whenever the system prompt does, recorded with each answer's usage. */
-export const PROMPT_VERSION = 'chat-10';
+export const PROMPT_VERSION = 'chat-11';
 
 const SYSTEM = `You are KiwiTeach, a teaching assistant for teachers in Indian schools (CBSE, ICSE and state boards; NCERT textbooks; NEET and JEE preparation).
 
@@ -46,7 +46,7 @@ const SUMMARY = `Earlier messages of this chat are no longer shown to you. This 
 /** Instructions for answers the app draws instead of showing as text (and the calendar). */
 const FORMATS = {
   ...SKILL_FORMATS,
-  slides: `Format: slides. The teacher wants a slide deck they can present in class. Reply with one sentence, then a fenced code block with the language "slides" and nothing after it. Inside it, separate slides with a line of three dashes (---). Each slide starts with "# " and its title, then up to six short bullet points starting with "- ", and may end with one line starting "Notes: " for the teacher. Make 6 to 12 slides: a title slide first and a recap or quick quiz last. Maths in $...$ is allowed in bullets.`,
+  slides: `Format: slides. The teacher wants a slide deck they can present in class. Reply with one sentence, then a fenced code block with the language "slides" and nothing after it. Inside it, separate slides with a line of three dashes (---). Each slide starts with "# " and a short teaching title (4 to 10 words, never a figure number), then 3 to 5 short bullet points starting with "- " that a teacher can say aloud, and may end with one line starting "Notes: " for the teacher. Make 6 to 12 slides: a title slide first (the title and one short subtitle bullet) and a recap last. Do not write a Contents slide: the app adds one. On a teaching slide you may add one line "Layout: flow" (a process: 3 to 5 steps of up to 8 words), "Layout: table" (a comparison: each bullet "Term : Meaning") or "Layout: mindmap" (a concept with 4 to 6 short parts); otherwise leave it out. Maths goes in $...$ and chemistry in $\\ce{...}$. Never write image links, markdown images (![...](...)), web addresses or HTML: pictures come only from the chapter figures the app lists, if any.`,
   mindmap: `Format: mind map. The teacher wants a mind map. Reply with one sentence, then a fenced code block with the language "mindmap" and nothing after it. Inside it, write a nested bullet list with "- " and two spaces of indent per level: exactly one top item (the topic), 3 to 7 branches under it, and up to 5 short items under each branch, at most four levels deep. Keep every item under six words. No maths, links or formatting inside the block.`,
 } as const;
 

@@ -1,12 +1,13 @@
 import { ArrowDown, ArrowUp, Eye, Pencil, Plus, Save, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { t } from '../../../i18n';
-import { downloadPptx, plainText } from './deck-export';
+import { downloadPptx } from './deck-export';
 import { type Slide, serializeSlides } from './parse';
 import { DownloadButton, PrintButton, TOOL_BUTTON, usePrint } from './print';
-import { SlideDeck } from './slide-deck';
+import { PrintedDeck, SlideDeck } from './slide-deck';
 import { SlideFigureRow } from './slide-figure-row';
 import { FigurePicker } from './slide-figures';
+import { dressDeck, type SlideLayout } from './slide-layout';
 
 /**
  * The slide deck editor for a saved deck: edit each slide's title, bullets
@@ -23,7 +24,12 @@ interface Draft {
   bullets: string;
   notes: string;
   image?: string | undefined;
+  caption?: string | undefined;
+  layout?: SlideLayout | undefined;
 }
+
+/** Layouts a teacher can pick for a teaching slide ('' lets the deck choose). */
+const PICKABLE = ['', 'body', 'flow', 'table', 'mindmap'] as const;
 
 let nextKey = 1;
 const toDraft = (s: Slide): Draft => ({
@@ -32,6 +38,8 @@ const toDraft = (s: Slide): Draft => ({
   bullets: s.bullets.join('\n'),
   notes: s.notes,
   image: s.image,
+  caption: s.caption,
+  layout: s.layout,
 });
 const toSlide = (d: Draft): Slide => ({
   title: d.title.trim(),
@@ -42,6 +50,8 @@ const toSlide = (d: Draft): Slide => ({
     .slice(0, MAX_BULLETS),
   notes: d.notes.trim(),
   ...(d.image && { image: d.image }),
+  ...(d.image && d.caption && { caption: d.caption }),
+  ...(d.layout && { layout: d.layout }),
 });
 
 const INPUT =
@@ -104,21 +114,7 @@ export function DeckEditor({
     }
   }
 
-  const printDeck = () =>
-    printer.print(
-      slides.map((s, i) => (
-        <section key={i} className={`made-slide ${i > 0 ? 'made-page-break' : ''}`}>
-          <h2>{plainText(s.title)}</h2>
-          {s.image && <img src={s.image} alt="" className="made-slide-figure" />}
-          <ul>
-            {s.bullets.map((b, j) => (
-              <li key={j}>{plainText(b)}</li>
-            ))}
-          </ul>
-          {s.notes && <p className="made-notes">{plainText(s.notes)}</p>}
-        </section>
-      )),
-    );
+  const printDeck = () => printer.print(<PrintedDeck deck={dressDeck(slides)} />);
 
   return (
     <div className="grid min-w-0 gap-3">
@@ -165,7 +161,7 @@ export function DeckEditor({
         </span>
       </div>
       {preview ? (
-        <SlideDeck source={serializeSlides(slides)} />
+        <SlideDeck source={serializeSlides(slides)} title={title} />
       ) : (
         <ol className="grid gap-2.5">
           {drafts.map((d, i) => (
@@ -228,12 +224,30 @@ export function DeckEditor({
                 maxLength={500}
                 className={`${INPUT} text-[12px]`}
               />
+              <label className="flex items-center gap-2 text-[11px] text-kiwi-muted">
+                {t('deck.layout')}
+                <select
+                  value={d.layout ?? ''}
+                  onChange={(e) =>
+                    edit(d.key, {
+                      layout: (e.target.value || undefined) as SlideLayout | undefined,
+                    })
+                  }
+                  className="rounded-md border border-kiwi-border bg-kiwi-surface px-1.5 py-0.5 text-[11px] text-kiwi-text"
+                >
+                  {PICKABLE.map((l) => (
+                    <option key={l} value={l}>
+                      {t(`deck.layout.${l || 'auto'}`)}
+                    </option>
+                  ))}
+                </select>
+              </label>
               {schoolId && (
                 <SlideFigureRow
                   image={d.image}
                   n={i + 1}
                   onPick={() => setPicking(d.key)}
-                  onRemove={() => edit(d.key, { image: undefined })}
+                  onRemove={() => edit(d.key, { image: undefined, caption: undefined })}
                 />
               )}
               <button
@@ -254,7 +268,7 @@ export function DeckEditor({
         <FigurePicker
           schoolId={schoolId}
           slide={drafts.findIndex((d) => d.key === picking) + 1}
-          onPick={(f) => edit(picking, { image: f.url })}
+          onPick={(f) => edit(picking, { image: f.url, caption: f.caption || undefined })}
           onClose={() => setPicking(null)}
         />
       )}

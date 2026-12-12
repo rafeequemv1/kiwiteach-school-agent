@@ -9,6 +9,7 @@ import { MindMap } from './mind-map';
 import { parseMindMap, parseSlides } from './parse';
 import { parseDescriptive, parseFlashcards, parseLessonPlan } from './parse-skills';
 import { SlideDeck } from './slide-deck';
+import { withContents } from './slide-layout';
 
 export { latestMade, type MadeKind } from './made-kinds';
 
@@ -49,7 +50,7 @@ function summary(kind: MadeKind, source: string): { title: string; line: string 
       const slides = parseSlides(source);
       return {
         title: slides[0]?.title ?? t('made.slides'),
-        line: t('agent.madeSlides', { count: slides.length }),
+        line: t('agent.madeSlides', { count: withContents(slides).length }),
       };
     }
     case 'mindmap':

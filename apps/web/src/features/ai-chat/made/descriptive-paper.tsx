@@ -1,6 +1,7 @@
 import { type CSSProperties, useState } from 'react';
 import { t } from '../../../i18n';
-import { MathText } from '../../question-bank/math';
+import { cleanBlock } from './clean-text';
+import { RichText } from './rich-text';
 import '../../class-tests/print/paper.css';
 import { parseDescriptive, type WrittenPaper, type WrittenQuestion } from './parse-skills';
 import { DownloadButton, fileName, PrintButton, saveFile, usePrint } from './print';
@@ -53,7 +54,11 @@ export function DescriptivePaper({ source }: { source: string }) {
         <DownloadButton
           label={t('skills.markdown')}
           onClick={() =>
-            saveFile(`${fileName(title, 'paper')}.md`, 'text/markdown;charset=utf-8', source)
+            saveFile(
+              `${fileName(title, 'paper')}.md`,
+              'text/markdown;charset=utf-8',
+              cleanBlock(source),
+            )
           }
         />
       </div>
@@ -72,7 +77,7 @@ function Header({ paper, title }: { paper: WrittenPaper; title: string }) {
   return (
     <header className="paper-keep mb-[1em] border-black border-b-[1.5pt] pb-[0.5em] text-center">
       <h2 className="font-bold text-[1.15em]">
-        <MathText text={title} />
+        <RichText text={title} />
       </h2>
       {details.length > 0 && (
         <p className="mt-[0.4em] flex flex-wrap justify-between gap-x-4 border-black border-t-[0.5pt] pt-[0.3em] font-semibold text-[0.9em]">
@@ -108,7 +113,7 @@ function PaperBody({
         <section key={i} className="mb-[0.8em]">
           {s.title && (
             <h3 className="paper-section-title mb-[0.5em] text-center font-bold uppercase tracking-wide">
-              <MathText text={s.title} />
+              <RichText text={s.title} />
             </h3>
           )}
           <ol className="grid gap-[0.7em]">
@@ -119,7 +124,7 @@ function PaperBody({
                   <div className="flex gap-2">
                     <span className="shrink-0 font-semibold">{n}.</span>
                     <span className="min-w-0 flex-1 whitespace-pre-line">
-                      <MathText text={q.text} />
+                      <RichText text={q.text} />
                     </span>
                     {q.marks !== null && (
                       <span className="shrink-0 font-semibold">[{q.marks}]</span>
@@ -127,7 +132,7 @@ function PaperBody({
                   </div>
                   {scheme && q.answer && (
                     <p className="mt-1 ml-5 whitespace-pre-line rounded-md bg-emerald-50 px-2 py-1 font-sans text-[12px] text-emerald-900">
-                      <strong>{t('skills.scheme')}:</strong> <MathText text={q.answer} />
+                      <strong>{t('skills.scheme')}:</strong> <RichText text={q.answer} />
                     </p>
                   )}
                   {lines && <div className="made-lines mt-1 ml-5" style={lineStyle(q)} />}
@@ -153,7 +158,7 @@ function SchemeBody({ paper, title }: { paper: WrittenPaper; title: string }) {
           <li key={q.n} className="paper-question flex gap-2">
             <span className="shrink-0 font-semibold">{i + 1}.</span>
             <span className="min-w-0 flex-1 whitespace-pre-line">
-              <MathText text={q.answer || '—'} />
+              <RichText text={q.answer || '—'} />
             </span>
             {q.marks !== null && <span className="shrink-0 font-semibold">[{q.marks}]</span>}
           </li>

@@ -13,6 +13,10 @@
     display: none;
   }
 
+  body.made-printing {
+    background: #ffffff;
+  }
+
   body.made-printing > .made-print {
     display: block;
     font-family: "Times New Roman", Times, serif;
@@ -70,39 +74,36 @@
   }
 }
 
-/* A slide deck printed from the deck editor ("Save as PDF"): one slide a page. */
+/*
+ * A slide deck printed ("Save as PDF"): one designed slide on each landscape
+ * page, in its own colours.
+ */
+@page made-slides {
+  size: A4 landscape;
+  margin: 8mm;
+}
+
 @media print {
-  .made-print .made-slide {
+  .made-print .made-slide-page {
+    page: made-slides;
+    break-after: page;
+    page-break-after: always;
     break-inside: avoid;
-    page-break-inside: avoid;
-    border-top: 6px solid #6366f1;
-    padding: 12mm 4mm;
+    width: 100%;
     font-family: Helvetica, Arial, sans-serif;
+    color: #0f172a;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
-  .made-print .made-slide h2 {
-    font-size: 26pt;
-    font-weight: 700;
-    margin-bottom: 8mm;
+  /* Chrome drops container-sized content on named pages: print sizes from the page width. */
+  .made-print .made-slide-page > div {
+    container-type: normal;
+    --slide-w: 281mm;
   }
 
-  .made-print .made-slide .made-slide-figure {
-    float: right;
-    max-width: 45%;
-    max-height: 90mm;
-    margin: 0 0 4mm 6mm;
-    object-fit: contain;
-  }
-
-  .made-print .made-slide li {
-    font-size: 16pt;
-    margin: 0 0 4mm 6mm;
-    list-style: disc;
-  }
-
-  .made-print .made-slide .made-notes {
-    margin-top: 10mm;
-    font-size: 10pt;
-    color: #52525b;
+  .made-print .made-slide-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
   }
 }

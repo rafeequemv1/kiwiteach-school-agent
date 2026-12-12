@@ -1,20 +1,41 @@
-import { ChevronLeft, ChevronRight, Download, Maximize } from 'lucide-react';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, Maximize, Minimize } from 'lucide-react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { t } from '../../../i18n';
-import { MathText } from '../../question-bank/math';
 import { downloadPptx } from './deck-export';
-import { parseSlides, type Slide } from './parse';
+import { parseSlides } from './parse';
+import { DownloadButton, PrintButton, TOOL_BUTTON, usePrint } from './print';
+import { RichText } from './rich-text';
+import { SlideCanvas } from './slide-canvas';
+import { type DressedSlide, dressDeck } from './slide-layout';
 
-/** A slide deck the assistant wrote: page through it, present it full screen, or download it. */
-export function SlideDeck({ source }: { source: string }) {
-  const slides = parseSlides(source);
+/** The printable deck ("Save as PDF"): one designed slide a landscape page. */
+export function PrintedDeck({ deck }: { deck: DressedSlide[] }) {
+  return deck.map((d, i) => (
+    <section key={i} className="made-slide-page">
+      <SlideCanvas dressed={d} />
+    </section>
+  ));
+}
+
+/**
+ * A slide deck the assistant wrote, designed as the old School Agent drew
+ * it: page through it with thumbnails, present it full screen, download it
+ * as PowerPoint or print it as a PDF.
+ */
+export function SlideDeck({ source, title }: { source: string; title?: string }) {
+  const slides = useMemo(() => parseSlides(source), [source]);
+  const deck = useMemo(() => dressDeck(slides), [slides]);
   const [at, setAt] = useState(0);
-  const deck = useRef<HTMLElement>(null);
-  const count = slides.length;
-  // While presenting full screen, arrow keys, space and Page keys move between slides.
+  const [presenting, setPresenting] = useState(false);
+  const stage = useRef<HTMLDivElement>(null);
+  const printer = usePrint();
+  const count = deck.length;
+
   useEffect(() => {
+    const onChange = () => setPresenting(document.fullscreenElement === stage.current);
+    // While presenting, arrow keys, space and Page keys move between slides.
     const onKey = (e: KeyboardEvent) => {
-      if (document.fullscreenElement !== deck.current) return;
+      if (document.fullscreenElement !== stage.current) return;
       const step =
         e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' '
           ? 1
@@ -25,52 +46,49 @@ export function SlideDeck({ source }: { source: string }) {
       e.preventDefault();
       setAt((a) => Math.max(0, Math.min(count - 1, a + step)));
     };
+    document.addEventListener('fullscreenchange', onChange);
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('fullscreenchange', onChange);
+      window.removeEventListener('keydown', onKey);
+    };
   }, [count]);
-  if (slides.length === 0) return <p className="text-kiwi-muted text-sm">{t('made.unreadable')}</p>;
-  const index = Math.min(at, slides.length - 1);
-  const slide = slides[index] as Slide;
-  const go = (n: number) => setAt(Math.max(0, Math.min(slides.length - 1, n)));
+
+  if (count === 0) return <p className="text-kiwi-muted text-sm">{t('made.unreadable')}</p>;
+  const index = Math.min(at, count - 1);
+  const current = deck[index] as DressedSlide;
+  const go = (n: number) => setAt(Math.max(0, Math.min(count - 1, n)));
+  const name = title ?? slides[0]?.title;
+  const present = () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void stage.current?.requestFullscreen?.();
+  };
 
   return (
     <figure className="grid min-w-0 gap-2">
       <figcaption className="sr-only">{t('made.slides')}</figcaption>
       <section
-        ref={deck}
-        aria-label={t('made.slideOf', { n: index + 1, total: slides.length })}
-        className="relative flex aspect-video flex-col overflow-hidden rounded-xl border border-kiwi-border bg-white text-slate-900 [&:fullscreen]:rounded-none [&:fullscreen]:border-0"
+        ref={stage}
+        aria-label={t('made.slideOf', { n: index + 1, total: count })}
+        className={
+          presenting
+            ? 'relative flex items-center justify-center bg-black'
+            : 'relative overflow-hidden rounded-xl border border-kiwi-border'
+        }
       >
-        <div className="h-1.5 shrink-0 bg-brand-500" />
-        <div className="flex min-h-0 flex-1 items-center gap-[4%] px-[7%] py-[5%] [container-type:size]">
-          <div className="flex min-w-0 flex-1 flex-col justify-center gap-[4cqh]">
-            <h3 className="font-semibold text-[clamp(1.1rem,9cqh,4.5rem)] leading-tight tracking-tight">
-              <MathText text={slide.title} />
-            </h3>
-            {slide.bullets.length > 0 && (
-              <ul className="grid list-disc gap-[1.5cqh] pl-[1.2em] text-[clamp(0.85rem,5.6cqh,2.75rem)] leading-snug">
-                {slide.bullets.map((b, i) => (
-                  <li key={i}>
-                    <MathText text={b} />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-          {slide.image && (
-            <img
-              src={slide.image}
-              alt=""
-              className="max-h-[80cqh] w-[42%] shrink-0 object-contain"
-            />
-          )}
-        </div>
-        <span className="absolute right-3 bottom-2 text-slate-500 text-xs">
-          {index + 1} / {slides.length}
+        <SlideCanvas
+          dressed={current}
+          className={`text-slate-900 ${presenting ? 'w-[min(100vw,calc(100vh*16/9))]' : ''}`}
+        />
+        <span className="absolute right-3 bottom-2 rounded bg-white/80 px-1.5 text-slate-600 text-xs">
+          {index + 1} / {count}
         </span>
       </section>
-      {slide.notes && (
-        <p className="text-kiwi-muted text-sm">{t('made.notes', { notes: slide.notes })}</p>
+      {current.slide.notes && (
+        <p className="text-kiwi-muted text-sm">
+          <strong className="font-medium">{t('made.notesLabel')}</strong>{' '}
+          <RichText text={current.slide.notes} />
+        </p>
       )}
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <DeckButton label={t('made.prev')} disabled={index === 0} onClick={() => go(index - 1)}>
@@ -78,28 +96,45 @@ export function SlideDeck({ source }: { source: string }) {
         </DeckButton>
         <DeckButton
           label={t('made.next')}
-          disabled={index === slides.length - 1}
+          disabled={index === count - 1}
           onClick={() => go(index + 1)}
         >
           <ChevronRight aria-hidden="true" className="size-4" />
         </DeckButton>
-        <button
-          type="button"
-          onClick={() => void deck.current?.requestFullscreen?.()}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-kiwi-border px-2.5 py-1.5 hover:bg-kiwi-hover"
-        >
-          <Maximize aria-hidden="true" className="size-4" />
+        <button type="button" onClick={present} className={TOOL_BUTTON}>
+          {presenting ? (
+            <Minimize aria-hidden="true" className="size-4" />
+          ) : (
+            <Maximize aria-hidden="true" className="size-4" />
+          )}
           {t('made.present')}
         </button>
-        <button
-          type="button"
-          onClick={() => void downloadPptx(slides)}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-kiwi-border px-2.5 py-1.5 hover:bg-kiwi-hover"
-        >
-          <Download aria-hidden="true" className="size-4" />
-          {t('made.pptx')}
-        </button>
+        <DownloadButton label={t('made.pptx')} onClick={() => void downloadPptx(slides, name)} />
+        <PrintButton
+          label={t('deck.pdf')}
+          onClick={() => printer.print(<PrintedDeck deck={deck} />)}
+        />
       </div>
+      <ol aria-label={t('made.thumbnails')} className="flex gap-2 overflow-x-auto pb-1">
+        {deck.map((d, i) => (
+          <li key={i} className="shrink-0">
+            <button
+              type="button"
+              aria-label={t('made.goToSlide', { n: i + 1 })}
+              aria-current={i === index ? 'true' : undefined}
+              onClick={() => go(i)}
+              className={`block w-28 overflow-hidden rounded-md border-2 ${
+                i === index
+                  ? 'border-teal-600'
+                  : 'border-kiwi-border hover:border-kiwi-border-strong'
+              }`}
+            >
+              <SlideCanvas dressed={d} className="pointer-events-none text-slate-900" />
+            </button>
+          </li>
+        ))}
+      </ol>
+      {printer.portal}
     </figure>
   );
 }
