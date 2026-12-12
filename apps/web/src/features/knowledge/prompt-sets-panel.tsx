@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from 'react';
 import { t } from '../../i18n';
 import { DARK_BUTTON, LIGHT_BUTTON } from '../../workspace';
+import { ConfirmDelete } from '../admin/admin-kit';
 import { failureText } from '../review/errors';
 import { PromptSetEditor } from './prompt-set-editor';
 import { BOX, ERROR, MUTED } from './ui';
@@ -15,6 +16,7 @@ export function PromptSetsPanel({ kbId }: { kbId: string }) {
   const sets = usePromptSets(kbId);
   const { create, remove } = usePromptSetActions();
   const [openId, setOpenId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<{ id: string; name: string } | null>(null);
   const [name, setName] = useState('');
   const [shared, setShared] = useState(false);
   const open = sets.data?.sets.find((s) => s.id === openId);
@@ -91,8 +93,8 @@ export function PromptSetsPanel({ kbId }: { kbId: string }) {
               className={`${LIGHT_BUTTON} text-rose-600`}
               disabled={remove.isPending}
               onClick={() => {
-                if (window.confirm(t('prompts.confirmDelete', { name: s.name })))
-                  remove.mutate(s.id);
+                remove.reset();
+                setDeleting({ id: s.id, name: s.name });
               }}
             >
               {t('kb.delete')}
@@ -100,6 +102,16 @@ export function PromptSetsPanel({ kbId }: { kbId: string }) {
           </li>
         ))}
       </ul>
+      {deleting && (
+        <ConfirmDelete
+          name={deleting.name}
+          kind={t('adminUi.kind.promptSet')}
+          busy={remove.isPending}
+          error={failureText(remove.error)}
+          onClose={() => setDeleting(null)}
+          onConfirm={() => remove.mutate(deleting.id, { onSuccess: () => setDeleting(null) })}
+        />
+      )}
     </div>
   );
 }

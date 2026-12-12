@@ -3,72 +3,30 @@ import { useState } from 'react';
 import { t } from '../../i18n';
 import { Button, CenteredMessage, QuietButton } from '../../ui';
 import { BankMapView } from '../bank-map/bank-map-view';
-import { MyReviews } from '../review/my-reviews';
-import { QuestionReports } from '../review/question-reports';
-import { ReviewApprovals } from '../review/review-approvals';
-import { ReviewQueue } from '../review/review-queue';
-import { ReviewerPay } from '../review/reviewer-pay';
+import { ReviewWorkspace } from '../review/review-workspace';
 import { type Chapter, ChapterPicker, SELECT } from './chapter-picker';
 import { ChapterMaterials } from './materials/chapter-materials';
 import { OwnQuestions } from './own/own-questions';
 import { QuestionList } from './question-list';
-import { ContentTools } from './tools/content-tools';
 import { type BankFilters, useBankChapters } from './use-bank';
 
 type Me = ResponseOf<typeof routes.me>;
 const STAFF = new Set(['owner', 'admin', 'teacher']);
 const KINDS = ['mcq', 'assertion', 'matching', 'statements'] as const;
 
-type Mode = 'queue' | 'mine' | 'approvals' | 'reports' | 'pay' | 'content' | 'browse';
-
 /**
  * The question bank. Teachers browse what their school can use; KiwiTeach's
- * question reviewers also get the review queue and their own reviews.
+ * question reviewers and operators get the review workspace (review-workspace.tsx).
  */
 export function QuestionBank({ me }: { me: Me }) {
   const reviewer = me.platformRoles.length > 0;
   const canBrowse = me.schools.some((s) => STAFF.has(s.role));
-  const [mode, setMode] = useState<Mode>(reviewer ? 'queue' : 'browse');
   if (!reviewer) return <Browse me={me} />;
-  const operator = me.platformRoles.includes('operator');
-  const modes: Mode[] = [
-    'queue',
-    'mine',
-    ...(operator ? (['approvals', 'reports', 'pay', 'content'] as const) : []),
-    ...(canBrowse ? (['browse'] as const) : []),
-  ];
   return (
-    <div className="grid min-h-full grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr]">
-      <div
-        role="tablist"
-        aria-label={t('review.modes')}
-        className="flex gap-1 overflow-x-auto border-kiwi-border border-b px-4 py-2"
-      >
-        {modes.map((m) => (
-          <button
-            key={m}
-            type="button"
-            role="tab"
-            aria-selected={mode === m}
-            onClick={() => setMode(m)}
-            className={`shrink-0 rounded-lg px-3 py-1.5 text-sm ${
-              mode === m ? 'bg-kiwi-hover font-medium' : 'text-kiwi-text-2 hover:bg-kiwi-hover'
-            }`}
-          >
-            {t(`review.tab.${m}`)}
-          </button>
-        ))}
-      </div>
-      <div role="tabpanel" className="grid min-h-0 grid-cols-[minmax(0,1fr)] content-start">
-        {mode === 'queue' && <ReviewQueue />}
-        {mode === 'mine' && <MyReviews />}
-        {mode === 'approvals' && <ReviewApprovals />}
-        {mode === 'reports' && <QuestionReports />}
-        {mode === 'pay' && <ReviewerPay />}
-        {mode === 'content' && <ContentTools />}
-        {mode === 'browse' && <Browse me={me} />}
-      </div>
-    </div>
+    <ReviewWorkspace
+      operator={me.platformRoles.includes('operator')}
+      browse={canBrowse ? <Browse me={me} /> : null}
+    />
   );
 }
 

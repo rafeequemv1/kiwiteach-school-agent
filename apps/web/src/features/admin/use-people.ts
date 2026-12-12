@@ -33,7 +33,18 @@ export const useSetCustomRole = (userId: string) =>
   useChange(
     (roleId: string | null) =>
       api(routes.setAccountCustomRole, { params: { userId }, body: { roleId } }),
-    ['admin-accounts', 'custom-roles'],
+    ['admin-accounts', 'custom-roles', 'role-members'],
+  );
+
+/** Gives (roleId) or takes away (null) a custom role, for any account. */
+export const useAssignCustomRole = () =>
+  useChange(
+    (v: { userId: string; roleId: string | null }) =>
+      api(routes.setAccountCustomRole, {
+        params: { userId: v.userId },
+        body: { roleId: v.roleId },
+      }),
+    ['admin-accounts', 'custom-roles', 'role-members'],
   );
 
 export const useSuspend = (userId: string) =>
@@ -135,3 +146,13 @@ export const useUpdateTier = (key: string) =>
 
 export const useDeleteTier = (key: string) =>
   useChange(() => api(routes.deletePlanTier, { params: { key } }), ['plan-tiers', 'plan-banks']);
+
+/** Admin > Roles & permissions > Manage members: who holds a built-in or custom role. */
+export function useRoleMembers(role: string, q: string, offset: number) {
+  return useQuery({
+    queryKey: ['role-members', role, q, offset],
+    queryFn: ({ signal }) =>
+      api(routes.roleMembers, { query: { role, q: q || undefined, offset }, signal }),
+    placeholderData: keepPreviousData,
+  });
+}

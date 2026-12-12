@@ -1,20 +1,13 @@
+import { DEFAULT_PLATFORM_BRANDING } from '@kiwiteach/shared';
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
 import { useId } from 'react';
-import { platformLogoUrl, usePlatformBranding } from './features/shell/use-platform-branding';
 
-/** KiwiTeach's logo and name, from Admin → Branding when set. */
+/** KiwiTeach's built-in logo and name. */
 export function Logo() {
-  const platform = usePlatformBranding();
   return (
     <div className="flex items-center gap-2 font-semibold text-lg">
-      <img
-        src={platform.logoVersion ? platformLogoUrl(platform.logoVersion) : '/favicon.svg'}
-        alt=""
-        width={28}
-        height={28}
-        className="object-contain"
-      />
-      <span>{platform.name}</span>
+      <img src="/favicon.svg" alt="" width={28} height={28} className="object-contain" />
+      <span>{DEFAULT_PLATFORM_BRANDING.name}</span>
     </div>
   );
 }

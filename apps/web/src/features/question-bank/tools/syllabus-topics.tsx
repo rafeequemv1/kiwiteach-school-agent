@@ -3,6 +3,7 @@ import { type FormEvent, useState } from 'react';
 import { t } from '../../../i18n';
 import { api } from '../../../lib/api';
 import { LIGHT_BUTTON } from '../../../workspace';
+import { ConfirmDelete } from '../../admin/admin-kit';
 import { failureText } from '../../review/errors';
 import { moved, SMALL } from './syllabus-util';
 import { useSyllabusChange } from './use-content';
@@ -61,6 +62,7 @@ export function Rename({
 /** A chapter's topics, in order: add, rename, reorder, remove. */
 export function ChapterTopics({ chapter }: { chapter: SyllabusChapter }) {
   const [name, setName] = useState('');
+  const [deleting, setDeleting] = useState<{ id: string; name: string } | null>(null);
   const add = useSyllabusChange((topic: string) =>
     api(routes.createTopic, { params: { chapterId: chapter.id }, body: { name: topic } }),
   );
@@ -110,7 +112,10 @@ export function ChapterTopics({ chapter }: { chapter: SyllabusChapter }) {
                 type="button"
                 className={SMALL}
                 disabled={remove.isPending}
-                onClick={() => remove.mutate(topic.id)}
+                onClick={() => {
+                  remove.reset();
+                  setDeleting({ id: topic.id, name: topic.name });
+                }}
               >
                 {t('syllabus.removeTopic')}
               </button>
@@ -118,6 +123,16 @@ export function ChapterTopics({ chapter }: { chapter: SyllabusChapter }) {
           </li>
         ))}
       </ol>
+      {deleting && (
+        <ConfirmDelete
+          name={deleting.name}
+          kind={t('adminUi.kind.topic')}
+          busy={remove.isPending}
+          error={failureText(remove.error)}
+          onClose={() => setDeleting(null)}
+          onConfirm={() => remove.mutate(deleting.id, { onSuccess: () => setDeleting(null) })}
+        />
+      )}
       {chapter.questionTopics.length > 0 && (
         <div className="flex flex-wrap items-center gap-1 text-xs">
           <span className="text-kiwi-muted">{t('syllabus.onQuestions')}</span>

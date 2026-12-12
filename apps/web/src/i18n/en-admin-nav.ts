@@ -14,7 +14,6 @@ export const enAdminNav = {
   'adminNav.review': 'Review & flags',
   'adminNav.about.overview': 'Platform numbers at a glance',
   'adminNav.about.schools': 'Businesses, schools (centres), classes and members',
-  'adminNav.about.branding': 'Platform name, logo and colours',
   'adminNav.about.ai': 'Which AI model each feature uses',
   'adminNav.about.blueprints': 'Exam paper blueprints',
   'adminNav.about.users': 'Every account: schools, roles, custom roles and suspension',

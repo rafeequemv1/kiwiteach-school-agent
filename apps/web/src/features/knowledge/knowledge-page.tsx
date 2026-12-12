@@ -14,7 +14,7 @@ import {
 import { useId, useState } from 'react';
 import { Dialog } from '../../dialog';
 import { t } from '../../i18n';
-import { AdminToolbar, Chip, EmptyState, Metric, PRIMARY } from '../admin/admin-kit';
+import { AdminToolbar, Chip, ConfirmDelete, EmptyState, Metric, PRIMARY } from '../admin/admin-kit';
 import { failureText } from '../review/errors';
 import { BaseForm } from './base-form';
 import { KbExplorer } from './kb-explorer';
@@ -112,6 +112,7 @@ function BaseCard({
   onEdit: () => void;
 }) {
   const remove = useDeleteBase();
+  const [confirming, setConfirming] = useState(false);
   const error = failureText(remove.error);
   const Icon = theme?.icon ?? BookOpen;
   return (
@@ -141,8 +142,8 @@ function BaseCard({
             aria-label={`${t('kb.delete')}: ${base.name}`}
             disabled={remove.isPending}
             onClick={() => {
-              if (window.confirm(t('kb.confirmDelete', { name: base.name })))
-                remove.mutate(base.id);
+              remove.reset();
+              setConfirming(true);
             }}
             className="grid size-7 place-items-center rounded-full bg-kiwi-surface-muted text-kiwi-faint hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-400/10"
           >
@@ -174,10 +175,21 @@ function BaseCard({
         {t('kb.open')}
         <ChevronRight aria-hidden="true" className="size-3.5" />
       </button>
-      {error && (
+      {error && !confirming && (
         <p role="alert" className={ERROR}>
           {error}
         </p>
+      )}
+      {confirming && (
+        <ConfirmDelete
+          name={base.name}
+          kind={t('adminUi.kind.kb')}
+          warning={base.isCatalog ? t('adminUi.kb.catalogWarning') : undefined}
+          busy={remove.isPending}
+          error={error}
+          onClose={() => setConfirming(false)}
+          onConfirm={() => remove.mutate(base.id, { onSuccess: () => setConfirming(false) })}
+        />
       )}
     </li>
   );

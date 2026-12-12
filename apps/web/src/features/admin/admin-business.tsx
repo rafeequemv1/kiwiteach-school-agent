@@ -6,6 +6,7 @@ import { failureText } from '../review/errors';
 import { BusinessOwners } from './admin-business-owners';
 import {
   Chip,
+  ConfirmDelete,
   EmptyState,
   ICON_BUTTON,
   ICON_DANGER,
@@ -80,6 +81,7 @@ function BusinessRow({
   const [name, setName] = useState(business.name);
   const rename = useRenameBusiness(business.id);
   const remove = useDeleteBusiness(business.id);
+  const [confirming, setConfirming] = useState(false);
   return (
     <li className="overflow-hidden rounded-md border border-kiwi-border bg-kiwi-surface">
       <div className="flex items-center justify-between gap-2 p-3">
@@ -120,15 +122,24 @@ function BusinessRow({
             aria-label={t('business.delete')}
             disabled={remove.isPending}
             onClick={() => {
-              if (window.confirm(t('business.deleteConfirm', { name: business.name }))) {
-                remove.mutate();
-              }
+              remove.reset();
+              setConfirming(true);
             }}
           >
             <Trash2 aria-hidden="true" className="size-4" />
           </button>
         </div>
       </div>
+      {confirming && (
+        <ConfirmDelete
+          name={business.name}
+          kind={t('adminUi.kind.business')}
+          busy={remove.isPending}
+          error={failureText(remove.error)}
+          onClose={() => setConfirming(false)}
+          onConfirm={() => remove.mutate(undefined, { onSuccess: () => setConfirming(false) })}
+        />
+      )}
       {(rename.error ?? remove.error) && (
         <p role="alert" className="px-3 pb-2 text-kiwi-danger text-sm">
           {failureText(rename.error ?? remove.error)}

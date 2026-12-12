@@ -37,8 +37,6 @@ export const enPeople = {
   'people.grants': 'Permissions granted ({members} people have this role)',
   'people.saveGrants': 'Save permissions',
   'people.deleteRole': 'Delete role',
-  'people.deleteRoleConfirm':
-    'Delete the role “{name}”? Everyone who has it loses its permissions.',
   'tiers.title': 'Subscription tiers',
   'tiers.hint':
     'What each plan costs and includes. Retired tiers are hidden from schools; their subscriptions still renew. Dodo product ids, when empty, come from the DODO_PRODUCT_<KEY>_<INTERVAL> settings.',
@@ -47,7 +45,6 @@ export const enPeople = {
   'tiers.retired': 'Retired',
   'tiers.inUse': 'Schools are on this tier. Retire it instead.',
   'tiers.delete': 'Delete tier',
-  'tiers.deleteConfirm': 'Delete the tier “{title}”?',
   'tiers.key': 'Key (a-z, 0-9, _)',
   'tiers.name': 'Name',
   'tiers.pricing': 'Pricing',
@@ -82,7 +79,6 @@ export const enPeople = {
   'business.schools': '{count} schools',
   'business.rename': 'Rename',
   'business.delete': 'Delete',
-  'business.deleteConfirm': 'Delete “{name}”? Its schools stay, ungrouped.',
   'business.ofSchool': 'Business',
   'business.noBusiness': 'No business',
   'business.classes': 'Classes ({count})',

@@ -4,9 +4,7 @@
  *
  * Fails on any page error, any Content-Security-Policy violation, or a broken
  * main flow: public pages, mock tests, PYQ, sign-in by email code, /app,
- * the question bank and question review.
- *
- *   pnpm build && pnpm --filter @kiwiteach/api smoke
+ * the question bank and question review. Run: pnpm build && pnpm --filter @kiwiteach/api smoke
  *
  * SMOKE_HOLD=/tmp/session.json keeps it running afterwards, signed in.
  */
@@ -27,6 +25,7 @@ import { onlineExamChecks } from './online-exam';
 import { paperPrintChecks } from './paper-print';
 import { PRACTICE_CHAPTER, practiceChecks, syllabusReportChecks } from './practice';
 import { pwaDemoChecks } from './pwa-demo';
+import { reviewNav } from './review-nav';
 import { settingsChecks } from './settings';
 import { waitForCode } from './sign-in-code';
 import { classChecks, reportChecks } from './students';
@@ -264,7 +263,7 @@ async function main() {
         dir,
       );
       await page.reload();
-      await page.getByRole('tab', { name: 'Review', exact: true }).waitFor();
+      await reviewNav(page, 'Review queue').waitFor();
       await page.getByRole('button', { name: new RegExp(BANK_CHAPTER) }).click();
       await page.getByText('2 left to review').waitFor();
       const submit = page.getByRole('button', { name: 'Submit review' });
@@ -274,7 +273,7 @@ async function main() {
       await page.getByRole('button', { name: 'LaTeX' }).click();
       await submit.click({ timeout: 10_000 });
       await page.getByText('1 left to review').waitFor();
-      await page.getByRole('tab', { name: 'My reviews' }).click();
+      await reviewNav(page, 'My reviews').click();
       await page.getByText('Waiting for KiwiTeach').waitFor();
       // The reviewer's difficulty replaces the question's (it was Easy).
       const medium = await page.getByText('Medium', { exact: true }).count();
@@ -295,11 +294,11 @@ async function main() {
         dir,
       );
       await page.reload();
-      await page.getByRole('tab', { name: 'Approvals' }).click();
+      await reviewNav(page, 'Review').click();
       await page.getByText('Reviews: 1').waitFor();
-      await page.getByRole('button', { name: 'Approve' }).click();
+      await page.getByRole('button', { name: 'Approve', exact: true }).click();
       await page.getByText('Reviews: 0').waitFor();
-      await page.getByRole('tab', { name: 'Reviewers & pay' }).click();
+      await reviewNav(page, 'Reviewers & pay').click();
       // One review earns ₹1 (₹500 per 300, rounded down).
       await page.getByRole('table').getByRole('button', { name: EMAIL }).click();
       await page.getByText('₹1 is due now.').waitFor();
@@ -312,12 +311,12 @@ async function main() {
     });
 
     await check('a teacher reports a question; operators see the report', async () => {
-      await page.getByRole('tab', { name: 'Browse' }).click();
+      await reviewNav(page, 'Browse').click();
       await page.getByRole('button', { name: new RegExp(BANK_CHAPTER) }).click();
       await page.getByText('2 questions').waitFor();
       await page.getByRole('button', { name: 'Out of syllabus?' }).first().click();
       await page.getByRole('button', { name: 'Reported: out of syllabus' }).waitFor();
-      await page.getByRole('tab', { name: 'Reports' }).click();
+      await reviewNav(page, 'Flags').click();
       await page.getByText('1 reported questions').waitFor();
     });
 

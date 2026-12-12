@@ -23,10 +23,13 @@ export async function knowledgeChecks(ctx: SmokeContext) {
     await form.getByRole('button', { name: 'New collection' }).click();
     const row = page.getByRole('listitem').filter({ hasText: 'Smoke knowledge' });
     await row.getByRole('button', { name: 'Open' }).click();
-    await page.getByLabel('Class', { exact: true }).fill('Class 12');
-    await page.getByLabel('Subject', { exact: true }).fill('Physics');
-    await page.getByLabel('Chapter name').fill('Smoke optics');
-    await page.getByRole('button', { name: 'Add chapter' }).click();
+    // As the old explorer: a dashed "New chapter" card opens the chapter form.
+    await page.getByRole('button', { name: 'New chapter' }).click();
+    const chapterForm = page.getByRole('dialog');
+    await chapterForm.getByLabel('Class', { exact: true }).fill('Class 12');
+    await chapterForm.getByLabel('Subject', { exact: true }).fill('Physics');
+    await chapterForm.getByLabel('Chapter name').fill('Smoke optics');
+    await chapterForm.getByRole('button', { name: 'Add chapter' }).click();
     await page.getByRole('heading', { name: 'Files: Smoke optics' }).waitFor();
     await page.getByLabel('Upload files').setInputFiles({
       name: 'optics.txt',

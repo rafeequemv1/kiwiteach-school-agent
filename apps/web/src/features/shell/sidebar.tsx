@@ -1,4 +1,4 @@
-import type { ResponseOf, routes } from '@kiwiteach/shared';
+import { DEFAULT_PLATFORM_BRANDING, type ResponseOf, type routes } from '@kiwiteach/shared';
 import { ChevronLeft, Plus, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { t } from '../../i18n';
@@ -6,7 +6,6 @@ import { logoUrl } from '../settings/use-settings-extras';
 import { AccountMenu } from './account-menu';
 import { SectionIcon } from './icons';
 import { permissionsIn, SECTIONS, type SectionId, workspaceNav } from './sections';
-import { platformLogoUrl, usePlatformBranding } from './use-platform-branding';
 
 type Me = ResponseOf<typeof routes.me>;
 
@@ -42,8 +41,7 @@ export function Sidebar({
   const narrow = collapsed && !drawer;
   const canAdmin = me.platformRoles.includes('operator');
   const workspace = me.schools[0];
-  const platform = usePlatformBranding();
-  const workspaceName = workspace?.name ?? platform.name;
+  const workspaceName = workspace?.name ?? DEFAULT_PLATFORM_BRANDING.name;
 
   return (
     <nav
@@ -63,12 +61,6 @@ export function Sidebar({
           {workspace?.logoVersion ? (
             <img
               src={logoUrl(workspace.id, workspace.logoVersion)}
-              alt=""
-              className="size-8 shrink-0 rounded-[10px] bg-white object-contain shadow-sm"
-            />
-          ) : !workspace && platform.logoVersion ? (
-            <img
-              src={platformLogoUrl(platform.logoVersion)}
               alt=""
               className="size-8 shrink-0 rounded-[10px] bg-white object-contain shadow-sm"
             />

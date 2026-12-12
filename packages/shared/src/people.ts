@@ -74,6 +74,27 @@ export const CustomRoleGrantsBody = z.strictObject({
   permissions: z.array(PermissionSchema).max(PERMISSION_KEYS.length),
 });
 
+/** Admin > Roles & permissions > Manage members: who holds a built-in or custom role. */
+export const RoleMembersQuery = z.object({
+  /** A built-in school role, or a custom role's id. */
+  role: z.union([z.enum(ROLES), Id]),
+  q: z.string().trim().max(254).optional(),
+  offset: z.coerce.number().int().min(0).max(100_000).default(0),
+});
+export const RoleMember = z.object({
+  userId: z.string(),
+  email: z.string(),
+  displayName: z.string().nullable(),
+  createdAt: z.number(),
+  /** Built-in role: the schools where they hold it. Custom role: every school they are in. */
+  schools: z.array(z.object({ id: z.string(), name: z.string(), status: z.string() })),
+});
+export const RoleMembersResponse = z.object({
+  members: z.array(RoleMember),
+  total: z.number(),
+  nextOffset: z.number().nullable(),
+});
+
 // Business
 
 export const Business = z.object({
@@ -147,6 +168,12 @@ export const peopleRoutes = {
     path: '/api/admin/custom-roles/:roleId/grants',
     body: CustomRoleGrantsBody,
     response: Ok,
+  },
+  roleMembers: {
+    method: 'GET',
+    path: '/api/admin/role-members',
+    query: RoleMembersQuery,
+    response: RoleMembersResponse,
   },
   businesses: {
     method: 'GET',

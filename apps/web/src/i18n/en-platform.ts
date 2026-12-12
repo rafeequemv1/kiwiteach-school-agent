@@ -1,31 +1,7 @@
-/** Admin: platform branding, AI models, permissions (decision 0021). Spread into en.ts. */
+/** Admin: AI models, permissions (decision 0021). Spread into en.ts. */
 export const enPlatform = {
-  'admin.tab.branding': 'Branding',
   'admin.tab.ai': 'AI models',
   'admin.tab.permissions': 'Roles & permissions',
-
-  'platform.branding.title': 'Platform branding',
-  'platform.branding.hint':
-    'The name, tagline, logo, colours and support address the app and its emails use. Each school sets its own branding in Settings.',
-  'platform.name': 'Product name',
-  'platform.tagline': 'Tagline',
-  'platform.supportEmail': 'Support email',
-  'platform.primary': 'Primary colour',
-  'platform.accent': 'Accent colour',
-  'platform.save': 'Save branding',
-  'platform.saved': 'Saved. Everyone sees the new branding within a minute.',
-  'platform.reset': 'Reset form to defaults',
-  'platform.logo': 'Logo',
-  'platform.uploadLogo': 'Upload logo',
-  'platform.replaceLogo': 'Replace logo',
-  'platform.removeLogo': 'Remove logo',
-  'platform.logoHint': 'PNG, JPEG or WebP, under 512 KB. Shown beside the name in the app.',
-  'platform.preview': 'Live preview',
-  'platform.previewHint': 'Uses the form as it is, saved or not.',
-  'platform.previewActive': 'Active',
-  'platform.previewItem': 'Item',
-  'platform.previewBody': 'Dashboard body copy preview.',
-  'platform.previewButton': 'Primary',
 
   'platform.ai.title': 'AI models',
   'platform.ai.hint':

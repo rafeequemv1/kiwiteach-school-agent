@@ -8,7 +8,7 @@ import {
   SchoolParams,
 } from '@kiwiteach/shared';
 import { Hono } from 'hono';
-import { sendInvite } from '../auth/mailer';
+import { MAIL_BRAND, sendInvite } from '../auth/mailer';
 import { isStaffRole, requireStaffSeats } from '../billing/limits';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
@@ -16,7 +16,6 @@ import { now } from '../exams/exam-info';
 import { asUser, inSchool, joiningSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
 import { errorFields, log } from '../log';
-import { mailBrand } from '../platform/branding';
 import { audit } from './settings';
 
 /** Email invitations: matched by the invited person's verified sign-in email. */
@@ -115,7 +114,7 @@ export const inviteRoutes = new Hono<AppEnv>()
             inviter: c.var.user.displayName,
             link: `${c.var.config.appOrigin}/app/settings`,
           },
-          await mailBrand(c),
+          MAIL_BRAND,
         );
       } catch (err) {
         // Name and code only: a mail error's message can carry the address.

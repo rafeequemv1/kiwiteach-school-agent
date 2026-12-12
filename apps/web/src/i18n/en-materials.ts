@@ -35,7 +35,6 @@ export const enMaterials = {
   'materials.edit': 'Edit',
   'materials.save': 'Save',
   'materials.delete': 'Delete',
-  'materials.confirmDelete': 'Delete “{title}”? Schools will no longer see it.',
 
   'refs.importPaper': 'Import a paper',
   'refs.allExams': 'All exams',

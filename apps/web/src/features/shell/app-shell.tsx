@@ -1,4 +1,4 @@
-import type { ResponseOf, routes } from '@kiwiteach/shared';
+import { DEFAULT_PLATFORM_BRANDING, type ResponseOf, type routes } from '@kiwiteach/shared';
 import { Menu } from 'lucide-react';
 import { type ReactNode, Suspense, useEffect, useState } from 'react';
 import { t } from '../../i18n';
@@ -30,7 +30,6 @@ import {
 import { pathForSection, sectionFromPath, usePath } from './route';
 import { canOpen, homeSection, permissionsIn, SECTIONS, type SectionId } from './sections';
 import { Sidebar } from './sidebar';
-import { useBrandColors, usePlatformBranding } from './use-platform-branding';
 
 type Me = ResponseOf<typeof routes.me>;
 
@@ -72,11 +71,9 @@ export function AppShell({ me }: { me: Me }) {
     if (requested !== active) navigate(pathForSection(active), { replace: true });
   }, [requested, active, navigate]);
 
-  const platform = usePlatformBranding();
-  useBrandColors(platform);
   useEffect(() => {
-    document.title = `${t(SECTIONS[active].title)} · ${platform.name}`;
-  }, [active, platform.name]);
+    document.title = `${t(SECTIONS[active].title)} · ${DEFAULT_PLATFORM_BRANDING.name}`;
+  }, [active]);
 
   // Ctrl K / Cmd K starts a new chat, as in the old app.
   useEffect(() => {

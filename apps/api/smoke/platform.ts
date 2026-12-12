@@ -2,43 +2,13 @@ import type { SmokeContext } from './online-exam';
 
 /**
  * Smoke checks for KiwiTeach's own settings (decision 0021): the operator
- * renames the platform and sees the new name in the app shell, and creates
- * a custom role with a permission.
+ * creates a custom role with a permission and gives it to someone from
+ * Manage members. (The branding page was removed, decision 0026.)
  */
 export async function platformChecks(ctx: SmokeContext) {
   const { page, base, check } = ctx;
-  const titleEndsWith = async (end: string) => {
-    for (let i = 0; i < 50; i++) {
-      if ((await page.title()).endsWith(end)) return;
-      await page.waitForTimeout(100);
-    }
-    throw new Error(`title: ${await page.title()}`);
-  };
-
-  await check('the operator renames the platform and the shell shows it', async () => {
-    await page.goto(`${base}/app/admin`);
-    await page
-      .getByRole('navigation', { name: 'Admin' })
-      .getByRole('button', { name: 'Branding', exact: true })
-      .click();
-    const name = page.getByLabel('Product name');
-    await name.fill('Smoke Teach');
-    await page.getByRole('button', { name: 'Save branding' }).click();
-    await page.getByText('Saved. Everyone sees the new branding').waitFor();
-    // The shell refetches the branding after the save (no reload: the main
-    // user is close to the per-user rate limit by this point of the run).
-    await titleEndsWith('· Smoke Teach');
-    // Back to the built-in name for the checks that follow.
-    await page
-      .getByRole('navigation', { name: 'Admin' })
-      .getByRole('button', { name: 'Branding', exact: true })
-      .click();
-    await page.getByRole('button', { name: 'Reset form to defaults' }).click();
-    await page.getByRole('button', { name: 'Save branding' }).click();
-    await titleEndsWith('· KiwiTeach');
-  });
-
   await check('the operator creates a custom role with a permission', async () => {
+    await page.goto(`${base}/app/admin`);
     await page
       .getByRole('navigation', { name: 'Admin' })
       .getByRole('button', { name: 'Roles & permissions', exact: true })
@@ -55,5 +25,19 @@ export async function platformChecks(ctx: SmokeContext) {
       .getByRole('button', { name: 'Save permissions' })
       .and(page.locator(':disabled'))
       .waitFor();
+  });
+
+  await check('the operator gives the custom role from Manage members', async () => {
+    await page.getByRole('tab', { name: 'Manage members' }).click();
+    await page.getByText('No members found').waitFor();
+    await page.getByRole('button', { name: 'Add member' }).click();
+    await page.getByLabel('Find an account by name or email').fill('smoke@example.com');
+    await page
+      .getByRole('button', { name: /^Give the role to / })
+      .first()
+      .click();
+    await page.getByText('1 people have this role').first().waitFor();
+    await page.getByRole('button', { name: /^Remove the role from / }).click();
+    await page.getByText('No members found').waitFor();
   });
 }

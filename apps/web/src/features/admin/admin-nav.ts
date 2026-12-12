@@ -9,7 +9,6 @@ import {
   Fingerprint,
   LayoutDashboard,
   MonitorPlay,
-  Palette,
   ShieldCheck,
   Sparkles,
   Table2,
@@ -23,7 +22,6 @@ import type { SectionId } from '../shell/sections';
 export const ADMIN_PAGES = [
   'overview',
   'schools',
-  'branding',
   'ai',
   'blueprints',
   'users',
@@ -57,7 +55,6 @@ export const ADMIN_NAV: { title: MessageKey; items: AdminNavItem[] }[] = [
     items: [
       { kind: 'page', id: 'overview', icon: LayoutDashboard },
       { kind: 'page', id: 'schools', icon: Briefcase },
-      { kind: 'page', id: 'branding', icon: Palette },
       { kind: 'page', id: 'ai', icon: Sparkles },
       { kind: 'page', id: 'blueprints', icon: FileBarChart },
     ],

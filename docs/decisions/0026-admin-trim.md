@@ -1,4 +1,4 @@
-# 0026 Admin trimmed: blog management and the "AI & labs" group removed
+# 0026 Admin trimmed: blog management, branding and the "AI & labs" group removed
 
 Status: accepted, December 2026
 
@@ -33,10 +33,17 @@ Removed, with their code, contracts, strings, tests and smoke checks:
   SMILES drawing) and teachers' OMR reading of class tests are unchanged; the
   `smiles-drawer` package left the web app with the SMILES lab.
 - **Model evals** (0025): `apps/api/evals` and `pnpm eval`.
+- **Platform branding** (0021): Admin → Branding, its preview and token map,
+  `GET /api/public/platform-branding`, the logo routes and
+  `PATCH /api/admin/platform/branding`. The app shell, sign-in page, document
+  titles and emails use the built-in name, colours, support address and logo
+  (`DEFAULT_PLATFORM_BRANDING`, `MAIL_BRAND` in `auth/mailer.ts`). Each
+  school's own branding (0012) is unchanged.
 
 **No table is dropped.** Migrations are append-only and the rows may still
 matter. `blog_posts`, `prompt_versions`, `question_quality_checks`,
-`question_quality_findings`, `app_errors` and `platform_skills` keep their
+`question_quality_findings`, `app_errors`, `platform_skills` and
+`platform_branding` keep their
 data but lose their types and guard rules, so the API cannot reach them
 (`packages/db/src/schema-unreachable.ts`). `ai_skills.platform_skill_id`
 stays as a column; nothing sets it now. The guard's `visibleWhen` rule kind
