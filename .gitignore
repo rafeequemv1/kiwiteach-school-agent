@@ -9,3 +9,4 @@ coverage
 *.log
 .pgdata
 worker-configuration.d.ts
+wrangler.smoke.jsonc

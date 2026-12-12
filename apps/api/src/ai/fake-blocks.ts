@@ -23,6 +23,10 @@ const BLOCKS: [string, string][] = [
     'Format: descriptive paper.',
     '```descriptive\n# Structure of the atom: unit test\nClass: 9 | Subject: Science | Time: 45 min\n## Section A: Short answer questions\n1. [2] Define an isotope with one example.\nAnswer: Definition (1); example such as carbon-12 and carbon-14 (1)\n2. [2] Write the electronic configuration of sodium.\nAnswer: 2, 8, 1 (2)\n## Section B: Long answer questions\n3. [5] Describe the Bohr model of the atom and one of its limits.\nAnswer: Fixed orbits (1); energy levels (1); no radiation in an orbit (1); diagram (1); a limit (1)\n```',
   ],
+  [
+    'Format: similar question.',
+    '{"question": "A lens of focal length $20\\,\\text{cm}$ forms a real image twice the size of the object. Where is the object?", "options": ["$30\\,\\text{cm}$", "$40\\,\\text{cm}$", "$10\\,\\text{cm}$", "$60\\,\\text{cm}$"], "answer": "A", "explanation": "With $m = -2$, $1/v - 1/u = 1/f$ gives $u = -30\\,\\text{cm}$."}',
+  ],
 ];
 
 export function fakeBlock(system: string): string {

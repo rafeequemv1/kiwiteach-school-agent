@@ -7,6 +7,7 @@ import { classTestRoutes } from './class-tests';
 import { contentAdminRoutes } from './content-admin';
 import { contentToolRoutes } from './content-tools';
 import { demoRoutes } from './demo';
+import { materialRoutes } from './materials';
 import { mockTestRoutes } from './mock-tests';
 import { onlineExamRoutes } from './online-exams';
 import { paperPrintRoutes } from './paper-print';
@@ -14,6 +15,7 @@ import { paperResultRoutes } from './paper-results';
 import { platformSettingsRoutes } from './platform-settings';
 import { practiceRoutes } from './practice';
 import { BankChaptersResponse, BankQuestionsQuery, BankQuestionsResponse } from './question-bank';
+import { referenceRoutes } from './references';
 import { reportExtraRoutes } from './report-extras';
 import {
   EditReviewBody,
@@ -347,6 +349,8 @@ export const routes = {
   ...syllabusRoutes,
   ...reportExtraRoutes,
   ...platformSettingsRoutes,
+  ...materialRoutes,
+  ...referenceRoutes,
 } as const satisfies Record<string, RouteSpec>;
 
 export type Routes = typeof routes;
