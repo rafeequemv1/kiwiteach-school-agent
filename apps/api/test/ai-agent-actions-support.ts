@@ -32,9 +32,7 @@ export async function ask(
         .filter(Boolean)
         .map((l) => JSON.parse(l) as ChatEvent)
     : [];
-  const steps: ToolStep[] = events.flatMap((e) =>
-    e.type === 'step' && !e.running ? [e.step] : [],
-  );
+  const steps: ToolStep[] = events.flatMap((e) => (e.type === 'step_done' ? [e.step] : []));
   const card = events.find(
     (e): e is Extract<ChatEvent, { type: 'approval' }> => e.type === 'approval',
   )?.approval as ApprovalCard;

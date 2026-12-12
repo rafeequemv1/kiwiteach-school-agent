@@ -13,8 +13,9 @@ import { errorMessage, t } from '../../i18n';
 import { failureText } from '../review/errors';
 import { usePath } from '../shell/route';
 import { useSkills } from '../skills/use-skills';
+import { useAttachments } from './agent/attach-files';
 import type { AgentSkill } from './agent/composer-menu';
-import { type ShownStep, toolLabel } from './agent/tool-trace';
+import { type ShownStep, stepStatus, withStep } from './agent/tool-trace';
 import type { PickedChapter } from './composer';
 import { type LocalMsg, type Msg, nextPlace, visibleMessages } from './messages';
 import { chatPath } from './paths';
@@ -47,6 +48,7 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
   const [chapterName, setChapterName] = useState<string | null>(null);
   // undefined: keep the skill the chat already has.
   const [picked, setPicked] = useState<AgentSkill | undefined>(undefined);
+  const attachments = useAttachments(schoolId);
   const abort = useRef<AbortController | null>(null);
   useEffect(() => () => abort.current?.abort(), []);
 
@@ -82,7 +84,8 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
     chip?: string,
   ) {
     const typed = (chip ?? text).trim();
-    if (!typed || busy) return;
+    if (!typed || busy || attachments.uploading) return;
+    const files = attachments.names;
     const lead = leadingFormat(typed);
     const question = lead.rest;
     const format: AnswerFormat =
@@ -100,6 +103,7 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
       content: typed,
       stopped: false,
       at,
+      meta: files.length > 0 ? { steps: [], approvals: [], charts: [], files } : null,
     };
     setLocal((l) => [...l, asked]);
     setStreaming('');
@@ -124,27 +128,26 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
           chapterId: messages.length === 0 ? (chapter?.id ?? null) : undefined,
           skillId: skill.kind === 'skill' ? skill.id : null,
           format,
+          ...(files.length > 0 && { attachmentIds: files.map((f) => f.id) }),
         },
         (e) => {
           if (e.type === 'chat') {
             accepted = true;
+            attachments.clear();
             setChapterName(e.chapterName);
             if (!saved) navigate(chatPath(schoolId, chatId), { replace: true });
           } else if (e.type === 'delta') {
             answer += e.text;
             setStreaming(answer);
           } else if (e.type === 'status') {
-            setStatus(
-              e.stage === 'tool' && e.tool
-                ? t('agent.status.tool', { label: toolLabel(e.tool) })
-                : t(e.stage === 'writing' ? 'agent.status.writing' : 'agent.status.thinking'),
-            );
-          } else if (e.type === 'step') {
-            const next = { step: e.step, running: e.running };
-            shown = shown.some((s) => s.step.id === e.step.id)
-              ? shown.map((s) => (s.step.id === e.step.id ? next : s))
-              : [...shown, next];
+            setStatus(stepStatus(e, shown));
+          } else if (e.type === 'step' || e.type === 'step_done') {
+            shown = withStep(shown, e);
             setSteps(shown);
+          } else if (e.type === 'reset') {
+            // The text so far was a tool call the model wrote out, not the answer.
+            answer = '';
+            setStreaming(answer);
           } else if (e.type === 'approval') {
             approvals = [...approvals, e.approval];
             setCards(approvals);
@@ -177,6 +180,7 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
             steps: shown.map((s) => ({ ...s.step, ok: s.running ? false : s.step.ok })),
             approvals,
             charts: drawn,
+            files: [],
           }
         : null;
     if (answer || meta) {
@@ -210,6 +214,7 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
     error,
     text,
     setText,
+    attachments,
     chapter: shownChapter,
     setChapter,
     paperChapter,

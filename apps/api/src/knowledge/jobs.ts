@@ -3,18 +3,19 @@ import type { GenJob } from '@kiwiteach/shared';
 import type { Context } from 'hono';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
-import { errorFields, log } from '../log';
+import { ensureRunner } from '../jobs/start';
 import { draftValues, generateFor } from './drafts';
 import type { Difficulty } from './generate';
 import { resolvePrompts } from './prompts';
 
 /**
  * Generation jobs (decision 0024). A job's chapters are worked through in
- * short chunks of at most CHUNK questions, each one Workers AI request run
- * with ctx.waitUntil after the response. A chunk holds the job's lease, so
- * only one runs at a time; the next starts when someone looks at the job
- * (the page polls while it runs). A chunk cut off by the platform just lets
- * its lease run out, and the same questions are tried again.
+ * short chunks of at most CHUNK questions, each one Workers AI request. The
+ * chunks run in a Durable Object, one per alarm (jobs/runner.ts), so a job
+ * keeps going after the admin page is closed; the page only polls for
+ * progress. A chunk holds the job's lease, so only one runs at a time. A
+ * chunk cut off by the platform just lets its lease run out, and the same
+ * questions are tried again.
  */
 
 export const CHUNK = 5;
@@ -109,7 +110,7 @@ export async function loadJob(db: TenantDb, jobId: string) {
 }
 
 /** Takes the job's lease if it is running and no chunk holds it. */
-async function claim(db: TenantDb, jobId: string): Promise<boolean> {
+export async function claimJob(db: TenantDb, jobId: string): Promise<boolean> {
   const t = now();
   const rows = await db.query
     .updateTable('kb_gen_jobs')
@@ -122,25 +123,26 @@ async function claim(db: TenantDb, jobId: string): Promise<boolean> {
   return rows.length > 0;
 }
 
-/** Starts the job's next chunk after the response, unless one is running. */
-export async function kick(c: Context<AppEnv>, db: TenantDb, jobId: string): Promise<void> {
-  if (!(await claim(db, jobId))) return;
-  c.executionCtx.waitUntil(
-    runChunk(c, db, jobId).catch((err) => log('error', 'kb_gen_chunk_failed', errorFields(err))),
-  );
+export async function releaseJob(db: TenantDb, jobId: string): Promise<void> {
+  await db.query
+    .updateTable('kb_gen_jobs')
+    .set({ lease_until: 0, updated_at: now() })
+    .where('id', '=', jobId)
+    .execute();
 }
 
-/** One chunk of the job's first unfinished chapter; releases the lease after. */
+/**
+ * Makes sure the job's Durable Object is working on it: on creation, and
+ * when someone looks at a running job (which also picks up jobs started
+ * before the object existed). Cheap when it is already running.
+ */
+export async function kick(c: Context<AppEnv>, _db: TenantDb, jobId: string): Promise<void> {
+  await ensureRunner(c.env, `gen:${jobId}`, { kind: 'gen', jobId, userId: c.var.user.id });
+}
+
+/** One chunk of the job's first unfinished chapter. Hold the lease (claimJob) first. */
 export async function runChunk(c: Context<AppEnv>, db: TenantDb, jobId: string): Promise<void> {
-  try {
-    await chunk(c, db, jobId);
-  } finally {
-    await db.query
-      .updateTable('kb_gen_jobs')
-      .set({ lease_until: 0, updated_at: now() })
-      .where('id', '=', jobId)
-      .execute();
-  }
+  await chunk(c, db, jobId);
 }
 
 async function chunk(c: Context<AppEnv>, db: TenantDb, jobId: string) {

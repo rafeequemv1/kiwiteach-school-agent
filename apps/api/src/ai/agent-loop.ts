@@ -3,8 +3,10 @@ import type { ApprovalCard, ChartSpec, ChatEvent, ToolStep } from '@kiwiteach/sh
 import { errorFields, log } from '../log';
 import { settleSpend } from './budget';
 import { type ChatModel, costMicros, estimateTokens, type Turn, type Usage } from './model';
+import { isLate, runStreamedStep } from './step-stream';
 import { fenceResult, type StepResult, type ToolSpec } from './tool-calls';
 import { type CallContext, runToolCall, TOOL_SPECS } from './tools';
+import { stepHint } from './tools/hints';
 
 /**
  * The agent loop (decision 0015): the model either answers or calls tools; read
@@ -58,6 +60,8 @@ export interface LoopResult {
   cost: number;
   stopped: boolean;
   failed: boolean;
+  /** Text already sent as deltas (streamed steps). */
+  streamed: string;
   /** Why the loop could not go on: a budget limit reached between steps. */
   refused: { code: string; message: string } | null;
 }
@@ -89,6 +93,7 @@ export async function runAgentLoop(
     cost: 0,
     stopped: false,
     failed: false,
+    streamed: '',
     refused: null,
   };
   const specs = call.mcp?.specs.length ? [...TOOL_SPECS, ...call.mcp.specs] : TOOL_SPECS;
@@ -110,14 +115,45 @@ export async function runAgentLoop(
     }
     await io.send({ type: 'status', stage: 'thinking', tool: null });
     let step: StepResult;
+    const offered = tools ? specs : [];
     try {
-      step = await beforeDeadline(model.step(work, tools ? specs : [], STEP_TOKENS), io.deadline);
+      if (model.streamStep) {
+        let writing = false;
+        const streamed = await runStreamedStep(
+          model.streamStep(work, offered, STEP_TOKENS),
+          offered,
+          {
+            text: async (piece) => {
+              if (!writing) {
+                writing = true;
+                await io.send({ type: 'status', stage: 'writing', tool: null });
+              }
+              out.streamed += piece;
+              await io.send({ type: 'delta', text: piece });
+            },
+            reset: async () => {
+              writing = false;
+              out.streamed = '';
+              await io.send({ type: 'reset' });
+              await io.send({ type: 'status', stage: 'thinking', tool: null });
+            },
+            gone: io.gone,
+            deadline: io.deadline,
+          },
+        );
+        step = streamed.step;
+        if (streamed.stopped) out.stopped = true;
+      } else {
+        step = await beforeDeadline(model.step(work, offered, STEP_TOKENS), io.deadline);
+      }
     } catch (err) {
       await settleSpend(budget.db, month, estimate, 0, budget.requestId);
-      if (err instanceof Timeout) {
+      if (err instanceof Timeout || isLate(err)) {
         out.stopped = true;
       } else {
         out.failed = true;
+        // Part of the answer was already shown: keep it, marked as cut short.
+        if (out.streamed) out.stopped = true;
         log('error', 'ai agent step failed', {
           ...errorFields(err),
           model: model.id,
@@ -136,7 +172,7 @@ export async function runAgentLoop(
     out.usage.outputTokens += used.outputTokens;
     out.cost += cost;
 
-    if (step.toolCalls.length === 0) {
+    if (step.toolCalls.length === 0 || out.stopped) {
       out.text = step.text;
       break;
     }
@@ -145,6 +181,7 @@ export async function runAgentLoop(
       content: JSON.stringify(
         step.toolCalls.map((c) => ({ name: c.name, arguments: c.arguments })),
       ),
+      toolCalls: step.toolCalls,
     });
     for (const c of step.toolCalls) {
       if (io.gone() || Date.now() > io.deadline || out.steps.length >= MAX_STEPS_SHOWN) {
@@ -154,16 +191,17 @@ export async function runAgentLoop(
       const id = `s${out.steps.length + 1}`;
       // parseStep keeps only calls to tools that exist; an MCP tool shows as mcp_call.
       const name = (call.mcp?.byName.has(c.name) ? 'mcp_call' : c.name) as ToolStep['name'];
-      await io.send({ type: 'status', stage: 'tool', tool: name });
       await io.send({
         type: 'step',
         running: true,
         step: { id, name, ok: true, count: null, detail: null },
+        hint: stepHint(name, c.arguments),
       });
+      await io.send({ type: 'status', stage: 'tool', tool: name });
       const result = await runToolCall(call, { ...c, id });
       const shown = { ...result.step, id };
       out.steps.push(shown);
-      await io.send({ type: 'step', running: false, step: shown });
+      await io.send({ type: 'step_done', step: shown });
       if (result.approval && !out.approvals.some((a) => a.key === result.approval?.key)) {
         out.approvals.push(result.approval);
         await io.send({ type: 'approval', approval: result.approval });
@@ -179,11 +217,15 @@ export async function runAgentLoop(
       break;
     }
   }
-  if (out.text) {
+  // A model that cannot stream a step: its answer is sent in pieces at the end.
+  if (out.text && !model.streamStep) {
     await io.send({ type: 'status', stage: 'writing', tool: null });
     for (let i = 0; i < out.text.length; i += DELTA_CHARS) {
       await io.send({ type: 'delta', text: out.text.slice(i, i + DELTA_CHARS) });
     }
+  } else if (model.streamStep) {
+    // What the teacher saw is what is kept.
+    out.text = out.streamed;
   }
   return out;
 }

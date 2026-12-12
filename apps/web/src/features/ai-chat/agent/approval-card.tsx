@@ -18,6 +18,10 @@ export function describeCard(card: ApprovalCard): string {
       input: card.mcp?.input && card.mcp.input !== '{}' ? card.mcp.input : t('mcp.noInput'),
     });
   }
+  if (card.tool === 'save_questions_as_test') {
+    const count = card.chapters.reduce((n, c) => n + c.count, 0);
+    return t('agentFiles.approval', { name: card.name, count });
+  }
   if (card.tool === 'create_class_test') {
     const count = card.chapters.reduce((n, c) => n + c.count, 0);
     const chapters = card.chapters.map((c) => `${c.name} (${c.count})`).join(', ');
@@ -106,6 +110,15 @@ export function ApprovalCards({ cards }: { cards: ApprovalCard[] }) {
                     >
                       {t('common.cancel')}
                     </button>
+                    {card.draftId && agent.wide && (
+                      <button
+                        type="button"
+                        onClick={() => agent.openDraft(card.draftId ?? '')}
+                        className={LIGHT}
+                      >
+                        {t('agentFiles.showDraft')}
+                      </button>
+                    )}
                     <span className="text-[10.5px] text-kiwi-muted">
                       {t('agent.approval.expires', { time: when(card.expiresAt) })}
                     </span>

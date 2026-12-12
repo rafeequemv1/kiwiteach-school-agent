@@ -1,5 +1,6 @@
 import * as z from 'zod';
 import { AgentEvents, ApproveBody, ApprovedCard, ApproveResponse, MessageMeta } from './ai-agent';
+import { MAX_QUESTION_FILES } from './ai-files';
 import { ANSWER_FORMATS } from './ai-formats';
 import type { RouteSpec } from './contract';
 
@@ -65,6 +66,8 @@ export const AskBody = z.strictObject({
    * (the agent's calendar tools). See ai-formats.ts.
    */
   format: z.enum(ANSWER_FORMATS).optional(),
+  /** Files uploaded for this question (see ai-files.ts). */
+  attachmentIds: z.array(z.uuid()).max(MAX_QUESTION_FILES).optional(),
 });
 export type AnswerFormat = NonNullable<z.infer<typeof AskBody>['format']>;
 export type AskBody = z.input<typeof AskBody>;

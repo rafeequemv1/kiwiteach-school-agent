@@ -76,10 +76,19 @@
 
   // One object per online exam attempt (src/exams/attempt.ts): autosaves,
   // the deadline and grading live there, so simultaneous exams scale out.
+  // One object per background job (src/jobs/runner.ts): knowledge generation,
+  // the embeddings backfill and the quality check advance by alarms, so they
+  // keep going after the admin page is closed.
   "durable_objects": {
-    "bindings": [{ "name": "EXAM_ATTEMPT", "class_name": "ExamAttempt" }]
+    "bindings": [
+      { "name": "EXAM_ATTEMPT", "class_name": "ExamAttempt" },
+      { "name": "JOB_RUNNER", "class_name": "JobRunner" }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ExamAttempt"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["ExamAttempt"] },
+    { "tag": "v2", "new_sqlite_classes": ["JobRunner"] }
+  ],
 
   // Sign-in codes. Only this sender address may be used.
   "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["login@kiwiteach.com"] }],

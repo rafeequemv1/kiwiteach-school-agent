@@ -49,7 +49,7 @@ async function ask(question: string, format?: string, chatId = id()) {
 const textOf = (events: ChatEvent[]) =>
   events.map((e) => (e.type === 'delta' ? e.text : '')).join('');
 const stepsOf = (events: ChatEvent[]) =>
-  events.flatMap((e) => (e.type === 'step' && !e.running ? [e.step] : []));
+  events.flatMap((e) => (e.type === 'step_done' ? [e.step] : []));
 const cardOf = (events: ChatEvent[]) =>
   events.find((e): e is Extract<ChatEvent, { type: 'approval' }> => e.type === 'approval')
     ?.approval as ApprovalCard;

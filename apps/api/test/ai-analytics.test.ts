@@ -111,7 +111,7 @@ async function ask(question: string, userId = teacher) {
 }
 
 const steps = (events: ChatEvent[]): ToolStep[] =>
-  events.flatMap((e) => (e.type === 'step' && !e.running ? [e.step] : []));
+  events.flatMap((e) => (e.type === 'step_done' ? [e.step] : []));
 const charts = (events: ChatEvent[]) =>
   events.flatMap((e) => (e.type === 'chart' ? [e.chart] : []));
 const tool = (name: string, args: Record<string, unknown> = {}) =>

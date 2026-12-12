@@ -11,6 +11,7 @@ import {
   touch,
 } from './class-test-checks';
 import { candidates } from './class-test-pick';
+import { insertOwnTestQuestions, ownIdsIn } from './own-questions';
 import { recordUsage } from './question-usage';
 
 /**
@@ -66,6 +67,13 @@ export async function replaceTestQuestion(
 ) {
   const current = await loadTest(db, schoolId, testId);
   const old = current.questions.find((q) => q.id === questionId);
+  if (old && old.chapterId === '') {
+    throw new ApiError(
+      409,
+      'own_question_fixed',
+      "The school's own questions have no others to swap with. Remove it instead.",
+    );
+  }
   const slot = await db.query
     .selectFrom('class_test_questions')
     .select('position')
@@ -121,18 +129,44 @@ export async function setTestQuestions(
 ) {
   const current = await loadTest(db, schoolId, testId);
   const kept = new Set(current.questions.map((q) => q.id));
+  // The test's own questions keep their place in the order; they cannot be added from here.
+  const own = await ownIdsIn(db, schoolId, testId);
   await checkQuestions(
     db,
     schoolId,
     questionIds.filter((id) => !kept.has(id)),
   );
+  const placed = questionIds.map((id, position) => ({ id, position, own: own.has(id) }));
+  const bankPlaced = placed.filter((p) => !p.own);
   await db.batch([
     db.query
       .deleteFrom('class_test_questions')
       .where('school_id', '=', schoolId)
       .where('test_id', '=', testId),
-    ...insertTestQuestions(db, schoolId, testId, [...questionIds]),
-    ...recordUsage(db, schoolId, 'class_test', testId, [...questionIds]),
+    db.query
+      .deleteFrom('class_test_own_questions')
+      .where('school_id', '=', schoolId)
+      .where('test_id', '=', testId),
+    ...insertTestQuestions(
+      db,
+      schoolId,
+      testId,
+      bankPlaced.map((p) => p.id),
+      bankPlaced.map((p) => p.position),
+    ),
+    ...insertOwnTestQuestions(
+      db,
+      schoolId,
+      testId,
+      placed.filter((p) => p.own).map((p) => ({ questionId: p.id, position: p.position })),
+    ),
+    ...recordUsage(
+      db,
+      schoolId,
+      'class_test',
+      testId,
+      bankPlaced.map((p) => p.id),
+    ),
     touch(db, schoolId, testId),
   ]);
   return loadTest(db, schoolId, testId);
