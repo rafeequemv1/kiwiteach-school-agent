@@ -1,4 +1,5 @@
 import type { Generated } from 'kysely';
+import { ACCESS_COLUMNS, type AccessDB } from './schema-access';
 import { AI_OUTPUTS_COLUMNS, type AiOutputsDB } from './schema-ai-outputs';
 import { BLOG_COLUMNS, type BlogDB } from './schema-blog';
 import { KNOWLEDGE_COLUMNS, type KnowledgeDB } from './schema-knowledge';
@@ -53,9 +54,17 @@ export interface PlatformAuditLogTable {
 
 /**
  * Operator-run tables: blog, knowledge, people, embeddings, quality and labs,
- * plus the AI chat's saved outputs and MCP servers (schema-*.ts).
+ * plus the AI chat's saved outputs and MCP servers, access tokens and
+ * business owners (schema-*.ts).
  */
-export interface PlatformDB extends BlogDB, KnowledgeDB, PeopleDB, QualityDB, LabsDB, AiOutputsDB {
+export interface PlatformDB
+  extends BlogDB,
+    KnowledgeDB,
+    PeopleDB,
+    QualityDB,
+    LabsDB,
+    AiOutputsDB,
+    AccessDB {
   platform_branding: PlatformBrandingTable;
   platform_ai_settings: PlatformAiSettingsTable;
   prompt_versions: PromptVersionsTable;
@@ -69,6 +78,7 @@ export const PLATFORM_COLUMNS = {
   ...QUALITY_COLUMNS,
   ...LABS_COLUMNS,
   ...AI_OUTPUTS_COLUMNS,
+  ...ACCESS_COLUMNS,
   platform_branding: [
     'id',
     'product_name',

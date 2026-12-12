@@ -69,7 +69,11 @@ export const RULES: Readonly<Record<string, Rule>> = {
   schools: {
     school: ['id'],
     user: ['created_by'],
-    via: [{ column: 'id', through: 'memberships', throughColumn: 'school_id' }],
+    via: [
+      { column: 'id', through: 'memberships', throughColumn: 'school_id' },
+      // A business owner reads the names of their business's schools.
+      { column: 'id', through: 'school_businesses', throughColumn: 'school_id' },
+    ],
     // A teacher finds the school they are joining by its staff code.
     secret: ['staff_code'],
     // Operators see every school (question reports, budgets, grants).
@@ -327,11 +331,33 @@ export const RULES: Readonly<Record<string, Rule>> = {
     platformWrite: ['operator'],
     keys: ['user_id'],
   },
-  businesses: { platformRead: ['operator'], platformWrite: ['operator'], keys: ['id'] },
+  // Operators group schools into businesses; an owner reads theirs through business_owners.
+  businesses: {
+    via: [{ column: 'id', through: 'business_owners', throughColumn: 'business_id' }],
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
+    keys: ['id'],
+  },
   school_businesses: {
+    via: [{ column: 'business_id', through: 'business_owners', throughColumn: 'business_id' }],
     platformRead: ['operator'],
     platformWrite: ['operator'],
     keys: ['school_id'],
+  },
+  // Who runs each business: each owner reads their own rows; operators assign them.
+  business_owners: {
+    user: ['user_id'],
+    readOnly: true,
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
+    keys: ['business_id', 'user_id'],
+  },
+  // A teacher's MCP access tokens: their own only. The MCP endpoint finds a
+  // token by its hash (unguessable), before it knows whose it is.
+  personal_access_tokens: {
+    user: ['user_id'],
+    secret: ['token_hash'],
+    keys: ['id', 'user_id', 'school_id', 'token_hash', 'prefix'],
   },
   // Subscription tiers: everyone reads them (Plan & billing, the webhook); operators edit.
   plan_tiers: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['key'] },

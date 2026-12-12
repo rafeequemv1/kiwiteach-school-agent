@@ -1,6 +1,7 @@
 import { adminLabChecks } from './admin-labs';
 import type { SmokeContext } from './online-exam';
 import { platformChecks } from './platform';
+import { platformToolChecks } from './platform-tools';
 
 const TEACHER_EMAIL = 'smoke-colleague@example.com';
 const INVITEE_EMAIL = 'smoke-invitee@example.com';
@@ -114,4 +115,5 @@ export async function settingsChecks(ctx: SmokeContext) {
   // KiwiTeach's own branding and prompts (platform.ts).
   await platformChecks(ctx);
   await adminLabChecks(ctx);
+  await platformToolChecks(ctx);
 }

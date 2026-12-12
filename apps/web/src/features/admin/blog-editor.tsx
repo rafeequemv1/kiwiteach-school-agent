@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { t } from '../../i18n';
 import { DARK_BUTTON, LIGHT_BUTTON, Panel } from '../../workspace';
 import { failureText } from '../review/errors';
+import { BlogAiHelpers } from './blog-ai';
 import {
   type BlogForm,
   bodyOf,
@@ -231,6 +232,8 @@ function EditorForm({ post: initial, onClose }: { post: BlogPost | null; onClose
           </div>
         </div>
       </div>
+
+      <BlogAiHelpers form={form} update={setForm} />
 
       <Panel title={t('admin.blog.seo')}>
         <div className="grid gap-3 p-3 md:grid-cols-2">

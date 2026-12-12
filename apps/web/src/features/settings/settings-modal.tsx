@@ -8,11 +8,14 @@ import { pathForSection, usePath } from '../shell/route';
 import { MemoryPanel } from '../skills/memory-panel';
 import { SkillsPanel } from '../skills/skills-panel';
 import { BillingTab } from './billing-tab';
+import { BusinessPanel } from './business-panel';
+import { ConnectPanel } from './connect-panel';
 import { DatabaseTab } from './database-tab';
 import { McpPanel } from './mcp-panel';
 import { ProfileTab } from './profile-tab';
 import { AllowanceTab, BrandingTab, InstitutesTab, TeamTab } from './school-tabs';
 import { pathForTab, type SettingsTab, type TabInfo, tabFromPath, tabsFor } from './tabs';
+import { useMyBusinesses } from './use-business';
 
 type Me = ResponseOf<typeof routes.me>;
 
@@ -23,7 +26,8 @@ type Me = ResponseOf<typeof routes.me>;
  */
 export function SettingsModal({ me }: { me: Me }) {
   const [path, navigate] = usePath();
-  const tabs = tabsFor(me.user.accountType ?? 'teacher');
+  const owned = useMyBusinesses();
+  const tabs = tabsFor(me.user.accountType ?? 'teacher', (owned.data?.businesses.length ?? 0) > 0);
   const wanted = tabFromPath(path);
   const tab = tabs.some((x) => x.id === wanted) ? wanted : 'profile';
   const [collapsed, setCollapsed] = useState(false);
@@ -195,6 +199,10 @@ function Content({ tab, me, school }: { tab: SettingsTab; me: Me; school: School
       return <DatabaseTab me={me} />;
     case 'mcp':
       return <McpPanel me={me} />;
+    case 'connect':
+      return <ConnectPanel me={me} />;
+    case 'business':
+      return <BusinessPanel />;
   }
 }
 
