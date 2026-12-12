@@ -13,6 +13,7 @@ import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { QUESTION_COLUMNS, toBankQuestion } from '../lib/bank-question';
 import { decodeCursor, encodeCursor } from '../lib/cursor';
+import { reembed } from '../lib/embed-refresh';
 import { questionUpdate } from '../lib/question-fix';
 import { MARK_COLUMNS, toReviewMark } from '../lib/review-mark';
 import { asPlatform } from '../lib/tenant';
@@ -136,6 +137,7 @@ export const reviewAdminRoutes = new Hono<AppEnv>()
             .set(update)
             .where('id', '=', questionId)
             .execute();
+          await reembed(c, db, 'bank', [questionId]);
         }
         return db.query
           .selectFrom('question_bank_neet as q')

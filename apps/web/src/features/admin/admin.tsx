@@ -15,6 +15,8 @@ import { AdminPrompts } from './admin-prompts';
 import { AdminSchools } from './admin-schools';
 import { AdminSidebar } from './admin-sidebar';
 import { AdminUsers } from './admin-staff';
+import { AdminEmbeddings } from './labs/admin-embeddings';
+import { AdminQuality } from './labs/admin-quality';
 
 const ADMIN_PATH = `${APP_PATH}/admin`;
 
@@ -94,5 +96,9 @@ function AdminBody({ page }: { page: AdminPage }) {
       return <AdminKnowledge />;
     case 'question-db':
       return <AdminQuestionDb />;
+    case 'embeddings':
+      return <AdminEmbeddings />;
+    case 'quality':
+      return <AdminQuality />;
   }
 }

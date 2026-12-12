@@ -1,6 +1,7 @@
 import type { TenantDb } from '@kiwiteach/db';
 import { ApiError } from '../errors';
 import { bank, insertTestQuestions, loadTest, pickQuestions } from './class-test';
+import { recordUsage } from './question-usage';
 
 /** One part of a new test: questions from a chapter, optionally of one difficulty. */
 export interface TestPick {
@@ -55,6 +56,7 @@ export async function createClassTest(
       name,
     }),
     ...insertTestQuestions(db, schoolId, testId, [...new Set(picked)]),
+    ...recordUsage(db, schoolId, 'class_test', testId, picked),
   ]);
   return { test: await loadTest(db, schoolId, testId), shortfalls };
 }

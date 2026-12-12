@@ -330,4 +330,23 @@ export const RULES: Readonly<Record<string, Rule>> = {
   },
   // Subscription tiers: everyone reads them (Plan & billing, the webhook); operators edit.
   plan_tiers: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['key'] },
+  // Which questions a school used in its tests, exams and papers: its own only.
+  question_usage: { ...SCHOOL_OWNED, keys: ['school_id', 'question_id', 'kind', 'source_id'] },
+  // Embeddings and the AI quality check: operators' tools. Reviewers clear a
+  // question's embedding when they correct it, so the backfill embeds it again.
+  question_embeddings: {
+    platformRead: ['operator'],
+    platformWrite: STAFF,
+    keys: ['source', 'question_id'],
+  },
+  question_quality_checks: {
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
+    keys: ['question_id'],
+  },
+  question_quality_findings: {
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
+    keys: ['id', 'question_id'],
+  },
 };

@@ -6,11 +6,13 @@ import {
   DatabaseZap,
   FileBarChart,
   FileText,
+  Fingerprint,
   FlaskConical,
   LayoutDashboard,
   MonitorPlay,
   Newspaper,
   Palette,
+  ScanSearch,
   ShieldCheck,
   Sparkles,
   SquareTerminal,
@@ -35,6 +37,8 @@ export const ADMIN_PAGES = [
   'mock',
   'knowledge',
   'question-db',
+  'embeddings',
+  'quality',
 ] as const;
 export type AdminPage = (typeof ADMIN_PAGES)[number];
 
@@ -81,6 +85,7 @@ export const ADMIN_NAV: { title: MessageKey; items: AdminNavItem[] }[] = [
     items: [
       { kind: 'page', id: 'knowledge', icon: BookOpen },
       { kind: 'page', id: 'question-db', icon: DatabaseZap },
+      { kind: 'page', id: 'embeddings', icon: Fingerprint },
     ],
   },
   {
@@ -96,6 +101,7 @@ export const ADMIN_NAV: { title: MessageKey; items: AdminNavItem[] }[] = [
     items: [
       { kind: 'page', id: 'prompts', icon: SquareTerminal },
       { kind: 'page', id: 'mock', icon: FlaskConical },
+      { kind: 'page', id: 'quality', icon: ScanSearch },
     ],
   },
 ];

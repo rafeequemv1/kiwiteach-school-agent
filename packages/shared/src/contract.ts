@@ -8,6 +8,7 @@ import { classTestRoutes } from './class-tests';
 import { contentAdminRoutes } from './content-admin';
 import { contentToolRoutes } from './content-tools';
 import { demoRoutes } from './demo';
+import { embeddingRoutes } from './embeddings';
 import { knowledgeRoutes } from './knowledge';
 import { knowledgeGenRoutes } from './knowledge-gen';
 import { kbPromptRoutes } from './knowledge-prompts';
@@ -20,6 +21,7 @@ import { peopleRoutes } from './people';
 import { planTierRoutes } from './plan-tiers';
 import { platformSettingsRoutes } from './platform-settings';
 import { practiceRoutes } from './practice';
+import { qualityRoutes } from './quality';
 import { BankChaptersResponse, BankQuestionsQuery, BankQuestionsResponse } from './question-bank';
 import { referenceRoutes } from './references';
 import { reportExtraRoutes } from './report-extras';
@@ -363,6 +365,8 @@ export const routes = {
   ...knowledgeGenRoutes,
   ...peopleRoutes,
   ...planTierRoutes,
+  ...embeddingRoutes,
+  ...qualityRoutes,
 } as const satisfies Record<string, RouteSpec>;
 
 export type Routes = typeof routes;

@@ -18,6 +18,7 @@ export type * from './schema-online-exams';
 export type * from './schema-people';
 export type * from './schema-platform';
 export type * from './schema-practice';
+export type * from './schema-quality';
 export type * from './schema-question-bank';
 
 export interface Db<T = DB> {
