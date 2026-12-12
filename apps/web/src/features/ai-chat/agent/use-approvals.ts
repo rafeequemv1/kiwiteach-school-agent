@@ -42,6 +42,8 @@ export function useApprovals(
   schoolId: string,
   chatId: string,
   saved: z.infer<typeof ApprovedCard>[] | undefined,
+  /** Called once a card is approved and made something, e.g. to show it in the panel. */
+  onMade?: (result: MadeResult) => void,
 ) {
   const client = useQueryClient();
   const [local, setLocal] = useState<Record<string, CardState>>({});
@@ -61,6 +63,7 @@ export function useApprovals(
         body: { token: card.token },
       });
       set(card.key, { status: 'approved', result });
+      onMade?.(result);
       void client.invalidateQueries({ queryKey: ['class-tests', schoolId] });
       void client.invalidateQueries({ queryKey: ['online-exams', schoolId] });
     } catch (err) {

@@ -55,7 +55,17 @@ export function Conversation({
   const wide = useWide();
   const [opened, setOpened] = useState<Partial<Record<MadeKind, string>>>({});
   const [paperTest, setPaperTest] = useState<string | null>(null);
-  const approvals = useApprovals(schoolId, chatId, c.approved);
+  // A test the teacher just approved opens in the Paper panel straight away,
+  // as the old app's paper preview did; a scheduled one shows the calendar.
+  const approvals = useApprovals(schoolId, chatId, c.approved, (result) => {
+    if (!wide) return;
+    if (result.kind === 'class_test') {
+      setPaperTest(result.testId);
+      pane.show('paper');
+    } else if (result.kind === 'scheduled_test') {
+      pane.show('calendar');
+    }
+  });
   const bottom = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
