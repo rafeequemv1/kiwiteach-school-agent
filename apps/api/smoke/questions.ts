@@ -1,4 +1,5 @@
 import type { SmokeContext } from './online-exam';
+import { reviewNav } from './review-nav';
 
 /**
  * The school's own questions and the operators' question table: after the
@@ -12,10 +13,7 @@ export async function questionChecks(ctx: SmokeContext) {
   const { page, base, check } = ctx;
   await check('a teacher sees and writes the school’s own questions', async () => {
     await page.goto(`${base}/app/question-bank-review`);
-    await page
-      .getByRole('navigation', { name: 'Question bank views' })
-      .getByRole('button', { name: 'Browse', exact: true })
-      .click();
+    await reviewNav(page, 'Browse').click();
     await page.getByRole('tab', { name: 'Our questions' }).click();
     await page.getByRole('button', { name: 'New question' }).click();
     const form = page.getByRole('form', { name: 'New question' });
@@ -44,10 +42,7 @@ export async function questionChecks(ctx: SmokeContext) {
   });
   await check('a teacher opens the bank map', async () => {
     await page.goto(`${base}/app/question-bank-review`);
-    await page
-      .getByRole('navigation', { name: 'Question bank views' })
-      .getByRole('button', { name: 'Browse', exact: true })
-      .click();
+    await reviewNav(page, 'Browse').click();
     await page.getByRole('tab', { name: 'Bank map' }).click();
     await page.getByRole('tree', { name: 'Bank map' }).waitFor();
   });

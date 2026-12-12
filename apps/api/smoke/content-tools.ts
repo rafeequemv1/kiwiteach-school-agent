@@ -2,6 +2,7 @@ import { embeddingChecks } from './embeddings';
 import { knowledgeChecks } from './knowledge';
 import { materialChecks } from './materials';
 import type { SmokeContext } from './online-exam';
+import { reviewNav } from './review-nav';
 import { siteBlogChecks } from './site-blog';
 
 /**
@@ -20,10 +21,7 @@ export async function contentToolChecks(ctx: SmokeContext) {
       `Smoke import: no answer?,a,b,c,d,,${chapter},Hard`,
     ].join('\n');
     await page.goto(`${base}/app/question-bank-review`);
-    await page
-      .getByRole('navigation', { name: 'Question bank views' })
-      .getByRole('button', { name: 'Content', exact: true })
-      .click();
+    await reviewNav(page, 'Content').click();
     await page.getByLabel('Import file').setInputFiles({
       name: 'smoke.csv',
       mimeType: 'text/csv',
