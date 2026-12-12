@@ -9,7 +9,7 @@ import type {
 } from '@kiwiteach/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type * as z from 'zod';
-import { DEFAULT_MODEL } from '../src/ai/model';
+import { DEFAULT_AGENT_MODEL, DEFAULT_MODEL } from '../src/ai/model';
 import { PROMPT_VERSION } from '../src/ai/prompt';
 import { buildRequest, call, callAs, type ErrorJson, seed, sessionFor } from './support';
 
@@ -188,6 +188,38 @@ describe('AI models', () => {
       effective: qwen,
     });
     expect((await pick('chat', null)).status).toBe(200);
+  });
+
+  it('keeps a separate agent slot: tool callers only, its own fallback', async () => {
+    const pick = (slot: string, model: string | null) =>
+      callAs<ErrorJson>(operator, '/api/admin/platform/ai-models', {
+        method: 'PATCH',
+        body: { slot, model },
+      });
+    const list = await callAs<z.infer<typeof AiModelsResponse>>(
+      operator,
+      '/api/admin/platform/ai-models',
+    );
+    expect(list.body.slots.map((s) => s.slot)).toEqual(['chat', 'agent', 'assist']);
+    expect(list.body.slots.find((s) => s.slot === 'agent')).toMatchObject({
+      chosen: null,
+      effective: DEFAULT_AGENT_MODEL,
+      fallback: DEFAULT_AGENT_MODEL,
+    });
+    const oss = '@cf/openai/gpt-oss-120b';
+    // gpt-oss calls tools but does not stream here: the agent may use it, the chat may not.
+    expect((await pick('chat', oss)).body.error.code).toBe('model_not_allowed');
+    expect((await pick('agent', oss)).status).toBe(200);
+    const after = await callAs<z.infer<typeof AiModelsResponse>>(
+      operator,
+      '/api/admin/platform/ai-models',
+    );
+    expect(after.body.slots.find((s) => s.slot === 'agent')).toMatchObject({
+      chosen: oss,
+      effective: oss,
+    });
+    expect(after.body.slots.find((s) => s.slot === 'chat')?.effective).toBe(DEFAULT_MODEL);
+    expect((await pick('agent', null)).status).toBe(200);
   });
 });
 

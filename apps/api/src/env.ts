@@ -15,6 +15,8 @@ export type Bindings = Env & {
   GOOGLE_JWKS_JSON?: string;
   /** Workers AI model for the chat; see ai/model.ts for the default. */
   AI_CHAT_MODEL?: string;
+  /** Workers AI model for the School Agent's tool loop; see ai/model.ts for the default. */
+  AI_AGENT_MODEL?: string;
   /**
    * Dodo Payments (decision 0017): the API key and webhook secret are secrets;
    * DODO_API_BASE and the product ids (DODO_PRODUCT_<PLAN>_<INTERVAL>) are

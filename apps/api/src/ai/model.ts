@@ -2,14 +2,16 @@ import { demoModel } from '../demo/model';
 import type { Bindings } from '../env';
 import { fakeModel } from './fake-model';
 import {
+  type ModelApi,
   parseStep,
   type StepResult,
+  stepBody,
+  type ToolCall,
   type ToolSpec,
   toWorkersMessages,
-  toWorkersTools,
 } from './tool-calls';
 
-export type { StepResult, ToolCall, ToolSpec } from './tool-calls';
+export type { ModelApi, StepResult, ToolCall, ToolSpec } from './tool-calls';
 
 /**
  * The chat model behind an interface, so the route does not care whether it
@@ -21,6 +23,8 @@ export interface Turn {
   content: string;
   /** For a tool result: the id of the call it answers. */
   toolCallId?: string;
+  /** For an assistant turn that called tools: the calls. */
+  toolCalls?: ToolCall[];
 }
 
 export interface Usage {
@@ -39,36 +43,72 @@ export interface ChatModel {
   step(turns: Turn[], tools: ToolSpec[], maxTokens: number): Promise<StepResult>;
 }
 
-/** Workers AI model for the chat, unless AI_CHAT_MODEL names another. */
+/** Workers AI model that streams teaching answers, unless AI_CHAT_MODEL names another. */
 export const DEFAULT_MODEL = '@cf/meta/llama-4-scout-17b-16e-instruct';
 
 /**
- * Price per million tokens in micro-dollars, used to reserve and book spend
- * against each school's budget. These are estimates on the high side; check
- * Cloudflare's Workers AI pricing when changing models.
+ * Workers AI model for the School Agent's tool loop, unless AI_AGENT_MODEL
+ * names another. Chosen by the evals (decision 0025).
  */
-export const PRICES: Readonly<Record<string, { input: number; output: number }>> = {
-  [DEFAULT_MODEL]: { input: 300_000, output: 900_000 },
-  // Other Workers AI models that call tools, for AI_CHAT_MODEL (decision 0015).
-  '@cf/meta/llama-3.3-70b-instruct-fp8-fast': { input: 300_000, output: 2_300_000 },
-  '@cf/qwen/qwen3-30b-a3b-fp8': { input: 60_000, output: 350_000 },
-  '@cf/mistralai/mistral-small-3.1-24b-instruct': { input: 360_000, output: 560_000 },
-  // Demo accounts get canned answers (demo/model.ts): nothing is spent.
-  demo: { input: 0, output: 0 },
-};
-const FALLBACK_PRICE = { input: 1_000_000, output: 3_000_000 };
+export const DEFAULT_AGENT_MODEL = DEFAULT_MODEL;
+
+interface ModelInfo {
+  /** Price per million tokens in micro-dollars. */
+  input: number;
+  output: number;
+  /** Calls tools reliably enough for the agent loop. */
+  tools: boolean;
+  /** Request shape; only 'chat' models stream answers here. */
+  api: ModelApi;
+}
 
 /**
- * Priced models that call tools reliably enough for the chat's agent loop.
- * Operators choose among these in Admin (decision 0021); run the AI evals
- * before switching.
+ * The Workers AI models the app may run. Prices are used to reserve and book
+ * spend against each school's budget: Cloudflare's Workers AI list prices,
+ * rounded up. Check them when adding a model, and run the evals (decision 0025).
  */
-export const TOOL_MODELS: ReadonlySet<string> = new Set([
-  DEFAULT_MODEL,
-  '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
-  '@cf/qwen/qwen3-30b-a3b-fp8',
-  '@cf/mistralai/mistral-small-3.1-24b-instruct',
-]);
+export const MODELS: Readonly<Record<string, ModelInfo>> = {
+  [DEFAULT_MODEL]: { input: 300_000, output: 900_000, tools: true, api: 'chat' },
+  '@cf/openai/gpt-oss-120b': { input: 350_000, output: 750_000, tools: true, api: 'responses' },
+  '@cf/openai/gpt-oss-20b': { input: 200_000, output: 300_000, tools: true, api: 'responses' },
+  '@cf/meta/llama-3.3-70b-instruct-fp8-fast': {
+    input: 300_000,
+    output: 2_300_000,
+    tools: true,
+    api: 'chat',
+  },
+  '@cf/qwen/qwen3-30b-a3b-fp8': { input: 60_000, output: 350_000, tools: true, api: 'chat' },
+  '@cf/mistralai/mistral-small-3.1-24b-instruct': {
+    input: 360_000,
+    output: 560_000,
+    tools: true,
+    api: 'chat',
+  },
+  // Demo accounts get canned answers (demo/model.ts): nothing is spent.
+  demo: { input: 0, output: 0, tools: false, api: 'chat' },
+};
+
+export const PRICES: Readonly<Record<string, { input: number; output: number }>> =
+  Object.fromEntries(
+    Object.entries(MODELS).map(([id, m]) => [id, { input: m.input, output: m.output }]),
+  );
+const FALLBACK_PRICE = { input: 1_000_000, output: 3_000_000 };
+
+/** Priced models that call tools: operators choose the agent's among these (decision 0021). */
+export const TOOL_MODELS: ReadonlySet<string> = new Set(
+  Object.entries(MODELS)
+    .filter(([, m]) => m.tools)
+    .map(([id]) => id),
+);
+
+/** Priced models that stream plain answers: the chat's choices. */
+export const STREAM_MODELS: ReadonlySet<string> = new Set(
+  Object.entries(MODELS)
+    .filter(([id, m]) => m.api === 'chat' && id !== 'demo')
+    .map(([id]) => id),
+);
+
+export const apiOf = (model: string): ModelApi => MODELS[model]?.api ?? 'chat';
 
 /** Cost in whole micro-dollars (at least 1). */
 export function costMicros(model: string, usage: Usage): number {
@@ -82,8 +122,12 @@ export function costMicros(model: string, usage: Usage): number {
 /** A rough token count: about four characters a token. */
 export const estimateTokens = (text: string) => Math.ceil(text.length / 4);
 
-/** The model behind every job until an operator picks one: AI_CHAT_MODEL, else the default. */
-export const fallbackModel = (env: Bindings) => env.AI_CHAT_MODEL || DEFAULT_MODEL;
+/**
+ * The model behind a job until an operator picks one: for the agent
+ * AI_AGENT_MODEL, else its default; for the rest AI_CHAT_MODEL, else the default.
+ */
+export const fallbackModel = (env: Bindings, slot: 'chat' | 'agent' | 'assist' = 'chat') =>
+  slot === 'agent' ? env.AI_AGENT_MODEL || DEFAULT_AGENT_MODEL : env.AI_CHAT_MODEL || DEFAULT_MODEL;
 
 /** `id` is the model chosen in Admin (see model-choice.ts); without it, the fallback. */
 export function chatModel(env: Bindings, demo = false, id?: string): ChatModel {
@@ -98,12 +142,10 @@ function workersAi(ai: Ai, id: string): ChatModel {
   return {
     id,
     async step(turns, tools, maxTokens) {
-      const body = await (ai as unknown as RunAi).run(id, {
-        messages: toWorkersMessages(turns),
-        ...(tools.length > 0 && { tools: toWorkersTools(tools) }),
-        max_tokens: maxTokens,
-        temperature: 0.2,
-      });
+      const body = await (ai as unknown as RunAi).run(
+        id,
+        stepBody(apiOf(id), turns, tools, maxTokens),
+      );
       return parseStep(body, tools);
     },
     async *stream(turns, maxTokens) {

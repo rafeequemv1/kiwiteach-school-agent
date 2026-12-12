@@ -45,8 +45,11 @@ export const PlatformBrandingBody = z.strictObject({
 export const PLATFORM_LOGO_PATH = '/api/admin/platform/branding/logo';
 export const PUBLIC_PLATFORM_LOGO_PATH = '/api/public/platform-branding/logo';
 
-/** The jobs an operator picks a model for. */
-export const AI_MODEL_SLOTS = ['chat', 'assist'] as const;
+/**
+ * The jobs an operator picks a model for: 'chat' streams teaching answers,
+ * 'agent' runs the School Agent's tool loop, 'assist' does the small jobs.
+ */
+export const AI_MODEL_SLOTS = ['chat', 'agent', 'assist'] as const;
 export const AiModelSlot = z.enum(AI_MODEL_SLOTS);
 
 export const AiModelsResponse = z.object({
@@ -56,8 +59,10 @@ export const AiModelsResponse = z.object({
       /** Micro-dollars per million tokens. */
       inputMicros: z.number(),
       outputMicros: z.number(),
-      /** Calls tools, so it can run the chat. */
+      /** Calls tools, so it can run the agent. */
       tools: z.boolean(),
+      /** Streams plain answers, so it can run the chat. */
+      streams: z.boolean(),
     }),
   ),
   slots: z.array(
@@ -67,9 +72,11 @@ export const AiModelsResponse = z.object({
       chosen: z.string().nullable(),
       /** What runs now. */
       effective: z.string(),
+      /** What runs with no choice: the env override, else this slot's default in code. */
+      fallback: z.string(),
     }),
   ),
-  /** AI_CHAT_MODEL, else the default in code. */
+  /** The chat slot's fallback (kept for older clients; each slot has its own). */
   fallback: z.string(),
 });
 

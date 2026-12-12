@@ -1,0 +1,158 @@
+/**
+ * Tool calls and answers as models write them in text, when they do not use
+ * the structured tool_calls field. Each Workers AI model family has its own
+ * habit; only known tool names count, so ordinary prose is never run.
+ * Pure functions (no Worker imports) for the eval harness.
+ */
+
+import type { ToolCall } from './tool-calls';
+
+export interface RawCall {
+  id?: unknown;
+  call_id?: unknown;
+  name?: unknown;
+  arguments?: unknown;
+  parameters?: unknown;
+  function?: { name?: unknown; arguments?: unknown };
+}
+
+export function argsOf(raw: unknown): Record<string, unknown> {
+  if (typeof raw === 'string') {
+    try {
+      return argsOf(JSON.parse(raw));
+    } catch {
+      return {};
+    }
+  }
+  return raw && typeof raw === 'object' && !Array.isArray(raw)
+    ? (raw as Record<string, unknown>)
+    : {};
+}
+
+export function toCall(raw: RawCall, i: number, known: Set<string>): ToolCall | null {
+  const name = raw.function?.name ?? raw.name;
+  if (typeof name !== 'string' || !known.has(name)) return null;
+  const id = typeof raw.call_id === 'string' && raw.call_id ? raw.call_id : raw.id;
+  return {
+    id: typeof id === 'string' && id ? id.slice(0, 40) : `call_${i + 1}`,
+    name,
+    arguments: argsOf(raw.function?.arguments ?? raw.arguments ?? raw.parameters),
+  };
+}
+
+/** Calls from a parsed JSON value: one call object or a list of them. */
+function callsOf(parsed: unknown, known: Set<string>, start = 0): ToolCall[] {
+  const list = (Array.isArray(parsed) ? parsed : [parsed]) as RawCall[];
+  return list.flatMap((raw, i) => {
+    const call = raw && typeof raw === 'object' ? toCall(raw, start + i, known) : null;
+    return call ? [call] : [];
+  });
+}
+
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The answer without reasoning or chat-template tokens: Qwen's <think>…</think>,
+ * and gpt-oss's Harmony channels (only the final channel is the answer).
+ */
+export function cleanText(text: string): string {
+  let s = text.replace(/<think>[\s\S]*?(?:<\/think>|$)/g, '');
+  const final = /<\|channel\|>\s*final\s*<\|message\|>([\s\S]*?)(?:<\|(?:end|return)\|>|$)/.exec(s);
+  if (final) s = final[1] ?? '';
+  else if (s.includes('<|channel|>')) {
+    s = s.replace(/<\|channel\|>\s*analysis[\s\S]*?(?:<\|end\|>|$)/g, '');
+  }
+  return s.replace(/<\|(?:start|end|return|message|call)\|>/g, '').trim();
+}
+
+/**
+ * Calls wrapped in a model's own tags: Qwen's <tool_call>{…}</tool_call>,
+ * Mistral's [TOOL_CALLS][{…}] (or [TOOL_CALLS]name[ARGS]{…}), and gpt-oss's
+ * Harmony `to=functions.name … <|message|>{…}`.
+ */
+export function taggedCalls(text: string, known: Set<string>): ToolCall[] {
+  const calls: ToolCall[] = [];
+  for (const m of text.matchAll(/<tool_call>\s*([\s\S]*?)\s*(?:<\/tool_call>|$)/g)) {
+    calls.push(...callsOf(parseJson(m[1] ?? ''), known, calls.length));
+  }
+  for (const m of text.matchAll(/\[TOOL_CALLS\]\s*(\[[\s\S]*\]|\{[\s\S]*\})/g)) {
+    calls.push(...callsOf(parseJson(m[1] ?? ''), known, calls.length));
+  }
+  for (const m of text.matchAll(
+    /\[TOOL_CALLS\]\s*([A-Za-z_]\w*)\s*\[ARGS\]\s*(\{[\s\S]*?\})(?=\s*\[TOOL_CALLS\]|\s*$)/g,
+  )) {
+    const name = m[1] ?? '';
+    if (known.has(name))
+      calls.push({ id: `call_${calls.length + 1}`, name, arguments: argsOf(m[2]) });
+  }
+  for (const m of text.matchAll(
+    /to=functions\.([A-Za-z_]\w*)[^<]*(?:<\|constrain\|>\s*json\s*)?<\|message\|>\s*(\{[\s\S]*?\})\s*(?:<\|call\|>|<\|end\|>|$)/g,
+  )) {
+    const name = m[1] ?? '';
+    if (known.has(name))
+      calls.push({ id: `call_${calls.length + 1}`, name, arguments: argsOf(m[2]) });
+  }
+  return calls;
+}
+
+/** One `key="value"` or `key=12` argument of a call written like Python. */
+const KWARG = /([A-Za-z_]\w*)\s*=\s*(?:"([^"]*)"|'([^']*)'|(-?\d+(?:\.\d+)?)|(true|false))/g;
+
+/**
+ * Calls written inside the prose, as Llama models sometimes do instead of
+ * tool_calls: `[list_chapters(className="Class 11", subject="Physics")]`,
+ * `<function=list_chapters>{"subject":"Physics"}</function>`, or a JSON call
+ * on a line of its own.
+ */
+export function writtenCalls(text: string, known: Set<string>): ToolCall[] {
+  const calls: ToolCall[] = [];
+  for (const m of text.matchAll(/<function=([A-Za-z_]\w*)>\s*(\{[\s\S]*?\})\s*<\/function>/g)) {
+    const name = m[1] ?? '';
+    if (known.has(name))
+      calls.push({ id: `call_${calls.length + 1}`, name, arguments: argsOf(m[2]) });
+  }
+  for (const m of text.matchAll(/\b([A-Za-z_]\w*)\(([^()]*)\)/g)) {
+    const name = m[1] ?? '';
+    if (!known.has(name)) continue;
+    const args: Record<string, unknown> = {};
+    for (const a of (m[2] ?? '').matchAll(KWARG)) {
+      const [, key, dq, sq, num, bool] = a;
+      if (!key) continue;
+      args[key] = dq ?? sq ?? (num !== undefined ? Number(num) : bool === 'true');
+    }
+    calls.push({ id: `call_${calls.length + 1}`, name, arguments: args });
+  }
+  if (calls.length > 0) return calls;
+  for (const line of text.split('\n')) {
+    const s = line.trim();
+    if (!s.startsWith('{') || !s.endsWith('}')) continue;
+    const raw = parseJson(s);
+    const call =
+      raw && typeof raw === 'object' ? toCall(raw as RawCall, calls.length, known) : null;
+    if (call) calls.push(call);
+  }
+  return calls;
+}
+
+/**
+ * Any call written as text: the whole reply as JSON ({"name": …,
+ * "parameters": …} or <|python_tag|>{…}), a model's tags, or calls in prose.
+ * `raw` is the reply before cleanText, since Harmony calls live in the tokens.
+ */
+export function callsInText(raw: string, known: Set<string>): ToolCall[] {
+  const tagged = taggedCalls(raw, known);
+  if (tagged.length > 0) return tagged;
+  const text = cleanText(raw);
+  const body = text
+    .replace(/^<\|python_tag\|>/, '')
+    .replace(/^```(?:json)?\s*|\s*```$/g, '')
+    .trim();
+  if (!body.startsWith('{') && !body.startsWith('[')) return writtenCalls(text, known);
+  return callsOf(parseJson(body), known);
+}
