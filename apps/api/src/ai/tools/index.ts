@@ -1,16 +1,27 @@
 import { constraintOf, type TenantDb } from '@kiwiteach/db';
-import { type ApprovalCard, can, type MadeResult, type ToolStep } from '@kiwiteach/shared';
+import {
+  type ApprovalCard,
+  type ChartSpec,
+  can,
+  type MadeResult,
+  type ToolStep,
+} from '@kiwiteach/shared';
 import type { Context } from 'hono';
 import type { AppEnv } from '../../env';
 import { ApiError } from '../../errors';
-import { inSchool } from '../../lib/tenant';
+import { allowed, inSchool } from '../../lib/tenant';
 import { errorFields, log } from '../../log';
 import { approvalKey, signApproval, verifyApproval } from '../approvals';
 import { loadChat } from '../chat-db';
 import type { ToolCall, ToolSpec } from '../tool-calls';
 import { listChapters, searchQuestions } from './bank';
+import { makeChart } from './chart';
+import { type McpOffer, mcpCallTool } from './mcp-call';
 import { classSummary, listClasses, listStudents, studentSummary, topicAccuracy } from './people';
 import { scheduleClassTestTool } from './schedule';
+import { classAverages, examResultsOverTime, scoreDistribution, studentPerformance } from './stats';
+import { aiUsageStats, examParticipation, questionBankStats, subjectAccuracy } from './stats-more';
+import type { Dataset } from './stats-util';
 import { examCalendar, getClassTest, listClassTests, listOnlineExams } from './tests';
 import type { AgentTool, WriteTool } from './types';
 import { createClassTestTool, publishOnlineExamTool } from './write';
@@ -28,12 +39,23 @@ export const TOOLS: readonly AgentTool[] = [
   classSummary,
   studentSummary,
   topicAccuracy,
+  examResultsOverTime,
+  classAverages,
+  studentPerformance,
+  subjectAccuracy,
+  scoreDistribution,
+  questionBankStats,
+  examParticipation,
+  aiUsageStats,
+  makeChart,
   createClassTestTool,
   publishOnlineExamTool,
   scheduleClassTestTool,
+  mcpCallTool,
 ];
 
-export const TOOL_SPECS: ToolSpec[] = TOOLS.map((t) => ({
+/** What the model is offered: every tool but mcp_call, whose tools are offered by their own names. */
+export const TOOL_SPECS: ToolSpec[] = TOOLS.filter((t) => t.name !== 'mcp_call').map((t) => ({
   name: t.name,
   description: t.description,
   parameters: t.parameters,
@@ -50,6 +72,10 @@ export interface CallContext {
   turnId: string;
   /** The chat's school database, for the audit log. */
   db: TenantDb;
+  /** The teacher's enabled MCP tools, offered by their own names. */
+  mcp?: McpOffer;
+  /** Datasets the analytics tools returned in this answer (filled as they run). */
+  datasets?: Map<string, Dataset>;
 }
 
 export interface CallOutcome {
@@ -57,6 +83,7 @@ export interface CallOutcome {
   /** What the model sees. */
   result: unknown;
   approval?: ApprovalCard;
+  chart?: ChartSpec;
 }
 
 /** One line per tool call in the school's audit log; never the rows it read. */
@@ -85,7 +112,16 @@ async function audit(
 }
 
 /** Runs a read tool, or turns a write tool call into an approval card. */
-export async function runToolCall(ctx: CallContext, call: ToolCall): Promise<CallOutcome> {
+export async function runToolCall(ctx: CallContext, asked: ToolCall): Promise<CallOutcome> {
+  // An MCP tool, offered by its own name, runs as mcp_call (after approval).
+  const offered = ctx.mcp?.byName.get(asked.name);
+  const call: ToolCall = offered
+    ? {
+        ...asked,
+        name: 'mcp_call',
+        arguments: { serverId: offered.serverId, tool: offered.tool, input: asked.arguments },
+      }
+    : asked;
   const tool = byName.get(call.name);
   const started = Date.now();
   const step: ToolStep = {
@@ -105,17 +141,35 @@ export async function runToolCall(ctx: CallContext, call: ToolCall): Promise<Cal
   }
   try {
     const out = await inSchool(ctx.c, ctx.schoolId, tool.permission, async (db) => {
-      const env = { db, env: ctx.c.env, schoolId: ctx.schoolId, userId: ctx.userId };
+      ctx.datasets ??= new Map();
+      const env = {
+        db,
+        env: ctx.c.env,
+        schoolId: ctx.schoolId,
+        userId: ctx.userId,
+        datasets: ctx.datasets,
+      };
       if (tool.kind === 'read')
         return { kind: 'read' as const, read: await tool.run(env, parsed.data) };
       return { kind: 'write' as const, write: await tool.propose(env, parsed.data) };
     });
     if (out.kind === 'read') {
-      const { data, count = null, detail = null } = out.read;
+      const { data, count = null, detail = null, chart, dataset } = out.read;
       await audit(ctx.db, ids, tool.name, { ok: true, ms: Date.now() - started });
+      let result = data;
+      if (dataset && ctx.datasets && ctx.datasets.size < 20) {
+        const datasetId = `d${ctx.datasets.size + 1}`;
+        ctx.datasets.set(datasetId, dataset);
+        result = {
+          dataset: datasetId,
+          ...(data as object),
+          chart: `To plot this, call make_chart with dataset "${datasetId}".`,
+        };
+      }
       return {
         step: { ...step, ok: true, count, detail: detail?.slice(0, 120) ?? null },
-        result: data,
+        result,
+        ...(chart && { chart }),
       };
     }
     const args = out.write.args as Record<string, unknown>;
@@ -170,7 +224,7 @@ export async function runApproval(
     const payload = await verifyApproval(c.env.AUTH_SECRET, token, { userId, schoolId, chatId });
     const tool = byName.get(payload.t);
     if (tool?.kind !== 'write') throw new ApiError(400, 'approval_invalid', 'Not valid.');
-    if (!can(role, tool.permission)) {
+    if (!(await allowed(c, role, tool.permission))) {
       throw new ApiError(403, 'forbidden', 'Your role in this school cannot do that.');
     }
     const args = tool.args.parse(payload.a);
@@ -215,7 +269,14 @@ export async function runApproval(
       .where('user_id', '=', userId)
       .where('key', '=', payload.k)
       .execute();
-    const target = result.kind === 'online_exam' ? result.examId : result.testId;
+    const target =
+      result.kind === 'online_exam'
+        ? result.examId
+        : result.kind === 'mcp_result'
+          ? payload.a.serverId === undefined
+            ? null
+            : String(payload.a.serverId)
+          : result.testId;
     await audit(db, ids, tool.name, { ok: true, approval: 'approved' }, target);
     return result;
   });

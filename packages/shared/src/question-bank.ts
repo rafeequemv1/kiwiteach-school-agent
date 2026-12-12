@@ -86,4 +86,6 @@ export const BankQuestionsResponse = z.object({
   nextCursor: z.string().nullable(),
   /** Questions on this page that one of the school's class tests already uses. */
   used: z.array(z.string()).default([]),
+  /** How many times the school used each question on this page (tests, exams, papers). */
+  usedCounts: z.record(z.string(), z.number()).default({}),
 });

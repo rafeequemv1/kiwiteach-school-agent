@@ -1,6 +1,7 @@
 import type { TenantDb } from '@kiwiteach/db';
-import { type BillingInterval, DEFAULT_PLAN, type PlanKey, planOf } from '@kiwiteach/shared';
+import { type BillingInterval, DEFAULT_PLAN, type PlanKey } from '@kiwiteach/shared';
 import type { Compilable } from 'kysely';
+import { planFor } from './tiers';
 
 /**
  * A school's plan and what comes with it, written as statements for one D1
@@ -43,12 +44,12 @@ export async function currentPlan(db: TenantDb, schoolId: string): Promise<Curre
 
 const nowSeconds = () => Math.floor(Date.now() / 1000);
 
-export function planStatements(
+export async function planStatements(
   db: TenantDb,
   schoolId: string,
   was: CurrentPlan | null,
   change: PlanChange,
-): Compilable<unknown>[] {
+): Promise<Compilable<unknown>[]> {
   const q = db.query;
   const fields = {
     plan_key: change.plan,
@@ -67,7 +68,7 @@ export function planStatements(
       .onConflict((oc) => oc.column('school_id').doUpdateSet(fields)),
   ];
   if ((was?.plan_key ?? DEFAULT_PLAN) !== change.plan) {
-    const limit = planOf(change.plan).limits.aiMonthlyMicros;
+    const limit = (await planFor(db, change.plan)).limits.aiMonthlyMicros;
     statements.push(
       q
         .insertInto('ai_budgets')

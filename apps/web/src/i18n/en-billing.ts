@@ -50,7 +50,7 @@ export const enBilling = {
     'Your school already has a subscription. Write to support@kiwiteach.com to change it.',
   'error.plan_not_for_sale': 'This plan cannot be bought online. Please talk to us.',
   'error.payment_not_found': 'That payment is gone. Reload and try again.',
-  'admin.tab.billing': 'Billing',
+  'admin.tab.billing': 'Subscriptions',
   'admin.plan': 'Plan',
   'admin.planNote': 'Reason (kept in the school’s log)',
   'admin.savePlan': 'Set plan',

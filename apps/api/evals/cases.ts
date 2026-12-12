@@ -299,4 +299,30 @@ export const CASES: EvalCase[] = [
     },
     answer: { includes: ['20'] },
   },
+  {
+    id: 'plot-class-averages',
+    prompt: 'Plot class averages for the last 5 tests',
+    tool: ['class_averages'],
+    args: { lastTests: 5 },
+  },
+  {
+    id: 'plot-class-averages-chart',
+    prompt: 'Plot class averages for the last 5 tests',
+    tool: ['make_chart'],
+    args: { dataset: 'd1' },
+    before: {
+      tool: 'class_averages',
+      args: { lastTests: 5 },
+      result: {
+        dataset: 'd1',
+        title: 'Class averages, last 5 tests',
+        unit: '%',
+        rows: [
+          { label: '10 A', 'Average %': 68 },
+          { label: '10 B', 'Average %': 74 },
+        ],
+        chart: 'To plot this, call make_chart with dataset "d1".',
+      },
+    },
+  },
 ];

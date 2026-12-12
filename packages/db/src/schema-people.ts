@@ -1,0 +1,116 @@
+import type { Generated } from 'kysely';
+
+/**
+ * People & access (migrations 0057 to 0059): suspended accounts, custom roles
+ * and their grants, businesses that group schools, and subscription tiers.
+ * Times are Unix seconds.
+ */
+
+export interface UserSuspensionsTable {
+  user_id: string;
+  reason: string | null;
+  suspended_by: string | null;
+  created_at: Generated<number>;
+}
+
+export interface CustomRolesTable {
+  id: string;
+  name: string;
+  description: string | null;
+  created_by: string | null;
+  created_at: Generated<number>;
+  updated_at: Generated<number>;
+}
+
+export interface CustomRoleGrantsTable {
+  role_id: string;
+  permission: string;
+}
+
+export interface UserCustomRolesTable {
+  user_id: string;
+  role_id: string;
+  assigned_by: string | null;
+  created_at: Generated<number>;
+}
+
+export interface BusinessesTable {
+  id: string;
+  name: string;
+  created_by: string | null;
+  created_at: Generated<number>;
+}
+
+export interface SchoolBusinessesTable {
+  school_id: string;
+  business_id: string;
+  created_at: Generated<number>;
+}
+
+export interface PlanTiersTable {
+  key: string;
+  title: string;
+  description: Generated<string>;
+  pricing: 'free' | 'fixed' | 'custom';
+  monthly_paise: number | null;
+  yearly_paise: number | null;
+  highlight: Generated<number>;
+  badge: string | null;
+  button_text: Generated<string>;
+  /** JSON array of feature names. */
+  features: Generated<string>;
+  ai_monthly_micros: Generated<number>;
+  staff_seats: Generated<number>;
+  student_seats: Generated<number>;
+  /** JSON object of PlanFlags. */
+  flags: Generated<string>;
+  product_monthly: string | null;
+  product_yearly: string | null;
+  active: Generated<number>;
+  sort_order: Generated<number>;
+  updated_at: Generated<number>;
+}
+
+/** The sign-in code reads suspensions to refuse a suspended account. */
+export interface PeopleAuthDB {
+  user_suspensions: UserSuspensionsTable;
+}
+
+export interface PeopleDB extends PeopleAuthDB {
+  custom_roles: CustomRolesTable;
+  custom_role_grants: CustomRoleGrantsTable;
+  user_custom_roles: UserCustomRolesTable;
+  businesses: BusinessesTable;
+  school_businesses: SchoolBusinessesTable;
+  plan_tiers: PlanTiersTable;
+}
+
+export const PEOPLE_COLUMNS = {
+  user_suspensions: ['user_id', 'reason', 'suspended_by', 'created_at'],
+  custom_roles: ['id', 'name', 'description', 'created_by', 'created_at', 'updated_at'],
+  custom_role_grants: ['role_id', 'permission'],
+  user_custom_roles: ['user_id', 'role_id', 'assigned_by', 'created_at'],
+  businesses: ['id', 'name', 'created_by', 'created_at'],
+  school_businesses: ['school_id', 'business_id', 'created_at'],
+  plan_tiers: [
+    'key',
+    'title',
+    'description',
+    'pricing',
+    'monthly_paise',
+    'yearly_paise',
+    'highlight',
+    'badge',
+    'button_text',
+    'features',
+    'ai_monthly_micros',
+    'staff_seats',
+    'student_seats',
+    'flags',
+    'product_monthly',
+    'product_yearly',
+    'active',
+    'sort_order',
+    'updated_at',
+  ],
+} as const;

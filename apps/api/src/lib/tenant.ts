@@ -1,8 +1,15 @@
 import { createDb, type TenantDb } from '@kiwiteach/db';
-import { can, type Permission, type PlatformRole, type Role } from '@kiwiteach/shared';
+import {
+  can,
+  isPermission,
+  type Permission,
+  type PlatformRole,
+  type Role,
+} from '@kiwiteach/shared';
 import type { Context } from 'hono';
 import type { AppEnv, Bindings } from '../env';
 import { ApiError } from '../errors';
+import { cached, forget } from '../platform/cache';
 
 type Ctx = Context<AppEnv>;
 
@@ -24,7 +31,8 @@ export function asUser<T>(c: Ctx, fn: (db: TenantDb) => Promise<T>): Promise<T> 
 /**
  * Database access inside one school. Answers 404 unless the user is an
  * active member (so outsiders cannot tell which schools exist), and 403 when
- * the member's role lacks the permission. The tenant guard then refuses any
+ * neither the member's role nor their custom role (lib/permissions.ts) grants
+ * the permission. The tenant guard then refuses any
  * query not limited to this school.
  */
 export async function inSchool<T>(
@@ -42,10 +50,61 @@ export async function inSchool<T>(
     .where('status', '=', 'active')
     .executeTakeFirst();
   if (!member) throw new ApiError(404, 'school_not_found', 'School not found.');
-  if (!can(member.role, permission)) {
+  if (!(await allowed(c, member.role, permission))) {
     throw new ApiError(403, 'forbidden', 'Your role in this school cannot do that.');
   }
   return fn(createDb(c.env.DB, { userId, schoolId }), member.role);
+}
+
+/**
+ * Permission checks: the built-in school roles (in code, roles.ts) first,
+ * then the custom role an operator gave the person (Admin > Roles &
+ * permissions). The custom grants are read only when the built-in role says
+ * no, so most requests pay nothing, and kept for a short while per isolate.
+ */
+
+const TTL_MS = 30_000;
+const key = (userId: string) => `custom-grants:${userId}`;
+const known = new Set<string>();
+
+/** The permissions a user's custom role grants (empty without one). */
+export function customGrantsOf(c: Context<AppEnv>, userId: string): Promise<Set<Permission>> {
+  known.add(userId);
+  return cached(key(userId), TTL_MS, async () => {
+    const db = createDb(c.env.DB, { userId });
+    const assigned = await db.query
+      .selectFrom('user_custom_roles')
+      .select('role_id')
+      .where('user_id', '=', userId)
+      .executeTakeFirst();
+    if (!assigned) return new Set<Permission>();
+    const rows = await db.query
+      .selectFrom('custom_role_grants')
+      .select('permission')
+      .where('role_id', '=', assigned.role_id)
+      .execute();
+    return new Set(rows.map((r) => r.permission).filter(isPermission));
+  });
+}
+
+/** Whether the signed-in user, holding `role` in a school, may do `permission` there. */
+export async function allowed(
+  c: Context<AppEnv>,
+  role: unknown,
+  permission: Permission,
+): Promise<boolean> {
+  if (can(role, permission)) return true;
+  return (await customGrantsOf(c, c.var.user.id)).has(permission);
+}
+
+/** Forgets cached grants after an operator changes roles (other isolates expire in TTL_MS). */
+export function forgetCustomGrants(userId?: string): void {
+  if (userId) {
+    forget(key(userId));
+    return;
+  }
+  for (const id of known) forget(key(id));
+  known.clear();
 }
 
 /** Database access for a school this request is creating, under a new id. */

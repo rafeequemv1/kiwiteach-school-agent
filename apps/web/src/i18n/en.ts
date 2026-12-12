@@ -1,18 +1,24 @@
+import { enAdminArch } from './en-admin-arch';
+import { enAdminLabs } from './en-admin-labs';
 import { enAdminNav } from './en-admin-nav';
 import { enAgent } from './en-agent';
 import { enAgentTools } from './en-agent-tools';
+import { enAiOutputs } from './en-ai-outputs';
 import { enAiSkills } from './en-ai-skills';
 import { enBilling } from './en-billing';
 import { enBlog } from './en-blog';
 import { enChat } from './en-chat';
 import { enClassTestWorkflow } from './en-class-test-workflow';
 import { enContent } from './en-content';
+import { enEmbeddings } from './en-embeddings';
 import { enExams } from './en-exams';
+import { enKnowledge } from './en-knowledge';
 import { enMade } from './en-made';
 import { enMaterials } from './en-materials';
 import { enMock } from './en-mock';
 import { enOmr } from './en-omr';
 import { enPaper } from './en-paper';
+import { enPeople } from './en-people';
 import { enPlatform } from './en-platform';
 import { enPractice } from './en-practice';
 import { enPracticeMore } from './en-practice-more';
@@ -282,6 +288,8 @@ export const en = {
   'link.neetPyq': 'NEET previous year papers',
   'link.mockTests': 'Free mock tests',
   ...enAdminNav,
+  ...enAdminLabs,
+  ...enAdminArch,
   ...enExams,
   ...enStudents,
   ...enChat,
@@ -308,6 +316,10 @@ export const en = {
   ...enBlog,
   ...enPwaDemo,
   ...enAiSkills,
+  ...enKnowledge,
+  ...enPeople,
+  ...enEmbeddings,
+  ...enAiOutputs,
 } as const;
 
 export type MessageKey = keyof typeof en;

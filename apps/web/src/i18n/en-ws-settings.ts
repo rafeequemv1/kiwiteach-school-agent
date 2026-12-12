@@ -32,8 +32,6 @@ export const enWsSettings = {
   'wsSettings.notAvailable': 'Not available yet',
   'wsSettings.databaseSoon':
     'Connecting your own question database is not available yet. Questions come from the KiwiTeach question bank.',
-  'wsSettings.mcpSoon':
-    'Connecting other AI tools to KiwiTeach (MCP) is not available yet. We will add it here when it is ready.',
   'wsSettings.field.userId': 'User ID',
   'wsSettings.field.email': 'Email',
   'wsSettings.field.role': 'Role',

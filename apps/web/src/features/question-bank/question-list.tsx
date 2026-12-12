@@ -27,6 +27,10 @@ export function QuestionList({
     string,
     string[]
   >;
+  const usedCounts = Object.assign({}, ...list.data.pages.map((p) => p.usedCounts)) as Record<
+    string,
+    number
+  >;
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
       <p aria-live="polite" className="text-kiwi-muted text-sm">
@@ -38,7 +42,16 @@ export function QuestionList({
           key={q.id}
           question={q}
           number={i + 1}
-          footer={<ReportButtons schoolId={schoolId} question={q} reported={reports[q.id] ?? []} />}
+          footer={
+            <div className="grid gap-2">
+              {(usedCounts[q.id] ?? 0) > 0 && (
+                <span className="justify-self-start rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] text-amber-700 dark:text-amber-300">
+                  {t('usage.usedTimes', { count: usedCounts[q.id] ?? 0 })}
+                </span>
+              )}
+              <ReportButtons schoolId={schoolId} question={q} reported={reports[q.id] ?? []} />
+            </div>
+          }
         />
       ))}
       {list.hasNextPage && (

@@ -27,6 +27,14 @@ const BLOCKS: [string, string][] = [
     'Format: similar question.',
     '{"question": "A lens of focal length $20\\,\\text{cm}$ forms a real image twice the size of the object. Where is the object?", "options": ["$30\\,\\text{cm}$", "$40\\,\\text{cm}$", "$10\\,\\text{cm}$", "$60\\,\\text{cm}$"], "answer": "A", "explanation": "With $m = -2$, $1/v - 1/u = 1/f$ gives $u = -30\\,\\text{cm}$."}',
   ],
+  [
+    'Format: question set.',
+    '{"questions": [{"question": "A convex lens of focal length $20\\,\\text{cm}$ forms a real image of the same size. Where is the object?", "options": ["$40\\,\\text{cm}$", "$20\\,\\text{cm}$", "$10\\,\\text{cm}$", "At infinity"], "answer": "A", "explanation": "Same size means $u = 2f$.", "difficulty": "Easy", "topic": "Lenses"}, {"question": "Which colour of light bends the most in a glass prism?", "options": ["Red", "Yellow", "Green", "Violet"], "answer": "D", "explanation": "Violet has the largest refractive index.", "difficulty": "Medium", "topic": "Dispersion"}, {"question": "Total internal reflection needs light to travel from", "options": ["Denser to rarer medium", "Rarer to denser medium", "Vacuum to glass", "Air to water"], "answer": "A", "explanation": "And the angle must exceed the critical angle.", "difficulty": "Hard", "topic": "Reflection"}]}',
+  ],
+  [
+    'Format: study notes.',
+    '```markdown\n# Optics: revision notes\n- Lens formula: $1/v - 1/u = 1/f$\n- Magnification $m = v/u$\n## Exam traps\n- Sign convention\n```',
+  ],
 ];
 
 export function fakeBlock(system: string): string {

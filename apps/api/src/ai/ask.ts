@@ -14,6 +14,8 @@ import { chatModel, costMicros, estimateTokens } from './model';
 import { modelFor } from './model-choice';
 import { buildTurns, type Format, HISTORY_TURNS, titleFrom } from './prompt';
 import { publishedPrompts } from './prompt-overrides';
+import { TOOL_SPECS } from './tools';
+import { loadMcpOffer } from './tools/mcp-call';
 
 /** Questions one teacher may ask in a day, across all their schools. */
 export const DAILY_QUESTIONS = 150;
@@ -93,7 +95,8 @@ export async function ask(
           .execute()
       : [];
     const previousQuestion = history.find((m) => m.role === 'user')?.content;
-    const agent = usesTools(question, format, previousQuestion);
+    const mcp = format === 'answer' || !format ? await loadMcpOffer(db, userId, schoolId) : null;
+    const agent = usesTools(question, format, previousQuestion, mcp?.words);
     const kept = chat
       ? await db.query
           .selectFrom('ai_chats')
@@ -122,7 +125,7 @@ export async function ask(
     );
 
     const estimate = agent
-      ? stepEstimate(model.id, turns, true)
+      ? stepEstimate(model.id, turns, mcp?.specs.length ? [...TOOL_SPECS, ...mcp.specs] : true)
       : costMicros(model.id, {
           inputTokens: estimateTokens(turns.map((t) => t.content).join('')),
           outputTokens: MAX_ANSWER_TOKENS,
@@ -175,6 +178,7 @@ export async function ask(
       month,
       estimate,
       agent,
+      ...(mcp?.specs.length && { mcp }),
       promptVersion: prompts.tag,
       summaryModel,
       event: { type: 'chat', chat: summary, chapterName: chapter?.name ?? null },

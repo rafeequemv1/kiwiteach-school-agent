@@ -13,6 +13,8 @@ import * as z from 'zod';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { decodeCursor, encodeCursor } from '../lib/cursor';
+import { reembed } from '../lib/embed-refresh';
+import { forgetEmbeddings } from '../lib/embeddings';
 import {
   chapterInfo,
   importRefs,
@@ -153,6 +155,7 @@ export const referenceRoutes = new Hono<AppEnv>()
           })
           .where('id', '=', refId)
           .execute();
+        await reembed(c, db, 'reference', [refId]);
         return toRef(await readRef(db, refId));
       });
       return c.json(routes.refEdit.response.parse({ question }));
@@ -163,7 +166,10 @@ export const referenceRoutes = new Hono<AppEnv>()
     const { refId } = c.req.valid('param');
     await asPlatform(c, OPERATOR, async (db) => {
       await readRef(db, refId);
-      await db.query.deleteFrom('reference_questions').where('id', '=', refId).execute();
+      await db.batch([
+        db.query.deleteFrom('reference_questions').where('id', '=', refId),
+        forgetEmbeddings(db, 'reference', [refId]),
+      ]);
     });
     return c.json(routes.refDelete.response.parse(ok));
   })

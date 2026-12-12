@@ -6,6 +6,7 @@ import { LIGHT_BUTTON } from '../../../workspace';
 import { failureText } from '../../review/errors';
 import { SELECT } from '../chapter-picker';
 import { useSyllabus } from '../tools/use-content';
+import { AiNotesForm } from './ai-notes-form';
 import { ChapterSelect } from './chapter-select';
 import { MaterialForm } from './material-form';
 import { MaterialItem } from './material-item';
@@ -34,6 +35,7 @@ export function MaterialsPanel({ kbId }: { kbId: string }) {
     <div className="grid gap-4">
       <p className="text-kiwi-muted text-sm">{t('materials.about')}</p>
       <MaterialForm kbId={kbId} chapters={chapters} />
+      <AiNotesForm kbId={kbId} chapters={chapters} />
       <div className="flex flex-wrap items-center gap-2">
         <ChapterSelect
           chapters={chapters}

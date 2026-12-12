@@ -8,8 +8,14 @@
  * (a payment event or an operator setting it); see decision 0017.
  */
 
+/** The plans that ship in code (seeded into D1 by migration 0059). */
 export const PLAN_KEYS = ['starter', 'pro', 'enterprise'] as const;
-export type PlanKey = (typeof PLAN_KEYS)[number];
+/**
+ * A tier's key. Operators add tiers in Admin > Subscriptions (plan_tiers), so
+ * any lowercase slug can name one; PLAN_KEYS are only the defaults.
+ */
+export type PlanKey = string;
+export const PLAN_KEY_PATTERN = /^[a-z0-9_]{2,40}$/;
 
 export const BILLING_INTERVALS = ['monthly', 'yearly'] as const;
 export type BillingInterval = (typeof BILLING_INTERVALS)[number];
@@ -134,7 +140,17 @@ export function planOf(key: PlanKey): Plan {
 }
 
 export function isPlanKey(value: unknown): value is PlanKey {
-  return typeof value === 'string' && (PLAN_KEYS as readonly string[]).includes(value);
+  return typeof value === 'string' && PLAN_KEY_PATTERN.test(value);
+}
+
+/** The tier `key` in `plans` (served by the API), else the code default, else the first. */
+export function planIn(plans: readonly Plan[], key: PlanKey): Plan {
+  return (
+    plans.find((p) => p.key === key) ??
+    PLANS.find((p) => p.key === key) ??
+    plans[0] ??
+    planOf(DEFAULT_PLAN)
+  );
 }
 
 /** The price for an interval, in paise; null when the plan is not sold for it online. */

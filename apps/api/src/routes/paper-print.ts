@@ -20,6 +20,7 @@ import type * as z from 'zod';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { loadTest } from '../lib/class-test';
+import { recordUsage } from '../lib/question-usage';
 import { inSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
 import { audit } from './settings';
@@ -208,6 +209,13 @@ export const paperPrintRoutes = new Hono<AppEnv>()
               question_order: JSON.stringify(v.questionOrder),
               option_orders: JSON.stringify(v.optionOrders),
             }),
+          ),
+          ...recordUsage(
+            db,
+            schoolId,
+            'paper',
+            testId,
+            test.questions.map((q) => q.id),
           ),
         ]);
         return made;

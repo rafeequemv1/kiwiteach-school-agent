@@ -1,6 +1,5 @@
 import {
   type BillingInterval,
-  PLANS,
   type Plan,
   type PlanKey,
   pricePaise,
@@ -57,7 +56,7 @@ export function BillingPlans({ schoolId, billing }: { schoolId: string; billing:
         ))}
       </fieldset>
       <ul className="grid gap-3 md:grid-cols-3">
-        {PLANS.map((plan) => {
+        {billing.plans.map((plan) => {
           const current = plan.key === billing.plan.key;
           return (
             <li

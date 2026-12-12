@@ -11,6 +11,7 @@ import { ApiError } from '../errors';
 import { insertTestQuestions, loadTest } from '../lib/class-test';
 import { checkQuestions, touch } from '../lib/class-test-checks';
 import { candidates } from '../lib/class-test-pick';
+import { recordUsage } from '../lib/question-usage';
 import { inSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
 
@@ -68,6 +69,7 @@ export const classTestQuestionRoutes = new Hono<AppEnv>()
             question_id: next.id,
             position: slot.position,
           }),
+          ...recordUsage(db, schoolId, 'class_test', testId, [next.id]),
           touch(db, schoolId, testId),
         ]);
         return loadTest(db, schoolId, testId);
@@ -116,6 +118,7 @@ export const classTestQuestionRoutes = new Hono<AppEnv>()
             .where('school_id', '=', schoolId)
             .where('test_id', '=', testId),
           ...insertTestQuestions(db, schoolId, testId, questionIds),
+          ...recordUsage(db, schoolId, 'class_test', testId, questionIds),
           touch(db, schoolId, testId),
         ]);
         return loadTest(db, schoolId, testId);

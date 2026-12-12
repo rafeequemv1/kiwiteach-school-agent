@@ -1,3 +1,4 @@
+import { adminLabChecks } from './admin-labs';
 import type { SmokeContext } from './online-exam';
 import { platformChecks } from './platform';
 
@@ -60,10 +61,11 @@ export async function settingsChecks(ctx: SmokeContext) {
     await page.getByRole('heading', { name: 'Overview' }).waitFor();
     await page
       .getByRole('navigation', { name: 'Admin' })
-      .getByRole('button', { name: 'Schools', exact: true })
+      .getByRole('button', { name: 'Business', exact: true })
       .click();
     await page.waitForURL(/\/app\/admin\/schools$/);
     await page.getByRole('button', { name: /Smoke School/ }).click();
+    await page.getByRole('heading', { name: /^Members \(\d+\)$/ }).waitFor();
     await page.getByLabel('Monthly AI limit (US$)').fill('12.50');
     await page.getByRole('button', { name: 'Save limit' }).click();
     await page.getByText(/of \$12\.50 this month/).waitFor();
@@ -111,4 +113,5 @@ export async function settingsChecks(ctx: SmokeContext) {
   });
   // KiwiTeach's own branding and prompts (platform.ts).
   await platformChecks(ctx);
+  await adminLabChecks(ctx);
 }

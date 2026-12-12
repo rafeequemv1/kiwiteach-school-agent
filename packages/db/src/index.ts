@@ -8,15 +8,20 @@ export { budgetMonth, type Reservation, reserveAiSpend, settleAiSpend } from './
 export { reservePlatformAiSpend, settlePlatformAiSpend } from './ai-budget-platform';
 export { constraintOf, type D1Like } from './d1';
 export { checkTenantQuery, type PlatformRole, TenantGuardError, type TenantScope } from './guard';
+export { RULES } from './guard-rules';
 export type * from './schema';
 export { TABLE_COLUMNS, UNREACHABLE_TABLES, VIEWS } from './schema';
 export type * from './schema-ai-chat';
+export type * from './schema-ai-outputs';
 export type * from './schema-billing';
 export type * from './schema-blog';
+export type * from './schema-labs';
 export type * from './schema-materials';
 export type * from './schema-online-exams';
+export type * from './schema-people';
 export type * from './schema-platform';
 export type * from './schema-practice';
+export type * from './schema-quality';
 export type * from './schema-question-bank';
 
 export interface Db<T = DB> {

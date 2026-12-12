@@ -38,15 +38,6 @@ export const useSetGrants = (schoolId: string) =>
     api(routes.setSchoolGrants, { params: { schoolId }, body: { kbIds } }),
   );
 
-export function useAdminUsers(q: string) {
-  return useQuery({
-    queryKey: ['admin-users', q],
-    queryFn: ({ signal }) => api(routes.adminUsers, { query: { q }, signal }),
-    enabled: q.length >= 2,
-    placeholderData: (previous) => previous,
-  });
-}
-
 export function useSetRoles(userId: string) {
   const client = useQueryClient();
   return useMutation({
@@ -54,6 +45,7 @@ export function useSetRoles(userId: string) {
       api(routes.setUserRoles, { params: { userId }, body: { roles } }),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: ['admin-users'] });
+      void client.invalidateQueries({ queryKey: ['admin-accounts'] });
       void client.invalidateQueries({ queryKey: ['platform-audit'] });
     },
   });

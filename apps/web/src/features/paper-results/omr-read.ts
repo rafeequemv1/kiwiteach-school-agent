@@ -75,6 +75,12 @@ function frameMap(g: Gray, found: Pt[]): number[] {
   return dot(turned) < dot(straight) ? turned : straight;
 }
 
+/** The frame-to-image map of a sheet, or null when its corner squares are not found (admin OMR lab). */
+export function sheetMap(g: Gray): number[] | null {
+  const found = findMarks(g, MARK_SIZE / SPAN_X, (MARKS[2].y - MARKS[0].y) / SPAN_X);
+  return found ? frameMap(g, found) : null;
+}
+
 export function readSheet(g: Gray, questionCount: number): SheetRead | ReadFailure {
   const found = findMarks(g, MARK_SIZE / SPAN_X, (MARKS[2].y - MARKS[0].y) / SPAN_X);
   if (!found) return 'marks_not_found';

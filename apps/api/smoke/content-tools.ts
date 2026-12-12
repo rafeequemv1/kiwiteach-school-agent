@@ -1,4 +1,6 @@
 import { blogChecks } from './blog';
+import { embeddingChecks } from './embeddings';
+import { knowledgeChecks } from './knowledge';
 import { materialChecks } from './materials';
 import type { SmokeContext } from './online-exam';
 
@@ -6,7 +8,7 @@ import type { SmokeContext } from './online-exam';
  * Content tools: the operator imports a CSV into the bank (one row has no
  * answer and is held back by the preview), then sees the new questions in
  * the syllabus counts and an empty retired list. Then the operator's blog
- * (smoke/blog.ts).
+ * (smoke/blog.ts) and Knowledge (smoke/knowledge.ts).
  */
 export async function contentToolChecks(ctx: SmokeContext) {
   const { page, base, check, chapter } = ctx;
@@ -35,5 +37,7 @@ export async function contentToolChecks(ctx: SmokeContext) {
   });
   // Study materials and reference questions sit in the same Content tab.
   await materialChecks(ctx);
+  await embeddingChecks(ctx);
   await blogChecks(ctx);
+  await knowledgeChecks(ctx);
 }

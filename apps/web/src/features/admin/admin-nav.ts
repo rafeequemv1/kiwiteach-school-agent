@@ -1,15 +1,24 @@
 import type { LucideIcon } from 'lucide-react';
 import {
+  Atom,
+  BookOpen,
   Briefcase,
   ClipboardCheck,
+  DatabaseZap,
   FileBarChart,
   FileText,
+  Fingerprint,
   FlaskConical,
   LayoutDashboard,
   MonitorPlay,
+  Network,
   Newspaper,
   Palette,
+  Puzzle,
+  ScanLine,
+  ScanSearch,
   ShieldCheck,
+  Sigma,
   Sparkles,
   SquareTerminal,
   Ticket,
@@ -31,6 +40,16 @@ export const ADMIN_PAGES = [
   'billing',
   'prompts',
   'mock',
+  'knowledge',
+  'question-db',
+  'embeddings',
+  'quality',
+  'latex',
+  'smiles',
+  'omr',
+  'db-assistant',
+  'architecture',
+  'skills-catalog',
 ] as const;
 export type AdminPage = (typeof ADMIN_PAGES)[number];
 
@@ -73,6 +92,14 @@ export const ADMIN_NAV: { title: MessageKey; items: AdminNavItem[] }[] = [
     ],
   },
   {
+    title: 'adminNav.group.libraries',
+    items: [
+      { kind: 'page', id: 'knowledge', icon: BookOpen },
+      { kind: 'page', id: 'question-db', icon: DatabaseZap },
+      { kind: 'page', id: 'embeddings', icon: Fingerprint },
+    ],
+  },
+  {
     title: 'adminNav.group.people',
     items: [
       { kind: 'page', id: 'users', icon: UserCog },
@@ -85,6 +112,13 @@ export const ADMIN_NAV: { title: MessageKey; items: AdminNavItem[] }[] = [
     items: [
       { kind: 'page', id: 'prompts', icon: SquareTerminal },
       { kind: 'page', id: 'mock', icon: FlaskConical },
+      { kind: 'page', id: 'quality', icon: ScanSearch },
+      { kind: 'page', id: 'skills-catalog', icon: Puzzle },
+      { kind: 'page', id: 'db-assistant', icon: DatabaseZap },
+      { kind: 'page', id: 'latex', icon: Sigma },
+      { kind: 'page', id: 'smiles', icon: Atom },
+      { kind: 'page', id: 'omr', icon: ScanLine },
+      { kind: 'page', id: 'architecture', icon: Network },
     ],
   },
 ];

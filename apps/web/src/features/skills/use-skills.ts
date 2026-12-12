@@ -47,3 +47,23 @@ export const useDeleteMemory = () =>
     (memoryId: number) => api(routes.deleteMemory, { params: { memoryId: String(memoryId) } }),
     'ai-memories',
   );
+
+/** Platform skills a teacher can install (Admin → Skills catalog). */
+export function useSkillCatalog() {
+  return useQuery({
+    queryKey: ['ai-skill-catalog'],
+    queryFn: ({ signal }) => api(routes.catalogSkills, { signal }),
+  });
+}
+
+export function useInstallSkill() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (platformSkillId: string) =>
+      api(routes.installCatalogSkill, { params: { platformSkillId } }),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ['ai-skills'] });
+      void client.invalidateQueries({ queryKey: ['ai-skill-catalog'] });
+    },
+  });
+}

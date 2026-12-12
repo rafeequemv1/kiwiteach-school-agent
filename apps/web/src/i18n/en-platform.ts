@@ -3,7 +3,7 @@ export const enPlatform = {
   'admin.tab.branding': 'Branding',
   'admin.tab.ai': 'AI models',
   'admin.tab.prompts': 'Prompts',
-  'admin.tab.permissions': 'Permissions',
+  'admin.tab.permissions': 'Roles & permissions',
 
   'platform.branding.title': 'Platform branding',
   'platform.branding.hint':

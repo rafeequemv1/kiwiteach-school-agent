@@ -51,6 +51,13 @@ const licensed = (column: string, through: string, throughColumn: string): Rule 
   keys: [],
 });
 
+const OPERATOR_ONLY = (keys: readonly string[]): Rule => ({
+  readOnly: true,
+  platformRead: ['operator'],
+  platformWrite: ['operator'],
+  keys,
+});
+
 export const RULES: Readonly<Record<string, Rule>> = {
   users: {
     user: ['id'],
@@ -80,8 +87,9 @@ export const RULES: Readonly<Record<string, Rule>> = {
   // Operators set each school's AI allowance; schools only read theirs.
   ai_budgets: { ...SCHOOL_OWNED, platformRead: ['operator'], platformWrite: ['operator'] },
   ai_spend: { ...SCHOOL_OWNED, platformRead: ['operator'] },
-  // A teacher reads their own usage across schools (the daily question limit).
-  ai_usage: { ...SCHOOL_OWNED, user: ['user_id'] },
+  // A teacher reads their own usage across schools (the daily question limit);
+  // operators read totals for the DB assistant.
+  ai_usage: { ...SCHOOL_OWNED, user: ['user_id'], platformRead: ['operator'] },
   // Every school's AI reservations also book against this month's total.
   // Operators' own AI tools (content tools' suggestions) book against it directly.
   ai_platform_spend: {
@@ -111,7 +119,12 @@ export const RULES: Readonly<Record<string, Rule>> = {
   },
   // View: the grants plus the catalog collections every school may use.
   school_question_banks: { school: ['school_id'], readOnly: true, keys: ['school_id', 'kb_id'] },
-  knowledge_bases: licensed('id', 'school_question_banks', 'kb_id'),
+  // Operators create, rename and delete collections (decision 0024).
+  knowledge_bases: {
+    ...licensed('id', 'school_question_banks', 'kb_id'),
+    platformWrite: ['operator'],
+    keys: ['id'],
+  },
   // Operators keep the syllabus: add, rename and reorder chapters (content tools).
   chapters: {
     ...licensed('kb_id', 'school_question_banks', 'kb_id'),
@@ -202,10 +215,17 @@ export const RULES: Readonly<Record<string, Rule>> = {
     school: ['school_id'],
     secret: ['join_code'],
     via: [{ column: 'id', through: 'school_students', throughColumn: 'class_id' }],
+    // Operators see each school's classes (Admin > Business).
+    platformRead: ['operator'],
     keys: ['id', 'school_id'],
   },
   // The roster. A student reads their own entries (to find assigned exams).
-  school_students: { school: ['school_id'], user: ['user_id'], keys: ['id', 'school_id'] },
+  school_students: {
+    school: ['school_id'],
+    user: ['user_id'],
+    platformRead: ['operator'],
+    keys: ['id', 'school_id'],
+  },
   // Students see exams set for their class through their roster entry.
   exam_classes: {
     school: ['school_id'],
@@ -274,10 +294,73 @@ export const RULES: Readonly<Record<string, Rule>> = {
     keys: ['id'],
   },
   ai_tool_approvals: { user: ['user_id'], keys: ['key', 'chat_id', 'school_id', 'user_id'] },
+  // The AI chat's saved outputs and a teacher's MCP servers: private to the
+  // teacher, like their chats; routes also pin the school.
+  ai_saved_outputs: { user: ['user_id'], keys: ['id', 'user_id', 'school_id'] },
+  mcp_servers: { user: ['user_id'], keys: ['id', 'user_id', 'school_id'] },
   // KiwiTeach's own branding, AI models and prompt overrides (decision 0021):
   // the app reads them for everyone; only operators change them.
   platform_branding: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['id'] },
   platform_ai_settings: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['slot'] },
   prompt_versions: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['id', 'key'] },
   platform_audit_log: { platformRead: ['operator'], platformWrite: ['operator'], keys: ['id'] },
+  // Knowledge files, generation prompt sets, jobs and AI drafts (decision 0024):
+  // operators' tools only; no school or person reaches them.
+  kb_files: OPERATOR_ONLY(['id', 'kb_id', 'chapter_id']),
+  kb_prompt_sets: OPERATOR_ONLY(['id']),
+  kb_prompt_versions: OPERATOR_ONLY(['id', 'set_id']),
+  kb_gen_jobs: OPERATOR_ONLY(['id', 'kb_id']),
+  kb_gen_items: OPERATOR_ONLY(['id', 'job_id', 'chapter_id']),
+  kb_question_drafts: OPERATOR_ONLY(['id', 'kb_id']),
+  // People & access (migrations 0057 to 0059). Suspensions: operators only;
+  // the sign-in code reads them outside the guard.
+  user_suspensions: { platformRead: ['operator'], platformWrite: ['operator'], keys: ['user_id'] },
+  // Custom roles and their grants: names, not personal data; the permission
+  // check reads them for everyone, only operators change them.
+  custom_roles: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['id'] },
+  custom_role_grants: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: [] },
+  // Each person reads their own custom role (the permission check); operators assign them.
+  user_custom_roles: {
+    user: ['user_id'],
+    readOnly: true,
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
+    keys: ['user_id'],
+  },
+  businesses: { platformRead: ['operator'], platformWrite: ['operator'], keys: ['id'] },
+  school_businesses: {
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
+    keys: ['school_id'],
+  },
+  // Subscription tiers: everyone reads them (Plan & billing, the webhook); operators edit.
+  plan_tiers: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['key'] },
+  // Which questions a school used in its tests, exams and papers: its own only.
+  question_usage: { ...SCHOOL_OWNED, keys: ['school_id', 'question_id', 'kind', 'source_id'] },
+  // Embeddings and the AI quality check: operators' tools. Reviewers clear a
+  // question's embedding when they correct it, so the backfill embeds it again.
+  question_embeddings: {
+    platformRead: ['operator'],
+    platformWrite: STAFF,
+    keys: ['source', 'question_id'],
+  },
+  question_quality_checks: {
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
+    keys: ['question_id'],
+  },
+  question_quality_findings: {
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
+    keys: ['id', 'question_id'],
+  },
+  // A signed-in user's failed request records itself; operators read them all (DB assistant).
+  app_errors: { user: ['user_id'], platformRead: ['operator'], keys: ['id', 'user_id'] },
+  // Platform AI skills: every teacher reads the enabled ones; only operators write them.
+  platform_skills: {
+    visibleWhen: { column: 'status', values: ['enabled'] },
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
+    keys: ['id'],
+  },
 };

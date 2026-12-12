@@ -33,6 +33,8 @@ export interface CandidateFilter {
   excludeTest?: string;
   /** Also skip what this class's syllabus leaves out (the school's always applies). */
   classId?: string | null;
+  /** Skip questions the school used at or after this time (Unix seconds). */
+  avoidSince?: number;
   limit: number;
 }
 
@@ -53,6 +55,21 @@ export async function candidates(
         .where('f.school_id', '=', schoolId),
     )
     .where((eb) => eb.not(eb.exists(excludedFor(db, schoolId, f.classId))));
+  if (f.avoidSince !== undefined) {
+    const since = f.avoidSince;
+    query = query.where((eb) =>
+      eb.not(
+        eb.exists(
+          eb
+            .selectFrom('question_usage as r')
+            .select('r.question_id')
+            .where('r.school_id', '=', schoolId)
+            .whereRef('r.question_id', '=', 'q.id')
+            .where('r.used_at', '>=', since),
+        ),
+      ),
+    );
+  }
   if (f.difficulty) query = query.where('q.difficulty', '=', f.difficulty);
   if (f.topics && f.topics.length > 0) query = query.where('q.topic_tag', 'in', [...f.topics]);
   if (f.kind) query = query.where('q.question_type', 'in', [...QUESTION_KINDS[f.kind]]);
@@ -82,7 +99,7 @@ export async function candidates(
       eb
         .exists(
           eb
-            .selectFrom('class_test_questions as u')
+            .selectFrom('question_usage as u')
             .select('u.question_id')
             .where('u.school_id', '=', schoolId)
             .whereRef('u.question_id', '=', 'q.id'),

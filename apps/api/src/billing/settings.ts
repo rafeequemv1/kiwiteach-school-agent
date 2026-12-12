@@ -4,8 +4,8 @@ import { log } from '../log';
 
 /**
  * Dodo Payments settings (decision 0017). Online payment is on only when the
- * API key and webhook secret (secrets), the API base and at least one product
- * id (vars) are all set and well formed. Anything less turns payment off and
+ * API key and webhook secret (secrets) and the API base (var) are all set and
+ * well formed. Product ids come from DODO_PRODUCT_* vars or from each tier. Anything less turns payment off and
  * keeps the rest of the app running: plans still show, Upgrade does not.
  */
 
@@ -74,7 +74,7 @@ export function readBilling(env: Bindings, production: boolean): BillingConfig |
   const missing = Object.entries(config)
     .filter(([, value]) => value === undefined)
     .map(([name]) => name);
-  if (!products.length) missing.push('products');
+  // Product ids may also be set per tier in Admin > Subscriptions (billing/tiers.ts).
   if (missing.length) {
     // Names only, never values. Silent until a secret or product is set (local dev, CI).
     const started = config.apiKey || config.webhookKey || products.length;

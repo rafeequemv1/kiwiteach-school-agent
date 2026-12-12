@@ -1,4 +1,4 @@
-import { PLATFORM_LOGO_PATH } from '@kiwiteach/shared';
+import { KB_FILE_UPLOAD_PATH, PLATFORM_LOGO_PATH } from '@kiwiteach/shared';
 import { type Context, Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { except } from 'hono/combine';
@@ -9,6 +9,10 @@ import { requireSession } from './auth/session';
 import { demoLimits } from './demo/limits';
 import type { AppEnv } from './env';
 import { ApiError, errorResponse } from './errors';
+import { knowledgeBaseRoutes } from './knowledge/routes-bases';
+import { knowledgeGenRoutes } from './knowledge/routes-gen';
+import { kbPromptRoutes } from './knowledge/routes-prompts';
+import { recordServerError } from './labs/record-error';
 import { databaseUnavailable } from './lib/d1';
 import { errorFields, log } from './log';
 import { canonicalHost } from './middleware/canonical-host';
@@ -17,10 +21,18 @@ import { rateLimitByIp, rateLimitByUser } from './middleware/rate-limit';
 import { sameOrigin } from './middleware/same-origin';
 import { adminRoutes } from './routes/admin';
 import { adminBillingRoutes } from './routes/admin-billing';
+import { adminBusinessRoutes } from './routes/admin-business';
+import { adminEmbeddingRoutes } from './routes/admin-embeddings';
 import { adminExtraRoutes } from './routes/admin-extras';
+import { adminLabRoutes } from './routes/admin-labs';
+import { adminPeopleRoutes } from './routes/admin-people';
+import { adminPlanTierRoutes } from './routes/admin-plan-tiers';
 import { adminPlatformRoutes } from './routes/admin-platform';
 import { adminPromptRoutes } from './routes/admin-prompts';
+import { adminQualityRoutes } from './routes/admin-quality';
+import { adminRoleRoutes } from './routes/admin-roles';
 import { aiChatRoutes } from './routes/ai-chat';
+import { aiOutputRoutes } from './routes/ai-outputs';
 import { aiSkillRoutes } from './routes/ai-skills';
 import { billingRoutes, SIGNED_WEBHOOKS } from './routes/billing';
 import { blogAdminRoutes } from './routes/blog-admin';
@@ -39,12 +51,14 @@ import { contentSyllabusRoutes } from './routes/content-syllabus';
 import { contentToolRoutes } from './routes/content-tools';
 import { inviteRoutes } from './routes/invites';
 import { materialRoutes } from './routes/materials';
+import { mcpRoutes } from './routes/mcp';
 import { meRoutes } from './routes/me';
 import { mockTestRoutes } from './routes/mock-tests';
 import { onlineExamRoutes } from './routes/online-exams';
 import { onlineTestRoutes } from './routes/online-tests';
 import { paperPrintRoutes } from './routes/paper-print';
 import { paperResultRoutes } from './routes/paper-results';
+import { platformSkillRoutes } from './routes/platform-skills';
 import { practiceRoutes } from './routes/practice';
 import { questionBankRoutes } from './routes/question-bank';
 import { questionReportRoutes } from './routes/question-reports';
@@ -68,12 +82,16 @@ const MAX_BODY_BYTES = 64 * 1024;
 export const app = new Hono<AppEnv>();
 app.use('*', canonicalHost);
 
-/** Uploads that take a larger body and set their own limit (school-extras.ts, admin-platform.ts, materials.ts, blog-admin.ts). */
+/** Uploads that take a larger body and set their own limit (school-extras.ts, admin-platform.ts, materials.ts, blog-admin.ts, knowledge/routes-bases.ts). */
 const hasOwnBodyLimit = (c: Context<AppEnv>) =>
   (c.req.method === 'PUT' &&
     (/^\/api\/schools\/[^/]+\/logo$/.test(c.req.path) || c.req.path === PLATFORM_LOGO_PATH)) ||
   (c.req.method === 'POST' && c.req.path === '/api/admin/materials/upload') ||
-  (c.req.method !== 'GET' && c.req.path.startsWith('/api/admin/blog'));
+  (c.req.method === 'POST' && c.req.path === KB_FILE_UPLOAD_PATH) ||
+  (c.req.method !== 'GET' && c.req.path.startsWith('/api/admin/blog')) ||
+  // AI chat saved outputs (long slide decks): routes/ai-outputs.ts sets its own limit.
+  ((c.req.method === 'POST' || c.req.method === 'PATCH') &&
+    /^\/api\/schools\/[^/]+\/ai\/outputs(\/[^/]+)?$/.test(c.req.path));
 
 app.use(
   '/api/*',
@@ -102,13 +120,23 @@ app.route('/', adminRoutes);
 app.route('/', adminExtraRoutes);
 app.route('/', adminPlatformRoutes);
 app.route('/', adminPromptRoutes);
+app.route('/', adminEmbeddingRoutes);
+app.route('/', adminQualityRoutes);
+app.route('/', adminLabRoutes);
+app.route('/', platformSkillRoutes);
 app.route('/', billingRoutes);
 app.route('/', adminBillingRoutes);
+app.route('/', adminPeopleRoutes);
+app.route('/', adminRoleRoutes);
+app.route('/', adminBusinessRoutes);
+app.route('/', adminPlanTierRoutes);
 app.route('/', mockTestRoutes);
 app.route('/', schoolExtraRoutes);
 app.route('/', inviteRoutes);
 app.route('/', aiChatRoutes);
 app.route('/', aiSkillRoutes);
+app.route('/', aiOutputRoutes);
+app.route('/', mcpRoutes);
 app.route('/', questionBankRoutes);
 app.route('/', practiceRoutes);
 app.route('/', syllabusRoutes);
@@ -123,6 +151,9 @@ app.route('/', contentSyllabusRoutes);
 app.route('/', contentSuggestRoutes);
 app.route('/', materialRoutes);
 app.route('/', referenceRoutes);
+app.route('/', knowledgeBaseRoutes);
+app.route('/', kbPromptRoutes);
+app.route('/', knowledgeGenRoutes);
 app.route('/', classTestRoutes);
 app.route('/', paperPrintRoutes);
 app.route('/', paperResultRoutes);
@@ -152,6 +183,7 @@ app.onError((err, c) => {
       path: c.req.path,
       ...errorFields(apiError.cause ?? err),
     });
+    recordServerError(c, apiError);
   }
   return errorResponse(c, apiError);
 });

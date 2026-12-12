@@ -6,6 +6,7 @@ import * as z from 'zod';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { decodeCursor, encodeCursor } from '../lib/cursor';
+import { reembed } from '../lib/embed-refresh';
 import { asPlatform } from '../lib/tenant';
 import { validate } from '../lib/validate';
 
@@ -213,6 +214,7 @@ export const contentPyqRoutes = new Hono<AppEnv>()
           sample_key: Math.random(),
         })
         .execute();
+      await reembed(c, db, 'pyq', [id]);
       return readOne(db, id);
     });
     if (!question) throw new ApiError(500, 'internal', 'The question was not saved.');
@@ -235,6 +237,7 @@ export const contentPyqRoutes = new Hono<AppEnv>()
         if (Number(done.numUpdatedRows) === 0) {
           throw new ApiError(404, 'pyq_not_found', 'Question not found.');
         }
+        await reembed(c, db, 'pyq', [pyqId]);
         return readOne(db, pyqId);
       });
       if (!question) throw new ApiError(404, 'pyq_not_found', 'Question not found.');

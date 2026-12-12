@@ -22,6 +22,8 @@ export interface KnowledgeBasesTable {
   description: string | null;
   created_at: string;
   is_catalog: number;
+  /** The exam the collection is for (migration 0060). */
+  exam: string | null;
 }
 
 export interface ChaptersTable {
@@ -105,7 +107,7 @@ export interface SchoolQuestionBanksView {
 }
 
 export const QUESTION_BANK_COLUMNS = {
-  knowledge_bases: ['id', 'user_id', 'name', 'description', 'created_at', 'is_catalog'],
+  knowledge_bases: ['id', 'user_id', 'name', 'description', 'created_at', 'is_catalog', 'exam'],
   chapters: [
     'id',
     'subject_id',
