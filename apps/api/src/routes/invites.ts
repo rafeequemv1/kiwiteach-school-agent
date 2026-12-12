@@ -15,6 +15,7 @@ import { now } from '../exams/exam-info';
 import { asUser, inSchool, joiningSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
 import { errorFields, log } from '../log';
+import { mailBrand } from '../platform/branding';
 import { audit } from './settings';
 
 /** Email invitations: matched by the invited person's verified sign-in email. */
@@ -101,12 +102,18 @@ export const inviteRoutes = new Hono<AppEnv>()
       });
       let emailed = true;
       try {
-        await sendInvite(c.env, c.var.config.emailFrom, email, {
-          schoolName: school.name,
-          role,
-          inviter: c.var.user.displayName,
-          link: `${c.var.config.appOrigin}/app/settings`,
-        });
+        await sendInvite(
+          c.env,
+          c.var.config.emailFrom,
+          email,
+          {
+            schoolName: school.name,
+            role,
+            inviter: c.var.user.displayName,
+            link: `${c.var.config.appOrigin}/app/settings`,
+          },
+          await mailBrand(c),
+        );
       } catch (err) {
         // Name and code only: a mail error's message can carry the address.
         const { error, code } = errorFields(err);

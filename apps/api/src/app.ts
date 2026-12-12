@@ -1,3 +1,4 @@
+import { PLATFORM_LOGO_PATH } from '@kiwiteach/shared';
 import { type Context, Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { except } from 'hono/combine';
@@ -16,6 +17,8 @@ import { sameOrigin } from './middleware/same-origin';
 import { adminRoutes } from './routes/admin';
 import { adminBillingRoutes } from './routes/admin-billing';
 import { adminExtraRoutes } from './routes/admin-extras';
+import { adminPlatformRoutes } from './routes/admin-platform';
+import { adminPromptRoutes } from './routes/admin-prompts';
 import { aiChatRoutes } from './routes/ai-chat';
 import { aiSkillRoutes } from './routes/ai-skills';
 import { billingRoutes, SIGNED_WEBHOOKS } from './routes/billing';
@@ -58,9 +61,10 @@ const MAX_BODY_BYTES = 64 * 1024;
 
 export const app = new Hono<AppEnv>();
 
-/** The logo upload takes a larger body and sets its own limit (routes/school-extras.ts). */
+/** Logo uploads take a larger body and set their own limit (school-extras.ts, admin-platform.ts). */
 const isLogoUpload = (c: Context<AppEnv>) =>
-  c.req.method === 'PUT' && /^\/api\/schools\/[^/]+\/logo$/.test(c.req.path);
+  c.req.method === 'PUT' &&
+  (/^\/api\/schools\/[^/]+\/logo$/.test(c.req.path) || c.req.path === PLATFORM_LOGO_PATH);
 
 app.use(
   '/api/*',
@@ -87,6 +91,8 @@ app.route('/', schoolRoutes);
 app.route('/', settingsRoutes);
 app.route('/', adminRoutes);
 app.route('/', adminExtraRoutes);
+app.route('/', adminPlatformRoutes);
+app.route('/', adminPromptRoutes);
 app.route('/', billingRoutes);
 app.route('/', adminBillingRoutes);
 app.route('/', mockTestRoutes);
