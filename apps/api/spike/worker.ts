@@ -25,7 +25,7 @@ async function freePort(): Promise<number> {
 }
 
 /**
- * A copy of wrangler.jsonc with a higher per-user request limit, for the
+ * A copy of wrangler.jsonc with higher per-user request and AI limits, for the
  * smoke test: one signed-in user clicks through every feature in a few minutes.
  * Production keeps the limit in wrangler.jsonc.
  */
@@ -33,7 +33,10 @@ function relaxedConfig(userLimit: number): string {
   const source = readFileSync('wrangler.jsonc', 'utf8');
   const relaxed = source.replace(/("RATE_LIMITER",[\s\S]*?"limit":\s*)\d+/, `$1${userLimit}`);
   if (relaxed === source) throw new Error('RATE_LIMITER limit not found in wrangler.jsonc');
-  writeFileSync('wrangler.smoke.jsonc', relaxed);
+  // The smoke test asks the AI chat more than 10 questions a minute as one user.
+  const ai = relaxed.replace(/("AI_LIMITER",[\s\S]*?"limit":\s*)\d+/, '$1100');
+  if (ai === relaxed) throw new Error('AI_LIMITER limit not found in wrangler.jsonc');
+  writeFileSync('wrangler.smoke.jsonc', ai);
   return 'wrangler.smoke.jsonc';
 }
 
