@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { t } from '../../../i18n';
 import { CenteredMessage } from '../../../ui';
 import { LIGHT_BUTTON } from '../../../workspace';
+import { ConfirmDelete } from '../../admin/admin-kit';
 import { failureText } from '../../review/errors';
 import { SELECT } from '../chapter-picker';
 import { useSyllabus } from '../tools/use-content';
@@ -75,6 +76,7 @@ function OperatorItem({
   const edit = useEditMaterial(kbId);
   const remove = useDeleteMaterial(kbId);
   const [editing, setEditing] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const [title, setTitle] = useState(m.title);
   const [chapterId, setChapterId] = useState(m.chapterId ?? '');
   const error = failureText(edit.error ?? remove.error);
@@ -88,11 +90,22 @@ function OperatorItem({
         className={`${LIGHT_BUTTON} text-rose-600`}
         disabled={remove.isPending}
         onClick={() => {
-          if (window.confirm(t('materials.confirmDelete', { title: m.title }))) remove.mutate(m.id);
+          remove.reset();
+          setConfirming(true);
         }}
       >
         {t('materials.delete')}
       </button>
+      {confirming && (
+        <ConfirmDelete
+          name={m.title}
+          kind={t('adminUi.kind.material')}
+          busy={remove.isPending}
+          error={failureText(remove.error)}
+          onClose={() => setConfirming(false)}
+          onConfirm={() => remove.mutate(m.id, { onSuccess: () => setConfirming(false) })}
+        />
+      )}
       {editing && (
         <form
           className="flex w-full flex-wrap items-center gap-2"

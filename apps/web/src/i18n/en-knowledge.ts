@@ -22,8 +22,6 @@ export const enKnowledge = {
   'kb.delete': 'Delete',
   'kb.open': 'Open',
   'kb.back': 'Back',
-  'kb.confirmDelete':
-    'Delete the collection “{name}” with its chapters, files and study materials? This cannot be undone.',
   'kb.chapters': 'Chapters',
   'kb.noChapters': 'No chapters yet. Add one below.',
   'kb.pickChapter': 'Pick a chapter to see its files and generate from them.',
@@ -45,7 +43,6 @@ export const enKnowledge = {
   'kb.readAgain': 'Read again',
   'kb.reading': 'Reading…',
   'kb.textTruncated': '(first part shown; {chars} characters in all)',
-  'kb.confirmDeleteFile': 'Delete the file “{name}”?',
 
   'gen.title': 'Generate questions with AI',
   'gen.chapters': 'Chapters ({count} of at most {max})',
@@ -130,7 +127,6 @@ export const enKnowledge = {
   'prompts.draftVersion': 'draft v{version}',
   'prompts.edit': 'Edit',
   'prompts.rename': 'Rename',
-  'prompts.confirmDelete': 'Delete the prompt set “{name}” and its history?',
   'prompts.emptyUsesDefault': 'An empty section uses the built-in text shown in grey.',
   'prompts.section.general': 'Style and rules',
   'prompts.section.difficulty': 'Difficulty levels',

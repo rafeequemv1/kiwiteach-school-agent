@@ -113,7 +113,6 @@ export const enClassTestWorkflow = {
   'blueprints.editTitle': 'Edit blueprint',
   'blueprints.edit': 'Edit',
   'blueprints.delete': 'Delete',
-  'blueprints.deleteConfirm': 'Delete {name}?',
   'blueprints.summary': '{count} questions: {subjects}',
   'blueprints.name': 'Name',
   'blueprints.order': 'Order',

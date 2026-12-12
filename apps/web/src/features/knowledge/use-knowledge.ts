@@ -72,6 +72,23 @@ export function useKbFiles(kbId: string, chapterId: string) {
   });
 }
 
+/** Every file of a collection, for the explorer's per-chapter counts. */
+export function useAllKbFiles(kbId: string) {
+  return useQuery({
+    queryKey: ['kb-files', kbId, 'all'],
+    queryFn: ({ signal }) => api(routes.kbFiles, { params: { kbId }, query: {}, signal }),
+  });
+}
+
+export function useRenameChapter() {
+  const refresh = useInvalidate();
+  return useMutation({
+    mutationFn: ({ chapterId, name }: { chapterId: string; name: string }) =>
+      api(routes.renameChapter, { params: { chapterId }, body: { name } }),
+    onSuccess: () => refresh('content-syllabus'),
+  });
+}
+
 const BY_EXTENSION: Record<string, string> = {
   md: 'text/markdown',
   txt: 'text/plain',

@@ -1,5 +1,6 @@
 import { enAdminNav } from './en-admin-nav';
 import { enAdminUi } from './en-admin-ui';
+import { enAdminUi2 } from './en-admin-ui2';
 import { enAgent } from './en-agent';
 import { enAgentActions } from './en-agent-actions';
 import { enAgentChatMore } from './en-agent-chat-more';
@@ -158,10 +159,10 @@ export const en = {
   'section.onlineTests.about': 'Take and review the online tests your class assigns.',
   'section.mockTests': 'Mock Tests',
   'section.mockTests.about': 'Practise with full mock tests and see your score.',
-  'review.tab.queue': 'Review',
+  'review.tab.queue': 'Review queue',
   'review.tab.mine': 'My reviews',
   'review.tab.browse': 'Browse',
-  'review.tab.approvals': 'Approvals',
+  'review.tab.approvals': 'Review',
   'review.tab.pay': 'Reviewers & pay',
   'review.modes': 'Question bank views',
   'review.remaining': '{count} left to review',
@@ -249,7 +250,7 @@ export const en = {
   'report.out_of_syllabus.on': 'Reported: out of syllabus',
   'report.incorrect_figure': 'Wrong figure?',
   'report.incorrect_figure.on': 'Reported: wrong figure',
-  'review.tab.reports': 'Reports',
+  'review.tab.reports': 'Flags',
   'reports.count': '{count} reported questions',
   'reports.none': 'No questions are reported.',
   'reports.item': 'Reported question {n}',
@@ -295,6 +296,7 @@ export const en = {
   'link.neetPyq': 'NEET previous year papers',
   'link.mockTests': 'Free mock tests',
   ...enAdminNav,
+  ...enAdminUi2,
   ...enQuestions,
   ...enExams,
   ...enStudents,

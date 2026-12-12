@@ -2,6 +2,7 @@ import type { KbFile } from '@kiwiteach/shared';
 import { useRef, useState } from 'react';
 import { t } from '../../i18n';
 import { LIGHT_BUTTON } from '../../workspace';
+import { ConfirmDelete } from '../admin/admin-kit';
 import { fileSize } from '../question-bank/materials/use-materials';
 import { failureText } from '../review/errors';
 import { ERROR, MUTED } from './ui';
@@ -72,6 +73,7 @@ function FileRow({ file }: { file: KbFile }) {
   const extract = useExtractKbFile();
   const remove = useDeleteKbFile();
   const [shown, setShown] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const text = useKbFileText(shown ? file.id : null);
   const status =
     file.status === 'ready'
@@ -107,14 +109,23 @@ function FileRow({ file }: { file: KbFile }) {
           className={`${LIGHT_BUTTON} text-rose-600`}
           disabled={remove.isPending}
           onClick={() => {
-            if (window.confirm(t('kb.confirmDeleteFile', { name: file.fileName }))) {
-              remove.mutate(file.id);
-            }
+            remove.reset();
+            setConfirming(true);
           }}
         >
           {t('kb.delete')}
         </button>
       </div>
+      {confirming && (
+        <ConfirmDelete
+          name={file.fileName}
+          kind={t('adminUi.kind.file')}
+          busy={remove.isPending}
+          error={failureText(remove.error)}
+          onClose={() => setConfirming(false)}
+          onConfirm={() => remove.mutate(file.id, { onSuccess: () => setConfirming(false) })}
+        />
+      )}
       {file.error && <p className="text-kiwi-danger text-xs">{file.error}</p>}
       {shown && (
         <pre className="max-h-72 overflow-auto whitespace-pre-wrap rounded-md bg-kiwi-surface-muted p-2 text-xs">

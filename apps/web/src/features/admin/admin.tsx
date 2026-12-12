@@ -7,7 +7,6 @@ import { usePath } from '../shell/route';
 import { AdminAiModels } from './admin-ai-models';
 import { AdminBilling } from './admin-billing';
 import { AdminBlueprints } from './admin-blueprints';
-import { AdminBranding } from './admin-branding';
 import { AdminOverview } from './admin-extras';
 import { ADMIN_ICON, type AdminPage, isAdminPage } from './admin-nav';
 import { AdminPermissions } from './admin-permissions';
@@ -72,8 +71,6 @@ function AdminBody({ page }: { page: AdminPage }) {
       return <AdminUsers />;
     case 'permissions':
       return <AdminPermissions />;
-    case 'branding':
-      return <AdminBranding />;
     case 'ai':
       return <AdminAiModels />;
     case 'blueprints':

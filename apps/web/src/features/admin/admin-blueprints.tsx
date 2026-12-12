@@ -6,7 +6,16 @@ import { Dialog } from '../../dialog';
 import { t } from '../../i18n';
 import { useBlueprintAdmin, useBlueprints } from '../class-tests/use-blueprints';
 import { failureText } from '../review/errors';
-import { ICON_BUTTON, ICON_DANGER, PANEL, PRIMARY, TD, TH, THEAD } from './admin-kit';
+import {
+  ConfirmDelete,
+  ICON_BUTTON,
+  ICON_DANGER,
+  PANEL,
+  PRIMARY,
+  TD,
+  TH,
+  THEAD,
+} from './admin-kit';
 import { BlueprintForm } from './blueprint-form';
 
 type Row = z.infer<typeof Blueprint>;
@@ -28,6 +37,7 @@ export function AdminBlueprints() {
   const list = useBlueprints();
   const { save, remove } = useBlueprintAdmin();
   const [editing, setEditing] = useState<Row | 'new' | null>(null);
+  const [deleting, setDeleting] = useState<Row | null>(null);
   const close = () => {
     save.reset();
     setEditing(null);
@@ -104,9 +114,8 @@ export function AdminBlueprints() {
                           aria-label={`${t('blueprints.delete')}: ${b.name}`}
                           disabled={remove.isPending}
                           onClick={() => {
-                            if (window.confirm(t('blueprints.deleteConfirm', { name: b.name }))) {
-                              remove.mutate(b.id);
-                            }
+                            remove.reset();
+                            setDeleting(b);
                           }}
                         >
                           <Trash2 aria-hidden="true" className="size-4" />
@@ -120,6 +129,16 @@ export function AdminBlueprints() {
           </div>
         )}
       </div>
+      {deleting && (
+        <ConfirmDelete
+          name={deleting.name}
+          kind={t('adminUi.kind.blueprint')}
+          busy={remove.isPending}
+          error={failureText(remove.error)}
+          onClose={() => setDeleting(null)}
+          onConfirm={() => remove.mutate(deleting.id, { onSuccess: () => setDeleting(null) })}
+        />
+      )}
       {editing && (
         <Dialog
           onClose={close}

@@ -10,13 +10,12 @@ import {
 } from '@kiwiteach/shared';
 import { Hono } from 'hono';
 import { nowSeconds } from '../auth/crypto';
-import { sendInvite } from '../auth/mailer';
+import { MAIL_BRAND, sendInvite } from '../auth/mailer';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { asUser, inBusinessSchools } from '../lib/tenant';
 import { validate } from '../lib/validate';
 import { errorFields, log } from '../log';
-import { mailBrand } from '../platform/branding';
 import { audit } from './settings';
 
 /**
@@ -230,7 +229,7 @@ export const businessOwnerRoutes = new Hono<AppEnv>()
         },
         [...new Set(schoolIds)],
       );
-      const brand = await mailBrand(c);
+      const brand = MAIL_BRAND;
       for (const { value: schoolName } of results) {
         if (schoolName === null) continue;
         try {

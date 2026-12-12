@@ -3,12 +3,13 @@ import type { RouteSpec } from './contract';
 
 /**
  * KiwiTeach's own settings, changed by operators in Admin (decision 0021):
- * the platform branding and the AI models.
+ * the AI models. The platform branding page was removed (decision 0026); the
+ * app and emails use these built-in values.
  */
 
 const Ok = z.object({ ok: z.literal(true) });
 
-/** The app's built-in branding, used until an operator saves their own. */
+/** The app's built-in branding. */
 export const DEFAULT_PLATFORM_BRANDING = {
   name: 'KiwiTeach',
   tagline: 'AI lesson plans, tests & feedback',
@@ -16,33 +17,6 @@ export const DEFAULT_PLATFORM_BRANDING = {
   primaryColor: '#6366f1',
   accentColor: '#4f46e5',
 } as const;
-
-const Hex = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .regex(/^#[0-9a-f]{6}$/);
-
-export const PlatformBranding = z.object({
-  name: z.string(),
-  tagline: z.string().nullable(),
-  supportEmail: z.string().nullable(),
-  primaryColor: z.string(),
-  accentColor: z.string(),
-  /** Changes when the logo does; null when there is none. */
-  logoVersion: z.string().nullable(),
-});
-
-export const PlatformBrandingBody = z.strictObject({
-  name: z.string().trim().min(1).max(60),
-  tagline: z.string().trim().max(120).nullable(),
-  supportEmail: z.string().trim().toLowerCase().max(254).pipe(z.email()).nullable(),
-  primaryColor: Hex,
-  accentColor: Hex,
-});
-
-export const PLATFORM_LOGO_PATH = '/api/admin/platform/branding/logo';
-export const PUBLIC_PLATFORM_LOGO_PATH = '/api/public/platform-branding/logo';
 
 /**
  * The jobs an operator picks a model for: 'chat' streams teaching answers,
@@ -97,18 +71,6 @@ export const PlatformAuditResponse = z.object({
 });
 
 export const platformSettingsRoutes = {
-  platformBranding: {
-    method: 'GET',
-    path: '/api/public/platform-branding',
-    response: PlatformBranding,
-  },
-  setPlatformBranding: {
-    method: 'PATCH',
-    path: '/api/admin/platform/branding',
-    body: PlatformBrandingBody,
-    response: Ok,
-  },
-  removePlatformLogo: { method: 'DELETE', path: PLATFORM_LOGO_PATH, response: Ok },
   adminAiModels: {
     method: 'GET',
     path: '/api/admin/platform/ai-models',

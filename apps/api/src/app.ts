@@ -1,4 +1,4 @@
-import { KB_FILE_UPLOAD_PATH, MCP_ENDPOINT_PATH, PLATFORM_LOGO_PATH } from '@kiwiteach/shared';
+import { KB_FILE_UPLOAD_PATH, MCP_ENDPOINT_PATH } from '@kiwiteach/shared';
 import { type Context, Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { except } from 'hono/combine';
@@ -31,6 +31,7 @@ import { adminFigureRoutes } from './routes/admin-figures';
 import { adminPeopleRoutes } from './routes/admin-people';
 import { adminPlanTierRoutes } from './routes/admin-plan-tiers';
 import { adminPlatformRoutes } from './routes/admin-platform';
+import { adminRoleMemberRoutes } from './routes/admin-role-members';
 import { adminRoleRoutes } from './routes/admin-roles';
 import { aiChatRoutes } from './routes/ai-chat';
 import { aiFileRoutes } from './routes/ai-files';
@@ -92,10 +93,9 @@ const MAX_BODY_BYTES = 64 * 1024;
 export const app = new Hono<AppEnv>();
 app.use('*', canonicalHost);
 
-/** Uploads that take a larger body and set their own limit (school-extras.ts, admin-platform.ts, materials.ts, knowledge/routes-bases.ts). */
+/** Uploads that take a larger body and set their own limit (school-extras.ts, materials.ts, knowledge/routes-bases.ts). */
 const hasOwnBodyLimit = (c: Context<AppEnv>) =>
-  (c.req.method === 'PUT' &&
-    (/^\/api\/schools\/[^/]+\/logo$/.test(c.req.path) || c.req.path === PLATFORM_LOGO_PATH)) ||
+  (c.req.method === 'PUT' && /^\/api\/schools\/[^/]+\/logo$/.test(c.req.path)) ||
   (c.req.method === 'POST' && c.req.path === '/api/admin/materials/upload') ||
   (c.req.method === 'POST' && c.req.path === KB_FILE_UPLOAD_PATH) ||
   // AI chat saved outputs (long slide decks): routes/ai-outputs.ts sets its own limit.
@@ -139,6 +139,7 @@ app.route('/', billingManageRoutes);
 app.route('/', adminBillingRoutes);
 app.route('/', adminPeopleRoutes);
 app.route('/', adminRoleRoutes);
+app.route('/', adminRoleMemberRoutes);
 app.route('/', adminBusinessRoutes);
 app.route('/', adminBusinessOwnerRoutes);
 app.route('/', adminPlanTierRoutes);

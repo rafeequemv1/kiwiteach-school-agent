@@ -48,10 +48,12 @@ export function PayoutPanel({ reviewer }: { reviewer: Reviewer }) {
   return (
     <section
       aria-label={t('admin.pay.panel', { name })}
-      className="grid gap-5 rounded-2xl border border-kiwi-border bg-kiwi-surface p-4 sm:p-5 md:grid-cols-2"
+      className="grid gap-5 rounded-xl border border-amber-100 bg-amber-50/60 p-4 sm:p-5 md:grid-cols-2 dark:border-amber-400/20 dark:bg-amber-400/5"
     >
       <form onSubmit={save} className="grid content-start gap-3">
-        <h2 className="font-semibold">{t('admin.pay.record', { name })}</h2>
+        <h2 className="font-bold text-[10px] text-amber-800 uppercase tracking-wide dark:text-amber-300">
+          {t('admin.pay.record', { name })}
+        </h2>
         <p className="text-kiwi-muted text-sm">
           {t('admin.pay.dueNow', { amount: rupees(reviewer.dueRupees) })}
         </p>
@@ -104,7 +106,9 @@ export function PayoutPanel({ reviewer }: { reviewer: Reviewer }) {
         )}
       </form>
       <div className="grid content-start gap-2">
-        <h2 className="font-semibold">{t('admin.pay.history')}</h2>
+        <h2 className="font-bold text-[10px] text-amber-800 uppercase tracking-wide dark:text-amber-300">
+          {t('admin.pay.history')}
+        </h2>
         {payouts.data?.payouts.length === 0 && (
           <p className="text-kiwi-muted text-sm">{t('admin.pay.noPayments')}</p>
         )}

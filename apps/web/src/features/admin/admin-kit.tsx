@@ -1,5 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
-import type { InputHTMLAttributes, ReactNode } from 'react';
+import { type InputHTMLAttributes, type ReactNode, useId, useState } from 'react';
+import { Dialog } from '../../dialog';
+import { t } from '../../i18n';
 
 /**
  * The old admin's building blocks (compact zinc panels, tiny uppercase
@@ -184,5 +186,125 @@ export function Switch(props: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'
       {...props}
       className="relative h-6 w-11 shrink-0 cursor-pointer appearance-none rounded-full bg-zinc-300 transition-colors before:absolute before:top-0.5 before:left-0.5 before:size-5 before:rounded-full before:bg-white before:shadow before:transition-transform checked:bg-emerald-500 checked:before:translate-x-5 focus-visible:outline-2 focus-visible:outline-violet-400 disabled:cursor-default disabled:opacity-50 dark:bg-zinc-600"
     />
+  );
+}
+
+/**
+ * The old two-step delete: say what is lost, then type the item's exact name
+ * to enable "Delete permanently". For admin deletes that remove data.
+ */
+export function ConfirmDelete({
+  name,
+  kind,
+  warning,
+  busy = false,
+  error,
+  onConfirm,
+  onClose,
+}: {
+  /** What must be typed, shown in the title. */
+  name: string;
+  /** "knowledge base", "role" … for the sentences. */
+  kind: string;
+  /** What else goes with it (shown on the first step). */
+  warning?: ReactNode;
+  busy?: boolean;
+  error?: string | null;
+  onConfirm: () => void;
+  onClose: () => void;
+}) {
+  const [step, setStep] = useState<1 | 2>(1);
+  const [typed, setTyped] = useState('');
+  const titleId = useId();
+  const inputId = useId();
+  const matches = typed.trim() === name.trim();
+  const cancel =
+    'flex-1 rounded-xl border border-kiwi-border py-3 font-medium text-kiwi-text-2 text-xs hover:bg-kiwi-hover';
+  return (
+    <Dialog onClose={onClose} role="alertdialog" labelledBy={titleId} closeOnBackdrop={!busy}>
+      <div className="grid w-full max-w-md gap-3 rounded-2xl border border-kiwi-border bg-kiwi-surface p-6 text-kiwi-text shadow-xl">
+        {step === 1 ? (
+          <>
+            <h2 id={titleId} className="font-semibold text-lg tracking-tight">
+              {t('adminUi.confirm.title', { name })}
+            </h2>
+            {warning && (
+              <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-amber-950 text-xs dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-200">
+                {warning}
+              </div>
+            )}
+            <p className="text-kiwi-text-2 text-sm leading-relaxed">
+              {t('adminUi.confirm.body', { kind })}
+            </p>
+            <p className="mb-3 font-medium text-kiwi-muted text-xs">{t('adminUi.confirm.next')}</p>
+            <div className="flex gap-3">
+              <button type="button" className={cancel} onClick={onClose}>
+                {t('common.cancel')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setStep(2)}
+                className="flex-1 rounded-xl bg-rose-600 py-3 font-semibold text-white text-xs shadow-sm hover:bg-rose-700"
+              >
+                {t('adminUi.confirm.continue')}
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <h2 id={titleId} className="font-semibold text-lg tracking-tight">
+              {t('adminUi.confirm.step2')}
+            </h2>
+            <label htmlFor={inputId} className="text-kiwi-text-2 text-sm">
+              {t('adminUi.confirm.typeBefore', { kind })}{' '}
+              <span className="rounded bg-kiwi-surface-muted px-1.5 py-0.5 font-mono font-semibold text-kiwi-text text-xs">
+                {name}
+              </span>{' '}
+              {t('adminUi.confirm.typeAfter')}
+            </label>
+            <input
+              id={inputId}
+              type="text"
+              value={typed}
+              autoComplete="off"
+              placeholder={name}
+              onChange={(e) => setTyped(e.target.value)}
+              onKeyDown={(e) => {
+                // Never submits a form around the dialog; Enter deletes once the name matches.
+                if (e.key !== 'Enter') return;
+                e.preventDefault();
+                if (matches && !busy) onConfirm();
+              }}
+              className="mb-3 w-full rounded-xl border border-kiwi-border bg-kiwi-surface-muted px-4 py-3 font-medium text-sm outline-none focus:border-rose-400 focus:ring-1 focus:ring-rose-400"
+            />
+            {error && (
+              <p role="alert" className="text-kiwi-danger text-sm">
+                {error}
+              </p>
+            )}
+            <div className="flex gap-3">
+              <button
+                type="button"
+                className={cancel}
+                onClick={() => {
+                  setTyped('');
+                  setStep(1);
+                }}
+              >
+                {t('adminUi.confirm.back')}
+              </button>
+              <button
+                type="button"
+                disabled={busy || !matches}
+                onClick={onConfirm}
+                className="flex-1 rounded-xl bg-zinc-900 py-3 font-semibold text-white text-xs shadow-sm hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-zinc-900"
+              >
+                {busy ? t('adminUi.confirm.deleting') : t('adminUi.confirm.delete')}
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    </Dialog>
   );
 }

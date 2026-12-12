@@ -3,7 +3,17 @@ import { Copy, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { t } from '../../i18n';
 import { failureText } from '../review/errors';
-import { AdminSection, Chip, LABEL, PANEL, PRIMARY, SECONDARY, SegmentedTabs } from './admin-kit';
+import {
+  AdminSection,
+  Chip,
+  ConfirmDelete,
+  LABEL,
+  PANEL,
+  PRIMARY,
+  SECONDARY,
+  SegmentedTabs,
+} from './admin-kit';
+import { RoleMembers } from './admin-role-members';
 import {
   CreateRoleDialog,
   CustomRoleDetail,
@@ -233,6 +243,7 @@ function CustomRoleItem({
   onDeleted: () => void;
 }) {
   const remove = useDeleteRole(role.id);
+  const [confirming, setConfirming] = useState(false);
   return (
     <>
       <RoleItem
@@ -243,12 +254,31 @@ function CustomRoleItem({
         onSelect={onSelect}
         onDuplicate={onDuplicate}
         onDelete={() => {
-          if (window.confirm(t('people.deleteRoleConfirm', { name: role.name }))) {
-            remove.mutate(undefined, { onSuccess: onDeleted });
-          }
+          remove.reset();
+          setConfirming(true);
         }}
       />
-      {remove.error && (
+      {confirming && (
+        <ConfirmDelete
+          name={role.name}
+          kind={t('adminUi.kind.role')}
+          warning={
+            role.members > 0 ? t('adminUi.role.membersWarning', { count: role.members }) : undefined
+          }
+          busy={remove.isPending}
+          error={failureText(remove.error)}
+          onClose={() => setConfirming(false)}
+          onConfirm={() =>
+            remove.mutate(undefined, {
+              onSuccess: () => {
+                setConfirming(false);
+                onDeleted();
+              },
+            })
+          }
+        />
+      )}
+      {remove.error && !confirming && (
         <p role="alert" className="px-1 text-kiwi-danger text-xs">
           {failureText(remove.error)}
         </p>
@@ -270,7 +300,7 @@ function BuiltInDetail({ role, tab }: { role: (typeof ROLES)[number]; tab: Tab }
     );
   }
   if (tab === 'members') {
-    return <p className="max-w-xl text-kiwi-muted text-sm">{t('adminUi.roles.builtInMembers')}</p>;
+    return <RoleMembers key={role} role={role} custom={false} />;
   }
   return (
     <div className="grid gap-4">
@@ -284,7 +314,7 @@ function BuiltInDetail({ role, tab }: { role: (typeof ROLES)[number]; tab: Tab }
   );
 }
 
-/** The latest changes operators made outside any school (roles, branding, models, prompts). */
+/** The latest changes operators made outside any school (roles, models, prompts). */
 export function PlatformAuditList() {
   const audit = usePlatformAudit();
   return (

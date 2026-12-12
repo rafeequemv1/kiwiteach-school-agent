@@ -6,6 +6,7 @@ import { ChapterPicker } from '../question-bank/chapter-picker';
 import { QuestionCard } from '../question-bank/question-card';
 import { rupees } from './money';
 import { ReviewForm } from './review-form';
+import { ReviewHeader } from './review-ui';
 import { useReviewChapters, useReviewQueue } from './use-review';
 
 /** Reviews so far, what they have earned (₹500 per 300, pro rata), paid, and still due. */
@@ -13,7 +14,7 @@ export function Earnings({ count, paid }: { count: number; paid: number }) {
   const earned = reviewEarnings(count);
   const progress = count % REVIEW_PAY.reviews;
   return (
-    <div className="grid gap-2 rounded-xl border border-kiwi-border bg-kiwi-surface p-3 text-sm">
+    <div className="grid gap-2 rounded-lg border border-amber-100 bg-amber-50/80 p-3 text-sm dark:border-amber-400/20 dark:bg-amber-400/10">
       <p>
         <strong className="font-semibold">{rupees(earned)}</strong>{' '}
         <span className="text-kiwi-muted">
@@ -60,37 +61,42 @@ export function ReviewQueue() {
   const left = chapter ? chapter.questionCount - chapter.reviewedCount : 0;
 
   return (
-    <div className="grid min-h-0 grid-cols-[minmax(0,1fr)] md:grid-cols-[17rem_minmax(0,1fr)]">
-      <aside
-        className={`grid content-start gap-4 border-kiwi-border border-b p-4 md:sticky md:top-0 md:max-h-dvh md:overflow-y-auto md:border-r md:border-b-0 md:grid ${chapter ? 'hidden' : ''}`}
-      >
-        <Earnings count={data.myReviewCount} paid={data.myPaidRupees} />
-        <ChapterPicker
-          bank={data}
-          chapterId={chapterId}
-          onPick={(c) => setChapterId(c.id)}
-          count={(c) => c.questionCount - c.reviewedCount}
-        />
-      </aside>
-      <section className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4 p-4 sm:p-6">
-        {chapter ? (
-          <>
-            <div className="grid gap-2">
-              <QuietButton
-                className="justify-self-start md:hidden"
-                onClick={() => setChapterId(null)}
-              >
-                {t('bank.allChapters')}
-              </QuietButton>
-              <h1 className="font-semibold text-xl tracking-tight">{chapter.name}</h1>
-              <p className="text-kiwi-muted text-sm">{t('review.remaining', { count: left })}</p>
-            </div>
-            <ChapterQueue key={chapter.id} chapterId={chapter.id} left={left} />
-          </>
-        ) : (
-          <p className="py-10 text-center text-kiwi-muted text-sm">{t('review.pickChapter')}</p>
-        )}
-      </section>
+    <div className="flex min-h-0 min-w-0 flex-col">
+      <ReviewHeader title={t('reviewUi.queueTitle')} hint={t('reviewUi.queueHint')} />
+      <div className="grid min-h-0 grid-cols-[minmax(0,1fr)] md:grid-cols-[17rem_minmax(0,1fr)]">
+        <aside
+          className={`grid content-start gap-4 border-kiwi-border border-b bg-kiwi-surface p-4 md:sticky md:top-0 md:max-h-dvh md:overflow-y-auto md:border-r md:border-b-0 md:grid ${chapter ? 'hidden' : ''}`}
+        >
+          <Earnings count={data.myReviewCount} paid={data.myPaidRupees} />
+          <ChapterPicker
+            bank={data}
+            chapterId={chapterId}
+            onPick={(c) => setChapterId(c.id)}
+            count={(c) => c.questionCount - c.reviewedCount}
+          />
+        </aside>
+        <section className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4 p-4 sm:p-6">
+          {chapter ? (
+            <>
+              <div className="grid gap-2">
+                <QuietButton
+                  className="justify-self-start md:hidden"
+                  onClick={() => setChapterId(null)}
+                >
+                  {t('bank.allChapters')}
+                </QuietButton>
+                <h1 className="font-semibold text-xl tracking-tight">{chapter.name}</h1>
+                <p className="text-kiwi-muted text-sm">{t('review.remaining', { count: left })}</p>
+              </div>
+              <ChapterQueue key={chapter.id} chapterId={chapter.id} left={left} />
+            </>
+          ) : (
+            <p className="py-10 text-center font-semibold text-[11px] text-kiwi-faint uppercase tracking-wider">
+              {t('review.pickChapter')}
+            </p>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

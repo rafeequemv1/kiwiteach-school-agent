@@ -8,6 +8,7 @@ import {
   AdminLoading,
   AdminToolbar,
   Chip,
+  ConfirmDelete,
   LABEL,
   PANEL,
   PRIMARY,
@@ -220,6 +221,7 @@ function TierItem({
 function TierEditor({ tier }: { tier: Tier }) {
   const update = useUpdateTier(tier.key);
   const remove = useDeleteTier(tier.key);
+  const [confirming, setConfirming] = useState(false);
   return (
     <TierForm
       draft={draftOf(tier, 0)}
@@ -233,11 +235,22 @@ function TierEditor({ tier }: { tier: Tier }) {
         disabled={remove.isPending || tier.schools > 0}
         title={tier.schools > 0 ? t('tiers.inUse') : undefined}
         onClick={() => {
-          if (window.confirm(t('tiers.deleteConfirm', { title: tier.title }))) remove.mutate();
+          remove.reset();
+          setConfirming(true);
         }}
       >
         {t('tiers.delete')}
       </button>
+      {confirming && (
+        <ConfirmDelete
+          name={tier.title}
+          kind={t('adminUi.kind.tier')}
+          busy={remove.isPending}
+          error={failureText(remove.error)}
+          onClose={() => setConfirming(false)}
+          onConfirm={() => remove.mutate(undefined, { onSuccess: () => setConfirming(false) })}
+        />
+      )}
     </TierForm>
   );
 }

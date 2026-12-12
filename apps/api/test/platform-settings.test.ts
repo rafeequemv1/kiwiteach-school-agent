@@ -1,27 +1,15 @@
-import { env, exports } from 'cloudflare:workers';
-import type { AiModelsResponse, PlatformAuditResponse, PlatformBranding } from '@kiwiteach/shared';
+import { env } from 'cloudflare:workers';
+import type { AiModelsResponse, PlatformAuditResponse } from '@kiwiteach/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type * as z from 'zod';
 import { DEFAULT_AGENT_MODEL, DEFAULT_MODEL } from '../src/ai/model';
-import { buildRequest, call, callAs, type ErrorJson, seed, sessionFor } from './support';
+import { call, callAs, type ErrorJson, seed, sessionFor } from './support';
 
-/** KiwiTeach's own branding, AI models and staff roles (decision 0021). */
+/** KiwiTeach's AI models and staff roles (decision 0021); branding routes are gone (0026). */
 
 const u = seed.users;
 const school = seed.schoolA;
 const operator = crypto.randomUUID();
-const PNG = [137, 80, 78, 71, 13, 10, 26, 10];
-
-async function upload(type: string, bytes: Uint8Array, userId = operator) {
-  const base = buildRequest('/api/admin/platform/branding/logo', {
-    method: 'PUT',
-    session: await sessionFor(userId),
-  });
-  const headers = new Headers(base.headers);
-  headers.set('content-type', type);
-  return exports.default.fetch(new Request(base.url, { method: 'PUT', headers, body: bytes }));
-}
-
 const roles = (actor: string, userId: string, body: string[]) =>
   callAs<ErrorJson>(actor, `/api/admin/users/${userId}/roles`, {
     method: 'PATCH',
@@ -50,18 +38,6 @@ describe('operator only', () => {
     const calls: [string, string, unknown?][] = [
       ['GET', '/api/admin/platform/ai-models'],
       ['PATCH', '/api/admin/platform/ai-models', { slot: 'chat', model: DEFAULT_MODEL }],
-      [
-        'PATCH',
-        '/api/admin/platform/branding',
-        {
-          name: 'X',
-          tagline: null,
-          supportEmail: null,
-          primaryColor: '#111111',
-          accentColor: '#222222',
-        },
-      ],
-      ['DELETE', '/api/admin/platform/branding/logo'],
       ['GET', '/api/admin/platform/audit'],
       ['PATCH', `/api/admin/users/${u.aTeacher}/roles`, { roles: ['reviewer'] }],
     ];
@@ -71,73 +47,17 @@ describe('operator only', () => {
         expect(res.status, `${method} ${path}`).toBe(403);
       }
     }
-    expect((await upload('image/png', new Uint8Array(PNG), u.aOwner)).status).toBe(403);
   });
 });
 
-describe('platform branding', () => {
-  it('serves the built-in branding until an operator saves their own', async () => {
-    const res = await call('/api/public/platform-branding');
-    const body = (await res.json()) as z.infer<typeof PlatformBranding>;
-    expect(body).toMatchObject({ name: 'KiwiTeach', primaryColor: '#6366f1', logoVersion: null });
-  });
-
-  it('saves the name and colours, read back at once by everyone', async () => {
-    const saved = await callAs(operator, '/api/admin/platform/branding', {
+describe('platform branding (removed)', () => {
+  it('no longer serves or saves branding', async () => {
+    expect((await call('/api/public/platform-branding')).status).toBe(404);
+    const save = await callAs(operator, '/api/admin/platform/branding', {
       method: 'PATCH',
-      body: {
-        name: 'Kiwi Schools',
-        tagline: 'Teach more',
-        supportEmail: 'Help@Example.com',
-        primaryColor: '#0F766E',
-        accentColor: '#115e59',
-      },
+      body: { name: 'X' },
     });
-    expect(saved.status).toBe(200);
-    const res = await call('/api/public/platform-branding');
-    expect(await res.json()).toMatchObject({
-      name: 'Kiwi Schools',
-      supportEmail: 'help@example.com',
-      primaryColor: '#0f766e',
-    });
-    const bad = await callAs<ErrorJson>(operator, '/api/admin/platform/branding', {
-      method: 'PATCH',
-      body: {
-        name: '',
-        tagline: null,
-        supportEmail: 'x',
-        primaryColor: 'red',
-        accentColor: '#000000',
-      },
-    });
-    expect(bad.status).toBe(400);
-  });
-
-  it('takes a real PNG logo and refuses other files', async () => {
-    const png = new Uint8Array(1024);
-    png.set(PNG);
-    expect((await upload('image/png', png)).status).toBe(200);
-    const branding = (await (await call('/api/public/platform-branding')).json()) as {
-      logoVersion: string | null;
-    };
-    expect(branding.logoVersion).toBeTruthy();
-    const logo = await call('/api/public/platform-branding/logo');
-    expect(logo.headers.get('content-type')).toBe('image/png');
-    await logo.arrayBuffer();
-
-    // A text file called a PNG, an SVG, a JPEG sent as PNG, and too big.
-    const fake = new TextEncoder().encode('<script>alert(1)</script>');
-    expect((await upload('image/png', fake)).status).toBe(415);
-    expect((await upload('image/svg+xml', new TextEncoder().encode('<svg/>'))).status).toBe(415);
-    expect((await upload('image/png', new Uint8Array([0xff, 0xd8, 0xff, 0xe0]))).status).toBe(415);
-    const big = new Uint8Array(600 * 1024);
-    big.set(PNG);
-    expect((await upload('image/png', big)).status).toBe(413);
-
-    expect(
-      (await callAs(operator, '/api/admin/platform/branding/logo', { method: 'DELETE' })).status,
-    ).toBe(200);
-    expect((await call('/api/public/platform-branding/logo')).status).toBe(404);
+    expect(save.status).toBe(404);
   });
 });
 
@@ -225,7 +145,6 @@ describe('platform roles', () => {
     );
     const actions = audit.body.entries.map((e) => e.action);
     expect(actions).toContain('platform.roles');
-    expect(actions).toContain('platform.branding');
     expect(actions).toContain('platform.ai_model');
   });
 });

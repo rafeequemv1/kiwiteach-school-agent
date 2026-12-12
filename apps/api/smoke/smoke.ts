@@ -264,7 +264,10 @@ async function main() {
         dir,
       );
       await page.reload();
-      await page.getByRole('tab', { name: 'Review', exact: true }).waitFor();
+      await page
+        .getByRole('navigation', { name: 'Question bank views' })
+        .getByRole('button', { name: 'Review queue', exact: true })
+        .waitFor();
       await page.getByRole('button', { name: new RegExp(BANK_CHAPTER) }).click();
       await page.getByText('2 left to review').waitFor();
       const submit = page.getByRole('button', { name: 'Submit review' });
@@ -274,7 +277,10 @@ async function main() {
       await page.getByRole('button', { name: 'LaTeX' }).click();
       await submit.click({ timeout: 10_000 });
       await page.getByText('1 left to review').waitFor();
-      await page.getByRole('tab', { name: 'My reviews' }).click();
+      await page
+        .getByRole('navigation', { name: 'Question bank views' })
+        .getByRole('button', { name: 'My reviews', exact: true })
+        .click();
       await page.getByText('Waiting for KiwiTeach').waitFor();
       // The reviewer's difficulty replaces the question's (it was Easy).
       const medium = await page.getByText('Medium', { exact: true }).count();
@@ -295,11 +301,17 @@ async function main() {
         dir,
       );
       await page.reload();
-      await page.getByRole('tab', { name: 'Approvals' }).click();
+      await page
+        .getByRole('navigation', { name: 'Question bank views' })
+        .getByRole('button', { name: 'Review', exact: true })
+        .click();
       await page.getByText('Reviews: 1').waitFor();
       await page.getByRole('button', { name: 'Approve' }).click();
       await page.getByText('Reviews: 0').waitFor();
-      await page.getByRole('tab', { name: 'Reviewers & pay' }).click();
+      await page
+        .getByRole('navigation', { name: 'Question bank views' })
+        .getByRole('button', { name: 'Reviewers & pay', exact: true })
+        .click();
       // One review earns ₹1 (₹500 per 300, rounded down).
       await page.getByRole('table').getByRole('button', { name: EMAIL }).click();
       await page.getByText('₹1 is due now.').waitFor();
@@ -312,12 +324,18 @@ async function main() {
     });
 
     await check('a teacher reports a question; operators see the report', async () => {
-      await page.getByRole('tab', { name: 'Browse' }).click();
+      await page
+        .getByRole('navigation', { name: 'Question bank views' })
+        .getByRole('button', { name: 'Browse', exact: true })
+        .click();
       await page.getByRole('button', { name: new RegExp(BANK_CHAPTER) }).click();
       await page.getByText('2 questions').waitFor();
       await page.getByRole('button', { name: 'Out of syllabus?' }).first().click();
       await page.getByRole('button', { name: 'Reported: out of syllabus' }).waitFor();
-      await page.getByRole('tab', { name: 'Reports' }).click();
+      await page
+        .getByRole('navigation', { name: 'Question bank views' })
+        .getByRole('button', { name: 'Flags', exact: true })
+        .click();
       await page.getByText('1 reported questions').waitFor();
     });
 

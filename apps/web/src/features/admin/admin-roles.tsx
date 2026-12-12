@@ -19,6 +19,7 @@ import { t } from '../../i18n';
 import { api } from '../../lib/api';
 import { failureText } from '../review/errors';
 import { INPUT, LABEL, PRIMARY, SECONDARY, Switch } from './admin-kit';
+import { RoleMembers } from './admin-role-members';
 import { useCreateRole, useSetGrants, useUpdateRole } from './use-people';
 
 type CustomRole = ResponseOf<typeof routes.customRoles>['roles'][number];
@@ -144,7 +145,7 @@ export function PermissionList({
   );
 }
 
-/** A custom role's tabs: rename it, choose its permissions, see how many people have it. */
+/** A custom role's tabs: rename it, choose its permissions, manage who has it. */
 export function CustomRoleDetail({ role, tab }: { role: CustomRole; tab: Tab }) {
   const [name, setName] = useState(role.name);
   const [description, setDescription] = useState(role.description ?? '');
@@ -210,14 +211,7 @@ export function CustomRoleDetail({ role, tab }: { role: CustomRole; tab: Tab }) 
     );
   }
   if (tab === 'members') {
-    return (
-      <div className="flex max-w-3xl flex-col items-center gap-1 rounded-2xl border border-kiwi-border border-dashed py-16 text-center">
-        <p className="font-bold text-kiwi-text-2 text-sm">
-          {t('adminUi.roles.memberCount', { count: role.members })}
-        </p>
-        <p className="text-kiwi-muted text-xs">{t('adminUi.roles.membersHint')}</p>
-      </div>
-    );
+    return <RoleMembers role={role.id} custom />;
   }
   return (
     <div className="grid gap-4">

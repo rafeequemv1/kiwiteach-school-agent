@@ -1,6 +1,6 @@
 /**
  * A short in-memory cache for platform settings the app reads on every
- * request (branding, AI models, published prompts). Each Worker isolate keeps
+ * request (AI models, published prompts). Each Worker isolate keeps
  * its own copy for `ttlMs`; a change made through this isolate forgets it at
  * once, other isolates see it when their copy expires.
  */

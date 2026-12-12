@@ -3,7 +3,7 @@ import type { Bindings } from '../env';
 
 type MailEnv = Pick<Bindings, 'EMAIL' | 'RESEND_API_KEY'>;
 interface Mail {
-  /** The sender's name: KiwiTeach's platform name (Admin → Branding). */
+  /** The sender's name: KiwiTeach's built-in name. */
   fromName: string;
   from: string;
   to: string;
@@ -34,12 +34,12 @@ async function deliver(env: MailEnv, { fromName, ...mail }: Mail): Promise<void>
   if (!res.ok) throw new Error(`resend_failed_${res.status}`);
 }
 
-/** KiwiTeach's name and support address in emails (Admin → Branding). */
+/** KiwiTeach's name and support address in emails: the built-in ones (decision 0026). */
 export interface MailBrand {
   name: string;
   supportEmail: string | null;
 }
-const DEFAULT_BRAND: MailBrand = {
+export const MAIL_BRAND: MailBrand = {
   name: DEFAULT_PLATFORM_BRANDING.name,
   supportEmail: DEFAULT_PLATFORM_BRANDING.supportEmail,
 };
@@ -59,7 +59,7 @@ export async function sendSignInCode(
   from: string,
   to: string,
   code: string,
-  brand: MailBrand = DEFAULT_BRAND,
+  brand: MailBrand = MAIL_BRAND,
 ): Promise<void> {
   const help = support(brand);
   const text = [
@@ -93,7 +93,7 @@ export async function sendInvite(
   from: string,
   to: string,
   invite: { schoolName: string; role: string; inviter: string | null; link: string },
-  brand: MailBrand = DEFAULT_BRAND,
+  brand: MailBrand = MAIL_BRAND,
 ): Promise<void> {
   const help = support(brand);
   const who = invite.inviter ? `${invite.inviter} invited you` : 'You have been invited';

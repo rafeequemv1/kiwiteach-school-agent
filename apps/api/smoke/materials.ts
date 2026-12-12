@@ -10,7 +10,10 @@ export async function materialChecks(ctx: SmokeContext) {
   const { page, base, check, chapter } = ctx;
   await check('an operator uploads a study material and a teacher downloads it', async () => {
     await page.goto(`${base}/app/question-bank-review`);
-    await page.getByRole('tab', { name: 'Content' }).click();
+    await page
+      .getByRole('navigation', { name: 'Question bank views' })
+      .getByRole('button', { name: 'Content', exact: true })
+      .click();
     await page.getByRole('button', { name: 'Study materials' }).click();
     const form = page.getByRole('form', { name: 'Add study material' });
     await form.getByLabel('Chapter').selectOption({ label: `Class 11 · ${chapter}` });
@@ -23,7 +26,10 @@ export async function materialChecks(ctx: SmokeContext) {
     await form.getByRole('button', { name: 'Publish' }).click();
     await page.getByText('Smoke chemistry notes').waitFor();
 
-    await page.getByRole('tab', { name: 'Browse' }).click();
+    await page
+      .getByRole('navigation', { name: 'Question bank views' })
+      .getByRole('button', { name: 'Browse', exact: true })
+      .click();
     await page.getByRole('button', { name: new RegExp(chapter) }).click();
     await page.getByRole('button', { name: /Study materials \(1\)/ }).waitFor();
     await page.getByText('Smoke chemistry notes').waitFor();
@@ -39,7 +45,10 @@ export async function materialChecks(ctx: SmokeContext) {
   });
 
   await check('an operator imports a pasted paper into the reference bank', async () => {
-    await page.getByRole('tab', { name: 'Content' }).click();
+    await page
+      .getByRole('navigation', { name: 'Question bank views' })
+      .getByRole('button', { name: 'Content', exact: true })
+      .click();
     await page.getByRole('button', { name: 'Reference questions' }).click();
     await page.getByText('No reference questions match.').waitFor();
     await page.getByRole('button', { name: 'Import a paper' }).click();

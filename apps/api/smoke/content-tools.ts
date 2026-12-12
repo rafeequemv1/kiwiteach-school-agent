@@ -20,7 +20,10 @@ export async function contentToolChecks(ctx: SmokeContext) {
       `Smoke import: no answer?,a,b,c,d,,${chapter},Hard`,
     ].join('\n');
     await page.goto(`${base}/app/question-bank-review`);
-    await page.getByRole('tab', { name: 'Content' }).click();
+    await page
+      .getByRole('navigation', { name: 'Question bank views' })
+      .getByRole('button', { name: 'Content', exact: true })
+      .click();
     await page.getByLabel('Import file').setInputFiles({
       name: 'smoke.csv',
       mimeType: 'text/csv',
