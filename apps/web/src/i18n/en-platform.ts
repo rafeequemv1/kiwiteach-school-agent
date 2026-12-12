@@ -30,10 +30,11 @@ export const enPlatform = {
 
   'platform.ai.title': 'AI models',
   'platform.ai.hint':
-    'Choose the Workers AI model for each job. Only models with a price in the budget code are offered, and the chat only lists models that call tools.',
+    'Choose the Workers AI model for each job. Only models with a price in the budget code are offered; the agent only lists models that call tools, and the chat only models that stream answers.',
   'platform.ai.evals':
-    'Run the AI evals against a model before switching to it (pnpm --filter @kiwiteach/api eval with AI_CHAT_MODEL set; see decision 0015).',
-  'platform.ai.slot.chat': 'Chat: answers and tools',
+    'Run the AI evals against a model before switching to it (pnpm --filter @kiwiteach/api eval with AI_CHAT_MODEL set; see decisions 0015 and 0025).',
+  'platform.ai.slot.chat': 'Chat: streamed teaching answers',
+  'platform.ai.slot.agent': 'Agent: the School Agent acting with tools',
   'platform.ai.slot.assist': 'Assist: chat summaries and content suggestions',
   'platform.ai.fallback': 'Default: {model}',
   'platform.ai.price': '{input} in · {output} out per million tokens',

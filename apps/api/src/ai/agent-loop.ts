@@ -145,6 +145,7 @@ export async function runAgentLoop(
       content: JSON.stringify(
         step.toolCalls.map((c) => ({ name: c.name, arguments: c.arguments })),
       ),
+      toolCalls: step.toolCalls,
     });
     for (const c of step.toolCalls) {
       if (io.gone() || Date.now() > io.deadline || out.steps.length >= MAX_STEPS_SHOWN) {

@@ -38,7 +38,7 @@ export async function askDbAssistant(
   question: string,
   history: { role: 'user' | 'assistant'; content: string }[],
 ): Promise<AssistantResult> {
-  const model = chatModel(c.env, false, await modelFor(c, 'chat'));
+  const model = chatModel(c.env, false, await modelFor(c, 'agent'));
   const work: Turn[] = [
     { role: 'system', content: SYSTEM },
     ...history.map((h) => ({ role: h.role, content: h.content })),
@@ -80,6 +80,7 @@ export async function askDbAssistant(
         content: JSON.stringify(
           step.toolCalls.map((t) => ({ name: t.name, arguments: t.arguments })),
         ),
+        toolCalls: step.toolCalls,
       });
       for (const call of step.toolCalls) {
         const result = await runDbTool(db, call.name, call.arguments);

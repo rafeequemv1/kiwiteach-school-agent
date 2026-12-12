@@ -45,13 +45,17 @@ export async function ask(
   const userId = c.var.user.id;
   if (!(await limit(c.env.AI_LIMITER, `ai:${userId}`))) tooMany(c);
   const demo = c.var.user.demoExpiresAt !== null;
-  const [chosenChat, assistId, prompts] = await Promise.all([
+  const [chatModelId, agentId, assistId, prompts] = await Promise.all([
     modelFor(c, 'chat'),
+    modelFor(c, 'agent'),
     modelFor(c, 'assist'),
     publishedPrompts(c),
   ]);
-  const model = chatModel(c.env, demo, chosenChat);
+  // Teaching answers stream from the chat model; the tool loop runs on the agent model.
+  const chatOnly = chatModel(c.env, demo, chatModelId);
+  const agentModel = chatModel(c.env, demo, agentId);
   const summaryModel = chatModel(c.env, demo, assistId);
+  let model = chatOnly;
 
   const prepared = await inSchool(c, schoolId, 'ai.use', async (db): Promise<Prepared> => {
     // Counted in ai_usage, which deleting a chat does not erase. An answer is
@@ -97,6 +101,7 @@ export async function ask(
     const previousQuestion = history.find((m) => m.role === 'user')?.content;
     const mcp = format === 'answer' || !format ? await loadMcpOffer(db, userId, schoolId) : null;
     const agent = usesTools(question, format, previousQuestion, mcp?.words);
+    if (agent) model = agentModel;
     const kept = chat
       ? await db.query
           .selectFrom('ai_chats')
