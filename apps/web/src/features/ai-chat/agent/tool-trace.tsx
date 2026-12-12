@@ -1,12 +1,15 @@
-import type { ToolStep } from '@kiwiteach/shared';
+import type { ChatEvent, StepHint, ToolStep } from '@kiwiteach/shared';
 import { useState } from 'react';
-import { t } from '../../../i18n';
+import { type MessageKey, t } from '../../../i18n';
+import { en } from '../../../i18n/en';
 import { GLYPHS, Glyph } from './glyphs';
 
 /** A tool step as shown: the step, and whether it is still running. */
 export interface ShownStep {
   step: ToolStep;
   running: boolean;
+  /** What the call asked for, while it runs ("Picking 10 questions"). */
+  hint?: StepHint | null;
 }
 
 const Spinner = ({ className = '' }: { className?: string }) => (
@@ -17,6 +20,38 @@ const Spinner = ({ className = '' }: { className?: string }) => (
 );
 
 export const toolLabel = (name: ToolStep['name']) => t(`agentTool.${name}`);
+
+/** A step's label: with a count while it runs, when the tool has one ("Picking 10 questions"). */
+export function stepLabel({ step, running, hint }: ShownStep): string {
+  const key = `agentStep.${step.name}`;
+  if (running && hint?.count && key in en) return t(key as MessageKey, { count: hint.count });
+  return toolLabel(step.name);
+}
+
+/** The steps after a step event: a new running row, or the row it updates. */
+export function withStep(
+  shown: ShownStep[],
+  e: Extract<ChatEvent, { type: 'step' | 'step_done' }>,
+): ShownStep[] {
+  const before = shown.find((s) => s.step.id === e.step.id);
+  // Older servers ended a step with a step event that is not running.
+  const running = e.type === 'step' && e.running;
+  const next: ShownStep = {
+    step: e.step,
+    running,
+    hint: e.type === 'step' && e.hint !== undefined ? e.hint : before?.hint,
+  };
+  return before ? shown.map((s) => (s === before ? next : s)) : [...shown, next];
+}
+
+/** The status line for a status event: the running step's label while a tool runs. */
+export function stepStatus(e: Extract<ChatEvent, { type: 'status' }>, shown: ShownStep[]): string {
+  if (e.stage === 'tool' && e.tool) {
+    const step = shown.findLast((s) => s.running && s.step.name === e.tool);
+    return t('agent.status.tool', { label: step ? stepLabel(step) : toolLabel(e.tool) });
+  }
+  return t(e.stage === 'writing' ? 'agent.status.writing' : 'agent.status.thinking');
+}
 
 /**
  * The assistant's tool steps, as the old School Agent showed them: a
@@ -60,9 +95,10 @@ export function ToolTrace({ steps, working }: { steps: ShownStep[]; working: boo
       </button>
       {expanded && (
         <ol className="relative mt-0.5 ml-[5px] flex flex-col gap-0.5 border-kiwi-border border-l py-0.5 pl-3">
-          {steps.map(({ step, running }, i) => {
+          {steps.map((shown, i) => {
+            const { step, running } = shown;
             const secondary = [
-              step.detail,
+              running ? (shown.hint?.detail ?? null) : step.detail,
               step.count !== null ? t('agent.step.found', { count: step.count }) : null,
             ]
               .filter(Boolean)
@@ -76,7 +112,7 @@ export function ToolTrace({ steps, working }: { steps: ShownStep[]; working: boo
                 <span
                   className={`shrink-0 font-medium text-[12px] ${!running && !step.ok ? 'text-kiwi-danger' : 'text-kiwi-text'}`}
                 >
-                  {toolLabel(step.name)}
+                  {stepLabel(shown)}
                 </span>
                 {secondary && (
                   <span className="min-w-0 truncate text-[11px] text-kiwi-muted">{secondary}</span>

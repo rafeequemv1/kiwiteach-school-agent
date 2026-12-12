@@ -1,4 +1,5 @@
 import {
+  type AI_MODEL_SLOTS,
   ApiCallError,
   type PlatformBrandingBody,
   type PromptKey,
@@ -65,7 +66,8 @@ export function useAiModels() {
 
 export const useSetAiModel = () =>
   useChange(
-    (body: { slot: 'chat' | 'assist'; model: string | null }) => api(routes.setAiModel, { body }),
+    (body: { slot: (typeof AI_MODEL_SLOTS)[number]; model: string | null }) =>
+      api(routes.setAiModel, { body }),
     [['admin-ai-models'], AUDIT],
   );
 

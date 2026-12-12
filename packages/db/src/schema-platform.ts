@@ -25,7 +25,7 @@ export interface PlatformBrandingTable {
 }
 
 export interface PlatformAiSettingsTable {
-  slot: 'chat' | 'assist';
+  slot: 'chat' | 'agent' | 'assist';
   model: string;
   updated_by: string | null;
   updated_at: Generated<number>;

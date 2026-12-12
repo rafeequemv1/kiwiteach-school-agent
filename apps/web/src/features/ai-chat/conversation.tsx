@@ -59,6 +59,11 @@ export function Conversation({
   // A test the teacher just approved opens in the Paper panel straight away,
   // as the old app's paper preview did; a scheduled one shows the calendar.
   const approvals = useApprovals(schoolId, chatId, c.approved, (result) => {
+    // What a connected tool sent back goes to the assistant, which sums it up.
+    if (result.kind === 'mcp_result') {
+      send(t('agent.mcp.continue', { tool: result.tool }));
+      return;
+    }
     if (!wide) return;
     if (result.kind === 'class_test') {
       setPaperDraft(null);

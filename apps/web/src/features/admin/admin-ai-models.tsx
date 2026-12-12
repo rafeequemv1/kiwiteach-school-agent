@@ -10,7 +10,7 @@ import { useAiModels, useSetAiModel } from './use-platform-settings';
 type Models = ResponseOf<typeof routes.adminAiModels>;
 type Slot = (typeof AI_MODEL_SLOTS)[number];
 
-/** Admin → AI models: the Workers AI model for the chat and for the smaller jobs. */
+/** Admin → AI models: the Workers AI model for the chat, the agent's tool loop and the smaller jobs. */
 export function AdminAiModels() {
   const models = useAiModels();
   if (models.isPending) return <p className="text-kiwi-muted text-sm">{t('common.loading')}</p>;
@@ -38,14 +38,17 @@ function SlotPicker({ slot, data }: { slot: Slot; data: Models }) {
   const current = data.slots.find((s) => s.slot === slot);
   const [choice, setChoice] = useState(current?.chosen ?? '');
   const save = useSetAiModel();
-  const options = data.options.filter((o) => slot === 'assist' || o.tools);
+  const options = data.options.filter((o) =>
+    slot === 'agent' ? o.tools : slot === 'chat' ? o.streams : true,
+  );
+  const fallback = current?.fallback ?? data.fallback;
   const price = (id: string) => {
     const o = data.options.find((x) => x.id === id);
     return o
       ? t('platform.ai.price', { input: dollars(o.inputMicros), output: dollars(o.outputMicros) })
       : '';
   };
-  const label = t(slot === 'chat' ? 'platform.ai.slot.chat' : 'platform.ai.slot.assist');
+  const label = t(`platform.ai.slot.${slot}`);
   return (
     <div className="grid gap-2 border-kiwi-border border-t pt-3">
       <label className="grid gap-1.5">
@@ -58,7 +61,7 @@ function SlotPicker({ slot, data }: { slot: Slot; data: Models }) {
           }}
           className="h-10 min-w-0 rounded-lg border border-kiwi-border-strong bg-kiwi-surface px-3 text-sm"
         >
-          <option value="">{t('platform.ai.fallback', { model: data.fallback })}</option>
+          <option value="">{t('platform.ai.fallback', { model: fallback })}</option>
           {options.map((o) => (
             <option key={o.id} value={o.id}>
               {o.id}
@@ -66,7 +69,7 @@ function SlotPicker({ slot, data }: { slot: Slot; data: Models }) {
           ))}
         </select>
       </label>
-      <p className="text-kiwi-muted text-xs">{price(choice || data.fallback)}</p>
+      <p className="text-kiwi-muted text-xs">{price(choice || fallback)}</p>
       <div className="flex flex-wrap items-center gap-3">
         <Button
           disabled={save.isPending || choice === (current?.chosen ?? '')}
@@ -77,7 +80,7 @@ function SlotPicker({ slot, data }: { slot: Slot; data: Models }) {
         <span className="text-kiwi-muted text-sm">
           {save.isSuccess
             ? t('platform.ai.saved')
-            : t('platform.ai.running', { model: current?.effective ?? data.fallback })}
+            : t('platform.ai.running', { model: current?.effective ?? fallback })}
         </span>
       </div>
       {save.error && (

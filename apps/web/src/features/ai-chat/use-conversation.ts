@@ -15,7 +15,7 @@ import { usePath } from '../shell/route';
 import { useSkills } from '../skills/use-skills';
 import { useAttachments } from './agent/attach-files';
 import type { AgentSkill } from './agent/composer-menu';
-import { type ShownStep, toolLabel } from './agent/tool-trace';
+import { type ShownStep, stepStatus, withStep } from './agent/tool-trace';
 import type { PickedChapter } from './composer';
 import { type LocalMsg, type Msg, nextPlace, visibleMessages } from './messages';
 import { chatPath } from './paths';
@@ -140,17 +140,14 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
             answer += e.text;
             setStreaming(answer);
           } else if (e.type === 'status') {
-            setStatus(
-              e.stage === 'tool' && e.tool
-                ? t('agent.status.tool', { label: toolLabel(e.tool) })
-                : t(e.stage === 'writing' ? 'agent.status.writing' : 'agent.status.thinking'),
-            );
-          } else if (e.type === 'step') {
-            const next = { step: e.step, running: e.running };
-            shown = shown.some((s) => s.step.id === e.step.id)
-              ? shown.map((s) => (s.step.id === e.step.id ? next : s))
-              : [...shown, next];
+            setStatus(stepStatus(e, shown));
+          } else if (e.type === 'step' || e.type === 'step_done') {
+            shown = withStep(shown, e);
             setSteps(shown);
+          } else if (e.type === 'reset') {
+            // The text so far was a tool call the model wrote out, not the answer.
+            answer = '';
+            setStreaming(answer);
           } else if (e.type === 'approval') {
             approvals = [...approvals, e.approval];
             setCards(approvals);

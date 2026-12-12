@@ -10,7 +10,8 @@ import { answer, MAX_ANSWER_TOKENS, type Prepared } from './answer';
 import { earlierFiles, withFiles } from './ask-files';
 import { loadAttachments } from './attachments';
 import { reserveSpend, settleSpend } from './budget';
-import { loadChapter, loadChat, loadPersonal, toSummary } from './chat-db';
+import { contextPrompt, loadChatContext } from './chat-context';
+import { loadChapter, loadChat, loadPersonal, readMeta, toSummary } from './chat-db';
 import { pickPassages } from './grounding';
 import { istNow, usesTools } from './intent';
 import { chatModel, costMicros, estimateTokens } from './model';
@@ -50,13 +51,17 @@ export async function ask(
   const userId = c.var.user.id;
   if (!(await limit(c.env.AI_LIMITER, `ai:${userId}`))) tooMany(c);
   const demo = c.var.user.demoExpiresAt !== null;
-  const [chosenChat, assistId, prompts] = await Promise.all([
+  const [chatModelId, agentId, assistId, prompts] = await Promise.all([
     modelFor(c, 'chat'),
+    modelFor(c, 'agent'),
     modelFor(c, 'assist'),
     publishedPrompts(c),
   ]);
-  const model = chatModel(c.env, demo, chosenChat);
+  // Teaching answers stream from the chat model; the tool loop runs on the agent model.
+  const chatOnly = chatModel(c.env, demo, chatModelId);
+  const agentModel = chatModel(c.env, demo, agentId);
   const summaryModel = chatModel(c.env, demo, assistId);
+  let model = chatOnly;
 
   const prepared = await inSchool(c, schoolId, 'ai.use', async (db): Promise<Prepared> => {
     // Counted in ai_usage, which deleting a chat does not erase. An answer is
@@ -103,9 +108,21 @@ export async function ask(
           .limit(HISTORY_TURNS)
           .execute()
       : [];
-    const previousQuestion = history.find((m) => m.role === 'user')?.content;
+    const previous = history.find((m) => m.role === 'user');
+    const lastAnswer = history.find((m) => m.role === 'assistant');
     const mcp = format === 'answer' || !format ? await loadMcpOffer(db, userId, schoolId) : null;
-    const agent = usesTools(question, format, previousQuestion, mcp?.words);
+    const context = chat
+      ? await loadChatContext(
+          db,
+          { userId, schoolId, chatId },
+          (readMeta(lastAnswer?.meta ?? null)?.approvals ?? []).map((a) => a.key),
+        )
+      : { recent: null, mcp: [] };
+    const agent = usesTools(question, format, previous?.content, mcp?.words, {
+      afterAgent: lastAnswer?.meta != null,
+      recent: context.recent !== null || context.mcp.length > 0,
+    });
+    if (agent) model = agentModel;
     const kept = chat
       ? await db.query
           .selectFrom('ai_chats')
@@ -130,6 +147,7 @@ export async function ask(
         summary: kept?.summary ?? null,
         agentNow: agent ? istNow() : null,
         prompts: prompts.overrides,
+        context: contextPrompt(context, agent),
       },
     );
 
