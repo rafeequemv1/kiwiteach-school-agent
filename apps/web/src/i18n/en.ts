@@ -7,6 +7,7 @@ import { enClassTestWorkflow } from './en-class-test-workflow';
 import { enContent } from './en-content';
 import { enExams } from './en-exams';
 import { enMade } from './en-made';
+import { enMaterials } from './en-materials';
 import { enMock } from './en-mock';
 import { enOmr } from './en-omr';
 import { enPaper } from './en-paper';
@@ -296,6 +297,7 @@ export const en = {
   ...enOmr,
   ...enBilling,
   ...enContent,
+  ...enMaterials,
   ...enAgentTools,
   ...enClassTestWorkflow,
   ...enPwaDemo,

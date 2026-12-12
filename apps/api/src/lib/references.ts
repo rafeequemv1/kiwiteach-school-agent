@@ -113,7 +113,7 @@ export async function chapterInfo(db: TenantDb, chapterId: string) {
     .select(['c.id', 'c.kb_id', 'c.name', 'c.subject_name', 'c.class_name'])
     .where('c.id', '=', chapterId)
     .executeTakeFirst();
-  if (!ch) throw new ApiError(404, 'chapter_not_found', 'Chapter not found.');
+  if (!ch) throw new ApiError(404, 'reference_chapter_not_found', 'Chapter not found.');
   return ch;
 }
 

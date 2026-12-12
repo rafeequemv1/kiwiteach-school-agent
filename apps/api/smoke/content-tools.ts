@@ -1,3 +1,4 @@
+import { materialChecks } from './materials';
 import type { SmokeContext } from './online-exam';
 
 /**
@@ -30,4 +31,6 @@ export async function contentToolChecks(ctx: SmokeContext) {
     await page.getByRole('button', { name: 'Retired' }).click();
     await page.getByText('0 retired questions').waitFor();
   });
+  // Study materials and reference questions sit in the same Content tab.
+  await materialChecks(ctx);
 }

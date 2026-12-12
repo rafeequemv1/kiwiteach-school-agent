@@ -70,7 +70,8 @@ export async function checkPlace(db: TenantDb, kbId: string, chapterId: string |
     .where('c.id', '=', chapterId)
     .where('c.kb_id', '=', kbId)
     .executeTakeFirst();
-  if (!ch) throw new ApiError(404, 'chapter_not_found', 'That chapter is not in the collection.');
+  if (!ch)
+    throw new ApiError(404, 'material_chapter_not_found', 'That chapter is not in the collection.');
 }
 
 /** A stored file, sent as a download: never shown inline, never cached by shared caches. */

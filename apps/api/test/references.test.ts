@@ -142,7 +142,7 @@ describe('reference questions: import, browse, edit', () => {
       method: 'PATCH',
       body: { chapterId: id() },
     });
-    expect(missing.body.error.code).toBe('chapter_not_found');
+    expect(missing.body.error.code).toBe('reference_chapter_not_found');
   });
 });
 
