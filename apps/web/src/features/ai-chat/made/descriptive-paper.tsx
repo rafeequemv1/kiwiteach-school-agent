@@ -1,169 +1,204 @@
-import { type CSSProperties, useState } from 'react';
+import {
+  DEFAULT_PAPER_BRANDING,
+  DEFAULT_PAPER_LAYOUT,
+  type PaperBranding,
+  type PaperLayout,
+  routes,
+} from '@kiwiteach/shared';
+import { useQuery } from '@tanstack/react-query';
+import { FileDown, SlidersHorizontal } from 'lucide-react';
+import { type ReactNode, useRef, useState } from 'react';
 import { t } from '../../../i18n';
+import { api } from '../../../lib/api';
+import { useMe } from '../../auth/use-me';
+import {
+  QuestionSheet,
+  SchemeSheet,
+  type SheetContext,
+} from '../../class-tests/print/paper-sheets';
+import { PAPER_MM, pageCss, usePageRules } from '../../class-tests/print/paper-style';
+import { logoUrl } from '../../settings/use-settings-extras';
+import { useAgent } from '../agent/use-approvals';
 import { cleanBlock } from './clean-text';
+import { parseDescriptive } from './parse-skills';
+import { DownloadButton, fileName, PrintButton, saveFile, TOOL_BUTTON, usePrint } from './print';
 import { RichText } from './rich-text';
+import { useFitZoom } from './use-fit-zoom';
+import { WrittenLayoutPanel, type WrittenOptions } from './written-layout';
+import { linesFor, writtenLayout, writtenSheet } from './written-sheet';
 import '../../class-tests/print/paper.css';
-import { parseDescriptive, type WrittenPaper, type WrittenQuestion } from './parse-skills';
-import { DownloadButton, fileName, PrintButton, saveFile, usePrint } from './print';
+
+/** Stems and marking points: the chat's clean text (maths only where marked), lines kept. */
+const drawText = (text: string): ReactNode => (
+  <span className="whitespace-pre-line">
+    <RichText text={text} />
+  </span>
+);
+
+/** The school's name, logo and paper branding, as the class-test paper prints them. */
+function useSchoolPaper(schoolId: string | undefined) {
+  const me = useMe();
+  // The school's paper settings need test rights; without them the paper uses the defaults.
+  const settings = useQuery({
+    queryKey: ['paper-settings', schoolId],
+    queryFn: ({ signal }) =>
+      api(routes.paperSettings, { params: { schoolId: schoolId ?? '' }, signal }),
+    enabled: Boolean(schoolId),
+    retry: false,
+  });
+  const school = me.data?.schools.find((s) => s.id === schoolId) ?? me.data?.schools[0];
+  return {
+    schoolName: school?.name ?? '',
+    logo: school?.logoVersion ? logoUrl(school.id, school.logoVersion) : null,
+    branding: (schoolId && settings.data?.branding) || DEFAULT_PAPER_BRANDING,
+    defaults: (schoolId && settings.data?.defaults) || DEFAULT_PAPER_LAYOUT,
+  };
+}
 
 /**
- * A descriptive (short and long answer) paper the assistant wrote, in the
- * printed paper's style (class-tests/print): header with class, time and
- * marks, sections, marks against each question, ruled answer space when
- * printed, and the marking scheme on its own page if asked for.
+ * A descriptive (short and long answer) paper the assistant wrote, drawn as
+ * the class-test printed paper: an A4 sheet with the school's header, class,
+ * subject, time and marks, sections, marks against each question and ruled
+ * answer lines, and the marking scheme as the answer key page. The old
+ * School Agent showed these in its ordinary paper preview the same way.
  */
 export function DescriptivePaper({ source }: { source: string }) {
   const paper = parseDescriptive(source);
-  const [scheme, setScheme] = useState(false);
+  const school = useSchoolPaper(useAgent()?.schoolId);
+  const [patch, setPatch] = useState<Partial<PaperLayout>>({});
+  const [options, setOptions] = useState<WrittenOptions>({
+    subject: paper.subject,
+    instructions: true,
+  });
+  const [panel, setPanel] = useState(false);
+  const desk = useRef<HTMLDivElement>(null);
   const { print, portal } = usePrint();
+  const title = paper.title || t('skills.descriptive');
+  const layout = { ...writtenLayout(paper, title, school.defaults), ...patch };
+  const zoom = useFitZoom(desk, PAPER_MM[layout.paperSize].w);
+  const footer = (on: boolean) => (on ? school.branding.footerText : '');
+  usePageRules(
+    pageCss(
+      layout,
+      { paper: footer(school.branding.onTest), key: footer(school.branding.onKey), omr: '' },
+      t('paper.page'),
+    ),
+  );
+
   if (paper.sections.length === 0) {
     return <p className="text-kiwi-muted text-sm">{t('made.unreadable')}</p>;
   }
-  const title = paper.title || t('skills.descriptive');
+  const { set, marks } = writtenSheet(paper);
+  const ctx: SheetContext = {
+    layout,
+    branding: school.branding,
+    schoolName: school.schoolName,
+    logo: school.logo,
+    examName: layout.examName || title,
+    set,
+    meta: {},
+    written: {
+      marks: (id) => ({
+        marks: marks[id] ?? null,
+        lines: linesFor(marks[id], layout.answerLines),
+      }),
+      text: drawText,
+      subject: options.subject.trim(),
+      instructions: options.instructions ? t('skills.writtenInstructions').split('\n') : [],
+    },
+  };
+  const sheets = (
+    <Sheets ctx={ctx} branding={school.branding} logo={school.logo} scheme={layout.answerKey} />
+  );
+  const printAsPdf = () => {
+    // "Save as PDF" in the print dialog names the file after the page title.
+    const old = document.title;
+    document.title = fileName(ctx.examName, 'paper');
+    window.addEventListener(
+      'afterprint',
+      () => {
+        document.title = old;
+      },
+      { once: true },
+    );
+    print(sheets);
+  };
+
   return (
     <figure className="grid min-w-0 gap-3">
-      <figcaption className="sr-only">{t('skills.descriptive')}</figcaption>
-      <div className="paper rounded-xl border border-kiwi-border bg-white p-4 font-serif text-[13px] sm:p-5">
-        <PaperBody paper={paper} title={title} scheme={scheme} />
-      </div>
-      <div className="flex flex-wrap gap-2">
+      <figcaption className="sr-only">{ctx.examName}</figcaption>
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          aria-pressed={scheme}
-          onClick={() => setScheme((s) => !s)}
-          className="inline-flex items-center rounded-lg border border-kiwi-border bg-kiwi-surface px-2.5 py-1.5 font-medium text-[12px] text-kiwi-text-2 hover:bg-kiwi-hover"
+          aria-pressed={layout.answerKey}
+          onClick={() => setPatch((p) => ({ ...p, answerKey: !layout.answerKey }))}
+          className={`${TOOL_BUTTON} ${layout.answerKey ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : ''}`}
         >
-          {scheme ? t('skills.hideScheme') : t('skills.showScheme')}
+          {layout.answerKey ? t('skills.hideScheme') : t('skills.showScheme')}
         </button>
-        <PrintButton
-          label={t('skills.printPaper')}
-          onClick={() => print(<PaperBody paper={paper} title={title} lines />)}
-        />
-        <PrintButton
-          label={t('skills.printWithScheme')}
-          onClick={() =>
-            print(
-              <>
-                <PaperBody paper={paper} title={title} lines />
-                <div className="made-page-break" />
-                <SchemeBody paper={paper} title={title} />
-              </>,
-            )
-          }
-        />
+        <button
+          type="button"
+          aria-expanded={panel}
+          onClick={() => setPanel((p) => !p)}
+          className={TOOL_BUTTON}
+        >
+          <SlidersHorizontal aria-hidden="true" className="size-4" />
+          {t('skills.layout')}
+        </button>
+        <span className="flex-1" />
+        <PrintButton label={t('tests.print')} onClick={() => print(sheets)} />
+        <button type="button" onClick={printAsPdf} className={TOOL_BUTTON}>
+          <FileDown aria-hidden="true" className="size-4" />
+          {t('skills.downloadPdf')}
+        </button>
         <DownloadButton
           label={t('skills.markdown')}
           onClick={() =>
             saveFile(
-              `${fileName(title, 'paper')}.md`,
+              `${fileName(ctx.examName, 'paper')}.md`,
               'text/markdown;charset=utf-8',
               cleanBlock(source),
             )
           }
         />
       </div>
+      {panel && (
+        <WrittenLayoutPanel
+          layout={layout}
+          onLayout={(p) => setPatch((old) => ({ ...old, ...p }))}
+          options={options}
+          onOptions={(p) => setOptions((old) => ({ ...old, ...p }))}
+        />
+      )}
+      <div ref={desk} className="paper-desk min-w-0 overflow-hidden rounded-xl p-3">
+        <div style={{ zoom }}>{sheets}</div>
+      </div>
       {portal}
     </figure>
   );
 }
 
-function Header({ paper, title }: { paper: WrittenPaper; title: string }) {
-  const details = [
-    paper.className && t('paper.class', { value: paper.className }),
-    paper.subject && t('skills.subject', { value: paper.subject }),
-    paper.time && t('paper.duration', { value: paper.time }),
-    paper.totalMarks > 0 && t('paper.maxMarks', { value: paper.totalMarks }),
-  ].filter(Boolean) as string[];
-  return (
-    <header className="paper-keep mb-[1em] border-black border-b-[1.5pt] pb-[0.5em] text-center">
-      <h2 className="font-bold text-[1.15em]">
-        <RichText text={title} />
-      </h2>
-      {details.length > 0 && (
-        <p className="mt-[0.4em] flex flex-wrap justify-between gap-x-4 border-black border-t-[0.5pt] pt-[0.3em] font-semibold text-[0.9em]">
-          {details.map((d) => (
-            <span key={d}>{d}</span>
-          ))}
-        </p>
-      )}
-    </header>
-  );
-}
-
-/** Ruled answer lines on the printed paper: about two per mark. */
-const lineStyle = (q: WrittenQuestion) =>
-  ({ '--lines': Math.min(14, Math.max(3, Math.round((q.marks ?? 2) * 2))) }) as CSSProperties;
-
-function PaperBody({
-  paper,
-  title,
-  scheme = false,
-  lines = false,
+function Sheets({
+  ctx,
+  branding,
+  logo,
+  scheme,
 }: {
-  paper: WrittenPaper;
-  title: string;
-  scheme?: boolean;
-  lines?: boolean;
+  ctx: SheetContext;
+  branding: PaperBranding;
+  logo: string | null;
+  scheme: boolean;
 }) {
-  let n = 0;
   return (
-    <article aria-label={title} className="paper text-black">
-      <Header paper={paper} title={title} />
-      {paper.sections.map((s, i) => (
-        <section key={i} className="mb-[0.8em]">
-          {s.title && (
-            <h3 className="paper-section-title mb-[0.5em] text-center font-bold uppercase tracking-wide">
-              <RichText text={s.title} />
-            </h3>
-          )}
-          <ol className="grid gap-[0.7em]">
-            {s.questions.map((q) => {
-              n += 1;
-              return (
-                <li key={q.n} className="paper-question">
-                  <div className="flex gap-2">
-                    <span className="shrink-0 font-semibold">{n}.</span>
-                    <span className="min-w-0 flex-1 whitespace-pre-line">
-                      <RichText text={q.text} />
-                    </span>
-                    {q.marks !== null && (
-                      <span className="shrink-0 font-semibold">[{q.marks}]</span>
-                    )}
-                  </div>
-                  {scheme && q.answer && (
-                    <p className="mt-1 ml-5 whitespace-pre-line rounded-md bg-emerald-50 px-2 py-1 font-sans text-[12px] text-emerald-900">
-                      <strong>{t('skills.scheme')}:</strong> <RichText text={q.answer} />
-                    </p>
-                  )}
-                  {lines && <div className="made-lines mt-1 ml-5" style={lineStyle(q)} />}
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-      ))}
-    </article>
-  );
-}
-
-function SchemeBody({ paper, title }: { paper: WrittenPaper; title: string }) {
-  const all = paper.sections.flatMap((s) => s.questions);
-  return (
-    <article className="paper text-black">
-      <h2 className="paper-keep mb-[0.8em] border-black border-b-[1.5pt] pb-[0.4em] text-center font-bold text-[1.1em]">
-        {t('skills.schemeFor', { name: title })}
-      </h2>
-      <ol className="grid gap-[0.6em]">
-        {all.map((q, i) => (
-          <li key={q.n} className="paper-question flex gap-2">
-            <span className="shrink-0 font-semibold">{i + 1}.</span>
-            <span className="min-w-0 flex-1 whitespace-pre-line">
-              <RichText text={q.answer || '—'} />
-            </span>
-            {q.marks !== null && <span className="shrink-0 font-semibold">[{q.marks}]</span>}
-          </li>
-        ))}
-      </ol>
-    </article>
+    <>
+      {/* In print one fixed watermark repeats on every page (paper.css). */}
+      {branding.watermark && logo && (
+        <div className="paper-watermark paper-watermark-every-page" aria-hidden="true">
+          <img src={logo} alt="" />
+        </div>
+      )}
+      <QuestionSheet ctx={ctx} />
+      {scheme && <SchemeSheet ctx={ctx} />}
+    </>
   );
 }

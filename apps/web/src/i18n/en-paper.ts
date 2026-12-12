@@ -72,6 +72,8 @@ export const enPaper = {
   'paper.class': 'Class: {value}',
   'paper.date': 'Date: {value}',
   'paper.duration': 'Time: {value}',
+  'paper.subject': 'Subject: {value}',
+  'paper.schemeFor': 'Marking scheme · {name}',
   'paper.maxMarks': 'Max. marks: {value}',
   'paper.candidateName': 'Name',
   'paper.rollNumber': 'Roll number',
