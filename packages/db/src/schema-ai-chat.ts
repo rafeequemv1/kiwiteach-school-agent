@@ -36,7 +36,7 @@ export interface AiToolApprovalsTable {
   chat_id: string;
   school_id: string;
   user_id: string;
-  /** A write tool (WRITE_TOOLS in @kiwiteach/shared; the check is in migration 0070). */
+  /** A write tool (WRITE_TOOLS in @kiwiteach/shared; the check is in migration 0075). */
   tool:
     | 'create_class_test'
     | 'publish_online_exam'
@@ -50,7 +50,8 @@ export interface AiToolApprovalsTable {
     | 'set_exam_results'
     | 'create_class'
     | 'add_students'
-    | 'report_question';
+    | 'report_question'
+    | 'save_questions_as_test';
   result: string | null;
   created_at: Generated<number>;
 }

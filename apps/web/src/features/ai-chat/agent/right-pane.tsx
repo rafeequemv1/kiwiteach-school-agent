@@ -3,6 +3,7 @@ import { t } from '../../../i18n';
 import { CalendarPane } from '../made/calendar-pane';
 import { MADE_ICON, MadeView } from '../made/made-card';
 import { MADE_KINDS, type MadeKind } from '../made/made-kinds';
+import { PaneDraft } from '../made/pane-draft';
 import { PaneTest } from '../made/pane-test';
 import { PaperPanel } from '../made/paper-panel';
 import { GLYPHS, Glyph } from './glyphs';
@@ -62,6 +63,8 @@ export function RightPane({
   paperChapter,
   paperTest = null,
   onCloseTest,
+  paperDraft = null,
+  onCloseDraft,
 }: {
   tab: PaneTab;
   onTab: (tab: PaneTab) => void;
@@ -72,10 +75,13 @@ export function RightPane({
   /** A test the assistant made, shown in the Paper tab. */
   paperTest?: string | null;
   onCloseTest?: () => void;
+  /** Questions drafted from a file, waiting for the teacher's approval. */
+  paperDraft?: string | null;
+  onCloseDraft?: () => void;
 }) {
   const has = (id: PaneTab) =>
     id === 'paper'
-      ? Boolean(paperChapter || paperTest)
+      ? Boolean(paperChapter || paperTest || paperDraft)
       : id === 'calendar' || id === 'saved' || Boolean(made[id]);
   const shown = tab !== 'paper' && tab !== 'calendar' && tab !== 'saved' ? made[tab] : null;
   return (
@@ -144,6 +150,10 @@ export function RightPane({
       ) : tab === 'paper' && paperTest ? (
         <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
           <PaneTest schoolId={schoolId} testId={paperTest} onClose={() => onCloseTest?.()} />
+        </div>
+      ) : tab === 'paper' && paperDraft ? (
+        <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
+          <PaneDraft schoolId={schoolId} draftId={paperDraft} onClose={() => onCloseDraft?.()} />
         </div>
       ) : tab === 'paper' && paperChapter ? (
         <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">

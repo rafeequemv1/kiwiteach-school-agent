@@ -1,4 +1,5 @@
 import * as z from 'zod';
+import { MessageFile } from './ai-files';
 import { ChartSpec } from './ai-outputs';
 
 /**
@@ -34,6 +35,8 @@ export const READ_TOOLS = [
   'exam_results',
   /** Study materials (notes, files, links) for a chapter. */
   'list_study_materials',
+  /** Multiple-choice questions written from a file attached in the chat, kept as a draft. */
+  'draft_questions_from_file',
 ] as const;
 /** Tools that change something: they run only after the teacher approves a card. */
 export const WRITE_TOOLS = [
@@ -56,6 +59,8 @@ export const WRITE_TOOLS = [
   'report_question',
   /** A tool on one of the teacher's MCP servers (the model sees each by its own name). */
   'mcp_call',
+  /** Saving drafted questions as the school's own questions and a class test. */
+  'save_questions_as_test',
 ] as const;
 export const AgentToolName = z.enum([...READ_TOOLS, ...WRITE_TOOLS]);
 export type AgentToolName = z.infer<typeof AgentToolName>;
@@ -119,6 +124,8 @@ export const ApprovalCard = z.object({
       started: z.number().int().nullish(),
     })
     .nullish(),
+  /** save_questions_as_test: the draft to save; the Paper panel shows its questions. */
+  draftId: z.string().max(40).nullish(),
   expiresAt: z.number(),
 });
 export type ApprovalCard = z.infer<typeof ApprovalCard>;
@@ -175,6 +182,8 @@ export const MessageMeta = z.object({
   approvals: z.array(ApprovalCard).max(6).default([]),
   /** Charts drawn by make_chart from the school's data. */
   charts: z.array(ChartSpec).max(3).default([]),
+  /** On a question: the files attached to it. */
+  files: z.array(MessageFile).max(3).default([]),
 });
 export type MessageMeta = z.infer<typeof MessageMeta>;
 

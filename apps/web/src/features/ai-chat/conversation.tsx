@@ -1,4 +1,4 @@
-import { ApiCallError } from '@kiwiteach/shared';
+import { ApiCallError, type MessageMeta } from '@kiwiteach/shared';
 import { useEffect, useRef, useState } from 'react';
 import { t } from '../../i18n';
 import { Button, CenteredMessage } from '../../ui';
@@ -55,11 +55,13 @@ export function Conversation({
   const wide = useWide();
   const [opened, setOpened] = useState<Partial<Record<MadeKind, string>>>({});
   const [paperTest, setPaperTest] = useState<string | null>(null);
+  const [paperDraft, setPaperDraft] = useState<string | null>(null);
   // A test the teacher just approved opens in the Paper panel straight away,
   // as the old app's paper preview did; a scheduled one shows the calendar.
   const approvals = useApprovals(schoolId, chatId, c.approved, (result) => {
     if (!wide) return;
     if (result.kind === 'class_test') {
+      setPaperDraft(null);
       setPaperTest(result.testId);
       pane.show('paper');
     } else if (result.kind === 'scheduled_test') {
@@ -101,6 +103,11 @@ export function Conversation({
       if (kind) {
         setOpened((o) => ({ ...o, [kind]: undefined }));
         pane.show(kind);
+      } else if (draftIn(meta)) {
+        // Questions drafted from a file wait in the Paper panel for the teacher's approval.
+        setPaperTest(null);
+        setPaperDraft(draftIn(meta));
+        pane.show('paper');
       } else if (meta?.steps.some((s) => s.ok && s.name === 'exam_calendar')) {
         pane.show('calendar');
       }
@@ -120,7 +127,14 @@ export function Conversation({
         navigate(`${TESTS_PATH}/${schoolId}/${testId}`);
         return;
       }
+      setPaperDraft(null);
       setPaperTest(testId);
+      pane.show('paper');
+    },
+    openDraft: (draftId) => {
+      if (!wide) return;
+      setPaperTest(null);
+      setPaperDraft(draftId);
       pane.show('paper');
     },
   };
@@ -144,6 +158,7 @@ export function Conversation({
       busy={c.busy}
       onSend={() => send()}
       onStop={c.stop}
+      attachments={c.attachments}
       chapter={c.chapter}
       onChapter={c.setChapter}
       chapterLocked={c.messages.length > 0 || c.busy}
@@ -270,6 +285,8 @@ export function Conversation({
                 paperChapter={c.paperChapter}
                 paperTest={paperTest}
                 onCloseTest={() => setPaperTest(null)}
+                paperDraft={paperDraft}
+                onCloseDraft={() => setPaperDraft(null)}
               />
             ) : (
               <PaneEdge onOpen={() => pane.setOpen(true)} />
@@ -282,3 +299,8 @@ export function Conversation({
 
 const SMALL =
   'rounded-md border border-kiwi-border bg-kiwi-surface px-2 py-0.5 font-medium text-[11px] text-kiwi-text-2 hover:bg-kiwi-hover';
+
+/** The draft an answer asks the teacher to save (save_questions_as_test), if any. */
+function draftIn(meta: MessageMeta | null): string | null {
+  return meta?.approvals.find((a) => a.tool === 'save_questions_as_test')?.draftId ?? null;
+}

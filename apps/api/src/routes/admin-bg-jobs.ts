@@ -1,0 +1,65 @@
+import { type BgJob, BgJobParams, routes, StartBgJobBody } from '@kiwiteach/shared';
+import { Hono } from 'hono';
+import type { AppEnv } from '../env';
+import type { RunnerState } from '../jobs/runner';
+import { cancelRunner, runnerStatus, startRunner } from '../jobs/start';
+import { loadQualityChapter } from '../lib/quality-run';
+import { asPlatform } from '../lib/tenant';
+import { validate } from '../lib/validate';
+
+/**
+ * Background runs of the embeddings backfill and the AI quality check, for
+ * operators (jobs/runner.ts). Starting one already running returns it.
+ */
+
+const OPERATOR = ['operator'] as const;
+
+function toJob(s: RunnerState | null): BgJob | null {
+  if (!s || s.task.kind === 'gen') return null;
+  return {
+    id: s.id,
+    kind: s.task.kind,
+    status: s.status,
+    done: s.done,
+    found: s.found,
+    remaining: s.remaining,
+    error: s.error,
+    startedAt: s.startedAt,
+    updatedAt: s.updatedAt,
+  };
+}
+
+export const adminBgJobRoutes = new Hono<AppEnv>()
+  .post(routes.bgJobStart.path, validate('json', StartBgJobBody), async (c) => {
+    const body = c.req.valid('json');
+    const userId = c.var.user.id;
+    const state = await asPlatform(c, OPERATOR, async (db) => {
+      if (body.kind === 'embed') {
+        return startRunner(c.env, `embed.${body.source}`, {
+          kind: 'embed',
+          source: body.source,
+          userId,
+        });
+      }
+      await loadQualityChapter(db, body.chapterId);
+      return startRunner(c.env, `quality.${body.chapterId}`, {
+        kind: 'quality',
+        chapterId: body.chapterId,
+        since: body.since,
+        userId,
+      });
+    });
+    return c.json(routes.bgJobStart.response.parse({ job: toJob(state) }));
+  })
+
+  .get(routes.bgJob.path, validate('param', BgJobParams), async (c) => {
+    const { jobId } = c.req.valid('param');
+    const state = await asPlatform(c, OPERATOR, () => runnerStatus(c.env, jobId));
+    return c.json(routes.bgJob.response.parse({ job: toJob(state) }));
+  })
+
+  .post(routes.bgJobCancel.path, validate('param', BgJobParams), async (c) => {
+    const { jobId } = c.req.valid('param');
+    const state = await asPlatform(c, OPERATOR, () => cancelRunner(c.env, jobId));
+    return c.json(routes.bgJobCancel.response.parse({ job: toJob(state) }));
+  });
