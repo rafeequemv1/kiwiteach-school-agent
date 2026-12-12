@@ -142,11 +142,26 @@ export function parseBlocks(source: string): Block[] {
   return blocks;
 }
 
+/** A `{…}` group, two levels deep (`\ce{SO4^{2-}}`, `\frac{a}{b^{2}}`). */
+const GROUP = '\\{(?:[^{}\\n]|\\{(?:[^{}\\n]|\\{[^{}\\n]*\\})*\\})*\\}';
+/**
+ * LaTeX written without $ signs that is still maths: chemistry in \ce{…} and
+ * known commands (\frac{…}{…}, \sqrt{…}, \alpha, \times), with their sub- and
+ * superscripts. Only backslash commands count, so a plain word with an
+ * underscore (a file name, a web address) is never read as maths.
+ */
+const BARE_LATEX = `\\\\(?:ce|pu)${GROUP}|\\\\(?:frac|dfrac|tfrac|sqrt|vec|hat|bar|overline|mathrm|mathbf|text|binom)(?:\\[[^\\]\\n]*\\])?(?:${GROUP}){1,2}(?:[_^](?:${GROUP}|[A-Za-z0-9]))*|\\\\(?:alpha|beta|gamma|delta|Delta|epsilon|varepsilon|theta|lambda|mu|nu|pi|rho|sigma|Sigma|tau|phi|omega|Omega|infty|times|div|cdot|pm|leq|geq|neq|approx|propto|rightarrow|leftarrow|rightleftharpoons|degree|circ)(?![A-Za-z])(?:[_^](?:${GROUP}|[A-Za-z0-9]))*`;
 /** Maths, code spans and citations first, so their contents are not read as emphasis. */
-const ATOMS =
-  /(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]|`[^`\n]+`|\[C(\d{1,2})\])/g;
+const ATOMS = new RegExp(
+  `(\\$\\$[\\s\\S]+?\\$\\$|\\$[^$\\n]+?\\$|\\\\\\([\\s\\S]+?\\\\\\)|\\\\\\[[\\s\\S]+?\\\\\\]|\`[^\`\\n]+\`|\\[C(\\d{1,2})\\]|${BARE_LATEX})`,
+  'g',
+);
+/** A markdown picture (never shown: see made/clean-text.ts) and a link (its words stay). */
+const MD_IMAGE = /!\[([^\]\n]*)\]\([^)\n]*\)/g;
+const MD_LINK = /\[([^\]\n]+)\]\(\s*<?(?:https?:\/\/|www\.|\/)[^)\n]*\)/gi;
 
-export function parseInline(text: string): Inline[] {
+export function parseInline(source: string): Inline[] {
+  const text = source.includes('](') ? source.replace(MD_IMAGE, '').replace(MD_LINK, '$1') : source;
   const out: Inline[] = [];
   let last = 0;
   for (const m of text.matchAll(ATOMS)) {
@@ -155,6 +170,7 @@ export function parseInline(text: string): Inline[] {
     const token = m[0];
     if (m[2]) out.push({ kind: 'cite', n: Number(m[2]) });
     else if (token.startsWith('`')) out.push({ kind: 'code', text: token.slice(1, -1) });
+    else if (/^\\[a-z]/i.test(token)) out.push({ kind: 'math', text: `$${token}$` });
     else out.push({ kind: 'math', text: token });
     last = at + token.length;
   }

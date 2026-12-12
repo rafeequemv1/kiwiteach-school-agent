@@ -6,9 +6,11 @@
  * keep what they can read.
  */
 
+import { cleanBlock, stripLinks } from './clean-text';
+
 const clip = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1)}…` : s);
 const str = (v: unknown) =>
-  typeof v === 'string' ? v.trim() : typeof v === 'number' ? `${v}` : '';
+  typeof v === 'string' ? stripLinks(v).trim() : typeof v === 'number' ? `${v}` : '';
 
 function json(source: string): unknown {
   const s = source.trim();
@@ -56,7 +58,8 @@ function cardFrom(o: Record<string, unknown>): Flashcard | null {
   return { front: clip(front, CARD_TEXT), back: clip(back, CARD_TEXT), hint: str(o.hint) };
 }
 
-export function parseFlashcards(source: string): FlashcardDeck {
+export function parseFlashcards(raw: string): FlashcardDeck {
+  const source = cleanBlock(raw);
   const data = json(source);
   if (data !== undefined) {
     const obj = (Array.isArray(data) ? { cards: data } : data) as Record<string, unknown>;
@@ -168,7 +171,8 @@ export function parseActivity(text: string): Activity {
   return { minutes: null, name: name.trim(), detail: rest.join(' ').trim() };
 }
 
-export function parseLessonPlan(source: string): LessonPlan {
+export function parseLessonPlan(raw: string): LessonPlan {
+  const source = cleanBlock(raw);
   const plan: LessonPlan = {
     title: '',
     className: '',
@@ -263,7 +267,8 @@ const QUESTION =
   /^(?:q(?:uestion)?\s*)?(\d{1,3})[.):]\s*(?:\[\s*(\d+(?:\.5)?)\s*(?:marks?|m)?\s*\]\s*)?(.*)$/i;
 const TRAILING_MARKS = /\s*[([]\s*(\d+(?:\.5)?)\s*marks?\s*[)\]]\s*$/i;
 
-export function parseDescriptive(source: string): WrittenPaper {
+export function parseDescriptive(raw: string): WrittenPaper {
+  const source = cleanBlock(raw);
   const paper: WrittenPaper = {
     title: '',
     className: '',

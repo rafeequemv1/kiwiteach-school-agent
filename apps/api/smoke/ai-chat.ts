@@ -1,4 +1,5 @@
 import type { SmokeContext } from './online-exam';
+import { routeSlideFigure, slideChecks } from './slides';
 
 /**
  * Smoke checks for the AI chat, with the fake model: a teacher asks a
@@ -57,13 +58,14 @@ export async function aiChatChecks(ctx: SmokeContext) {
 
   await check('the chat makes slides, a mind map and a class test', async () => {
     await page.goto(`${base}/app/ai-chat`);
+    await routeSlideFigure(page);
     await pickSkill(page, 'Slides');
     await page.getByLabel('Your question').fill('Slides on atoms');
     await page.keyboard.press('Enter');
-    await page.getByRole('region', { name: 'Slide 1 of 2' }).waitFor();
+    await page.getByRole('region', { name: 'Slide 1 of 7' }).waitFor();
     await page.getByRole('button', { name: 'Next slide' }).click();
-    await page.getByRole('region', { name: 'Slide 2 of 2' }).waitFor();
-    await page.getByText('Notes: Draw it on the board').waitFor();
+    await page.getByRole('region', { name: 'Slide 2 of 7' }).getByText('Contents').waitFor();
+    await slideChecks(page);
     const [deck] = await Promise.all([
       page.waitForEvent('download'),
       page.getByRole('button', { name: 'Download PowerPoint' }).click(),

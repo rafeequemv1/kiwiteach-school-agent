@@ -134,5 +134,5 @@ export async function withSlideFigures(
   const list = figures
     .map((f) => `- ${f.url}${f.caption ? ` (${f.caption.replace(/[\n()]/g, ' ')})` : ''}`)
     .join('\n');
-  system.content += `\n\nFigures from this chapter you may show: on a slide where one helps, add one line "Image: " followed by its path, exactly as listed. Use only these paths, at most one per slide:\n${list}`;
+  system.content += `\n\nTextbook figures from this chapter, already extracted. On a teaching slide that one supports, add one line "Image: " followed by its path, exactly as listed (for example "Image: ${figures[0]?.url}"). Use only these paths, at most one per slide, and leave the title, flow, table, mindmap and recap slides without one. Give that slide a short teaching title, not the caption. Never use any other picture, markdown image or web address:\n${list}`;
 }

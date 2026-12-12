@@ -1,7 +1,7 @@
 import { t } from '../../../i18n';
-import { MathText } from '../../question-bank/math';
 import { type LessonPlan, lessonPlanEmpty, parseLessonPlan } from './parse-skills';
 import { DownloadButton, fileName, PrintButton, saveFile, usePrint } from './print';
+import { RichText } from './rich-text';
 
 /**
  * A lesson plan the assistant wrote, laid out like a printed plan: details,
@@ -47,7 +47,7 @@ function PlanBody({ plan, title }: { plan: LessonPlan; title: string }) {
     <article aria-label={title} className="grid gap-3 text-[13px] leading-relaxed">
       <header className="border-black border-b-[1.5pt] pb-2">
         <h2 className="font-bold text-[17px]">
-          <MathText text={title} />
+          <RichText text={title} />
         </h2>
         {details.length > 0 && <p className="text-[12px] text-slate-600">{details.join(' · ')}</p>}
       </header>
@@ -69,10 +69,10 @@ function PlanBody({ plan, title }: { plan: LessonPlan; title: string }) {
                 <tr key={i} className="border-slate-200 border-b align-top">
                   <td className="py-1.5 pr-2 tabular-nums">{a.minutes ?? ''}</td>
                   <td className="py-1.5 pr-2 font-medium">
-                    <MathText text={a.name} />
+                    <RichText text={a.name} />
                   </td>
                   <td className="py-1.5">
-                    <MathText text={a.detail} />
+                    <RichText text={a.detail} />
                   </td>
                 </tr>
               ))}
@@ -97,7 +97,7 @@ function List({ title, items }: { title: string; items: string[] }) {
       <ul className="grid list-disc gap-0.5 pl-5">
         {items.map((item, i) => (
           <li key={i}>
-            <MathText text={item} />
+            <RichText text={item} />
           </li>
         ))}
       </ul>

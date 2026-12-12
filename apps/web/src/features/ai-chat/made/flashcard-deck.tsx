@@ -1,9 +1,9 @@
 import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
 import { type PointerEvent, useRef, useState } from 'react';
 import { t } from '../../../i18n';
-import { MathText } from '../../question-bank/math';
 import { type Flashcard, parseFlashcards } from './parse-skills';
 import { DownloadButton, fileName, PrintButton, saveFile, usePrint } from './print';
+import { RichText } from './rich-text';
 
 /**
  * The old School Agent's flash-card deck: one card at a time, tap (or Space)
@@ -56,7 +56,7 @@ export function FlashcardDeck({ source }: { source: string }) {
     <figure className="grid min-w-0 gap-3">
       <figcaption className="flex flex-wrap items-center gap-2">
         <span className="min-w-0 flex-1 truncate font-semibold text-[14px]">
-          <MathText text={title} />
+          <RichText text={title} />
         </span>
         <span className="text-[12px] text-kiwi-muted tabular-nums">
           {t('skills.cardOf', { n: index + 1, total })}
@@ -153,7 +153,7 @@ function Face({
         {label}
       </span>
       <span className="font-semibold text-[clamp(1rem,2.4vw,1.3rem)] leading-snug">
-        <MathText text={text} />
+        <RichText text={text} />
       </span>
       {hint && (
         <span className="mt-4 text-[12px] text-slate-500">{t('skills.hint', { hint })}</span>
@@ -168,7 +168,7 @@ function PrintedDeck({ title, cards }: { title: string; cards: Flashcard[] }) {
   return (
     <article>
       <h1 className="mb-1 font-bold text-[16pt]">
-        <MathText text={title} />
+        <RichText text={title} />
       </h1>
       <p className="mb-4 text-[9pt] text-zinc-600">
         {t('skills.cardCount', { count: cards.length })}
@@ -178,10 +178,10 @@ function PrintedDeck({ title, cards }: { title: string; cards: Flashcard[] }) {
           <li key={i} className="made-card rounded-lg border border-zinc-300 px-4 py-3">
             <p className="font-semibold text-[9pt] text-zinc-500">#{i + 1}</p>
             <p>
-              <strong>{t('skills.prompt')}:</strong> <MathText text={c.front} />
+              <strong>{t('skills.prompt')}:</strong> <RichText text={c.front} />
             </p>
             <p>
-              <strong>{t('skills.answer')}:</strong> <MathText text={c.back} />
+              <strong>{t('skills.answer')}:</strong> <RichText text={c.back} />
             </p>
             {c.hint && <p className="text-zinc-600 italic">{t('skills.hint', { hint: c.hint })}</p>}
           </li>
