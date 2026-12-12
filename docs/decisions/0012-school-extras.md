@@ -50,7 +50,8 @@ which a test checks. The R2 logo is deleted after the response is sent.
 - Overview: total people, teachers, students, schools, sign-ups in the last 7
   days, mock tests taken in the last 7 days, and AI spend this month.
 - Mock tests: publish or unpublish a test, and set it free or premium. For this,
-  `b2c_mock_tests` gets `platformWrite: ['operator']`.
+  `b2c_mock_tests` gets `platformWrite: ['operator']`. _(Removed in December
+  2026, decision 0026; the guard rule is unchanged.)_
 
 **Mock tests in the app** (`/app/mock-tests`)
 

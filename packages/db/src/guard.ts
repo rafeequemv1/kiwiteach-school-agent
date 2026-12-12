@@ -147,25 +147,6 @@ function isSecret(rule: Rule, column: string, value: unknown): boolean {
 }
 const SECRET_LENGTH = 10;
 
-/** A read limited to rows anyone may see (see Rule.visibleWhen). */
-function isVisible(source: Source, count: number): boolean {
-  const visible = source.rule.visibleWhen;
-  if (!visible) return false;
-  return source.conditions.some((c) => {
-    if (c.kind !== 'BinaryOperationNode') return false;
-    if (columnOn(c.leftOperand, source, count) !== visible.column) return false;
-    const operator = as(c.operator)?.operator;
-    const right = as(c.rightOperand);
-    const values: unknown[] =
-      operator === '=' && right?.kind === 'ValueNode'
-        ? [right.value]
-        : operator === 'in' && right?.kind === 'PrimitiveValueListNode'
-          ? (right.values as unknown[])
-          : [];
-    return values.length > 0 && values.every((v) => visible.values.includes(v as string));
-  });
-}
-
 class Checker {
   constructor(private readonly scope: TenantScope) {}
 
@@ -252,8 +233,7 @@ class Checker {
           s.rule.public ||
           this.counter(s.rule) ||
           this.platform(write ? s.rule.platformWrite : s.rule.platformRead) ||
-          this.pinnedDirectly(s, sources.length, write) ||
-          (!write && isVisible(s, sources.length)),
+          this.pinnedDirectly(s, sources.length, write),
       ),
     );
     // Reads may chain: a row pinned through a row that is itself pinned through another.

@@ -1,45 +1,24 @@
 import { APP_PATH } from '@kiwiteach/shared';
-import { lazy, Suspense } from 'react';
+import { Suspense } from 'react';
 import { t } from '../../i18n';
 import { AdminKnowledge } from '../knowledge/knowledge-page';
 import { AdminQuestionDb } from '../knowledge/question-db-page';
 import { usePath } from '../shell/route';
 import { AdminAiModels } from './admin-ai-models';
 import { AdminBilling } from './admin-billing';
-import { AdminBlog } from './admin-blog';
 import { AdminBlueprints } from './admin-blueprints';
 import { AdminBranding } from './admin-branding';
-import { AdminMockTests, AdminOverview } from './admin-extras';
+import { AdminOverview } from './admin-extras';
 import { ADMIN_ICON, type AdminPage, isAdminPage } from './admin-nav';
 import { AdminPermissions } from './admin-permissions';
-import { AdminPrompts } from './admin-prompts';
 import { AdminSchools } from './admin-schools';
 import { AdminSidebar } from './admin-sidebar';
 import { AdminUsers } from './admin-staff';
 import { AdminEmbeddings } from './labs/admin-embeddings';
-import { AdminQuality } from './labs/admin-quality';
 import { useAdminLiveChat } from './live-chat';
 import { AdminQuestionTable } from './question-table/question-table-page';
 
 const ADMIN_PATH = `${APP_PATH}/admin`;
-
-// Labs load on first visit: they bring their own libraries (KaTeX, smiles-drawer, the OMR reader).
-const LatexLab = lazy(() =>
-  import('../admin-labs/latex-lab').then((m) => ({ default: m.LatexLab })),
-);
-const SmilesLab = lazy(() =>
-  import('../admin-labs/smiles-lab').then((m) => ({ default: m.SmilesLab })),
-);
-const OmrLab = lazy(() => import('../admin-labs/omr-lab').then((m) => ({ default: m.OmrLab })));
-const DbAssistant = lazy(() =>
-  import('../admin-labs/db-assistant').then((m) => ({ default: m.DbAssistant })),
-);
-const Architecture = lazy(() =>
-  import('../admin-labs/architecture').then((m) => ({ default: m.Architecture })),
-);
-const SkillsCatalog = lazy(() =>
-  import('../admin-labs/skills-catalog').then((m) => ({ default: m.SkillsCatalog })),
-);
 
 /** The page an address like /app/admin/billing points at; Overview by default. */
 export function adminPageFromPath(pathname: string): AdminPage {
@@ -71,7 +50,7 @@ export function Admin() {
         <div className="min-h-0 flex-1 overflow-y-auto">
           {/* Full width like the old admin; each page sets its own layout. */}
           <div className="grid w-full grid-cols-[minmax(0,1fr)] content-start gap-4 p-4 md:p-5">
-            <Suspense fallback={<p className="text-kiwi-muted text-sm">{t('labs.loading')}</p>}>
+            <Suspense fallback={<p className="text-kiwi-muted text-sm">{t('common.loading')}</p>}>
               <AdminBody page={page} />
             </Suspense>
           </div>
@@ -97,14 +76,8 @@ function AdminBody({ page }: { page: AdminPage }) {
       return <AdminBranding />;
     case 'ai':
       return <AdminAiModels />;
-    case 'prompts':
-      return <AdminPrompts />;
     case 'blueprints':
       return <AdminBlueprints />;
-    case 'blog':
-      return <AdminBlog />;
-    case 'mock':
-      return <AdminMockTests />;
     case 'knowledge':
       return <AdminKnowledge />;
     case 'question-db':
@@ -113,19 +86,5 @@ function AdminBody({ page }: { page: AdminPage }) {
       return <AdminQuestionTable />;
     case 'embeddings':
       return <AdminEmbeddings />;
-    case 'quality':
-      return <AdminQuality />;
-    case 'latex':
-      return <LatexLab />;
-    case 'smiles':
-      return <SmilesLab />;
-    case 'omr':
-      return <OmrLab />;
-    case 'db-assistant':
-      return <DbAssistant />;
-    case 'architecture':
-      return <Architecture />;
-    case 'skills-catalog':
-      return <SkillsCatalog />;
   }
 }

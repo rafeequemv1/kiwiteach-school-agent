@@ -16,8 +16,7 @@ import { pickPassages } from './grounding';
 import { istNow, usesTools } from './intent';
 import { chatModel, costMicros, estimateTokens } from './model';
 import { modelFor } from './model-choice';
-import { buildTurns, type Format, HISTORY_TURNS, titleFrom } from './prompt';
-import { publishedPrompts } from './prompt-overrides';
+import { buildTurns, type Format, HISTORY_TURNS, PROMPT_VERSION, titleFrom } from './prompt';
 import { toolSpecsFor } from './tools';
 import { loadMcpOffer } from './tools/mcp-call';
 
@@ -51,11 +50,10 @@ export async function ask(
   const userId = c.var.user.id;
   if (!(await limit(c.env.AI_LIMITER, `ai:${userId}`))) tooMany(c);
   const demo = c.var.user.demoExpiresAt !== null;
-  const [chatModelId, agentId, assistId, prompts] = await Promise.all([
+  const [chatModelId, agentId, assistId] = await Promise.all([
     modelFor(c, 'chat'),
     modelFor(c, 'agent'),
     modelFor(c, 'assist'),
-    publishedPrompts(c),
   ]);
   // Teaching answers stream from the chat model; the tool loop runs on the agent model.
   const chatOnly = chatModel(c.env, demo, chatModelId);
@@ -146,7 +144,6 @@ export async function ask(
       {
         summary: kept?.summary ?? null,
         agentNow: agent ? istNow() : null,
-        prompts: prompts.overrides,
         context: contextPrompt(context, agent),
       },
     );
@@ -224,7 +221,7 @@ export async function ask(
       agent,
       ...(mcp?.specs.length && { mcp }),
       specs,
-      promptVersion: prompts.tag,
+      promptVersion: PROMPT_VERSION,
       summaryModel,
       event: { type: 'chat', chat: summary, chapterName: chapter?.name ?? null },
     };

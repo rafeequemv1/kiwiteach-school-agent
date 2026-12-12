@@ -1,5 +1,5 @@
 /**
- * Stem truncation + column recovery for printed question papers (Result screen + LaTeX lab).
+ * Stem truncation + column recovery for printed question papers (Result screen).
  */
 
 import {

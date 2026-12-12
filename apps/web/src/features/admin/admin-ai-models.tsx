@@ -82,9 +82,6 @@ function ModelsForm({
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 py-1">
       <p className="text-[13px] text-kiwi-text-2 leading-relaxed">{t('platform.ai.hint')}</p>
-      <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-[12px]">
-        {t('platform.ai.evals')}
-      </p>
       <section className={SECTION}>
         <h2 className="font-semibold text-[13px] text-kiwi-text">{t('adminUi.ai.models')}</h2>
         <div className="mt-3 grid gap-2 sm:grid-cols-3">

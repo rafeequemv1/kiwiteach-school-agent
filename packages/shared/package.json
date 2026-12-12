@@ -4,9 +4,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./plans": "./src/plans.ts",
-    "./blog-markdown": "./src/blog-markdown.ts",
-    "./site-headers.json": "./src/site-headers.json"
+    "./plans": "./src/plans.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

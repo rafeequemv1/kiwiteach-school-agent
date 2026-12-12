@@ -76,21 +76,6 @@ export const AdminOverviewResponse = z.object({
   month: z.string(),
 });
 
-export const AdminMockTest = z.object({
-  id: z.string(),
-  title: z.string(),
-  group: z.string(),
-  questionCount: z.number(),
-  published: z.boolean(),
-  free: z.boolean(),
-  attempts: z.number(),
-});
-export const AdminMockTestsResponse = z.object({ tests: z.array(AdminMockTest) });
-export const AdminMockTestParams = z.object({ testId: Id });
-export const AdminMockTestBody = z
-  .strictObject({ published: z.boolean().optional(), free: z.boolean().optional() })
-  .refine((b) => b.published !== undefined || b.free !== undefined);
-
 export const settingsExtraRoutes = {
   setMemberStatus: {
     method: 'PATCH',
@@ -138,15 +123,4 @@ export const settingsExtraRoutes = {
     response: AuditResponse,
   },
   adminOverview: { method: 'GET', path: '/api/admin/overview', response: AdminOverviewResponse },
-  adminMockTests: {
-    method: 'GET',
-    path: '/api/admin/mock-tests',
-    response: AdminMockTestsResponse,
-  },
-  setAdminMockTest: {
-    method: 'PATCH',
-    path: '/api/admin/mock-tests/:testId',
-    body: AdminMockTestBody,
-    response: Ok,
-  },
 } as const satisfies Record<string, RouteSpec>;
