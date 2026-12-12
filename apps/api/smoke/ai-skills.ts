@@ -44,11 +44,11 @@ export async function aiSkillChecks(ctx: SmokeContext) {
       .getByLabel('Your question')
       .fill('A descriptive test on atoms with a marking scheme');
     await page.keyboard.press('Enter');
-    const sheet = page.getByRole('region', { name: 'Question paper' }).last();
-    await sheet.getByText('Section B: Long answer questions').first().waitFor();
-    await sheet.getByText('[5]', { exact: true }).first().waitFor();
+    const sheet = page.getByRole('region', { name: /^Question paper, page 1 of / }).last();
+    await page.getByText('Section B: Long answer questions').first().waitFor();
+    await sheet.getByText('[2]', { exact: true }).first().waitFor();
     await page.getByRole('button', { name: 'Show marking scheme' }).last().click();
-    await page.getByRole('region', { name: /^Marking scheme · Structure of the atom/ }).waitFor();
+    await page.getByRole('region', { name: /^Marking scheme, page 1 of / }).waitFor();
   });
   // Saved outputs and MCP (smoke.ts is at its size limit).
   await aiOutputChecks(ctx);

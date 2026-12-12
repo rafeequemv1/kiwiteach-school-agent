@@ -1,0 +1,55 @@
+/* A written paper's A4 pages (written-frame.tsx): fixed pages on screen, one per sheet in print. */
+.written-page {
+  width: var(--page-w);
+  height: var(--page-h);
+  margin: 0 auto 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.written-page .katex {
+  font-size: 1.08em;
+}
+
+.desc-exam-table {
+  margin: 0.3em 0;
+  border-collapse: collapse;
+}
+
+.desc-exam-table th,
+.desc-exam-table td {
+  border: 0.5pt solid #000000;
+  padding: 0.15em 0.45em;
+  text-align: left;
+  vertical-align: top;
+}
+
+.desc-exam-table th {
+  font-weight: 700;
+}
+
+@media print {
+  .written-page {
+    /* A hair under the sheet, so rounding never spills a blank page. */
+    height: calc(var(--page-h) - 0.6mm);
+    margin: 0;
+    box-shadow: none;
+    break-after: page;
+    page-break-after: always;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .written-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}
+
+/* The hidden full-size copy the pages are measured from. */
+.written-measure {
+  position: fixed;
+  top: 0;
+  left: -100000px;
+  visibility: hidden;
+  pointer-events: none;
+}

@@ -1,39 +1,31 @@
 import {
   DEFAULT_PAPER_BRANDING,
   DEFAULT_PAPER_LAYOUT,
-  type PaperBranding,
   type PaperLayout,
   routes,
 } from '@kiwiteach/shared';
 import { useQuery } from '@tanstack/react-query';
 import { FileDown, SlidersHorizontal } from 'lucide-react';
-import { type ReactNode, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { t } from '../../../i18n';
 import { api } from '../../../lib/api';
 import { useMe } from '../../auth/use-me';
-import {
-  QuestionSheet,
-  SchemeSheet,
-  type SheetContext,
-} from '../../class-tests/print/paper-sheets';
-import { PAPER_MM, pageCss, usePageRules } from '../../class-tests/print/paper-style';
+import { PAPER_MM, usePageRules } from '../../class-tests/print/paper-style';
 import { logoUrl } from '../../settings/use-settings-extras';
 import { useAgent } from '../agent/use-approvals';
 import { cleanBlock } from './clean-text';
 import { parseDescriptive } from './parse-skills';
 import { DownloadButton, fileName, PrintButton, saveFile, TOOL_BUTTON, usePrint } from './print';
-import { RichText } from './rich-text';
 import { useFitZoom } from './use-fit-zoom';
+import type { WrittenDoc } from './written-frame';
 import { WrittenLayoutPanel, type WrittenOptions } from './written-layout';
+import { useWrittenPages } from './written-pages';
 import { linesFor, writtenLayout, writtenSheet } from './written-sheet';
 import '../../class-tests/print/paper.css';
 
-/** Stems and marking points: the chat's clean text (maths only where marked), lines kept. */
-const drawText = (text: string): ReactNode => (
-  <span className="whitespace-pre-line">
-    <RichText text={text} />
-  </span>
-);
+/** Printed pages are the preview's pages: the sheet itself carries the margins. */
+const printCss = (size: PaperLayout['paperSize']) =>
+  `@media print { @page { size: ${size === 'a4' ? 'A4' : 'letter'}; margin: 0; } }`;
 
 /** The school's name, logo and paper branding, as the class-test paper prints them. */
 function useSchoolPaper(schoolId: string | undefined) {
@@ -76,44 +68,30 @@ export function DescriptivePaper({ source }: { source: string }) {
   const title = paper.title || t('skills.descriptive');
   const layout = { ...writtenLayout(paper, title, school.defaults), ...patch };
   const zoom = useFitZoom(desk, PAPER_MM[layout.paperSize].w);
-  const footer = (on: boolean) => (on ? school.branding.footerText : '');
-  usePageRules(
-    pageCss(
-      layout,
-      { paper: footer(school.branding.onTest), key: footer(school.branding.onKey), omr: '' },
-      t('paper.page'),
-    ),
-  );
-
-  if (paper.sections.length === 0) {
-    return <p className="text-kiwi-muted text-sm">{t('made.unreadable')}</p>;
-  }
+  usePageRules(printCss(layout.paperSize));
   const { set, marks } = writtenSheet(paper);
-  const ctx: SheetContext = {
+  const doc: WrittenDoc = {
     layout,
     branding: school.branding,
     schoolName: school.schoolName,
     logo: school.logo,
-    examName: layout.examName || title,
-    set,
-    meta: {},
-    written: {
-      marks: (id) => ({
-        marks: marks[id] ?? null,
-        lines: linesFor(marks[id], layout.answerLines),
-      }),
-      text: drawText,
-      subject: options.subject.trim(),
-      instructions: options.instructions ? t('skills.writtenInstructions').split('\n') : [],
-    },
+    title: layout.examName || title,
+    subject: options.subject.trim(),
+    instructions: options.instructions ? t('skills.writtenInstructions').split('\n') : [],
   };
-  const sheets = (
-    <Sheets ctx={ctx} branding={school.branding} logo={school.logo} scheme={layout.answerKey} />
-  );
+  const { pages, measure, count } = useWrittenPages(doc, {
+    questions: set.questions,
+    marks: (id) => ({ marks: marks[id] ?? null, lines: linesFor(marks[id], layout.answerLines) }),
+    scheme: layout.answerKey,
+  });
+
+  if (paper.sections.length === 0) {
+    return <p className="text-kiwi-muted text-sm">{t('made.unreadable')}</p>;
+  }
   const printAsPdf = () => {
     // "Save as PDF" in the print dialog names the file after the page title.
     const old = document.title;
-    document.title = fileName(ctx.examName, 'paper');
+    document.title = fileName(doc.title, 'paper');
     window.addEventListener(
       'afterprint',
       () => {
@@ -121,12 +99,12 @@ export function DescriptivePaper({ source }: { source: string }) {
       },
       { once: true },
     );
-    print(sheets);
+    print(pages);
   };
 
   return (
-    <figure className="grid min-w-0 gap-3">
-      <figcaption className="sr-only">{ctx.examName}</figcaption>
+    <figure className="relative grid min-w-0 gap-3">
+      <figcaption className="sr-only">{doc.title}</figcaption>
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
@@ -145,8 +123,9 @@ export function DescriptivePaper({ source }: { source: string }) {
           <SlidersHorizontal aria-hidden="true" className="size-4" />
           {t('skills.layout')}
         </button>
+        <span className="text-[11px] text-kiwi-muted">{t('skills.pages', { count })}</span>
         <span className="flex-1" />
-        <PrintButton label={t('tests.print')} onClick={() => print(sheets)} />
+        <PrintButton label={t('tests.print')} onClick={() => print(pages)} />
         <button type="button" onClick={printAsPdf} className={TOOL_BUTTON}>
           <FileDown aria-hidden="true" className="size-4" />
           {t('skills.downloadPdf')}
@@ -155,7 +134,7 @@ export function DescriptivePaper({ source }: { source: string }) {
           label={t('skills.markdown')}
           onClick={() =>
             saveFile(
-              `${fileName(ctx.examName, 'paper')}.md`,
+              `${fileName(doc.title, 'paper')}.md`,
               'text/markdown;charset=utf-8',
               cleanBlock(source),
             )
@@ -171,34 +150,10 @@ export function DescriptivePaper({ source }: { source: string }) {
         />
       )}
       <div ref={desk} className="paper-desk min-w-0 overflow-hidden rounded-xl p-3">
-        <div style={{ zoom }}>{sheets}</div>
+        <div style={{ zoom }}>{pages}</div>
       </div>
+      {measure}
       {portal}
     </figure>
-  );
-}
-
-function Sheets({
-  ctx,
-  branding,
-  logo,
-  scheme,
-}: {
-  ctx: SheetContext;
-  branding: PaperBranding;
-  logo: string | null;
-  scheme: boolean;
-}) {
-  return (
-    <>
-      {/* In print one fixed watermark repeats on every page (paper.css). */}
-      {branding.watermark && logo && (
-        <div className="paper-watermark paper-watermark-every-page" aria-hidden="true">
-          <img src={logo} alt="" />
-        </div>
-      )}
-      <QuestionSheet ctx={ctx} />
-      {scheme && <SchemeSheet ctx={ctx} />}
-    </>
   );
 }

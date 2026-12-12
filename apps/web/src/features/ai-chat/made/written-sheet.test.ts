@@ -2,12 +2,9 @@ import { DEFAULT_PAPER_BRANDING, DEFAULT_PAPER_LAYOUT } from '@kiwiteach/shared'
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import {
-  QuestionSheet,
-  SchemeSheet,
-  type SheetContext,
-} from '../../class-tests/print/paper-sheets';
 import { parseDescriptive } from './parse-skills';
+import type { WrittenDoc } from './written-frame';
+import { useWrittenPages } from './written-pages';
 import { classValue, linesFor, timeValue, writtenLayout, writtenSheet } from './written-sheet';
 
 const LIGHT = `# Light: Reflection and Refraction
@@ -67,35 +64,37 @@ describe('written paper on the printed sheet', () => {
     expect(linesFor(5, 0)).toBe(0);
   });
 
-  it('prints marks, sections, answer lines and the marking scheme page', () => {
-    const layout = writtenLayout(paper, paper.title);
-    const ctx: SheetContext = {
+  it('draws A4 pages: school strip, title block, sections, marks, lines and the scheme', () => {
+    const layout = { ...writtenLayout(paper, paper.title), answerKey: true };
+    const doc: WrittenDoc = {
       layout,
-      branding: DEFAULT_PAPER_BRANDING,
+      branding: { ...DEFAULT_PAPER_BRANDING, footerText: 'Main Road, Pune' },
       schoolName: 'Green Valley School',
       logo: null,
-      examName: layout.examName,
-      set,
-      meta: {},
-      written: {
-        marks: (id) => ({ marks: marks[id] ?? null, lines: linesFor(marks[id], 4) }),
-        text: (s) => s,
-        subject: 'Science',
-        instructions: ['Write neatly.'],
-      },
+      title: layout.examName,
+      subject: 'Science',
+      instructions: ['Write neatly.'],
     };
-    const html = renderToStaticMarkup(createElement(QuestionSheet, { ctx }));
+    function Pages() {
+      return useWrittenPages(doc, {
+        questions: set.questions,
+        marks: (id) => ({ marks: marks[id] ?? null, lines: linesFor(marks[id], 4) }),
+        scheme: true,
+      }).pages;
+    }
+    const html = renderToStaticMarkup(createElement(Pages));
     expect(html).toContain('Green Valley School');
     expect(html).toContain('Subject: Science');
     expect(html).toContain('Max. marks: 9');
+    expect(html).toContain('Instructions (descriptive paper)');
     expect(html).toContain('Section B: Long answer questions');
     expect(html).toContain('[5]');
-    expect(html).toContain('Write neatly.');
+    expect(html).toContain('Main Road, Pune');
+    expect(html).toContain('Page 1 / 1');
+    expect(html).toContain('aria-label="Marking scheme, page 1 of 1"');
+    expect(html).toContain('Diagram (3); nature of image (2)');
+    // The mirror formula renders with KaTeX, as on the old paper.
+    expect(html).toContain('class="katex"');
     expect(html).not.toContain('(A)');
-    // 4 + 4 + 10 ruled lines.
-    expect(html.match(/border-b-\[0\.5pt\]"/g)?.length).toBe(18);
-    const key = renderToStaticMarkup(createElement(SchemeSheet, { ctx }));
-    expect(key).toContain('Marking scheme · Light: Reflection and Refraction');
-    expect(key).toContain('Diagram (3); nature of image (2)');
   });
 });

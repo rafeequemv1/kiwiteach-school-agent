@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { t } from '../../../i18n';
 import { MathText } from '../../question-bank/math';
 import { maxMarks, type PrintSet, sections } from './paper-model';
-import { PaperQuestionView, questionLabel, type WrittenMarks } from './paper-question';
+import { PaperQuestionView } from './paper-question';
 import { sheetStyle } from './paper-style';
 
 /** What every sheet of one printed set needs. */
@@ -17,18 +17,6 @@ export interface SheetContext {
   set: PrintSet;
   /** Bank details by question id (time, rating, source figure), printed when the layout asks. */
   meta: Record<string, PrintQuestionMeta>;
-  /** A written paper (the AI chat's descriptive paper): no options, marks of its own. */
-  written?: WrittenContext;
-}
-
-export interface WrittenContext {
-  /** Marks and ruled answer lines by question id. */
-  marks: (questionId: string) => WrittenMarks;
-  /** Draws a stem or a marking scheme. */
-  text: (text: string) => ReactNode;
-  subject: string;
-  /** The boxed instructions above the first question; none when empty. */
-  instructions: string[];
 }
 
 function Sheet({
@@ -82,7 +70,6 @@ function PaperHeader({
   const { layout, set } = ctx;
   const details = [
     layout.className && t('paper.class', { value: layout.className }),
-    ctx.written?.subject && t('paper.subject', { value: ctx.written.subject }),
     layout.date && t('paper.date', { value: layout.date }),
     layout.duration && t('paper.duration', { value: layout.duration }),
     t('paper.maxMarks', { value: maxMarks(layout, set.questions.length) }),
@@ -177,16 +164,6 @@ export function QuestionSheet({ ctx }: { ctx: SheetContext }) {
   return (
     <Sheet ctx={ctx} label={t('paper.questionPaper')} watermark={ctx.branding.onTest}>
       <PaperHeader ctx={ctx} showLogo={ctx.branding.onTest && !layout.coverPage} />
-      {ctx.written && ctx.written.instructions.length > 0 && (
-        <div className="paper-keep mb-[0.9em] border-[0.5pt] border-black px-[0.6em] py-[0.4em] text-[0.9em]">
-          <p className="mb-[0.2em] font-bold uppercase tracking-wide">{t('paper.instructions')}</p>
-          <ol className="list-decimal space-y-[0.1em] pl-[1.3em]">
-            {ctx.written.instructions.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ol>
-        </div>
-      )}
       <div
         className={layout.gridView ? 'paper-grid' : layout.columns === 2 ? 'paper-columns-2' : ''}
       >
@@ -204,8 +181,6 @@ export function QuestionSheet({ ctx }: { ctx: SheetContext }) {
                 number={section.start + i}
                 layout={layout}
                 meta={ctx.meta[q.id]}
-                written={ctx.written?.marks(q.id)}
-                text={ctx.written?.text}
               />
             ))}
           </div>
@@ -262,51 +237,6 @@ export function AnswerKeySheet({ ctx }: { ctx: SheetContext }) {
           )}
         </div>
       )}
-    </Sheet>
-  );
-}
-
-/** A written paper's marking scheme: each question's marks and the points they are given for. */
-export function SchemeSheet({ ctx }: { ctx: SheetContext }) {
-  const title = t('paper.schemeFor', { name: ctx.examName });
-  const draw = ctx.written?.text ?? ((text: string) => <MathText text={text} />);
-  return (
-    <Sheet ctx={ctx} kind="answer-key" label={title} watermark={ctx.branding.onKey}>
-      <header className="paper-keep mb-[0.8em] flex items-center gap-3 border-black border-b-[1pt] pb-[0.4em]">
-        {ctx.branding.onKey && ctx.logo && (
-          <img src={ctx.logo} alt="" className="h-[10mm] w-[10mm] object-contain" />
-        )}
-        <div className="flex-1">
-          <p className="font-semibold">{ctx.schoolName}</p>
-          <h2 className="font-bold text-[1.15em]">{title}</h2>
-        </div>
-      </header>
-      {sections(ctx.set, ctx.layout).map((section) => (
-        <div key={section.start}>
-          {section.title && (
-            <h3 className="paper-section-title mb-[0.4em] font-bold uppercase tracking-wide">
-              {section.title}
-            </h3>
-          )}
-          {section.questions.map((q, i) => {
-            const marks = ctx.written?.marks(q.id).marks ?? null;
-            return (
-              <div
-                key={q.id}
-                className="paper-keep mb-[0.6em] grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-[0.5em]"
-              >
-                <strong className="tabular-nums">
-                  {questionLabel(section.start + i, ctx.layout.numbering)}
-                </strong>
-                <div className="min-w-0">{draw(q.explanation || '—')}</div>
-                <span className="font-semibold tabular-nums">
-                  {marks === null ? '' : `[${marks}]`}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      ))}
     </Sheet>
   );
 }

@@ -32,7 +32,7 @@ export function WrittenLayoutPanel({
   onOptions: (patch: Partial<WrittenOptions>) => void;
 }) {
   return (
-    <div className="grid gap-5 rounded-xl border border-kiwi-border bg-kiwi-surface p-3 sm:grid-cols-2">
+    <div className="grid items-start gap-5 rounded-xl border border-kiwi-border bg-kiwi-surface p-3 sm:grid-cols-2">
       <PanelGroup title={t('paper.formatting')}>
         <SelectControl
           label={t('paper.size')}
