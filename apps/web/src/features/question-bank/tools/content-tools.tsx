@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { t } from '../../../i18n';
 import { Button, CenteredMessage } from '../../../ui';
 import { SELECT } from '../chapter-picker';
+import { MaterialsPanel } from '../materials/materials-panel';
+import { ReferencesPanel } from '../references/references-panel';
 import { DuplicatesPanel } from './duplicates-panel';
 import { ImportPanel } from './import-panel';
 import { PyqPanel } from './pyq-panel';
@@ -9,7 +11,17 @@ import { RetiredPanel } from './retired-panel';
 import { SyllabusPanel } from './syllabus-panel';
 import { useCollections } from './use-content';
 
-const TOOLS = ['import', 'duplicates', 'retired', 'syllabus', 'pyq'] as const;
+const TOOLS = [
+  'import',
+  'duplicates',
+  'retired',
+  'syllabus',
+  'pyq',
+  'materials',
+  'references',
+] as const;
+/** Tools that are not about one collection. */
+const GLOBAL: Tool[] = ['pyq', 'references'];
 type Tool = (typeof TOOLS)[number];
 
 /**
@@ -55,7 +67,7 @@ export function ContentTools() {
             </button>
           ))}
         </nav>
-        {tool !== 'pyq' && (
+        {!GLOBAL.includes(tool) && (
           <label className="ml-auto flex items-center gap-2 text-kiwi-muted text-xs">
             {t('content.collection')}
             <select
@@ -74,6 +86,8 @@ export function ContentTools() {
       </div>
       {tool === 'pyq' ? (
         <PyqPanel />
+      ) : tool === 'references' ? (
+        <ReferencesPanel />
       ) : !kbId ? (
         <p className="py-10 text-center text-kiwi-muted text-sm">{t('content.noCollections')}</p>
       ) : (
@@ -82,6 +96,7 @@ export function ContentTools() {
           {tool === 'duplicates' && <DuplicatesPanel key={kbId} kbId={kbId} />}
           {tool === 'retired' && <RetiredPanel key={kbId} kbId={kbId} />}
           {tool === 'syllabus' && <SyllabusPanel key={kbId} kbId={kbId} />}
+          {tool === 'materials' && <MaterialsPanel key={kbId} kbId={kbId} />}
         </>
       )}
     </div>

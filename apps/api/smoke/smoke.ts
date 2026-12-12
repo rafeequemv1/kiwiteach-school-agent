@@ -147,7 +147,7 @@ async function main() {
   const dir = mkdtempSync(join(tmpdir(), 'kiwiteach-smoke-'));
   const worker = await (async () => {
     seed(dir);
-    return startWorker(dir, billingVars);
+    return startWorker(dir, billingVars, { userLimit: 3000 });
   })();
   const browser = await chromium.launch();
   const problems: string[] = [];

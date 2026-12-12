@@ -17,6 +17,11 @@ export interface Rule {
    * may see that row without belonging to its school. Never allows writes.
    */
   secret?: readonly string[];
+  /**
+   * Rows anyone may read when the query pins `column` to one of `values`
+   * (`=` or `in`): published blog posts, never drafts. Never allows writes.
+   */
+  visibleWhen?: { column: string; values: readonly string[] };
   /** Readable by everyone, writable by no one (shared exam content). */
   public?: true;
   /** Never written through the API (licensed content, grants made by operators). */
@@ -122,6 +127,13 @@ export const RULES: Readonly<Record<string, Rule>> = {
   question_bank_neet: {
     ...licensed('chapter_id', 'chapters', 'id'),
     platformWrite: STAFF,
+    keys: ['id'],
+  },
+  // Blog posts: operators write them; anyone reads the published ones (decision 0022).
+  blog_posts: {
+    visibleWhen: { column: 'status', values: ['published', 'scheduled'] },
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
     keys: ['id'],
   },
   // Operators grant and take away staff roles.
@@ -245,5 +257,27 @@ export const RULES: Readonly<Record<string, Rule>> = {
     platformWrite: ['operator'],
     keys: [],
   },
+  // Study materials (decision 0023): a school reads a collection's materials
+  // through school_question_banks, like its questions; operators publish them.
+  study_materials: {
+    via: [{ column: 'kb_id', through: 'school_question_banks', throughColumn: 'kb_id' }],
+    readOnly: true,
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
+    keys: ['id', 'kb_id'],
+  },
+  // The operators' source-paper bank: no school or person reaches it.
+  reference_questions: {
+    readOnly: true,
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
+    keys: ['id'],
+  },
   ai_tool_approvals: { user: ['user_id'], keys: ['key', 'chat_id', 'school_id', 'user_id'] },
+  // KiwiTeach's own branding, AI models and prompt overrides (decision 0021):
+  // the app reads them for everyone; only operators change them.
+  platform_branding: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['id'] },
+  platform_ai_settings: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['slot'] },
+  prompt_versions: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['id', 'key'] },
+  platform_audit_log: { platformRead: ['operator'], platformWrite: ['operator'], keys: ['id'] },
 };

@@ -2,17 +2,21 @@ import * as z from 'zod';
 import { aiChatRoutes } from './ai-chat';
 import { aiSkillRoutes } from './ai-skills';
 import { billingRoutes } from './billing';
+import { blogRoutes } from './blog';
 import { classTestWorkflowRoutes } from './class-test-workflow';
 import { classTestRoutes } from './class-tests';
 import { contentAdminRoutes } from './content-admin';
 import { contentToolRoutes } from './content-tools';
 import { demoRoutes } from './demo';
+import { materialRoutes } from './materials';
 import { mockTestRoutes } from './mock-tests';
 import { onlineExamRoutes } from './online-exams';
 import { paperPrintRoutes } from './paper-print';
 import { paperResultRoutes } from './paper-results';
+import { platformSettingsRoutes } from './platform-settings';
 import { practiceRoutes } from './practice';
 import { BankChaptersResponse, BankQuestionsQuery, BankQuestionsResponse } from './question-bank';
+import { referenceRoutes } from './references';
 import { reportExtraRoutes } from './report-extras';
 import {
   EditReviewBody,
@@ -345,6 +349,10 @@ export const routes = {
   ...practiceRoutes,
   ...syllabusRoutes,
   ...reportExtraRoutes,
+  ...platformSettingsRoutes,
+  ...materialRoutes,
+  ...referenceRoutes,
+  ...blogRoutes,
 } as const satisfies Record<string, RouteSpec>;
 
 export type Routes = typeof routes;

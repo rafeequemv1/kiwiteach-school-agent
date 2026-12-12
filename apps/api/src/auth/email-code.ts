@@ -3,6 +3,7 @@ import { SIGN_IN_CODE_LENGTH } from '@kiwiteach/shared';
 import type { Context } from 'hono';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
+import { mailBrand } from '../platform/branding';
 import { hmacHex, nowSeconds, randomDigits, timingSafeEqual } from './crypto';
 import { sendSignInCode } from './mailer';
 import { startSession } from './session';
@@ -77,7 +78,7 @@ export async function sendCode(c: Ctx, email: string): Promise<void> {
     );
   }
   try {
-    await sendSignInCode(c.env, emailFrom, email, code);
+    await sendSignInCode(c.env, emailFrom, email, code, await mailBrand(c));
   } catch (err) {
     await createAuthDb(c.env.DB)
       .query.updateTable('email_codes')

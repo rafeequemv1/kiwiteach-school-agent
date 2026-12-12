@@ -3,7 +3,7 @@
 //   dist/            the public website (apps/site/dist), served at /
 //   dist/app/        the signed-in app (apps/web/dist, built with base /app/)
 //   dist/_headers    security and cache headers for both (see below)
-import { cpSync, existsSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -25,24 +25,13 @@ cpSync(web, path.join(out, 'app'), { recursive: true });
 // and Google One Tap on the sign-in page (script, iframe, FedCM calls and
 // its stylesheet, all under accounts.google.com/gsi/).
 // Inline scripts stay allowed for the analytics snippets and JSON-LD in the
-// pre-rendered pages; nothing may use eval.
-const SITE_CSP = [
-  "default-src 'self'",
-  "base-uri 'self'",
-  "object-src 'none'",
-  "frame-ancestors 'self'",
-  "form-action 'self'",
-  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.googletagmanager.com https://piqo.app https://accounts.google.com/gsi/client",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style",
-  "img-src 'self' data: blob: https:",
-  "font-src 'self' data: https://fonts.gstatic.com",
-  "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://piqo.app https://accounts.google.com/gsi/",
-  "frame-src 'self' https://accounts.google.com/gsi/",
-  "worker-src 'self' blob:",
-  "media-src 'self' blob: data:",
-  "manifest-src 'self'",
-  'upgrade-insecure-requests',
-].join('; ');
+// pre-rendered pages; nothing may use eval. The policy lives in
+// packages/shared/src/site-headers.json because the Worker sends the same
+// headers on the blog pages it renders (decision 0022).
+const siteHeaders = JSON.parse(
+  readFileSync(path.join(root, 'packages/shared/src/site-headers.json'), 'utf8'),
+);
+const SITE_CSP = siteHeaders.csp.join('; ');
 
 // worker-src and manifest-src name the app's own service worker and manifest
 // (decision 0018); 'self' only, so no other script can be installed as one.
@@ -63,11 +52,7 @@ const APP_RULES = {
 const rules = {
   '/*': {
     'Content-Security-Policy': SITE_CSP,
-    'X-Content-Type-Options': 'nosniff',
-    'X-Frame-Options': 'SAMEORIGIN',
-    'Referrer-Policy': 'strict-origin-when-cross-origin',
-    'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
-    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+    ...siteHeaders.headers,
   },
   '/app': APP_RULES,
   '/app/*': APP_RULES,

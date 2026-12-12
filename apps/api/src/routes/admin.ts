@@ -16,6 +16,7 @@ import { now } from '../exams/exam-info';
 import { inChunks } from '../lib/chunks';
 import { asPlatform } from '../lib/tenant';
 import { validate } from '../lib/validate';
+import { platformAudit } from '../platform/audit';
 
 /**
  * The platform admin pages, for KiwiTeach operators: every school with its
@@ -248,9 +249,6 @@ export const adminRoutes = new Hono<AppEnv>()
     async (c) => {
       const { userId } = c.req.valid('param');
       const roles = [...new Set(c.req.valid('json').roles)];
-      if (userId === c.var.user.id && !roles.includes('operator')) {
-        throw new ApiError(409, 'keep_own_operator', 'You cannot remove your own operator role.');
-      }
       await asPlatform(c, OPERATOR, async (db) => {
         const user = await db.query
           .selectFrom('users')
@@ -259,10 +257,64 @@ export const adminRoutes = new Hono<AppEnv>()
           .executeTakeFirst();
         if (!user) throw new ApiError(404, 'user_not_found', 'No such user.');
         const q = db.query;
-        await db.batch([
-          q.deleteFrom('platform_roles').where('user_id', '=', userId),
-          ...roles.map((role) => q.insertInto('platform_roles').values({ user_id: userId, role })),
+        const had = (
+          await q
+            .selectFrom('platform_roles')
+            .select('role')
+            .where('user_id', '=', userId)
+            .execute()
+        ).map((r) => r.role);
+        const dropsOperator = had.includes('operator') && !roles.includes('operator');
+        // The operator role goes only while another operator remains: checked
+        // first, and again inside the delete so two operators cannot remove
+        // each other at the same moment. Anyone may drop their own otherwise.
+        const lastOperator = () =>
+          new ApiError(409, 'last_operator', 'KiwiTeach needs at least one operator.');
+        if (dropsOperator) {
+          const others = await q
+            .selectFrom('platform_roles')
+            .select('user_id')
+            .where('role', '=', 'operator')
+            .where('user_id', '!=', userId)
+            .limit(1)
+            .executeTakeFirst();
+          if (!others) throw lastOperator();
+        }
+        const guarded = q
+          .deleteFrom('platform_roles')
+          .where('user_id', '=', userId)
+          .where('role', '=', 'operator')
+          .where((eb) =>
+            eb(
+              eb
+                .selectFrom('platform_roles as others')
+                .select(eb.fn.countAll<number>().as('n'))
+                .where('others.role', '=', 'operator')
+                .where('others.user_id', '!=', userId),
+              '>',
+              0,
+            ),
+          )
+          .returning('user_id');
+        const results = await db.batch([
+          ...(dropsOperator ? [guarded] : []),
+          q
+            .deleteFrom('platform_roles')
+            .where('user_id', '=', userId)
+            .where('role', 'not in', [...roles, 'operator']),
+          ...roles.map((role) =>
+            q
+              .insertInto('platform_roles')
+              .values({ user_id: userId, role })
+              .onConflict((oc) => oc.doNothing()),
+          ),
         ]);
+        if (dropsOperator && results[0]?.length === 0) throw lastOperator();
+        const added = roles.filter((r) => !had.includes(r));
+        const removed = had.filter((r) => !roles.includes(r));
+        if (added.length || removed.length) {
+          await platformAudit(c, db, 'platform.roles', userId, { added, removed });
+        }
       });
       return c.json(routes.setUserRoles.response.parse(ok));
     },

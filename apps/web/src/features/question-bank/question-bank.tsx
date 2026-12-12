@@ -8,6 +8,7 @@ import { ReviewApprovals } from '../review/review-approvals';
 import { ReviewQueue } from '../review/review-queue';
 import { ReviewerPay } from '../review/reviewer-pay';
 import { type Chapter, ChapterPicker, SELECT } from './chapter-picker';
+import { ChapterMaterials } from './materials/chapter-materials';
 import { QuestionList } from './question-list';
 import { ContentTools } from './tools/content-tools';
 import { type BankFilters, useBankChapters } from './use-bank';
@@ -184,6 +185,12 @@ function SchoolBank({ schoolId }: { schoolId: string }) {
                 </label>
               </div>
             </div>
+            <ChapterMaterials
+              key={chapter.id}
+              schoolId={schoolId}
+              kbId={chapter.collectionId}
+              chapterId={chapter.id}
+            />
             <QuestionList schoolId={schoolId} filters={filters} />
           </>
         ) : (

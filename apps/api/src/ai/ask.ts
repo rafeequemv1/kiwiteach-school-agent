@@ -11,7 +11,9 @@ import { loadChapter, loadChat, loadPersonal, toSummary } from './chat-db';
 import { pickPassages } from './grounding';
 import { istNow, usesTools } from './intent';
 import { chatModel, costMicros, estimateTokens } from './model';
+import { modelFor } from './model-choice';
 import { buildTurns, type Format, HISTORY_TURNS, titleFrom } from './prompt';
+import { publishedPrompts } from './prompt-overrides';
 
 /** Questions one teacher may ask in a day, across all their schools. */
 export const DAILY_QUESTIONS = 150;
@@ -40,7 +42,14 @@ export async function ask(
 ): Promise<Response> {
   const userId = c.var.user.id;
   if (!(await limit(c.env.AI_LIMITER, `ai:${userId}`))) tooMany(c);
-  const model = chatModel(c.env, c.var.user.demoExpiresAt !== null);
+  const demo = c.var.user.demoExpiresAt !== null;
+  const [chosenChat, assistId, prompts] = await Promise.all([
+    modelFor(c, 'chat'),
+    modelFor(c, 'assist'),
+    publishedPrompts(c),
+  ]);
+  const model = chatModel(c.env, demo, chosenChat);
+  const summaryModel = chatModel(c.env, demo, assistId);
 
   const prepared = await inSchool(c, schoolId, 'ai.use', async (db): Promise<Prepared> => {
     // Counted in ai_usage, which deleting a chat does not erase. An answer is
@@ -104,7 +113,11 @@ export async function ask(
         : null,
       personal,
       format,
-      { summary: kept?.summary ?? null, agentNow: agent ? istNow() : null },
+      {
+        summary: kept?.summary ?? null,
+        agentNow: agent ? istNow() : null,
+        prompts: prompts.overrides,
+      },
     );
 
     const estimate = agent
@@ -161,6 +174,8 @@ export async function ask(
       month,
       estimate,
       agent,
+      promptVersion: prompts.tag,
+      summaryModel,
       event: { type: 'chat', chat: summary, chapterName: chapter?.name ?? null },
     };
   });

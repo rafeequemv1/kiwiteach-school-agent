@@ -1,3 +1,4 @@
+import { PLATFORM_LOGO_PATH } from '@kiwiteach/shared';
 import { type Context, Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { except } from 'hono/combine';
@@ -16,9 +17,14 @@ import { sameOrigin } from './middleware/same-origin';
 import { adminRoutes } from './routes/admin';
 import { adminBillingRoutes } from './routes/admin-billing';
 import { adminExtraRoutes } from './routes/admin-extras';
+import { adminPlatformRoutes } from './routes/admin-platform';
+import { adminPromptRoutes } from './routes/admin-prompts';
 import { aiChatRoutes } from './routes/ai-chat';
 import { aiSkillRoutes } from './routes/ai-skills';
 import { billingRoutes, SIGNED_WEBHOOKS } from './routes/billing';
+import { blogAdminRoutes } from './routes/blog-admin';
+import { blogImageRoutes } from './routes/blog-images';
+import { blogPublicRoutes } from './routes/blog-public';
 import { blueprintRoutes } from './routes/blueprints';
 import { classTestFolderRoutes } from './routes/class-test-folders';
 import { classTestQuestionRoutes } from './routes/class-test-questions';
@@ -31,6 +37,7 @@ import { contentSuggestRoutes } from './routes/content-suggest';
 import { contentSyllabusRoutes } from './routes/content-syllabus';
 import { contentToolRoutes } from './routes/content-tools';
 import { inviteRoutes } from './routes/invites';
+import { materialRoutes } from './routes/materials';
 import { meRoutes } from './routes/me';
 import { mockTestRoutes } from './routes/mock-tests';
 import { onlineExamRoutes } from './routes/online-exams';
@@ -40,6 +47,7 @@ import { paperResultRoutes } from './routes/paper-results';
 import { practiceRoutes } from './routes/practice';
 import { questionBankRoutes } from './routes/question-bank';
 import { questionReportRoutes } from './routes/question-reports';
+import { referenceRoutes } from './routes/references';
 import { reportRoutes } from './routes/reports';
 import { reviewRoutes } from './routes/review';
 import { reviewAdminRoutes } from './routes/review-admin';
@@ -58,16 +66,19 @@ const MAX_BODY_BYTES = 64 * 1024;
 
 export const app = new Hono<AppEnv>();
 
-/** The logo upload takes a larger body and sets its own limit (routes/school-extras.ts). */
-const isLogoUpload = (c: Context<AppEnv>) =>
-  c.req.method === 'PUT' && /^\/api\/schools\/[^/]+\/logo$/.test(c.req.path);
+/** Uploads that take a larger body and set their own limit (school-extras.ts, admin-platform.ts, materials.ts, blog-admin.ts). */
+const hasOwnBodyLimit = (c: Context<AppEnv>) =>
+  (c.req.method === 'PUT' &&
+    (/^\/api\/schools\/[^/]+\/logo$/.test(c.req.path) || c.req.path === PLATFORM_LOGO_PATH)) ||
+  (c.req.method === 'POST' && c.req.path === '/api/admin/materials/upload') ||
+  (c.req.method !== 'GET' && c.req.path.startsWith('/api/admin/blog'));
 
 app.use(
   '/api/*',
   requestContext,
   secureHeaders(),
   except(
-    isLogoUpload,
+    hasOwnBodyLimit,
     bodyLimit({
       maxSize: MAX_BODY_BYTES,
       onError: (c) =>
@@ -87,6 +98,8 @@ app.route('/', schoolRoutes);
 app.route('/', settingsRoutes);
 app.route('/', adminRoutes);
 app.route('/', adminExtraRoutes);
+app.route('/', adminPlatformRoutes);
+app.route('/', adminPromptRoutes);
 app.route('/', billingRoutes);
 app.route('/', adminBillingRoutes);
 app.route('/', mockTestRoutes);
@@ -106,6 +119,8 @@ app.route('/', contentToolRoutes);
 app.route('/', contentPyqRoutes);
 app.route('/', contentSyllabusRoutes);
 app.route('/', contentSuggestRoutes);
+app.route('/', materialRoutes);
+app.route('/', referenceRoutes);
 app.route('/', classTestRoutes);
 app.route('/', paperPrintRoutes);
 app.route('/', paperResultRoutes);
@@ -119,6 +134,9 @@ app.route('/', studentRoutes);
 app.route('/', codeRoutes);
 app.route('/', reportRoutes);
 app.route('/', contentRoutes);
+app.route('/', blogImageRoutes);
+app.route('/', blogAdminRoutes);
+app.route('/', blogPublicRoutes);
 app.route('/', staticRoutes);
 
 app.notFound((c) => errorResponse(c, new ApiError(404, 'not_found', 'Not found.')));

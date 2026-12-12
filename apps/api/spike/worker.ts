@@ -5,6 +5,7 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 
 export function wrangler(args: string[], dir: string) {
@@ -23,14 +24,33 @@ async function freePort(): Promise<number> {
   return address.port;
 }
 
-export async function startWorker(dir: string, vars: Record<string, string> = {}) {
+/**
+ * A copy of wrangler.jsonc with a higher per-user request limit, for the
+ * smoke test: one signed-in user clicks through every feature in a few minutes.
+ * Production keeps the limit in wrangler.jsonc.
+ */
+function relaxedConfig(userLimit: number): string {
+  const source = readFileSync('wrangler.jsonc', 'utf8');
+  const relaxed = source.replace(/("RATE_LIMITER",[\s\S]*?"limit":\s*)\d+/, `$1${userLimit}`);
+  if (relaxed === source) throw new Error('RATE_LIMITER limit not found in wrangler.jsonc');
+  writeFileSync('wrangler.smoke.jsonc', relaxed);
+  return 'wrangler.smoke.jsonc';
+}
+
+export async function startWorker(
+  dir: string,
+  vars: Record<string, string> = {},
+  options: { userLimit?: number } = {},
+) {
   const port = await freePort();
+  const config = options.userLimit ? ['--config', relaxedConfig(options.userLimit)] : [];
   const child = spawn(
     'pnpm',
     [
       'exec',
       'wrangler',
       'dev',
+      ...config,
       '--ip=127.0.0.1',
       `--port=${port}`,
       '--inspector-port=0',

@@ -2,14 +2,17 @@ import { enAgent } from './en-agent';
 import { enAgentTools } from './en-agent-tools';
 import { enAiSkills } from './en-ai-skills';
 import { enBilling } from './en-billing';
+import { enBlog } from './en-blog';
 import { enChat } from './en-chat';
 import { enClassTestWorkflow } from './en-class-test-workflow';
 import { enContent } from './en-content';
 import { enExams } from './en-exams';
 import { enMade } from './en-made';
+import { enMaterials } from './en-materials';
 import { enMock } from './en-mock';
 import { enOmr } from './en-omr';
 import { enPaper } from './en-paper';
+import { enPlatform } from './en-platform';
 import { enPractice } from './en-practice';
 import { enPracticeMore } from './en-practice-more';
 import { enPwaDemo } from './en-pwa-demo';
@@ -284,6 +287,7 @@ export const en = {
   ...enWsSettings,
   ...enWsStudents,
   ...enWsTests,
+  ...enPlatform,
   ...enPractice,
   ...enPracticeMore,
   ...enWsOverview,
@@ -296,8 +300,10 @@ export const en = {
   ...enOmr,
   ...enBilling,
   ...enContent,
+  ...enMaterials,
   ...enAgentTools,
   ...enClassTestWorkflow,
+  ...enBlog,
   ...enPwaDemo,
   ...enAiSkills,
 } as const;

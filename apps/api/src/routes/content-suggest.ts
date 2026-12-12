@@ -2,6 +2,7 @@ import { reservePlatformAiSpend, settlePlatformAiSpend } from '@kiwiteach/db';
 import { DIFFICULTIES, routes, SuggestBody, SuggestParams } from '@kiwiteach/shared';
 import { Hono } from 'hono';
 import { chatModel, costMicros, estimateTokens, type Turn, type Usage } from '../ai/model';
+import { modelFor } from '../ai/model-choice';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { asPlatform } from '../lib/tenant';
@@ -90,7 +91,7 @@ export const contentSuggestRoutes = new Hono<AppEnv>().post(
         { role: 'user', content: question },
       ];
 
-      const model = chatModel(c.env);
+      const model = chatModel(c.env, false, await modelFor(c, 'assist'));
       const maxTokens = MAX_TOKENS[kind];
       const estimate = costMicros(model.id, {
         inputTokens: estimateTokens(system + question),

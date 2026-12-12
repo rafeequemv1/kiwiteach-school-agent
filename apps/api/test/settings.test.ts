@@ -224,7 +224,7 @@ describe('platform admin', () => {
     expect(missing.body.error.code).toBe('collection_not_found');
   });
 
-  it('finds users and sets their staff roles, but never drops its own', async () => {
+  it('finds users and sets their staff roles, but never drops the last operator', async () => {
     const found = await callAs<z.infer<typeof AdminUsersResponse>>(
       operator,
       `/api/admin/users?q=bteacher-${u.bTeacher.slice(0, 8)}`,
@@ -238,6 +238,6 @@ describe('platform admin', () => {
     expect((await roles(u.bTeacher, ['reviewer'])).status).toBe(200);
     const me = await callAs<{ platformRoles: string[] }>(u.bTeacher, '/api/me');
     expect(me.body.platformRoles).toEqual(['reviewer']);
-    expect((await roles(operator, [])).body.error.code).toBe('keep_own_operator');
+    expect((await roles(operator, [])).body.error.code).toBe('last_operator');
   });
 });
