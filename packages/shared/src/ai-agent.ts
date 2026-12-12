@@ -1,4 +1,5 @@
 import * as z from 'zod';
+import { MessageFile } from './ai-files';
 import { ChartSpec } from './ai-outputs';
 
 /**
@@ -34,6 +35,8 @@ export const READ_TOOLS = [
   'exam_results',
   /** Study materials (notes, files, links) for a chapter. */
   'list_study_materials',
+  /** Multiple-choice questions written from a file attached in the chat, kept as a draft. */
+  'draft_questions_from_file',
 ] as const;
 /** Tools that change something: they run only after the teacher approves a card. */
 export const WRITE_TOOLS = [
@@ -56,6 +59,8 @@ export const WRITE_TOOLS = [
   'report_question',
   /** A tool on one of the teacher's MCP servers (the model sees each by its own name). */
   'mcp_call',
+  /** Saving drafted questions as the school's own questions and a class test. */
+  'save_questions_as_test',
 ] as const;
 export const AgentToolName = z.enum([...READ_TOOLS, ...WRITE_TOOLS]);
 export type AgentToolName = z.infer<typeof AgentToolName>;
@@ -73,6 +78,13 @@ export const ToolStep = z.object({
   detail: z.string().max(120).nullable(),
 });
 export type ToolStep = z.infer<typeof ToolStep>;
+
+/** What a running tool step asked for: how many (questions, students) and what (a topic, a name). */
+export const StepHint = z.object({
+  count: z.number().int().nullable(),
+  detail: z.string().max(120).nullable(),
+});
+export type StepHint = z.infer<typeof StepHint>;
 
 /** A change the assistant proposes; it runs only when the teacher approves it. */
 export const ApprovalCard = z.object({
@@ -119,6 +131,8 @@ export const ApprovalCard = z.object({
       started: z.number().int().nullish(),
     })
     .nullish(),
+  /** save_questions_as_test: the draft to save; the Paper panel shows its questions. */
+  draftId: z.string().max(40).nullish(),
   expiresAt: z.number(),
 });
 export type ApprovalCard = z.infer<typeof ApprovalCard>;
@@ -175,6 +189,8 @@ export const MessageMeta = z.object({
   approvals: z.array(ApprovalCard).max(6).default([]),
   /** Charts drawn by make_chart from the school's data. */
   charts: z.array(ChartSpec).max(3).default([]),
+  /** On a question: the files attached to it. */
+  files: z.array(MessageFile).max(3).default([]),
 });
 export type MessageMeta = z.infer<typeof MessageMeta>;
 
@@ -186,8 +202,24 @@ export const AgentEvents = [
     stage: z.enum(['thinking', 'tool', 'writing']),
     tool: AgentToolName.nullable(),
   }),
-  /** A tool step began (running) or ended; the same id updates the row. */
-  z.object({ type: z.literal('step'), step: ToolStep, running: z.boolean() }),
+  /**
+   * A tool step began (running). `hint` is what the call asked for, for a
+   * label like "Picking 10 questions". Older servers also sent running: false
+   * when a step ended; step_done does that now.
+   */
+  z.object({
+    type: z.literal('step'),
+    step: ToolStep,
+    running: z.boolean(),
+    hint: StepHint.nullish(),
+  }),
+  /** A tool step ended: ok or failed, with what it found (count, detail). */
+  z.object({ type: z.literal('step_done'), step: ToolStep }),
+  /**
+   * The text streamed so far was the start of a tool call the model wrote as
+   * text, not the answer: clear it. The steps and the answer follow.
+   */
+  z.object({ type: z.literal('reset') }),
   z.object({ type: z.literal('approval'), approval: ApprovalCard }),
   z.object({ type: z.literal('chart'), chart: ChartSpec }),
 ] as const;

@@ -252,3 +252,44 @@ export async function embedAndStore(
   );
   return { embedded: rows.length };
 }
+
+/** How many of a source's questions there are, and how many are embedded with `model`. */
+export async function embeddingCounts(db: TenantDb, source: EmbeddingSource, model: string) {
+  const embedded = db.query
+    .selectFrom('question_embeddings')
+    .select((eb) => eb.fn.countAll<number>().as('n'))
+    .where('source', '=', source)
+    .where('model', '=', model);
+  const total =
+    source === 'bank'
+      ? db.query
+          .selectFrom('question_bank_neet')
+          .select((eb) => eb.fn.countAll<number>().as('n'))
+          .where('retired_at', 'is', null)
+      : db.query
+          .selectFrom(source === 'pyq' ? 'pyq_questions_neet' : 'reference_questions')
+          .select((eb) => eb.fn.countAll<number>().as('n'));
+  const [t, e] = await Promise.all([
+    total.executeTakeFirstOrThrow(),
+    embedded.executeTakeFirstOrThrow(),
+  ]);
+  return { source, total: Number(t.n), embedded: Math.min(Number(t.n), Number(e.n)) };
+}
+
+/**
+ * One backfill batch: embeds up to `batch` questions missing an embedding
+ * with the current model. Used by the admin route and the background job.
+ */
+export async function backfillBatch(
+  db: TenantDb,
+  embedder: Embedder,
+  platformLimitMicros: number,
+  source: EmbeddingSource,
+  batch: number,
+): Promise<{ refused: 'platform' } | { embedded: number; remaining: number }> {
+  const rows = await questionsToEmbed(db, source, { missing: embedder.model, limit: batch });
+  const done = await embedAndStore(db, embedder, platformLimitMicros, source, rows);
+  if ('refused' in done) return done;
+  const left = await embeddingCounts(db, source, embedder.model);
+  return { embedded: done.embedded, remaining: Math.max(0, left.total - left.embedded) };
+}

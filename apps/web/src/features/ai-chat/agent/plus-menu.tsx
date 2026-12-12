@@ -5,6 +5,7 @@ import { ChapterPicker } from '../../question-bank/chapter-picker';
 import { useBankChapters } from '../../question-bank/use-bank';
 import { pathForSection, usePath } from '../../shell/route';
 import type { PickedChapter } from '../composer';
+import { pickFiles } from './attach-files';
 import {
   type AgentSkill,
   Check,
@@ -161,6 +162,15 @@ export function PlusMenu({
         name={t('agent.plus.paper')}
         desc={t('agent.plus.paperHint')}
         onPick={onOpenPaper}
+      />
+      <MenuRow
+        icon={<Glyph>{GLYPHS.clip}</Glyph>}
+        name={t('agentFiles.attach')}
+        desc={t('agentFiles.attachHint')}
+        onPick={() => {
+          onMenu(null);
+          pickFiles();
+        }}
       />
       <MenuRow
         icon={<Glyph>{GLYPHS.spark}</Glyph>}

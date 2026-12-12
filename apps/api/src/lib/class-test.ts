@@ -3,6 +3,7 @@ import { sql } from 'kysely';
 import { ApiError } from '../errors';
 import { QUESTION_COLUMNS, toBankQuestion } from './bank-question';
 import { inChunks } from './chunks';
+import { ownTestQuestions } from './own-questions';
 import { excludedFor } from './syllabus';
 
 /** Class tests: reading one with its questions, and picking questions from the bank. */
@@ -80,26 +81,34 @@ export async function loadTest(db: TenantDb, schoolId: string, testId: string) {
     .where('id', '=', testId)
     .executeTakeFirst();
   if (!test) throw new ApiError(404, 'test_not_found', 'Test not found.');
-  const [rows, names, classes] = await Promise.all([
+  const [rows, own, names, classes] = await Promise.all([
     bank(db, schoolId)
       .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
       .innerJoin('class_test_questions as t', 't.question_id', 'q.id')
-      .select([...QUESTION_COLUMNS, 'c.name as chapter_name', 'c.subject_name'])
+      .select([...QUESTION_COLUMNS, 'c.name as chapter_name', 'c.subject_name', 't.position'])
       .where('t.school_id', '=', schoolId)
       .where('t.test_id', '=', testId)
       .orderBy('t.position')
       .execute(),
+    ownTestQuestions(db, schoolId, testId),
     creatorNames(db, schoolId, [test.created_by]),
     testClasses(db, schoolId, [testId]),
   ]);
-  return {
-    ...testSummary(test, rows.length, names, classes),
-    questions: rows.map((r) => ({
-      ...toBankQuestion(r),
-      chapterName: r.chapter_name,
-      subjectName: r.subject_name,
+  // Bank and own questions share one order (lib/own-questions.ts).
+  const questions = [
+    ...rows.map((r) => ({
+      position: r.position,
+      question: {
+        ...toBankQuestion(r),
+        chapterName: r.chapter_name,
+        subjectName: r.subject_name,
+      },
     })),
-  };
+    ...own,
+  ]
+    .sort((a, b) => a.position - b.position)
+    .map((q) => q.question);
+  return { ...testSummary(test, questions.length, names, classes), questions };
 }
 
 export const TEST_COLUMNS = [
@@ -188,12 +197,14 @@ export function insertTestQuestions(
   schoolId: string,
   testId: string,
   questionIds: readonly string[],
+  /** Each question's place in the test; by default its index (with own questions, see own-questions.ts). */
+  positions?: readonly number[],
 ) {
-  const rows = questionIds.map((questionId, position) => ({
+  const rows = questionIds.map((questionId, i) => ({
     test_id: testId,
     school_id: schoolId,
     question_id: questionId,
-    position,
+    position: positions?.[i] ?? i,
   }));
   const inserts = [];
   for (let i = 0; i < rows.length; i += ROWS_PER_INSERT) {

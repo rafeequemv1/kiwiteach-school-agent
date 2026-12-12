@@ -12,13 +12,13 @@ import { dot, EMBEDDING_DIMS, embedder, fromBlob, pca2, similarPairs } from '../
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { inChunks } from '../lib/chunks';
-import { embedAndStore, questionsToEmbed } from '../lib/embeddings';
+import { backfillBatch, embeddingCounts } from '../lib/embeddings';
 import { asPlatform } from '../lib/tenant';
 import { validate } from '../lib/validate';
 
 /**
  * Question embeddings for operators: coverage, the backfill (one batch per
- * call; the admin page calls it again until nothing is left), find similar,
+ * call; the admin page runs it as a background job, admin-bg-jobs.ts), find similar,
  * near duplicates in a chapter and a 2D map of a subject. Vectors are compared
  * in the Worker; no vector index is needed.
  */
@@ -80,33 +80,11 @@ async function metaOf(
   );
 }
 
-async function counts(db: TenantDb, source: EmbeddingSource, model: string) {
-  const embedded = db.query
-    .selectFrom('question_embeddings')
-    .select((eb) => eb.fn.countAll<number>().as('n'))
-    .where('source', '=', source)
-    .where('model', '=', model);
-  const total =
-    source === 'bank'
-      ? db.query
-          .selectFrom('question_bank_neet')
-          .select((eb) => eb.fn.countAll<number>().as('n'))
-          .where('retired_at', 'is', null)
-      : db.query
-          .selectFrom(source === 'pyq' ? 'pyq_questions_neet' : 'reference_questions')
-          .select((eb) => eb.fn.countAll<number>().as('n'));
-  const [t, e] = await Promise.all([
-    total.executeTakeFirstOrThrow(),
-    embedded.executeTakeFirstOrThrow(),
-  ]);
-  return { source, total: Number(t.n), embedded: Math.min(Number(t.n), Number(e.n)) };
-}
-
 export const adminEmbeddingRoutes = new Hono<AppEnv>()
   .get(routes.embeddingStats.path, async (c) => {
     const model = embedder(c.env).model;
     const sources = await asPlatform(c, OPERATOR, (db) =>
-      Promise.all(EMBEDDING_SOURCES.map((s) => counts(db, s, model))),
+      Promise.all(EMBEDDING_SOURCES.map((s) => embeddingCounts(db, s, model))),
     );
     return c.json(routes.embeddingStats.response.parse({ model, dims: EMBEDDING_DIMS, sources }));
   })
@@ -115,20 +93,18 @@ export const adminEmbeddingRoutes = new Hono<AppEnv>()
     const { source, batch } = c.req.valid('json');
     const model = embedder(c.env);
     const result = await asPlatform(c, OPERATOR, async (db) => {
-      const rows = await questionsToEmbed(db, source, { missing: model.model, limit: batch });
-      const done = await embedAndStore(
+      const done = await backfillBatch(
         db,
         model,
         c.var.config.aiPlatformMonthlyLimitMicros,
         source,
-        rows,
+        batch,
       );
       if ('refused' in done) {
         c.header('Retry-After', '3600');
         throw new ApiError(503, 'ai_platform_limit', 'AI is paused for this month.');
       }
-      const left = await counts(db, source, model.model);
-      return { embedded: done.embedded, remaining: Math.max(0, left.total - left.embedded) };
+      return done;
     });
     return c.json(routes.embeddingBackfill.response.parse(result));
   })

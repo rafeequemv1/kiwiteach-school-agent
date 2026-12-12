@@ -127,6 +127,8 @@ describe('/api/mcp', () => {
     const names = list.result?.tools?.map((t) => t.name) ?? [];
     expect(names).toContain('list_classes');
     expect(names).not.toContain('make_chart');
+    expect(names).not.toContain('draft_questions_from_file');
+    expect(names).not.toContain('save_questions_as_test');
     expect(names).not.toContain('create_class_test');
     expect(names).not.toContain('ai_usage_stats');
     expect(list.result?.tools?.every((t) => t.annotations.readOnlyHint)).toBe(true);

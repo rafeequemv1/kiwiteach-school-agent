@@ -1,5 +1,6 @@
 import type { Generated } from 'kysely';
 import { ACCESS_COLUMNS, type AccessDB } from './schema-access';
+import { AI_FILES_COLUMNS, type AiFilesDB } from './schema-ai-files';
 import { AI_OUTPUTS_COLUMNS, type AiOutputsDB } from './schema-ai-outputs';
 import { BLOG_COLUMNS, type BlogDB } from './schema-blog';
 import { KNOWLEDGE_COLUMNS, type KnowledgeDB } from './schema-knowledge';
@@ -25,7 +26,7 @@ export interface PlatformBrandingTable {
 }
 
 export interface PlatformAiSettingsTable {
-  slot: 'chat' | 'assist';
+  slot: 'chat' | 'agent' | 'assist';
   model: string;
   updated_by: string | null;
   updated_at: Generated<number>;
@@ -64,7 +65,8 @@ export interface PlatformDB
     QualityDB,
     LabsDB,
     AiOutputsDB,
-    AccessDB {
+    AccessDB,
+    AiFilesDB {
   platform_branding: PlatformBrandingTable;
   platform_ai_settings: PlatformAiSettingsTable;
   prompt_versions: PromptVersionsTable;
@@ -79,6 +81,7 @@ export const PLATFORM_COLUMNS = {
   ...LABS_COLUMNS,
   ...AI_OUTPUTS_COLUMNS,
   ...ACCESS_COLUMNS,
+  ...AI_FILES_COLUMNS,
   platform_branding: [
     'id',
     'product_name',

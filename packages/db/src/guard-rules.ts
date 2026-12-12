@@ -71,8 +71,7 @@ export const RULES: Readonly<Record<string, Rule>> = {
     user: ['created_by'],
     via: [
       { column: 'id', through: 'memberships', throughColumn: 'school_id' },
-      // A business owner reads the names of their business's schools.
-      { column: 'id', through: 'school_businesses', throughColumn: 'school_id' },
+      { column: 'id', through: 'school_businesses', throughColumn: 'school_id' }, // business owners
     ],
     // A teacher finds the school they are joining by its staff code.
     secret: ['staff_code'],
@@ -302,6 +301,18 @@ export const RULES: Readonly<Record<string, Rule>> = {
   // teacher, like their chats; routes also pin the school.
   ai_saved_outputs: { user: ['user_id'], keys: ['id', 'user_id', 'school_id'] },
   mcp_servers: { user: ['user_id'], keys: ['id', 'user_id', 'school_id'] },
+  // Files attached in the AI chat and the questions it drafts from them. A
+  // file belongs to its school (the upload limit counts the school's files)
+  // and routes read only the teacher's own; drafts are the teacher's alone.
+  ai_attachments: {
+    school: ['school_id'],
+    user: ['user_id'],
+    keys: ['id', 'user_id', 'school_id'],
+  },
+  ai_question_drafts: { user: ['user_id'], keys: ['id', 'user_id', 'school_id'] },
+  // The school's own questions and the class tests that use them.
+  school_questions: { school: ['school_id'], keys: ['id', 'school_id'] },
+  class_test_own_questions: { school: ['school_id'], keys: ['test_id', 'school_id'] },
   // KiwiTeach's own branding, AI models and prompt overrides (decision 0021):
   // the app reads them for everyone; only operators change them.
   platform_branding: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['id'] },
@@ -345,15 +356,8 @@ export const RULES: Readonly<Record<string, Rule>> = {
     keys: ['school_id'],
   },
   // Who runs each business: each owner reads their own rows; operators assign them.
-  business_owners: {
-    user: ['user_id'],
-    readOnly: true,
-    platformRead: ['operator'],
-    platformWrite: ['operator'],
-    keys: ['business_id', 'user_id'],
-  },
-  // A teacher's MCP access tokens: their own only. The MCP endpoint finds a
-  // token by its hash (unguessable), before it knows whose it is.
+  business_owners: { ...OPERATOR_ONLY(['business_id', 'user_id']), user: ['user_id'] },
+  // A teacher's MCP access tokens: their own; the MCP endpoint finds one by its (unguessable) hash.
   personal_access_tokens: {
     user: ['user_id'],
     secret: ['token_hash'],

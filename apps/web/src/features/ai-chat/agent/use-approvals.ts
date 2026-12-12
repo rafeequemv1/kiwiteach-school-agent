@@ -25,6 +25,8 @@ export interface AgentActions {
   cancel(card: ApprovalCard): void;
   /** Show a made test in the Paper pane (wide screens) or open its page. */
   openTest(testId: string): void;
+  /** Show questions drafted from a file in the Paper pane (wide screens). */
+  openDraft(draftId: string): void;
   /** Show the school's calendar in the panel (wide screens) or open Class Tests. */
   openCalendar(): void;
   /** The chat's school, for links to its pages. */

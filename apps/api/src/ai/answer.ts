@@ -145,7 +145,7 @@ export async function answer(
       failed: loop.failed,
       meta:
         loop.steps.length > 0 || loop.approvals.length > 0 || loop.charts.length > 0
-          ? { steps: loop.steps, approvals: loop.approvals, charts: loop.charts }
+          ? { steps: loop.steps, approvals: loop.approvals, charts: loop.charts, files: [] }
           : null,
       refused: loop.refused,
     };

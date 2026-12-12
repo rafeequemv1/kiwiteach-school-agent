@@ -12,12 +12,14 @@ import { errorFields, log } from '../log';
  * The School Agent tools KiwiTeach's MCP server offers: its read tools only.
  * Changes (tests, exams, classes) need a teacher to press Approve on a card
  * inside KiwiTeach, which an outside app cannot show safely, so none are
- * offered here. make_chart draws from data read in the same chat answer, so
- * it is left out too. Each call checks the membership and the tool's own
+ * offered here. make_chart draws from data read in the same chat answer, and
+ * draft_questions_from_file works on files attached to a KiwiTeach chat (and
+ * spends AI and saves a draft), so they are left out too. Any other read tool
+ * added to the registry is offered automatically. Each call checks the membership and the tool's own
  * permission again (inSchool), so a role change applies at once.
  */
 
-const LEFT_OUT = new Set(['make_chart', 'mcp_call']);
+const LEFT_OUT = new Set(['make_chart', 'mcp_call', 'draft_questions_from_file']);
 
 export const MCP_TOOLS: readonly ReadTool[] = TOOLS.filter(
   (t): t is ReadTool => t.kind === 'read' && !LEFT_OUT.has(t.name),

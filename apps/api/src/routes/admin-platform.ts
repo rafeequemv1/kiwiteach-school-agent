@@ -1,4 +1,5 @@
 import {
+  AI_MODEL_SLOTS,
   AiModelBody,
   LOGO_MAX_BYTES,
   LOGO_TYPES,
@@ -144,10 +145,11 @@ export const adminPlatformRoutes = new Hono<AppEnv>()
     await asPlatform(c, OPERATOR, async () => undefined);
     const chosen = await chosenModels(c);
     const slots = await Promise.all(
-      (['chat', 'assist'] as const).map(async (slot) => ({
+      AI_MODEL_SLOTS.map(async (slot) => ({
         slot,
         chosen: chosen[slot] ?? null,
         effective: await modelFor(c, slot),
+        fallback: fallbackModel(c.env, slot),
       })),
     );
     return c.json(
@@ -165,9 +167,11 @@ export const adminPlatformRoutes = new Hono<AppEnv>()
       throw new ApiError(
         400,
         'model_not_allowed',
-        slot === 'chat'
+        slot === 'agent'
           ? 'Choose a priced model that calls tools.'
-          : 'Choose a model from the priced list.',
+          : slot === 'chat'
+            ? 'Choose a priced model that streams answers.'
+            : 'Choose a model from the priced list.',
       );
     }
     await asPlatform(c, OPERATOR, async (db) => {

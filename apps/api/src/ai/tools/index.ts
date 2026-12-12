@@ -23,6 +23,7 @@ import {
   rescheduleOnlineExamTool,
   setExamResultsTool,
 } from './exams';
+import { draftQuestionsFromFile, saveQuestionsAsTest } from './files';
 import { listStudyMaterials, reportQuestionTool } from './materials';
 import { type McpOffer, mcpCallTool } from './mcp-call';
 import { classSummary, listClasses, listStudents, studentSummary, topicAccuracy } from './people';
@@ -47,6 +48,7 @@ export const TOOLS: readonly AgentTool[] = [
   examResultsTool,
   examCalendar,
   listStudyMaterials,
+  draftQuestionsFromFile,
   listClasses,
   listStudents,
   classSummary,
@@ -73,6 +75,7 @@ export const TOOLS: readonly AgentTool[] = [
   createClassTool,
   addStudentsTool,
   reportQuestionTool,
+  saveQuestionsAsTest,
   mcpCallTool,
 ];
 

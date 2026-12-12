@@ -22,6 +22,7 @@ import {
 import { checkClasses, checkFolder, checkQuestions, setClassRows } from '../lib/class-test-checks';
 import { deleteClassTest, updateClassTest } from '../lib/class-test-edit';
 import { candidates, choose, poolSize } from '../lib/class-test-pick';
+import { bankIdsOf, insertOwnTestQuestions, ownCounts } from '../lib/own-questions';
 import { daysAgo, recordUsage } from '../lib/question-usage';
 import { inSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
@@ -54,7 +55,7 @@ export const classTestRoutes = new Hono<AppEnv>()
         .orderBy('t.updated_at', 'desc')
         .limit(500)
         .execute();
-      const [names, classes] = await Promise.all([
+      const [names, classes, own] = await Promise.all([
         creatorNames(
           db,
           schoolId,
@@ -65,8 +66,15 @@ export const classTestRoutes = new Hono<AppEnv>()
           schoolId,
           rows.map((r) => r.id),
         ),
+        ownCounts(
+          db,
+          schoolId,
+          rows.map((r) => r.id),
+        ),
       ]);
-      return rows.map((r) => testSummary(r, Number(r.questionCount ?? 0), names, classes));
+      return rows.map((r) =>
+        testSummary(r, Number(r.questionCount ?? 0) + (own.get(r.id) ?? 0), names, classes),
+      );
     });
     return c.json(routes.classTests.response.parse({ tests }));
   })
@@ -182,6 +190,12 @@ export const classTestRoutes = new Hono<AppEnv>()
     const userId = c.var.user.id;
     const test = await inSchool(c, schoolId, 'tests.write', async (db) => {
       const from = await loadTest(db, schoolId, testId);
+      // The copy keeps the order; own questions are shared, not copied (own-questions.ts).
+      const placed = from.questions.map((q, position) => ({
+        id: q.id,
+        position,
+        own: q.chapterId === '',
+      }));
       const copyId = crypto.randomUUID();
       const suffix = ' (copy)';
       await db.batch([
@@ -198,15 +212,16 @@ export const classTestRoutes = new Hono<AppEnv>()
           db,
           schoolId,
           copyId,
-          from.questions.map((q) => q.id),
+          placed.filter((p) => !p.own).map((p) => p.id),
+          placed.filter((p) => !p.own).map((p) => p.position),
         ),
-        ...recordUsage(
+        ...insertOwnTestQuestions(
           db,
           schoolId,
-          'class_test',
           copyId,
-          from.questions.map((q) => q.id),
+          placed.filter((p) => p.own).map((p) => ({ questionId: p.id, position: p.position })),
         ),
+        ...recordUsage(db, schoolId, 'class_test', copyId, bankIdsOf(from.questions)),
         ...setClassRows(db, schoolId, copyId, from.classIds).slice(1),
       ]);
       return loadTest(db, schoolId, copyId);
