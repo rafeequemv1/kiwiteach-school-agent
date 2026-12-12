@@ -245,5 +245,21 @@ export const RULES: Readonly<Record<string, Rule>> = {
     platformWrite: ['operator'],
     keys: [],
   },
+  // Study materials (decision 0023): a school reads a collection's materials
+  // through school_question_banks, like its questions; operators publish them.
+  study_materials: {
+    via: [{ column: 'kb_id', through: 'school_question_banks', throughColumn: 'kb_id' }],
+    readOnly: true,
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
+    keys: ['id', 'kb_id'],
+  },
+  // The operators' source-paper bank: no school or person reaches it.
+  reference_questions: {
+    readOnly: true,
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
+    keys: ['id'],
+  },
   ai_tool_approvals: { user: ['user_id'], keys: ['key', 'chat_id', 'school_id', 'user_id'] },
 };

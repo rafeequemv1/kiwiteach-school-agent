@@ -31,6 +31,7 @@ import { contentSuggestRoutes } from './routes/content-suggest';
 import { contentSyllabusRoutes } from './routes/content-syllabus';
 import { contentToolRoutes } from './routes/content-tools';
 import { inviteRoutes } from './routes/invites';
+import { materialRoutes } from './routes/materials';
 import { meRoutes } from './routes/me';
 import { mockTestRoutes } from './routes/mock-tests';
 import { onlineExamRoutes } from './routes/online-exams';
@@ -40,6 +41,7 @@ import { paperResultRoutes } from './routes/paper-results';
 import { practiceRoutes } from './routes/practice';
 import { questionBankRoutes } from './routes/question-bank';
 import { questionReportRoutes } from './routes/question-reports';
+import { referenceRoutes } from './routes/references';
 import { reportRoutes } from './routes/reports';
 import { reviewRoutes } from './routes/review';
 import { reviewAdminRoutes } from './routes/review-admin';
@@ -58,16 +60,18 @@ const MAX_BODY_BYTES = 64 * 1024;
 
 export const app = new Hono<AppEnv>();
 
-/** The logo upload takes a larger body and sets its own limit (routes/school-extras.ts). */
-const isLogoUpload = (c: Context<AppEnv>) =>
-  c.req.method === 'PUT' && /^\/api\/schools\/[^/]+\/logo$/.test(c.req.path);
+/** Uploads that take a larger body and set their own limit (the logo: routes/school-extras.ts). */
+const hasOwnBodyLimit = (c: Context<AppEnv>) =>
+  (c.req.method === 'PUT' && /^\/api\/schools\/[^/]+\/logo$/.test(c.req.path)) ||
+  // Study material files: routes/materials.ts sets their own limit.
+  (c.req.method === 'POST' && c.req.path === '/api/admin/materials/upload');
 
 app.use(
   '/api/*',
   requestContext,
   secureHeaders(),
   except(
-    isLogoUpload,
+    hasOwnBodyLimit,
     bodyLimit({
       maxSize: MAX_BODY_BYTES,
       onError: (c) =>
@@ -106,6 +110,8 @@ app.route('/', contentToolRoutes);
 app.route('/', contentPyqRoutes);
 app.route('/', contentSyllabusRoutes);
 app.route('/', contentSuggestRoutes);
+app.route('/', materialRoutes);
+app.route('/', referenceRoutes);
 app.route('/', classTestRoutes);
 app.route('/', paperPrintRoutes);
 app.route('/', paperResultRoutes);
