@@ -1,3 +1,4 @@
+import { enAdminNav } from './en-admin-nav';
 import { enAgent } from './en-agent';
 import { enAgentTools } from './en-agent-tools';
 import { enAiSkills } from './en-ai-skills';
@@ -280,6 +281,7 @@ export const en = {
   'link.omrSheet': 'OMR sheet generator (free tool)',
   'link.neetPyq': 'NEET previous year papers',
   'link.mockTests': 'Free mock tests',
+  ...enAdminNav,
   ...enExams,
   ...enStudents,
   ...enChat,
