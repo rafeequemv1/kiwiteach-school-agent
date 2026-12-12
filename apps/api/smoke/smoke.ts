@@ -123,7 +123,6 @@ INSERT INTO question_bank_neet (id, chapter_id, question_text, options, correct_
 function watch(page: Page, problems: string[]) {
   page.on('pageerror', (e) => problems.push(`${page.url()} page error: ${e.message}`));
   page.on('console', (m) => {
-    // Failed requests are checked below, where the URL is known.
     if (m.type() !== 'error' || IGNORED.test(m.text()) || m.text().startsWith('Failed to load'))
       return;
     problems.push(`${page.url()} console: ${m.text()}`);
@@ -131,8 +130,9 @@ function watch(page: Page, problems: string[]) {
   page.on('response', (r) => {
     const url = new URL(r.url());
     if (r.status() < 400 || url.origin !== new URL(page.url()).origin) return;
-    // Signed out, /api/me answers 401: that is how pages find out.
+    // Expected: signed out, /api/me answers 401; the MCP check's loopback address is refused.
     if (r.status() === 401 && url.pathname === '/api/me') return;
+    if (r.status() === 400 && /\/mcp\/servers$/.test(url.pathname)) return;
     problems.push(`${page.url()} HTTP ${r.status()} for ${url.pathname}`);
   });
 }
