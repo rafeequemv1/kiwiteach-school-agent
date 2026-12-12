@@ -79,7 +79,7 @@ export function AiGenerate({
   if (value && data) {
     const written = data.questions.filter((q) => !q.bankQuestionId).length;
     return (
-      <section aria-label={t('forge.title')} className={CARD}>
+      <section aria-label={t('forge.open')} className={CARD}>
         <p className="flex items-center gap-2 font-semibold text-sm">
           <Sparkles aria-hidden="true" className="size-4 text-brand-500" />
           {t('forge.title')}
@@ -145,7 +145,7 @@ export function AiGenerate({
 
   if (!open) {
     return (
-      <section aria-label={t('forge.title')} className={CARD}>
+      <section aria-label={t('forge.open')} className={CARD}>
         {few.map((c) => (
           <p key={c.id} className="text-amber-700 text-xs dark:text-amber-400">
             {t('forge.fewInBank', { chapter: c.name, count: c.questionCount })}
@@ -171,7 +171,7 @@ export function AiGenerate({
       )
     : null;
   return (
-    <section aria-label={t('forge.title')} className={CARD}>
+    <section aria-label={t('forge.open')} className={CARD}>
       <p className="flex items-center gap-2 font-semibold text-sm">
         <Sparkles aria-hidden="true" className="size-4 text-brand-500" />
         {t('forge.title')}
