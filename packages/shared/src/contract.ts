@@ -1,22 +1,17 @@
 import * as z from 'zod';
-import { accessTokenRoutes } from './access-tokens';
 import { adminLabRoutes } from './admin-labs';
 import { aiChatRoutes } from './ai-chat';
-import { aiFileRoutes } from './ai-files';
-import { aiForgeRoutes } from './ai-forge';
 import { mcpRoutes } from './ai-mcp';
 import { aiOutputRoutes } from './ai-outputs';
 import { aiSkillRoutes } from './ai-skills';
-import { bgJobRoutes } from './bg-jobs';
 import { billingRoutes } from './billing';
 import { billingManageRoutes } from './billing-manage';
 import { blogRoutes } from './blog';
-import { blogAiRoutes } from './blog-ai';
-import { businessOwnerRoutes } from './business-owner';
 import { classTestWorkflowRoutes } from './class-test-workflow';
 import { classTestRoutes } from './class-tests';
 import { contentAdminRoutes } from './content-admin';
 import { contentToolRoutes } from './content-tools';
+import { laterRoutes } from './contract-later';
 import { demoRoutes } from './demo';
 import { embeddingRoutes } from './embeddings';
 import { knowledgeRoutes } from './knowledge';
@@ -26,7 +21,6 @@ import { materialRoutes } from './materials';
 import { mockTestRoutes } from './mock-tests';
 import { onlineExamManageRoutes } from './online-exam-manage';
 import { onlineExamRoutes } from './online-exams';
-import { ownQuestionRoutes } from './own-questions';
 import { paperPrintRoutes } from './paper-print';
 import { paperResultRoutes } from './paper-results';
 import { peopleRoutes } from './people';
@@ -35,8 +29,6 @@ import { platformSettingsRoutes } from './platform-settings';
 import { practiceRoutes } from './practice';
 import { qualityRoutes } from './quality';
 import { BankChaptersResponse, BankQuestionsQuery, BankQuestionsResponse } from './question-bank';
-import { questionEnrichRoutes } from './question-enrich';
-import { questionTableRoutes } from './question-table';
 import { referenceRoutes } from './references';
 import { reportExtraRoutes } from './report-extras';
 import {
@@ -65,7 +57,6 @@ import {
 import { PERMISSION_KEYS, type Permission, ROLES } from './roles';
 import { settingsRoutes } from './settings';
 import { settingsExtraRoutes } from './settings-extras';
-import { signupAttributionRoutes } from './signup-attribution';
 import { studentRoutes } from './students';
 import { syllabusRoutes } from './syllabus';
 
@@ -392,16 +383,7 @@ export const routes = {
   ...embeddingRoutes,
   ...qualityRoutes,
   ...adminLabRoutes,
-  ...signupAttributionRoutes,
-  ...accessTokenRoutes,
-  ...businessOwnerRoutes,
-  ...blogAiRoutes,
-  ...bgJobRoutes,
-  ...aiFileRoutes,
-  ...ownQuestionRoutes,
-  ...questionTableRoutes,
-  ...questionEnrichRoutes,
-  ...aiForgeRoutes,
+  ...laterRoutes,
 } as const satisfies Record<string, RouteSpec>;
 
 export type Routes = typeof routes;

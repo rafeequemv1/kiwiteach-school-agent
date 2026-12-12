@@ -22,7 +22,7 @@ export const OwnQuestion = z.object({
   topicTag: z.string().nullable(),
   subjectName: z.string().nullable(),
   chapterName: z.string().nullable(),
-  source: z.enum(['manual', 'ai_file']),
+  source: z.enum(['manual', 'ai_file', 'ai_chapter']),
   createdBy: z.string().nullable(),
   createdAt: z.number(),
   /** Class tests of this school that use it. */

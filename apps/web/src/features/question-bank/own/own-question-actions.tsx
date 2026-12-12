@@ -53,7 +53,11 @@ export function OwnQuestionActions({
           {[
             question.subjectName,
             question.chapterName,
-            question.source === 'ai_file' ? t('own.fromChat') : null,
+            question.source === 'ai_file'
+              ? t('own.fromChat')
+              : question.source === 'ai_chapter'
+                ? t('forge.ai')
+                : null,
             question.usedIn > 0 ? t('own.usedIn', { count: question.usedIn }) : null,
           ]
             .filter(Boolean)

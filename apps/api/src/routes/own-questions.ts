@@ -51,7 +51,7 @@ interface Row {
   topic_tag: string | null;
   subject_name: string | null;
   chapter_name: string | null;
-  source: 'manual' | 'ai_file';
+  source: 'manual' | 'ai_file' | 'ai_chapter';
   created_by: string | null;
   created_at: number;
 }

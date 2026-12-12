@@ -7,8 +7,8 @@ import { type ForgeTask, runForgeStep } from '../forge/job';
 import { claimJob, releaseJob, runChunk } from '../knowledge/jobs';
 import { backfillBatch } from '../lib/embeddings';
 import { runQualityBatch } from '../lib/quality-run';
-import { type PurgeTask, purgeStep } from '../lib/school-files';
 import { runEnrichBatch } from '../lib/question-enrich';
+import { type PurgeTask, purgeStep } from '../lib/school-files';
 import { asPlatformUserId } from '../lib/tenant';
 import { jobContext } from './context';
 
