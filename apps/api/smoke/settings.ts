@@ -1,4 +1,5 @@
 import type { SmokeContext } from './online-exam';
+import { platformChecks } from './platform';
 
 const TEACHER_EMAIL = 'smoke-colleague@example.com';
 const INVITEE_EMAIL = 'smoke-invitee@example.com';
@@ -98,4 +99,6 @@ export async function settingsChecks(ctx: SmokeContext) {
     await page.getByRole('tab', { name: 'Mock tests' }).click();
     await page.getByRole('checkbox', { name: 'Published: Smoke Mock Test' }).waitFor();
   });
+  // KiwiTeach's own branding and prompts (platform.ts).
+  await platformChecks(ctx);
 }
