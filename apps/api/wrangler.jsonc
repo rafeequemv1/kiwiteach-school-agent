@@ -42,7 +42,7 @@
   // as secrets (dashboard or `wrangler secret put`), never as plain variables.
   "vars": {
     "APP_ENV": "production",
-    "APP_URL": "https://kiwiteach.rafeequemavoor.workers.dev",
+    "APP_URL": "https://www.kiwiteach.com",
     "EMAIL_FROM": "login@kiwiteach.com",
     // Public OAuth client id; GOOGLE_CLIENT_SECRET is a secret set in the dashboard.
     "GOOGLE_CLIENT_ID": "776420064499-2ld7v1dtfnn713so6fh25939e4gebjjh.apps.googleusercontent.com",
