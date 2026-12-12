@@ -1,5 +1,6 @@
 import { ClassParams, ReportNoteBody, routes, StudentParams } from '@kiwiteach/shared';
 import { Hono } from 'hono';
+import { requireFeature } from '../billing/limits';
 import type { AppEnv } from '../env';
 import { readNote } from '../lib/report-card';
 import { classReport, studentReport } from '../lib/reports';
@@ -16,17 +17,19 @@ import { validate } from '../lib/validate';
 export const reportRoutes = new Hono<AppEnv>()
   .get(routes.classReport.path, validate('param', ClassParams), async (c) => {
     const { schoolId, classId } = c.req.valid('param');
-    const body = await inSchool(c, schoolId, 'students.manage', (db) =>
-      classReport(db, schoolId, classId),
-    );
+    const body = await inSchool(c, schoolId, 'students.manage', async (db) => {
+      await requireFeature(db, schoolId, 'reports');
+      return classReport(db, schoolId, classId);
+    });
     return c.json(routes.classReport.response.parse(body));
   })
 
   .get(routes.studentReport.path, validate('param', StudentParams), async (c) => {
     const { schoolId, studentId } = c.req.valid('param');
-    const body = await inSchool(c, schoolId, 'students.manage', (db) =>
-      studentReport(db, schoolId, studentId),
-    );
+    const body = await inSchool(c, schoolId, 'students.manage', async (db) => {
+      await requireFeature(db, schoolId, 'studentProfiles');
+      return studentReport(db, schoolId, studentId);
+    });
     return c.json(routes.studentReport.response.parse(body));
   })
   .patch(

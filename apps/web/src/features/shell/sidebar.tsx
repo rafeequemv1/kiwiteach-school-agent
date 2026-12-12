@@ -5,7 +5,7 @@ import { t } from '../../i18n';
 import { logoUrl } from '../settings/use-settings-extras';
 import { AccountMenu } from './account-menu';
 import { SectionIcon } from './icons';
-import { SECTIONS, type SectionId, workspaceNav } from './sections';
+import { permissionsIn, SECTIONS, type SectionId, workspaceNav } from './sections';
 import { platformLogoUrl, usePlatformBranding } from './use-platform-branding';
 
 type Me = ResponseOf<typeof routes.me>;
@@ -147,7 +147,7 @@ export function Sidebar({
           </p>
         )}
         <ul className={`flex flex-col ${narrow ? 'items-center gap-0.5' : 'gap-px'}`}>
-          {workspaceNav(accountType).map((id) => {
+          {workspaceNav(accountType, permissionsIn(me.schools)).map((id) => {
             const section = SECTIONS[id];
             const current = active === id;
             return (

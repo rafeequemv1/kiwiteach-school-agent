@@ -104,3 +104,15 @@ export function setCookie(res: Response, name: string): string | undefined {
   }
   return undefined;
 }
+
+/**
+ * Puts a school on a plan by hand (as an operator would), for tests that add
+ * more people or use more features than the default plan allows.
+ */
+export function onPlan(schoolId: string, plan = 'enterprise') {
+  return env.DB.prepare(
+    "insert or replace into school_plans (school_id, plan_key, source) values (?, ?, 'operator')",
+  )
+    .bind(schoolId, plan)
+    .run();
+}

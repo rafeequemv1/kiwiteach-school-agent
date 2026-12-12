@@ -9,6 +9,7 @@ import {
 } from '@kiwiteach/shared';
 import { Hono } from 'hono';
 import { sendInvite } from '../auth/mailer';
+import { isStaffRole, requireStaffSeats } from '../billing/limits';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { now } from '../exams/exam-info';
@@ -65,6 +66,8 @@ export const inviteRoutes = new Hono<AppEnv>()
           .where('u.email', '=', email)
           .executeTakeFirst();
         if (already) throw new ApiError(409, 'already_member', 'That person is already a member.');
+        // An open staff invitation holds a seat until it is accepted or ends.
+        if (isStaffRole(role)) await requireStaffSeats(db, schoolId, { invites: true, email });
         const expires = nowSeconds() + INVITE_DAYS * 86400;
         try {
           await db.query
@@ -196,6 +199,8 @@ export const inviteRoutes = new Hono<AppEnv>()
         .where('school_id', '=', schoolId)
         .where('user_id', '=', user.id)
         .executeTakeFirst();
+      const becomesStaff = isStaffRole(invite.role) && (!current || !isStaffRole(current.role));
+      if (becomesStaff) await requireStaffSeats(db, schoolId);
       if (!current) {
         await db.query
           .insertInto('memberships')

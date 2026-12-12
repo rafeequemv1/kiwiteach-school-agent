@@ -5,6 +5,7 @@ import { Button, Field, QuietButton } from '../../ui';
 import { SELECT } from '../question-bank/chapter-picker';
 import { failureText } from '../review/errors';
 import { Card } from './box';
+import { UpgradeLink } from './upgrade-link';
 import {
   useAcceptInvite,
   useCancelInvite,
@@ -76,6 +77,7 @@ export function SchoolInvites({ schoolId, actor }: { schoolId: string; actor: Ro
           {failureText(invite.error ?? cancel.error)}
         </p>
       )}
+      {invite.error && <UpgradeLink error={invite.error} />}
       {(invites.data?.invites.length ?? 0) > 0 && (
         <ul className="grid divide-y divide-kiwi-border text-sm">
           {invites.data?.invites.map((i) => (
@@ -125,6 +127,7 @@ export function MyInvites() {
           {failureText(accept.error ?? decline.error)}
         </p>
       )}
+      {accept.error && <UpgradeLink error={accept.error} />}
     </div>
   );
 }

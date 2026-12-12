@@ -1,7 +1,8 @@
+import { effectivePermissions } from '@kiwiteach/shared';
 import { describe, expect, it } from 'vitest';
 import { initialsFor } from './account-menu';
 import { pathForSection, sectionFromPath } from './route';
-import { canOpen, homeSection, SECTIONS, workspaceNav } from './sections';
+import { canOpen, homeSection, permissionsIn, SECTIONS, workspaceNav } from './sections';
 
 describe('app addresses', () => {
   it('reads the section from /app/<section>/...', () => {
@@ -43,6 +44,40 @@ describe('who sees what', () => {
     expect(canOpen('mock-tests', 'teacher', false)).toBe(false);
     expect(canOpen('admin', 'teacher', false)).toBe(false);
     expect(canOpen('admin', 'teacher', true)).toBe(true);
+  });
+});
+
+describe('custom role grants', () => {
+  it('shows a student the sections their extra grants open', () => {
+    const perms = permissionsIn([
+      { permissions: effectivePermissions('student', ['tests.write', 'ai.use']) },
+    ]);
+    expect(workspaceNav('student', perms)).toEqual([
+      'online-tests',
+      'mock-tests',
+      'paper-tests',
+      'online-exams',
+      'skills',
+    ]);
+    expect(canOpen('paper-tests', 'student', false, perms)).toBe(true);
+    expect(canOpen('ai-chat', 'student', false, perms)).toBe(true);
+    expect(canOpen('students', 'student', false, perms)).toBe(false);
+  });
+
+  it('keeps a plain student and a plain teacher where they were', () => {
+    const student = permissionsIn([{ permissions: effectivePermissions('student') }]);
+    expect(workspaceNav('student', student)).toEqual(['online-tests', 'mock-tests']);
+    const teacher = permissionsIn([{ permissions: effectivePermissions('teacher') }]);
+    expect(workspaceNav('teacher', teacher)).toEqual(workspaceNav('teacher'));
+    // No school yet: the account type alone decides.
+    expect(permissionsIn([])).toBeNull();
+    expect(canOpen('students', 'teacher', false, null)).toBe(true);
+  });
+
+  it('hides a staff section no school allows', () => {
+    const perms = new Set(effectivePermissions('student', ['ai.use']));
+    expect(workspaceNav('teacher', perms)).toEqual(['overview', 'skills']);
+    expect(canOpen('students', 'teacher', false, perms)).toBe(false);
   });
 });
 

@@ -359,13 +359,13 @@ async function main() {
     const { studentContext, classUrl } = await classChecks(smoke);
     await practiceChecks(smoke, studentContext);
     await onlineExamChecks(smoke, studentContext);
+    await billingChecks(smoke); // Pro first: class reports need it
     await reportChecks(smoke, classUrl);
     await syllabusReportChecks(smoke, classUrl);
     await aiChatChecks(smoke);
     await aiAgentChecks(smoke);
     await aiSkillChecks(smoke);
     await settingsChecks(smoke);
-    await billingChecks(smoke);
     await mockTestChecks(smoke);
     await paperPrintChecks(smoke);
     await omrChecks(smoke);

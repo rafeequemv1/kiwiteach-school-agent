@@ -1,12 +1,16 @@
-import type { ResponseOf, routes } from '@kiwiteach/shared';
+import type { Permission, ResponseOf, routes } from '@kiwiteach/shared';
 import { t } from '../../i18n';
 import { SELECT } from '../question-bank/chapter-picker';
 
 type Me = ResponseOf<typeof routes.me>;
 const STAFF = new Set(['owner', 'admin', 'teacher']);
 
-/** Schools where this person teaches, so may see the roster and reports. */
-export const staffSchools = (me: Me) => me.schools.filter((s) => STAFF.has(s.role));
+/**
+ * Schools where this person teaches, or where a custom role grants them
+ * `need` (the permission the page's routes check).
+ */
+export const staffSchools = (me: Me, need: Permission = 'members.read') =>
+  me.schools.filter((s) => STAFF.has(s.role) || s.permissions.includes(need));
 
 /** A school picker bar, shown only to people in more than one school. */
 export function SchoolPicker({

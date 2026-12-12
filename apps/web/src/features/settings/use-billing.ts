@@ -1,5 +1,11 @@
-import { type BillingInterval, type PlanKey, routes } from '@kiwiteach/shared';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import {
+  type BillingInterval,
+  type PlanKey,
+  routes,
+  type SubscriptionChangeBody,
+} from '@kiwiteach/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type * as z from 'zod';
 import { api } from '../../lib/api';
 
 /** Plan & billing: the school's plan and usage, and starting a Dodo checkout. */
@@ -28,3 +34,13 @@ export const rupees = (paise: number) =>
 /** A short date from Unix seconds. */
 export const day = (seconds: number) =>
   new Date(seconds * 1000).toLocaleDateString(undefined, { dateStyle: 'medium' });
+
+/** Cancel at the period's end, undo that, or switch plan on the school's Dodo subscription. */
+export function useSubscriptionChange(schoolId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: z.input<typeof SubscriptionChangeBody>) =>
+      api(routes.changeSubscription, { params: { schoolId }, body }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['billing', schoolId] }),
+  });
+}

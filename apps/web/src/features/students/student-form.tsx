@@ -2,6 +2,7 @@ import type { RosterStudent, SchoolClass } from '@kiwiteach/shared';
 import { type FormEvent, type InputHTMLAttributes, useId, useState } from 'react';
 import { t } from '../../i18n';
 import { failureText } from '../review/errors';
+import { UpgradeLink } from '../settings/upgrade-link';
 import { useAddStudent, useUpdateStudent } from './use-students';
 
 const LABEL = 'mb-1.5 block font-bold text-[10px] text-kiwi-muted uppercase tracking-wider';
@@ -125,6 +126,7 @@ export function StudentForm({
           {failureText(error)}
         </p>
       )}
+      {error && <UpgradeLink error={error} />}
       <div className="flex gap-3 pt-2">
         <button
           type="button"

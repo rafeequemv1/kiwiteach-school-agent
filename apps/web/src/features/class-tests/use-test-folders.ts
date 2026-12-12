@@ -19,6 +19,8 @@ export function useFolderActions() {
   const refresh = (schoolId: string) => {
     void client.invalidateQueries({ queryKey: ['test-folders', schoolId] });
     void client.invalidateQueries({ queryKey: ['class-tests', schoolId] });
+    // Online tests share these folders; a deleted one moves its tests to the top.
+    void client.invalidateQueries({ queryKey: ['online-exams', schoolId] });
   };
   const create = useMutation({
     mutationFn: (v: { schoolId: string; name: string; parentId: string | null }) =>

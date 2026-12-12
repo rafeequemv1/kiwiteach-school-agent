@@ -96,7 +96,8 @@ export async function runAgentLoop(
     streamed: '',
     refused: null,
   };
-  const specs = call.mcp?.specs.length ? [...TOOL_SPECS, ...call.mcp.specs] : TOOL_SPECS;
+  const own = call.specs ?? TOOL_SPECS;
+  const specs = call.mcp?.specs.length ? [...own, ...call.mcp.specs] : own;
   for (let n = 1; n <= MAX_STEPS; n++) {
     const tools = n < MAX_STEPS;
     let estimate = budget.firstEstimate;

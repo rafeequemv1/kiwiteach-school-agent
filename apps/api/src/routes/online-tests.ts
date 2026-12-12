@@ -24,6 +24,7 @@ import {
   myAttempts,
   now,
 } from '../exams/exam-info';
+import { inShownOrder, optionOrders, optionSeed, shownIndex } from '../exams/option-order';
 import { getKey, getPaper } from '../exams/paper-store';
 import { handedIn, session, viewStatus } from '../exams/session';
 import { requireAssigned, startAttempt } from '../exams/start';
@@ -212,17 +213,28 @@ export const onlineTestRoutes = new Hono<AppEnv>()
           throw new ApiError(404, 'exam_not_found', 'This exam was deleted.');
         }
         const answers = (row.answers ? JSON.parse(row.answers) : {}) as Answers;
+        // Stored answers and the key use the published order; show both in the
+        // order this attempt saw (the same seed as when it started).
+        const orders =
+          exam.shuffle_options === 1
+            ? optionOrders(
+                await optionSeed(c.env.AUTH_SECRET, exam.id, c.var.user.id, row.attempt_no),
+                paper,
+              )
+            : {};
+        const shown = (id: string, i: number | undefined) =>
+          i === undefined ? null : shownIndex(orders[id], i);
         return {
           exam: examInfo(exam),
           attemptNo: row.attempt_no,
           result: status.result,
           answersAt: shownAt,
           questions: paper.map((q) => ({
-            ...q,
-            correctIndex: key?.answers[q.id] ?? null,
+            ...inShownOrder(q, orders[q.id]),
+            correctIndex: shown(q.id, key?.answers[q.id]),
             explanation: key?.explanations[q.id] ?? null,
             topicTag: null,
-            chosen: answers[q.id] ?? null,
+            chosen: shown(q.id, answers[q.id]),
           })),
         };
       });

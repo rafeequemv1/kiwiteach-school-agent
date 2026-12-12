@@ -178,7 +178,8 @@ describe('analytics tools', () => {
 
   it('limits AI usage to school admins, and the chat to staff', async () => {
     const teacherTry = await ask(tool('ai_usage_stats', { by: 'day' }));
-    expect(steps(teacherTry.events)[0]).toMatchObject({ name: 'ai_usage_stats', ok: false });
+    // Not offered to a teacher at all (they lack audit.read), so never run.
+    expect(steps(teacherTry.events).some((s) => s.name === 'ai_usage_stats' && s.ok)).toBe(false);
     const owner = await ask(
       `${tool('ai_usage_stats', { by: 'person' })} [[tool:make_chart {"dataset":"$dataset"}]]`,
       seed.users.aOwner,

@@ -11,6 +11,7 @@ import {
 } from '@kiwiteach/shared';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
+import { isStaffRole, requireStaffSeats } from '../billing/limits';
 import type { AppEnv } from '../env';
 import { ApiError, errorResponse } from '../errors';
 import { now } from '../exams/exam-info';
@@ -37,7 +38,17 @@ export const schoolExtraRoutes = new Hono<AppEnv>()
         throw new ApiError(400, 'not_yourself', 'You cannot suspend yourself.');
       }
       await inSchool(c, schoolId, 'members.manage', async (db, actor) => {
-        await targetMember(db, schoolId, userId, actor);
+        const role = await targetMember(db, schoolId, userId, actor);
+        if (status === 'active' && isStaffRole(role)) {
+          // Restoring a suspended teacher takes a seat back.
+          const was = await db.query
+            .selectFrom('memberships')
+            .select('status')
+            .where('school_id', '=', schoolId)
+            .where('user_id', '=', userId)
+            .executeTakeFirst();
+          if (was?.status !== 'active') await requireStaffSeats(db, schoolId);
+        }
         await db.query
           .updateTable('memberships')
           .set({ status })

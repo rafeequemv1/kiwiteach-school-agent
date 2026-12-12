@@ -23,7 +23,10 @@ describe('POST /api/schools', () => {
     const fetched = await callAs<School>(owner, `/api/schools/${created.body.school.id}`);
     expect(fetched.body).toEqual({ school: created.body.school });
     const me = await callAs<{ schools: unknown[] }>(owner, '/api/me');
-    expect(me.body.schools).toEqual([created.body.school]);
+    // /me adds what the member may do there (their role's permissions).
+    expect(me.body.schools).toEqual([
+      { ...created.body.school, permissions: expect.arrayContaining(['school.manage']) },
+    ]);
   });
 
   it('answers 409 when the web address is taken', async () => {

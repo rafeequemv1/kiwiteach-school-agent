@@ -7,6 +7,7 @@ import { asUser, inSchool } from '../lib/tenant';
 import type { AttemptView } from './attempt';
 import { type AttemptRow, attemptObject, type ExamRow, now } from './exam-info';
 import { shuffled } from './grade';
+import { optionOrders, optionSeed } from './option-order';
 import { getPaper } from './paper-store';
 
 /** Who may start an exam, and starting its attempt object. */
@@ -65,7 +66,7 @@ export async function requireAssigned(c: Ctx, exam: ExamRow): Promise<void> {
  * already (begin() is idempotent), so it can be called again to repair an
  * attempt whose object never started.
  */
-export function beginAttempt(
+export async function beginAttempt(
   c: Ctx,
   exam: ExamRow,
   paper: PaperQuestion[],
@@ -76,6 +77,10 @@ export function beginAttempt(
   const userId = c.var.user.id;
   const ids = paper.map((q) => q.id);
   const user = c.var.user;
+  const optionsShuffled =
+    exam.shuffle_options === 1
+      ? optionOrders(await optionSeed(c.env.AUTH_SECRET, exam.id, userId, attemptNo), paper)
+      : undefined;
   return attemptObject(c.env, exam.id, userId, attemptNo).begin({
     attemptNo,
     violationLimit: exam.violation_limit,
@@ -88,6 +93,7 @@ export function beginAttempt(
     order: exam.shuffle ? shuffled(ids) : ids,
     optionCounts: Object.fromEntries(paper.map((q) => [q.id, q.options.length])),
     marking: { correct: exam.marks_correct, wrong: exam.marks_wrong },
+    ...(optionsShuffled && { optionOrders: optionsShuffled }),
   });
 }
 

@@ -1,11 +1,5 @@
 import { constraintOf, type TenantDb } from '@kiwiteach/db';
-import {
-  type ApprovalCard,
-  type ChartSpec,
-  can,
-  type MadeResult,
-  type ToolStep,
-} from '@kiwiteach/shared';
+import type { ApprovalCard, ChartSpec, MadeResult, Permission, ToolStep } from '@kiwiteach/shared';
 import type { Context } from 'hono';
 import type { AppEnv } from '../../env';
 import { ApiError } from '../../errors';
@@ -86,6 +80,18 @@ export const TOOL_SPECS: ToolSpec[] = TOOLS.filter((t) => t.name !== 'mcp_call')
   parameters: t.parameters,
 }));
 
+/**
+ * The tools offered to someone with these permissions (permissionsOf in
+ * lib/tenant.ts: their school role plus any custom role grants). A tool they
+ * may not run is never offered, so the model cannot plan around it.
+ */
+export function toolSpecsFor(permissions: ReadonlySet<Permission>): ToolSpec[] {
+  const names = new Set(
+    TOOLS.filter((t) => permissions.has(t.permission)).map((t) => t.name as string),
+  );
+  return TOOL_SPECS.filter((s) => names.has(s.name));
+}
+
 const byName = new Map(TOOLS.map((t) => [t.name as string, t]));
 
 export interface CallContext {
@@ -99,6 +105,8 @@ export interface CallContext {
   db: TenantDb;
   /** The teacher's enabled MCP tools, offered by their own names. */
   mcp?: McpOffer;
+  /** The tools offered to this teacher (toolSpecsFor); others are refused unrun. */
+  specs?: ToolSpec[];
   /** Datasets the analytics tools returned in this answer (filled as they run). */
   datasets?: Map<string, Dataset>;
 }
@@ -158,6 +166,13 @@ export async function runToolCall(ctx: CallContext, asked: ToolCall): Promise<Ca
   };
   const ids = { schoolId: ctx.schoolId, userId: ctx.userId, requestId: ctx.turnId };
   if (!tool) return { step, result: { error: 'unknown_tool' } };
+  if (ctx.specs && !offered && !ctx.specs.some((s) => s.name === tool.name)) {
+    await audit(ctx.db, ids, tool.name, { ok: false, error: 'forbidden' });
+    return {
+      step,
+      result: { error: 'forbidden', message: 'Your role in this school cannot do that.' },
+    };
+  }
   const parsed = tool.args.safeParse(call.arguments);
   if (!parsed.success) {
     const issues = parsed.error.issues.slice(0, 4).map((i) => `${i.path.join('.')}: ${i.message}`);

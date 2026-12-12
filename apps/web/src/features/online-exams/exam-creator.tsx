@@ -4,6 +4,7 @@ import { errorMessage, t } from '../../i18n';
 import { Button, CenteredMessage, QuietButton } from '../../ui';
 import { useClassTests } from '../class-tests/use-class-tests';
 import { SELECT } from '../question-bank/chapter-picker';
+import { UpgradeLink } from '../settings/upgrade-link';
 import { ClassChoice } from './class-choice';
 import { DEFAULT_RULES, ExamRulesFields } from './exam-rules';
 import { useCreateExam } from './use-online-exams';
@@ -49,6 +50,7 @@ export function ExamCreator({
   const [right, setRight] = useState(4);
   const [wrong, setWrong] = useState(1);
   const [shuffle, setShuffle] = useState(true);
+  const [shuffleOptions, setShuffleOptions] = useState(false);
   const [results, setResults] = useState<ResultsRelease>('after_close');
   const [classIds, setClassIds] = useState<string[]>([]);
   const [rules, setRules] = useState(DEFAULT_RULES);
@@ -78,6 +80,7 @@ export function ExamCreator({
         marksCorrect: right,
         marksWrong: wrong,
         shuffle,
+        shuffleOptions,
         results,
         classIds,
         ...rules,
@@ -205,6 +208,18 @@ export function ExamCreator({
             />
             {t('exams.shuffle')}
           </label>
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4 accent-brand-600"
+              checked={shuffleOptions}
+              onChange={(e) => setShuffleOptions(e.target.checked)}
+            />
+            <span className="grid gap-0.5">
+              {t('exams.shuffleOptions')}
+              <span className="text-kiwi-muted text-xs">{t('exams.shuffleOptionsHint')}</span>
+            </span>
+          </label>
           <fieldset className="grid gap-2">
             <legend className="mb-1 font-medium text-sm">{t('exams.results')}</legend>
             {(['after_close', 'on_submit'] as const).map((mode) => (
@@ -227,6 +242,7 @@ export function ExamCreator({
               {message}
             </p>
           )}
+          <UpgradeLink error={error} />
           <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={create.isPending || !testId}>
               {t(create.isPending ? 'exams.publishing' : 'exams.publish')}

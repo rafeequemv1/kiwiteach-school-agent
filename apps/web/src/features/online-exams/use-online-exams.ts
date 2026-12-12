@@ -1,4 +1,9 @@
-import { type CreateExamBody, routes } from '@kiwiteach/shared';
+import {
+  type CreateExamBody,
+  type DuplicateExamBody,
+  routes,
+  type UpdateExamWindowBody,
+} from '@kiwiteach/shared';
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import type * as z from 'zod';
 import { api } from '../../lib/api';
@@ -66,4 +71,53 @@ export function useDeleteSchoolExam() {
     mutationFn: (v: { schoolId: string; examId: string }) => api(routes.deleteExam, { params: v }),
     onSuccess: (_, v) => client.invalidateQueries({ queryKey: ['online-exams', v.schoolId] }),
   });
+}
+
+/**
+ * Changes to any school's published exam: a new window or duration (before it
+ * opens), its folder, and a copy with a new code.
+ */
+export function useExamChanges() {
+  const client = useQueryClient();
+  const refresh = (schoolId: string) => {
+    void client.invalidateQueries({ queryKey: ['online-exams', schoolId] });
+    void client.invalidateQueries({ queryKey: ['online-exam', schoolId] });
+  };
+  const reschedule = useMutation({
+    mutationFn: (v: {
+      schoolId: string;
+      examId: string;
+      body: z.input<typeof UpdateExamWindowBody>;
+    }) =>
+      api(routes.updateExamWindow, {
+        params: { schoolId: v.schoolId, examId: v.examId },
+        body: v.body,
+      }),
+    onSuccess: (_, v) => refresh(v.schoolId),
+  });
+  const move = useMutation({
+    mutationFn: (v: { schoolId: string; examIds: string[]; folderId: string | null }) =>
+      Promise.all(
+        v.examIds.map((examId) =>
+          api(routes.moveExam, {
+            params: { schoolId: v.schoolId, examId },
+            body: { folderId: v.folderId },
+          }),
+        ),
+      ),
+    onSuccess: (_, v) => refresh(v.schoolId),
+  });
+  const duplicate = useMutation({
+    mutationFn: (v: {
+      schoolId: string;
+      examId: string;
+      body: z.input<typeof DuplicateExamBody>;
+    }) =>
+      api(routes.duplicateExam, {
+        params: { schoolId: v.schoolId, examId: v.examId },
+        body: v.body,
+      }),
+    onSuccess: (_, v) => refresh(v.schoolId),
+  });
+  return { reschedule, move, duplicate };
 }

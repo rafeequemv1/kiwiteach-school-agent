@@ -10,6 +10,7 @@ import {
 } from '@kiwiteach/shared';
 import { type Context, Hono } from 'hono';
 import { endOtherSessions } from '../auth/session';
+import { isStaffRole, requireStaffSeats } from '../billing/limits';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { newExamCode, now } from '../exams/exam-info';
@@ -122,6 +123,7 @@ export const settingsRoutes = new Hono<AppEnv>()
           throw new ApiError(403, 'owner_only', 'Only the school owner can make admins.');
         }
         if (was === role) return;
+        if (isStaffRole(role) && !isStaffRole(was)) await requireStaffSeats(db, schoolId);
         await db.query
           .updateTable('memberships')
           .set({ role })

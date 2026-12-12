@@ -145,8 +145,10 @@ export async function examForChange(db: TenantDb, schoolId: string, examId: stri
 }
 
 /**
- * Moves an exam's window. Only before it opens and before anyone started it:
- * a student's timer and saved answers depend on the window they began in.
+ * Moves an exam's window, and may change its duration. Only before it opens
+ * and before anyone started it: a student's timer and saved answers depend on
+ * the window they began in. Shared by the app's PATCH route and the AI chat's
+ * reschedule tool.
  */
 export async function rescheduleExam(
   db: TenantDb,
@@ -154,6 +156,7 @@ export async function rescheduleExam(
   examId: string,
   opensAt: number,
   closesAt: number,
+  durationMinutes?: number,
 ) {
   const exam = await examWindow(db, schoolId, examId);
   const t = now();
@@ -167,16 +170,17 @@ export async function rescheduleExam(
   if (closesAt <= opensAt || closesAt <= t) {
     throw new ApiError(400, 'invalid_input', 'The exam must close after it opens.');
   }
-  if (closesAt - opensAt < exam.duration_minutes * 60) {
+  const duration = durationMinutes ?? exam.duration_minutes;
+  if (closesAt - opensAt < duration * 60) {
     throw new ApiError(400, 'invalid_input', 'The window is shorter than the exam.');
   }
   await db.query
     .updateTable('online_exams')
-    .set({ opens_at: opensAt, closes_at: closesAt })
+    .set({ opens_at: opensAt, closes_at: closesAt, duration_minutes: duration })
     .where('school_id', '=', schoolId)
     .where('id', '=', examId)
     .execute();
-  return { id: exam.id, name: exam.name, opensAt, closesAt };
+  return { id: exam.id, name: exam.name, opensAt, closesAt, durationMinutes: duration };
 }
 
 /** When students see their scores: as they submit ("on_submit") or once the exam closes. */

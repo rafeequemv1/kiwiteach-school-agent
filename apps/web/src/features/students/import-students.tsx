@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from 'react';
 import { t } from '../../i18n';
 import { DARK_BUTTON, LIGHT_BUTTON } from '../../workspace';
 import { failureText } from '../review/errors';
+import { UpgradeLink } from '../settings/upgrade-link';
 import { parseRoster } from './parse-roster';
 import { useImportStudents } from './use-students';
 
@@ -183,6 +184,7 @@ export function ImportStudents({
           {failureText(run.error)}
         </p>
       )}
+      {run.error && <UpgradeLink error={run.error} />}
       <div className="flex justify-end gap-2 border-kiwi-border border-t pt-4">
         <button type="button" className={LIGHT_BUTTON} onClick={onClose}>
           {t('common.cancel')}
