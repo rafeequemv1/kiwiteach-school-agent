@@ -227,7 +227,7 @@ describe('mcp tools in the chat', () => {
       tool: 'mcp_call',
       mcp: { server: 'Notes', tool: 'echo', input: '{"text":"hi"}' },
     });
-    expect(r.events.find((e) => e.type === 'step' && !e.running)).toMatchObject({
+    expect(r.events.find((e) => e.type === 'step_done')).toMatchObject({
       step: { name: 'mcp_call', ok: true },
     });
     expect(mcpCalls).toEqual([]);
@@ -248,6 +248,16 @@ describe('mcp tools in the chat', () => {
     expect(mcpCalls.map((c) => c.method)).toContain('tools/call');
     expect(mcpCalls.every((c) => c.auth === `Bearer ${TOKEN}`)).toBe(true);
     expect((await approve(r.chatId, token)).status).toBe(409);
+
+    // The approved result reaches the model on the next question (the app asks it to sum up).
+    const next = await ask('Summarise what echo sent back.', r.chatId);
+    const said = next.events.map((e) => (e.type === 'delta' ? e.text : '')).join('');
+    expect(said).toContain('The connected tool said: echo: hi');
+    // Only on the question right after the approval.
+    const later = await ask('Thanks, and then?', r.chatId);
+    expect(later.events.map((e) => (e.type === 'delta' ? e.text : '')).join('')).not.toContain(
+      'connected tool said',
+    );
   });
 
   it('refuses an approved card once the tool is switched off', async () => {

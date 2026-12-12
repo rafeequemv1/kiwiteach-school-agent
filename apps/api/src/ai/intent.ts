@@ -1,7 +1,7 @@
 /**
  * Whether a question is about the school's own data or asks to do something
- * in the app, so the model is offered tools. Tool steps are not streamed, so
- * a plain teaching question ("explain osmosis") keeps the streamed answer; a
+ * in the app, so the model is offered tools. Tools cost tokens and time, so
+ * a plain teaching question ("explain osmosis") gets a plain answer; a
  * question that names the school's things (tests, exams, classes, students,
  * results, the bank) or asks to make, change or show one goes through the
  * agent loop, where the model still decides whether to call a tool. English
@@ -56,6 +56,9 @@ export function wantsTools(question: string): boolean {
   return SCHOOL_DATA.test(question);
 }
 
+/** "Make it 20", "rename this", "that exam", "move it": a change to something the chat made. */
+const REFERS = /\b(it|this|that|these|them|those)\b|\bthe (tests?|exams?|papers?|quiz)\b/i;
+
 /** A short reply ("biology, any 10") to a request that went to the agent stays with the agent. */
 const FOLLOW_UP_WORDS = 12;
 
@@ -70,6 +73,12 @@ export function usesTools(
   previousQuestion?: string,
   /** Names of the teacher's MCP servers and tools: a question naming one goes to the agent. */
   mcpWords: string[] = [],
+  chat: {
+    /** The chat's last answer used tools (it has steps or cards). */
+    afterAgent?: boolean;
+    /** The chat made or changed a test or exam, or an approved MCP result is waiting. */
+    recent?: boolean;
+  } = {},
 ): boolean {
   if (format === 'calendar') return true;
   if (format !== 'answer') return false;
@@ -77,7 +86,10 @@ export function usesTools(
   const lower = question.toLowerCase();
   if (mcpWords.some((w) => w.length >= 3 && lower.includes(w))) return true;
   const short = question.trim().split(/\s+/).length <= FOLLOW_UP_WORDS;
-  return short && previousQuestion !== undefined && wantsTools(previousQuestion);
+  if (!short) return false;
+  if (chat.afterAgent && !TEACHING.test(question)) return true;
+  if ((chat.recent || chat.afterAgent) && REFERS.test(question)) return true;
+  return previousQuestion !== undefined && wantsTools(previousQuestion);
 }
 
 /** Now in Indian time, e.g. "2026-12-11 15:04 (Fri)", for the agent's prompt. */

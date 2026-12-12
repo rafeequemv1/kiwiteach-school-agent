@@ -7,7 +7,8 @@ import { limit, tooMany } from '../middleware/rate-limit';
 import { stepEstimate } from './agent-loop';
 import { answer, MAX_ANSWER_TOKENS, type Prepared } from './answer';
 import { reserveSpend, settleSpend } from './budget';
-import { loadChapter, loadChat, loadPersonal, toSummary } from './chat-db';
+import { contextPrompt, loadChatContext } from './chat-context';
+import { loadChapter, loadChat, loadPersonal, readMeta, toSummary } from './chat-db';
 import { pickPassages } from './grounding';
 import { istNow, usesTools } from './intent';
 import { chatModel, costMicros, estimateTokens } from './model';
@@ -87,16 +88,27 @@ export async function ask(
     const history = chat
       ? await db.query
           .selectFrom('ai_messages')
-          .select(['role', 'content'])
+          .select(['role', 'content', 'meta'])
           .where('user_id', '=', userId)
           .where('chat_id', '=', chatId)
           .orderBy('id', 'desc')
           .limit(HISTORY_TURNS)
           .execute()
       : [];
-    const previousQuestion = history.find((m) => m.role === 'user')?.content;
+    const previous = history.find((m) => m.role === 'user');
+    const lastAnswer = history.find((m) => m.role === 'assistant');
     const mcp = format === 'answer' || !format ? await loadMcpOffer(db, userId, schoolId) : null;
-    const agent = usesTools(question, format, previousQuestion, mcp?.words);
+    const context = chat
+      ? await loadChatContext(
+          db,
+          { userId, schoolId, chatId },
+          (readMeta(lastAnswer?.meta ?? null)?.approvals ?? []).map((a) => a.key),
+        )
+      : { recent: null, mcp: [] };
+    const agent = usesTools(question, format, previous?.content, mcp?.words, {
+      afterAgent: lastAnswer?.meta != null,
+      recent: context.recent !== null || context.mcp.length > 0,
+    });
     const kept = chat
       ? await db.query
           .selectFrom('ai_chats')
@@ -121,6 +133,7 @@ export async function ask(
         summary: kept?.summary ?? null,
         agentNow: agent ? istNow() : null,
         prompts: prompts.overrides,
+        context: contextPrompt(context, agent),
       },
     );
 
