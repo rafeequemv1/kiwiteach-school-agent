@@ -7,7 +7,7 @@ import { pathForNeetPyqYear } from '../../features/landing/marketingRoutes';
 import { landingTheme } from '../../features/landing/theme';
 import InteractiveQuizSession from '../../features/quiz/components/InteractiveQuizSession';
 import type { Question } from '../../features/quiz/types';
-import { supabaseDatabaseAdapter } from '../../services/databaseAdapter';
+import { apiDatabaseAdapter } from '../../services/databaseAdapter';
 import { pyqRowToQuestion, sortRowsInPaperOrder } from './neetPyqRows';
 
 interface NeetPyqPageProps {
@@ -37,7 +37,7 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
     (async () => {
       setLoadingCounts(true);
       try {
-        const counts = await supabaseDatabaseAdapter.pyq.fetchYearCounts(2011, 2026);
+        const counts = await apiDatabaseAdapter.pyq.fetchYearCounts(2011, 2026);
         if (!cancelled) setYearCounts(counts);
       } catch {
         if (!cancelled) setYearCounts({});
@@ -76,7 +76,7 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
 
       try {
         const questions = sortRowsInPaperOrder(
-          await supabaseDatabaseAdapter.pyq.fetchYearQuestions(year, 300),
+          await apiDatabaseAdapter.pyq.fetchYearQuestions(year, 300),
         )
           .map(pyqRowToQuestion)
           .filter((q): q is Question => q != null);

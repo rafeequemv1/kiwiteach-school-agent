@@ -56,6 +56,7 @@ import {
 import { ROLES } from './roles';
 import { settingsRoutes } from './settings';
 import { settingsExtraRoutes } from './settings-extras';
+import { signupAttributionRoutes } from './signup-attribution';
 import { studentRoutes } from './students';
 import { syllabusRoutes } from './syllabus';
 
@@ -375,6 +376,7 @@ export const routes = {
   ...embeddingRoutes,
   ...qualityRoutes,
   ...adminLabRoutes,
+  ...signupAttributionRoutes,
   ...bgJobRoutes,
   ...aiFileRoutes,
 } as const satisfies Record<string, RouteSpec>;

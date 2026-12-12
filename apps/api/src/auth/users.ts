@@ -3,17 +3,25 @@ import { createAuthDb } from '@kiwiteach/db';
 /**
  * The user with this (verified) email, created on first sign-in. A display
  * name fills an empty one but never replaces a name the user already has.
+ * The Piqo visitor id (auth/piqo.ts) is kept only when the account is new:
+ * it attributes the signup, not later sign-ins.
  */
 export async function userForEmail(
   d1: D1Database,
   email: string,
   displayName: string | null = null,
+  piqoVisitorId: string | null = null,
 ): Promise<string> {
   const db = createAuthDb(d1);
   const q = db.query;
   const insert = q
     .insertInto('users')
-    .values({ id: crypto.randomUUID(), email, display_name: displayName })
+    .values({
+      id: crypto.randomUUID(),
+      email,
+      display_name: displayName,
+      piqo_visitor_id: piqoVisitorId,
+    })
     .onConflict((oc) => oc.column('email').doNothing());
   const fillName = q
     .updateTable('users')
@@ -34,6 +42,7 @@ export async function userForGoogle(
   subject: string,
   email: string,
   displayName: string | null,
+  piqoVisitorId: string | null = null,
 ): Promise<string> {
   const q = createAuthDb(d1).query;
   const linked = await q
@@ -43,7 +52,7 @@ export async function userForGoogle(
     .where('subject', '=', subject)
     .executeTakeFirst();
   if (linked) return linked.user_id;
-  const userId = await userForEmail(d1, email, displayName);
+  const userId = await userForEmail(d1, email, displayName, piqoVisitorId);
   await q
     .insertInto('user_identities')
     .values({ provider: 'google', subject, user_id: userId })

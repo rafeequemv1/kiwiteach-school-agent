@@ -1,5 +1,5 @@
 /**
- * Production marketing site (Vercel). Keep this on the Google-indexed www host.
+ * Production marketing site (served by the Cloudflare Worker). Keep this on the Google-indexed www host.
  * Used for canonical URLs, OG tags, sitemap, robots, and JSON-LD.
  */
 export const PRODUCTION_SITE_ORIGIN = 'https://www.kiwiteach.com';

@@ -5,6 +5,7 @@ import { ApiError } from '../errors';
 import { claimJob, releaseJob, runChunk } from '../knowledge/jobs';
 import { backfillBatch } from '../lib/embeddings';
 import { runQualityBatch } from '../lib/quality-run';
+import { type PurgeTask, purgeStep } from '../lib/school-files';
 import { asPlatformUserId } from '../lib/tenant';
 import { jobContext } from './context';
 
@@ -17,7 +18,8 @@ import { jobContext } from './context';
 export type Task =
   | { kind: 'gen'; jobId: string; userId: string }
   | { kind: 'embed'; source: EmbeddingSource; userId: string }
-  | { kind: 'quality'; chapterId: string; since?: number | undefined; userId: string };
+  | { kind: 'quality'; chapterId: string; since?: number | undefined; userId: string }
+  | PurgeTask;
 
 export interface StepResult {
   /** running: call again; paused: the platform's AI ceiling was reached. */
@@ -40,6 +42,8 @@ export async function runStep(
   task: Task,
   waitUntil: (p: Promise<unknown>) => void,
 ): Promise<StepResult> {
+  // A deleted school's files: R2 only, no database and no operator role involved.
+  if (task.kind === 'purge') return purgeStep(env.FILES, task);
   const c = jobContext(env, task.userId, `job-${crypto.randomUUID()}`, waitUntil);
   return asPlatformUserId(env, task.userId, OPERATOR, async (db): Promise<StepResult> => {
     if (task.kind === 'gen') {

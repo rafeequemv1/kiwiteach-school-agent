@@ -10,10 +10,11 @@ const FLOW = '__Host-kt_google';
 const SESSION = '__Host-kt_session';
 
 /** Starts the flow and returns what Google would get, plus the browser's flow cookie. */
-async function start(returnTo = '/schools') {
+async function start(returnTo = '/schools', headers: Record<string, string> = {}) {
   const res = await callWith(
     { GOOGLE_LIMITER: allow },
     `/api/auth/google/start?return=${encodeURIComponent(returnTo)}`,
+    { headers },
   );
   const location = new URL(res.headers.get('location') ?? '');
   return { res, location, params: location.searchParams, cookie: setCookie(res, FLOW) ?? '' };
@@ -103,6 +104,19 @@ describe('Google sign-in', () => {
       .bind(email)
       .all<{ n: number }>();
     expect(results[0]?.n).toBe(1);
+  });
+
+  it('keeps the Piqo visitor id from the start, even if the return trip lacks the cookie', async () => {
+    const { params, cookie } = await start('/app', { cookie: 'piqo_visitor=pv-google-1' });
+    const sub = `google-${crypto.randomUUID()}`;
+    const email = `${sub.slice(7, 15)}@gmail.com`;
+    const token = await idToken({ sub, email, email_verified: true, nonce: params.get('nonce') });
+    fakeTokenEndpoint(async () => Response.json({ id_token: token }));
+    await callback(cookie, { state: params.get('state') ?? '', code: 'x' });
+    const row = await env.DB.prepare('select piqo_visitor_id from users where email = ?')
+      .bind(email)
+      .first<{ piqo_visitor_id: string | null }>();
+    expect(row?.piqo_visitor_id).toBe('pv-google-1');
   });
 
   it('links to an existing account with the same verified email', async () => {

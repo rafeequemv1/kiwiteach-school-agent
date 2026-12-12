@@ -2,6 +2,7 @@ import type { Context } from 'hono';
 import { createLocalJWKSet, createRemoteJWKSet, type JWTVerifyGetKey, jwtVerify } from 'jose';
 import * as z from 'zod';
 import type { AppEnv } from '../env';
+import { piqoVisitorId } from './piqo';
 import { startSession } from './session';
 import { userForGoogle } from './users';
 
@@ -52,13 +53,18 @@ export async function verifyGoogleIdToken(
 }
 
 /** Finds or creates (and links) the user for verified claims and starts a session. */
-export async function signInWithGoogle(c: Ctx, claims: GoogleClaims): Promise<void> {
+export async function signInWithGoogle(
+  c: Ctx,
+  claims: GoogleClaims,
+  piqo: string | null = piqoVisitorId(c),
+): Promise<void> {
   const name =
     claims.name
       ?.replace(/\p{Cc}/gu, '')
       .replace(/\s+/g, ' ')
       .trim()
       .slice(0, 120) || null;
-  const userId = await userForGoogle(c.env.DB, claims.sub, claims.email.toLowerCase(), name);
+  const email = claims.email.toLowerCase();
+  const userId = await userForGoogle(c.env.DB, claims.sub, email, name, piqo);
   await startSession(c, userId);
 }

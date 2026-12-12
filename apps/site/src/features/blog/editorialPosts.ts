@@ -18,7 +18,8 @@ type EditorialPost = Omit<BlogPost, 'content'> & {
 
 /**
  * Fact-checked articles kept in the repo (reviewable in pull requests). They are merged with
- * Supabase `blog_posts`; a database row with the same slug takes precedence.
+ * the posts written in the app (D1 `blog_posts`, via /api/public/blog); a post there with the
+ * same slug takes precedence.
  */
 export const EDITORIAL_POSTS: BlogPost[] = (posts as EditorialPost[]).map((p) => ({
   ...p,

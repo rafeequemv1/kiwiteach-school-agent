@@ -35,6 +35,7 @@ export interface UsersTable {
   created_at: Generated<number>;
   updated_at: Generated<number>;
   demo_expires_at: Generated<number | null>; // demo accounts only (0036): deletion time
+  piqo_visitor_id: Generated<string | null>; // Piqo signup attribution (0076)
 }
 
 export type AccountType = 'student' | 'teacher';
