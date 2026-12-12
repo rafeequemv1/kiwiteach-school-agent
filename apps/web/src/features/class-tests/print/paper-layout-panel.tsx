@@ -158,6 +158,51 @@ export function PaperLayoutPanel({ layout, onChange }: { layout: PaperLayout; on
           checked={layout.omrSheet}
           onChange={(omrSheet) => onChange({ omrSheet })}
         />
+        <ToggleControl
+          label={t('paper.gridToggle')}
+          checked={layout.gridView}
+          onChange={(gridView) => onChange({ gridView })}
+        />
+        <ToggleControl
+          label={t('paper.sourceFigureToggle')}
+          checked={layout.sourceFigure}
+          onChange={(sourceFigure) => onChange({ sourceFigure })}
+        />
+        <NumberControl
+          label={t('paper.answerLines')}
+          value={layout.answerLines}
+          min={0}
+          max={20}
+          onChange={(answerLines) => onChange({ answerLines })}
+        />
+      </PanelGroup>
+
+      <PanelGroup title={t('paper.details')}>
+        <ToggleControl
+          label={t('paper.showTopic')}
+          checked={layout.showTopic}
+          onChange={(showTopic) => onChange({ showTopic })}
+        />
+        <ToggleControl
+          label={t('paper.showChapter')}
+          checked={layout.showChapter}
+          onChange={(showChapter) => onChange({ showChapter })}
+        />
+        <ToggleControl
+          label={t('paper.showDifficulty')}
+          checked={layout.showDifficulty}
+          onChange={(showDifficulty) => onChange({ showDifficulty })}
+        />
+        <ToggleControl
+          label={t('paper.showTime')}
+          checked={layout.showTime}
+          onChange={(showTime) => onChange({ showTime })}
+        />
+        <ToggleControl
+          label={t('paper.showRating')}
+          checked={layout.showRating}
+          onChange={(showRating) => onChange({ showRating })}
+        />
       </PanelGroup>
 
       <PanelGroup title={t('paper.cover')}>
@@ -166,6 +211,13 @@ export function PaperLayoutPanel({ layout, onChange }: { layout: PaperLayout; on
           checked={layout.coverPage}
           onChange={(coverPage) => onChange({ coverPage })}
         />
+        {layout.coverPage && (
+          <ToggleControl
+            label={t('paper.coverChaptersToggle')}
+            checked={layout.coverChapters}
+            onChange={(coverChapters) => onChange({ coverChapters })}
+          />
+        )}
         {layout.coverPage && (
           <div className="grid gap-1">
             <label

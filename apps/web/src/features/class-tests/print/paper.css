@@ -124,6 +124,26 @@
   page: omr;
 }
 
+.paper-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3mm;
+}
+
+.paper-grid > div {
+  display: contents;
+}
+
+.paper-grid .paper-section-title {
+  grid-column: 1 / -1;
+}
+
+.paper-grid .paper-question {
+  margin: 0;
+  padding: 2mm;
+  border: 0.5pt solid #000000;
+}
+
 @media print {
   .paper-desk {
     background: #ffffff;

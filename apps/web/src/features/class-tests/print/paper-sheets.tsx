@@ -1,4 +1,4 @@
-import type { PaperBranding, PaperLayout } from '@kiwiteach/shared';
+import type { PaperBranding, PaperLayout, PrintQuestionMeta } from '@kiwiteach/shared';
 import type { ReactNode } from 'react';
 import { t } from '../../../i18n';
 import { MathText } from '../../question-bank/math';
@@ -15,6 +15,8 @@ export interface SheetContext {
   logo: string | null;
   examName: string;
   set: PrintSet;
+  /** Bank details by question id (time, rating, source figure), printed when the layout asks. */
+  meta: Record<string, PrintQuestionMeta>;
 }
 
 function Sheet({
@@ -117,6 +119,7 @@ export function CoverSheet({ ctx }: { ctx: SheetContext }) {
           </p>
         ))}
       </div>
+      {ctx.layout.coverChapters && <CoverChapters ctx={ctx} />}
       {lines.length > 0 && (
         <div className="paper-keep">
           <h2 className="mb-[0.4em] font-bold uppercase tracking-wide">
@@ -133,13 +136,37 @@ export function CoverSheet({ ctx }: { ctx: SheetContext }) {
   );
 }
 
-/** The questions, in one or two columns, with optional section headings. */
+/** The chapters the paper covers, with how many questions each (the old cover's chapter list). */
+function CoverChapters({ ctx }: { ctx: SheetContext }) {
+  const counts = new Map<string, number>();
+  for (const q of ctx.set.questions) {
+    const name = q.chapterName ?? t('paper.noChapter');
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  return (
+    <div className="paper-keep mb-[1.2em]">
+      <h2 className="mb-[0.4em] font-bold uppercase tracking-wide">{t('paper.chaptersCovered')}</h2>
+      <ul className="grid grid-cols-2 gap-x-6 gap-y-[0.2em]">
+        {[...counts].map(([name, n]) => (
+          <li key={name} className="flex justify-between gap-2">
+            <span>{name}</span>
+            <span className="tabular-nums">{n}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** The questions, in one or two columns (or a grid of boxes), with optional section headings. */
 export function QuestionSheet({ ctx }: { ctx: SheetContext }) {
   const { layout } = ctx;
   return (
     <Sheet ctx={ctx} label={t('paper.questionPaper')} watermark={ctx.branding.onTest}>
       <PaperHeader ctx={ctx} showLogo={ctx.branding.onTest && !layout.coverPage} />
-      <div className={layout.columns === 2 ? 'paper-columns-2' : ''}>
+      <div
+        className={layout.gridView ? 'paper-grid' : layout.columns === 2 ? 'paper-columns-2' : ''}
+      >
         {sections(ctx.set, layout).map((section) => (
           <div key={`${section.start}`}>
             {section.title && (
@@ -153,6 +180,7 @@ export function QuestionSheet({ ctx }: { ctx: SheetContext }) {
                 question={q}
                 number={section.start + i}
                 layout={layout}
+                meta={ctx.meta[q.id]}
               />
             ))}
           </div>

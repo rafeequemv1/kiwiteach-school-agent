@@ -35,7 +35,16 @@ export interface CandidateFilter {
   classId?: string | null;
   /** Skip questions the school used at or after this time (Unix seconds). */
   avoidSince?: number;
+  /** Only the repeater or regular (+1/+2) batch's questions. */
+  batch?: 'repeater' | 'regular';
   limit: number;
+}
+
+/** Questions of one batch: anything not marked regular is a repeater question (as the old app). */
+export function batchCondition(batch: 'repeater' | 'regular') {
+  return batch === 'regular'
+    ? sql<boolean>`lower(q.student_batch) = 'regular'`
+    : sql<boolean>`lower(q.student_batch) <> 'regular'`;
 }
 
 /** A chapter's eligible questions, unused first, otherwise in random order. */
@@ -71,6 +80,7 @@ export async function candidates(
     );
   }
   if (f.difficulty) query = query.where('q.difficulty', '=', f.difficulty);
+  if (f.batch) query = query.where(batchCondition(f.batch));
   if (f.topics && f.topics.length > 0) query = query.where('q.topic_tag', 'in', [...f.topics]);
   if (f.kind) query = query.where('q.question_type', 'in', [...QUESTION_KINDS[f.kind]]);
   // A subquery, not a list: D1 allows only 100 bound values in one statement.

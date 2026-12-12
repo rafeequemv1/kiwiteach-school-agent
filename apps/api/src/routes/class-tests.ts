@@ -120,6 +120,7 @@ export const classTestRoutes = new Hono<AppEnv>()
               // A test for one class follows that class's syllabus exclusions too.
               classId: body.classId ?? (classIds.length === 1 ? classIds[0] : undefined),
               avoidSince: body.avoidUsedDays ? daysAgo(body.avoidUsedDays) : undefined,
+              batch: body.studentBatch,
               limit: poolSize(pick.count),
             }),
           ),

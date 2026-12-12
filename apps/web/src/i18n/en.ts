@@ -27,6 +27,7 @@ import { enPlatform } from './en-platform';
 import { enPractice } from './en-practice';
 import { enPracticeMore } from './en-practice-more';
 import { enPwaDemo } from './en-pwa-demo';
+import { enQuestions } from './en-questions';
 import { enSettings } from './en-settings';
 import { enSettingsExtras } from './en-settings-extras';
 import { enSkills } from './en-skills';
@@ -292,6 +293,7 @@ export const en = {
   'link.neetPyq': 'NEET previous year papers',
   'link.mockTests': 'Free mock tests',
   ...enAdminNav,
+  ...enQuestions,
   ...enAdminLabs,
   ...enAdminArch,
   ...enExams,

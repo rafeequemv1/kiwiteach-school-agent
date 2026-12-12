@@ -1,5 +1,6 @@
 import { aiFileChecks } from './ai-files';
 import type { SmokeContext } from './online-exam';
+import { questionChecks } from './questions';
 
 /**
  * Smoke checks for the class test workflow: a folder, a test filed in it with
@@ -57,4 +58,5 @@ export async function classTestWorkflowChecks(ctx: SmokeContext) {
     await page.getByText('NEET (UG) full paper').waitFor();
   });
   await aiFileChecks(ctx);
+  await questionChecks(ctx);
 }

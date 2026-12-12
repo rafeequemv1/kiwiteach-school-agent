@@ -6,7 +6,7 @@ import {
   resolveMatchingPaperColumns,
 } from '@kiwiteach/questions/matching';
 import { optionImageUrlsAt } from '@kiwiteach/questions/option-images';
-import type { PaperLayout, PrintQuestion } from '@kiwiteach/shared';
+import type { PaperLayout, PrintQuestion, PrintQuestionMeta } from '@kiwiteach/shared';
 import { t } from '../../../i18n';
 import { MathText, renderMath } from '../../question-bank/math';
 
@@ -36,10 +36,12 @@ export function PaperQuestionView({
   question: q,
   number,
   layout,
+  meta,
 }: {
   question: PrintQuestion;
   number: number;
   layout: PaperLayout;
+  meta?: PrintQuestionMeta | undefined;
 }) {
   const matching =
     q.kind === 'matching'
@@ -142,9 +144,53 @@ export function PaperQuestionView({
             ))}
           </ol>
         )}
+        {layout.sourceFigure && meta?.sourceFigureUrl && (
+          <img
+            src={meta.sourceFigureUrl}
+            alt={t('paper.sourceFigure')}
+            className="paper-figure paper-keep justify-self-center"
+          />
+        )}
+        {q.options.length === 0 && layout.answerLines > 0 && (
+          <div aria-hidden="true" className="grid gap-[0.2em] pt-[0.3em]">
+            {Array.from({ length: layout.answerLines }, (_, i) => (
+              <span key={i} className="h-[1.5em] border-black border-b-[0.5pt]" />
+            ))}
+          </div>
+        )}
+        <QuestionDetails question={q} layout={layout} meta={meta} />
       </div>
     </div>
   );
+}
+
+/** Topic, chapter, difficulty, time and rating under a question, as the layout asks. */
+function QuestionDetails({
+  question: q,
+  layout,
+  meta,
+}: {
+  question: PrintQuestion;
+  layout: PaperLayout;
+  meta?: PrintQuestionMeta | undefined;
+}) {
+  const parts = [
+    layout.showChapter && q.chapterName
+      ? t('paper.detail.chapter', { value: q.chapterName })
+      : null,
+    layout.showTopic && q.topicTag ? t('paper.detail.topic', { value: q.topicTag }) : null,
+    layout.showDifficulty && q.difficulty
+      ? t('paper.detail.difficulty', { value: q.difficulty })
+      : null,
+    layout.showTime && meta?.timeToSolve
+      ? t('paper.detail.time', { value: Math.max(1, Math.round(meta.timeToSolve / 60)) })
+      : null,
+    layout.showRating && meta?.qualityRating
+      ? t('paper.detail.rating', { value: meta.qualityRating })
+      : null,
+  ].filter(Boolean);
+  if (parts.length === 0) return null;
+  return <p className="text-[0.8em] italic opacity-80">{parts.join(' · ')}</p>;
 }
 
 function Cell({ html }: { html: string }) {

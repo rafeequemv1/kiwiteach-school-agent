@@ -1,5 +1,5 @@
 import * as z from 'zod';
-import { BankQuestion, DifficultySchema } from './question-bank';
+import { BankQuestion, DifficultySchema, QuestionKindSchema } from './question-bank';
 import { MyReview, QuestionCorrection, ReviewMark } from './review';
 
 /**
@@ -43,6 +43,14 @@ export const AdminEditQuestionBody = QuestionCorrection.extend({
   difficulty: DifficultySchema.optional(),
   /** The question's topic (content tools); '' clears it. */
   topicTag: z.string().trim().max(200).optional(),
+  /** The question's style; stored in the bank's main spelling. */
+  questionType: QuestionKindSchema.exclude(['other']).optional(),
+  /** Move (or re-attach an orphaned question) to this chapter. */
+  chapterId: z.string().min(1).max(64).optional(),
+  /** Estimated seconds to solve; null clears it. */
+  timeToSolve: z.number().int().min(5).max(3600).nullable().optional(),
+  /** Take the figure off the question (the file stays for old papers). */
+  removeFigure: z.literal(true).optional(),
 });
 export const AdminQuestionResponse = z.object({ question: BankQuestion });
 

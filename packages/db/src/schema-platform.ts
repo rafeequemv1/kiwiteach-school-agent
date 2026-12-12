@@ -9,6 +9,7 @@ export type { PeopleAuthDB } from './schema-people';
 
 import { LABS_COLUMNS, type LabsDB } from './schema-labs';
 import { QUALITY_COLUMNS, type QualityDB } from './schema-quality';
+import { QUESTIONS_COLUMNS, type QuestionsDB } from './schema-questions';
 
 /** KiwiTeach's own settings (migrations 0050 to 0052, decision 0021). Times are Unix seconds. */
 
@@ -63,7 +64,8 @@ export interface PlatformDB
     QualityDB,
     LabsDB,
     AiOutputsDB,
-    AiFilesDB {
+    AiFilesDB,
+    QuestionsDB {
   platform_branding: PlatformBrandingTable;
   platform_ai_settings: PlatformAiSettingsTable;
   prompt_versions: PromptVersionsTable;
@@ -78,6 +80,7 @@ export const PLATFORM_COLUMNS = {
   ...LABS_COLUMNS,
   ...AI_OUTPUTS_COLUMNS,
   ...AI_FILES_COLUMNS,
+  ...QUESTIONS_COLUMNS,
   platform_branding: [
     'id',
     'product_name',

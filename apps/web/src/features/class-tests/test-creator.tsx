@@ -6,6 +6,7 @@ import { Button, CenteredMessage, QuietButton } from '../../ui';
 import { type Chapter, ChapterPicker } from '../question-bank/chapter-picker';
 import { useBankChapters } from '../question-bank/use-bank';
 import { AvoidRecent } from './creator/avoid-recent';
+import { type BatchFilter, BatchFilterControl } from './creator/batch-filter';
 import { BlueprintStart } from './creator/blueprint-start';
 import { BOX, ChapterRow, type ChapterRowState, mixTooBig } from './creator/chapter-row';
 import { ManualPickModal } from './creator/manual-pick';
@@ -44,6 +45,7 @@ export function TestCreator({
   const [scheduledOn, setScheduledOn] = useState('');
   const [notes, setNotes] = useState<string[]>([]);
   const [avoidDays, setAvoidDays] = useState<number | null>(null);
+  const [batch, setBatch] = useState<BatchFilter>('all');
 
   if (bank.isPending) return <CenteredMessage>{t('common.loading')}</CenteredMessage>;
   if (bank.isError) {
@@ -96,6 +98,7 @@ export function TestCreator({
         ...(folderId && { folderId }),
         ...(scheduledOn && { scheduledOn }),
         ...(avoidDays !== null && { avoidUsedDays: avoidDays }),
+        ...(batch !== 'all' && { studentBatch: batch }),
       },
       {
         onSuccess: (data) => {
@@ -195,7 +198,10 @@ export function TestCreator({
             />
           </label>
         </div>
-        <AvoidRecent days={avoidDays} onChange={setAvoidDays} />
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <AvoidRecent days={avoidDays} onChange={setAvoidDays} />
+          <BatchFilterControl value={batch} onChange={setBatch} />
+        </div>
         {rows.length === 0 && manual.length === 0 ? (
           <p className="rounded-xl border border-kiwi-border border-dashed p-6 text-center text-kiwi-muted text-sm">
             {t('tests.noChapters')}
@@ -266,6 +272,7 @@ export function TestCreator({
           schoolId={schoolId}
           bank={bank.data}
           exclude={new Set(manual.map((q) => q.id))}
+          batch={batch === 'all' ? undefined : batch}
           onPick={(qs) => setManual((prev) => [...prev, ...qs])}
           onClose={() => setPicking(false)}
         />

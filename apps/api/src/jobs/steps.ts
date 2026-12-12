@@ -1,4 +1,5 @@
 import type { EmbeddingSource, TenantDb } from '@kiwiteach/db';
+import type { EnrichField, EnrichScope } from '@kiwiteach/shared';
 import { embedder } from '../ai/embed';
 import type { Bindings } from '../env';
 import { ApiError } from '../errors';
@@ -6,6 +7,7 @@ import { claimJob, releaseJob, runChunk } from '../knowledge/jobs';
 import { backfillBatch } from '../lib/embeddings';
 import { runQualityBatch } from '../lib/quality-run';
 import { type PurgeTask, purgeStep } from '../lib/school-files';
+import { runEnrichBatch } from '../lib/question-enrich';
 import { asPlatformUserId } from '../lib/tenant';
 import { jobContext } from './context';
 
@@ -19,7 +21,15 @@ export type Task =
   | { kind: 'gen'; jobId: string; userId: string }
   | { kind: 'embed'; source: EmbeddingSource; userId: string }
   | { kind: 'quality'; chapterId: string; since?: number | undefined; userId: string }
-  | PurgeTask;
+  | PurgeTask
+  | {
+      kind: 'enrich';
+      scope: EnrichScope;
+      fields: EnrichField[];
+      runId: string;
+      jobId: string;
+      userId: string;
+    };
 
 export interface StepResult {
   /** running: call again; paused: the platform's AI ceiling was reached. */
@@ -77,6 +87,22 @@ export async function runStep(
         found: 0,
         remaining: out.remaining,
       };
+    }
+    if (task.kind === 'enrich') {
+      try {
+        const out = await runEnrichBatch(c, db, task);
+        return {
+          status: out.remaining === 0 || out.visited === 0 ? 'done' : 'running',
+          done: out.visited,
+          found: out.filled,
+          remaining: out.remaining,
+        };
+      } catch (err) {
+        if (err instanceof ApiError && err.code === 'ai_platform_limit') {
+          return { status: 'paused', done: 0, found: 0, remaining: null };
+        }
+        throw err;
+      }
     }
     try {
       const out = await runQualityBatch(c, db, {

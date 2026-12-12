@@ -9,6 +9,7 @@ import { ReviewQueue } from '../review/review-queue';
 import { ReviewerPay } from '../review/reviewer-pay';
 import { type Chapter, ChapterPicker, SELECT } from './chapter-picker';
 import { ChapterMaterials } from './materials/chapter-materials';
+import { OwnQuestions } from './own/own-questions';
 import { QuestionList } from './question-list';
 import { ContentTools } from './tools/content-tools';
 import { type BankFilters, useBankChapters } from './use-bank';
@@ -73,11 +74,28 @@ export function QuestionBank({ me }: { me: Me }) {
 function Browse({ me }: { me: Me }) {
   const schools = me.schools.filter((s) => STAFF.has(s.role));
   const [schoolId, setSchoolId] = useState(schools[0]?.id ?? null);
+  const [view, setView] = useState<'bank' | 'own'>('bank');
   if (!schoolId) return <CenteredMessage>{t('bank.noSchool')}</CenteredMessage>;
   return (
     <div className="grid min-h-full grid-cols-[minmax(0,1fr)] content-start">
-      {schools.length > 1 && (
-        <div className="border-kiwi-border border-b px-4 py-2">
+      <div className="flex flex-wrap items-center gap-3 border-kiwi-border border-b px-4 py-2">
+        <div role="tablist" aria-label={t('own.views')} className="flex gap-1">
+          {(['bank', 'own'] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              role="tab"
+              aria-selected={view === v}
+              onClick={() => setView(v)}
+              className={`rounded-lg px-3 py-1.5 text-sm ${
+                view === v ? 'bg-kiwi-hover font-medium' : 'text-kiwi-text-2 hover:bg-kiwi-hover'
+              }`}
+            >
+              {t(`own.view.${v}`)}
+            </button>
+          ))}
+        </div>
+        {schools.length > 1 && (
           <label className="flex max-w-sm items-center gap-2 text-kiwi-muted text-xs">
             {t('bank.school')}
             <select
@@ -92,9 +110,13 @@ function Browse({ me }: { me: Me }) {
               ))}
             </select>
           </label>
-        </div>
+        )}
+      </div>
+      {view === 'bank' ? (
+        <SchoolBank key={schoolId} schoolId={schoolId} />
+      ) : (
+        <OwnQuestions key={schoolId} schoolId={schoolId} />
       )}
-      <SchoolBank key={schoolId} schoolId={schoolId} />
     </div>
   );
 }

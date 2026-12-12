@@ -27,6 +27,7 @@ export function ManualPickModal({
   schoolId,
   bank,
   exclude,
+  batch,
   onPick,
   onClose,
 }: {
@@ -34,6 +35,8 @@ export function ManualPickModal({
   bank: Bank;
   /** Questions already in the paper; shown as added. */
   exclude: ReadonlySet<string>;
+  /** Only this batch's questions (the creator's repeater / regular filter). */
+  batch?: 'repeater' | 'regular' | undefined;
   onPick: (questions: (BankQuestion & { chapterName: string })[]) => void;
   onClose: () => void;
 }) {
@@ -54,6 +57,7 @@ export function ManualPickModal({
         ...(kind && { kind }),
         ...(figure && { figure: 'true' }),
         ...(words.length >= 2 && { q: words }),
+        ...(batch && { batch }),
       }
     : null;
   const list = useBankQuestions(schoolId, filters);
