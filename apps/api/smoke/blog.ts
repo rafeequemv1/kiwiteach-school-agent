@@ -13,7 +13,10 @@ export async function blogChecks(ctx: SmokeContext) {
 
   await check('an operator writes and publishes a blog post', async () => {
     await page.goto(`${base}/app/admin`);
-    await page.getByRole('tab', { name: 'Blog' }).click();
+    await page
+      .getByRole('navigation', { name: 'Admin' })
+      .getByRole('button', { name: 'Blog', exact: true })
+      .click();
     await page.getByRole('button', { name: 'New post' }).click();
     await page.getByLabel('Title', { exact: true }).fill(TITLE);
     await page.getByText(`Free: the post will be at /blog/${SLUG}.`).waitFor();

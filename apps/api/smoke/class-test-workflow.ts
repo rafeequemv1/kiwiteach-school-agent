@@ -49,7 +49,10 @@ export async function classTestWorkflowChecks(ctx: SmokeContext) {
     await page.getByText('By chapter').waitFor();
     await page.getByRole('cell', { name: new RegExp(ctx.chapter) }).waitFor();
     await page.goto(`${base}/app/admin`);
-    await page.getByRole('tab', { name: 'Blueprints' }).click();
+    await page
+      .getByRole('navigation', { name: 'Admin' })
+      .getByRole('button', { name: 'Blueprints', exact: true })
+      .click();
     await page.getByText('NEET (UG) full paper').waitFor();
   });
 }

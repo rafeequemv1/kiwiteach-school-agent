@@ -57,8 +57,12 @@ export async function settingsChecks(ctx: SmokeContext) {
       .first()
       .waitFor();
     await page.goto(`${base}/app/admin`);
-    await page.getByRole('heading', { name: 'Admin' }).waitFor();
-    await page.getByRole('tab', { name: 'Schools' }).click();
+    await page.getByRole('heading', { name: 'Overview' }).waitFor();
+    await page
+      .getByRole('navigation', { name: 'Admin' })
+      .getByRole('button', { name: 'Schools', exact: true })
+      .click();
+    await page.waitForURL(/\/app\/admin\/schools$/);
     await page.getByRole('button', { name: /Smoke School/ }).click();
     await page.getByLabel('Monthly AI limit (US$)').fill('12.50');
     await page.getByRole('button', { name: 'Save limit' }).click();
@@ -94,9 +98,15 @@ export async function settingsChecks(ctx: SmokeContext) {
 
   await check('the operator sees the overview and the mock tests', async () => {
     await page.goto(`${base}/app/admin`);
-    await page.getByRole('tab', { name: 'Overview' }).click();
+    await page
+      .getByRole('navigation', { name: 'Admin' })
+      .getByRole('button', { name: 'Overview', exact: true })
+      .click();
     await page.getByText('People signed up').waitFor();
-    await page.getByRole('tab', { name: 'Mock tests' }).click();
+    await page
+      .getByRole('navigation', { name: 'Admin' })
+      .getByRole('button', { name: 'Mock tests', exact: true })
+      .click();
     await page.getByRole('checkbox', { name: 'Published: Smoke Mock Test' }).waitFor();
   });
   // KiwiTeach's own branding and prompts (platform.ts).

@@ -17,7 +17,10 @@ export async function platformChecks(ctx: SmokeContext) {
 
   await check('the operator renames the platform and the shell shows it', async () => {
     await page.goto(`${base}/app/admin`);
-    await page.getByRole('tab', { name: 'Branding' }).click();
+    await page
+      .getByRole('navigation', { name: 'Admin' })
+      .getByRole('button', { name: 'Branding', exact: true })
+      .click();
     const name = page.getByLabel('Product name');
     await name.fill('Smoke Teach');
     await page.getByRole('button', { name: 'Save branding' }).click();
@@ -26,14 +29,20 @@ export async function platformChecks(ctx: SmokeContext) {
     // user is close to the per-user rate limit by this point of the run).
     await titleEndsWith('· Smoke Teach');
     // Back to the built-in name for the checks that follow.
-    await page.getByRole('tab', { name: 'Branding' }).click();
+    await page
+      .getByRole('navigation', { name: 'Admin' })
+      .getByRole('button', { name: 'Branding', exact: true })
+      .click();
     await page.getByRole('button', { name: 'Reset form to defaults' }).click();
     await page.getByRole('button', { name: 'Save branding' }).click();
     await titleEndsWith('· KiwiTeach');
   });
 
   await check('the operator previews the AI chat prompt with its fixed rules', async () => {
-    await page.getByRole('tab', { name: 'Prompts' }).click();
+    await page
+      .getByRole('navigation', { name: 'Admin' })
+      .getByRole('button', { name: 'Prompts', exact: true })
+      .click();
     await page.getByRole('button', { name: /Tools: reading the school/ }).waitFor();
     await page.getByRole('button', { name: 'Preview the whole prompt' }).click();
     await page.getByLabel('With tools').check();
