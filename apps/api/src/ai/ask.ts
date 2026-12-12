@@ -92,7 +92,8 @@ export async function ask(
           .limit(HISTORY_TURNS)
           .execute()
       : [];
-    const agent = usesTools(question, format);
+    const previousQuestion = history.find((m) => m.role === 'user')?.content;
+    const agent = usesTools(question, format, previousQuestion);
     const kept = chat
       ? await db.query
           .selectFrom('ai_chats')

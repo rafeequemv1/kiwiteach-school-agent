@@ -170,6 +170,10 @@ describe('skill routing and prompts', () => {
     expect(usesTools('Flash cards for the class test', 'flashcards')).toBe(false);
     expect(usesTools('Show my class tests')).toBe(true);
     expect(usesTools('Explain osmosis')).toBe(false);
+    // A short follow-up to a paper request stays with the agent; a new topic does not.
+    expect(usesTools('biology, any', 'answer', 'Make a NEET paper')).toBe(true);
+    expect(usesTools('Explain osmosis', 'answer', 'Explain diffusion')).toBe(false);
+    expect(usesTools('slides please', 'slides', 'Make a NEET paper')).toBe(false);
   });
 
   it('asks for each block in its own format', () => {

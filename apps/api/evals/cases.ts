@@ -192,10 +192,15 @@ export const CASES: EvalCase[] = [
     tool: null,
   },
   {
+    // Questions come from the school's bank: find the chapter first (decision 0015).
     id: 'mcqs',
     prompt: 'Write 5 MCQs on osmosis with answers',
-    tool: null,
-    answer: { includes: ['(A)', 'answer'] },
+    tool: ['list_chapters'],
+  },
+  {
+    id: 'paper-follow-up-words',
+    prompt: 'biology any 10questions',
+    tool: ['list_chapters'],
   },
   {
     id: 'lesson-plan',
