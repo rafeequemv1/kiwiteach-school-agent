@@ -1,0 +1,76 @@
+import type { Generated } from 'kysely';
+
+/** KiwiTeach's own settings (migrations 0050 to 0052, decision 0021). Times are Unix seconds. */
+
+export interface PlatformBrandingTable {
+  id: 'default';
+  product_name: string;
+  tagline: string | null;
+  support_email: string | null;
+  primary_color: string | null;
+  accent_color: string | null;
+  logo_key: string | null;
+  updated_by: string | null;
+  updated_at: Generated<number>;
+}
+
+export interface PlatformAiSettingsTable {
+  slot: 'chat' | 'assist';
+  model: string;
+  updated_by: string | null;
+  updated_at: Generated<number>;
+}
+
+export interface PromptVersionsTable {
+  id: Generated<number>;
+  key: string;
+  version: number;
+  body: string;
+  status: 'draft' | 'published' | 'archived';
+  created_by: string | null;
+  created_at: Generated<number>;
+  published_at: number | null;
+}
+
+export interface PlatformAuditLogTable {
+  id: Generated<number>;
+  actor_id: string | null;
+  action: string;
+  target: string | null;
+  meta: string | null;
+  request_id: string | null;
+  created_at: Generated<number>;
+}
+
+export interface PlatformDB {
+  platform_branding: PlatformBrandingTable;
+  platform_ai_settings: PlatformAiSettingsTable;
+  prompt_versions: PromptVersionsTable;
+  platform_audit_log: PlatformAuditLogTable;
+}
+
+export const PLATFORM_COLUMNS = {
+  platform_branding: [
+    'id',
+    'product_name',
+    'tagline',
+    'support_email',
+    'primary_color',
+    'accent_color',
+    'logo_key',
+    'updated_by',
+    'updated_at',
+  ],
+  platform_ai_settings: ['slot', 'model', 'updated_by', 'updated_at'],
+  prompt_versions: [
+    'id',
+    'key',
+    'version',
+    'body',
+    'status',
+    'created_by',
+    'created_at',
+    'published_at',
+  ],
+  platform_audit_log: ['id', 'actor_id', 'action', 'target', 'meta', 'request_id', 'created_at'],
+} as const;

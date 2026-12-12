@@ -11,6 +11,7 @@ import { mockTestRoutes } from './mock-tests';
 import { onlineExamRoutes } from './online-exams';
 import { paperPrintRoutes } from './paper-print';
 import { paperResultRoutes } from './paper-results';
+import { platformSettingsRoutes } from './platform-settings';
 import { practiceRoutes } from './practice';
 import { BankChaptersResponse, BankQuestionsQuery, BankQuestionsResponse } from './question-bank';
 import { reportExtraRoutes } from './report-extras';
@@ -345,6 +346,7 @@ export const routes = {
   ...practiceRoutes,
   ...syllabusRoutes,
   ...reportExtraRoutes,
+  ...platformSettingsRoutes,
 } as const satisfies Record<string, RouteSpec>;
 
 export type Routes = typeof routes;

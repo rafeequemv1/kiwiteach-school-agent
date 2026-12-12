@@ -17,6 +17,7 @@ export * from './paper-print';
 export * from './paper-results';
 export * from './paper-variants';
 export * from './plans';
+export * from './platform-settings';
 export * from './practice';
 export * from './question-bank';
 export * from './report-extras';
