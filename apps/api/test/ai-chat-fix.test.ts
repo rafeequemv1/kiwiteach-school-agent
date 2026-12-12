@@ -173,7 +173,7 @@ describe('a failing write', () => {
 
   it('asks the teacher about class, subject and chapters instead of guessing', () => {
     const agent = section('agent');
-    expect(PROMPT_VERSION).toBe('chat-11');
+    expect(PROMPT_VERSION).toBe('chat-12');
     expect(agent).toContain('do not guess');
     expect(agent).toContain('which class, subject and chapters');
     expect(agent).toContain('"Plus 1"');

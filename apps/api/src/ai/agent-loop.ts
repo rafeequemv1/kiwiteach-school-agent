@@ -112,6 +112,8 @@ export async function runAgentLoop(
   const writeFailures = new Map<string, number>();
   /** Set once the model repeats a failed call: the next step must answer. */
   let mustAnswer = false;
+  /** Set once the model was asked to call the tool it only described. */
+  let nudged = false;
   for (let n = 1; n <= MAX_STEPS; n++) {
     const tools = n < MAX_STEPS && !mustAnswer;
     let estimate = budget.firstEstimate;
@@ -187,6 +189,22 @@ export async function runAgentLoop(
     out.usage.outputTokens += used.outputTokens;
     out.cost += cost;
 
+    if (
+      step.toolCalls.length === 0 &&
+      tools &&
+      !nudged &&
+      !out.stopped &&
+      out.steps.length === 0 &&
+      promisesTool(step.text)
+    ) {
+      // It said it would use a tool but did not call one: ask once for the call itself.
+      nudged = true;
+      out.streamed = '';
+      await io.send({ type: 'reset' });
+      work.push({ role: 'assistant', content: step.text });
+      work.push({ role: 'user', content: CALL_NOW });
+      continue;
+    }
     if (step.toolCalls.length === 0 || out.stopped) {
       out.text = step.text;
       break;
@@ -259,4 +277,18 @@ export async function runAgentLoop(
     out.text = out.streamed;
   }
   return out;
+}
+
+const CALL_NOW =
+  'You described using a tool but did not call it, so nothing happened. Call the tool now, in this reply, with sensible defaults; do not describe it or ask again.';
+
+/** "I'll use the list_chapters tool…", "Let me create the test…", "Let's get started!" with no call. */
+export function promisesTool(text: string): boolean {
+  return (
+    /\b(list_chapters|create_class_test|publish_online_exam|list_class_tests)\b/.test(text) ||
+    /\b(I'?ll|I will|let me|I am going to|I'm going to)\s+(now\s+)?(use|call|run|create|make|build|generate|prepare|find|fetch|look up|search)\b/i.test(
+      text,
+    ) ||
+    /\blet'?s get started\b/i.test(text)
+  );
 }
