@@ -159,11 +159,14 @@ function workersAi(ai: Ai, id: string): ChatModel {
       return parseStep(body, tools);
     },
     async *streamStep(turns, tools, maxTokens) {
+      // Responses-style models (gpt-oss) stream in another shape: take them whole.
+      if (apiOf(id) !== 'chat') {
+        const whole = await model.step(turns, tools, maxTokens);
+        if (whole.text) yield whole.text;
+        return whole;
+      }
       const body = await (ai as unknown as RunAi).run(id, {
-        messages: toWorkersMessages(turns),
-        ...(tools.length > 0 && { tools: toWorkersTools(tools) }),
-        max_tokens: maxTokens,
-        temperature: 0.2,
+        ...stepBody('chat', turns, tools, maxTokens),
         stream: true,
       });
       // Some models answer in one piece even when asked to stream.
