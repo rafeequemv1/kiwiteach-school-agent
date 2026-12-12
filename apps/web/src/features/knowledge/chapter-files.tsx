@@ -14,7 +14,10 @@ import {
   useUploadKbFile,
 } from './use-knowledge';
 
-const ACCEPT = '.pdf,.txt,.md,application/pdf,text/plain,text/markdown';
+const ACCEPT = [
+  '.pdf,.txt,.md,.docx,.doc,application/pdf,text/plain,text/markdown',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword',
+].join(',');
 
 /** A chapter's context files: upload, read the extracted text, re-read, delete. */
 export function ChapterFiles({ kbId, chapterId }: { kbId: string; chapterId: string }) {

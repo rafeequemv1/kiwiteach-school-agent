@@ -1,8 +1,9 @@
+import { makeDocx } from '../test/zip-fixture';
 import type { SmokeContext } from './online-exam';
 
 /**
  * Knowledge (decision 0024): the operator creates a collection, adds a
- * chapter, uploads its text, generates AI drafts (the fake model in the
+ * chapter, uploads its text (a .txt and a Word file), generates AI drafts (the fake model in the
  * smoke test), approves one into the bank and writes AI study notes.
  */
 export async function knowledgeChecks(ctx: SmokeContext) {
@@ -33,6 +34,15 @@ export async function knowledgeChecks(ctx: SmokeContext) {
       buffer: Buffer.from('Lenses form images. The lens formula is 1/v - 1/u = 1/f.'),
     });
     await page.getByText(/characters read/).waitFor();
+    await page.getByLabel('Upload files').setInputFiles({
+      name: 'optics.docx',
+      mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      buffer: Buffer.from(await makeDocx(['A convex lens converges light.'])),
+    });
+    await page
+      .getByText(/characters read/)
+      .nth(1)
+      .waitFor();
     await page.getByRole('button', { name: 'Generate drafts' }).click();
     await page.getByText('Finished', { exact: true }).waitFor({ timeout: 30_000 });
     await page.getByRole('button', { name: 'Approve', exact: true }).first().waitFor();

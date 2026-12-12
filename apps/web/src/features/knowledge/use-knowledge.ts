@@ -72,6 +72,19 @@ export function useKbFiles(kbId: string, chapterId: string) {
   });
 }
 
+const BY_EXTENSION: Record<string, string> = {
+  md: 'text/markdown',
+  txt: 'text/plain',
+  pdf: 'application/pdf',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  doc: 'application/msword',
+};
+
+/** The type of a file the browser did not label (often .md, sometimes Word). */
+export function typeFromName(name: string): string {
+  return BY_EXTENSION[name.split('.').pop() ?? ''] ?? '';
+}
+
 /** Sends the file as the request body; its details go in the query string. */
 async function uploadFile(input: { kbId: string; chapterId: string; file: File }) {
   const query = new URLSearchParams({
@@ -80,9 +93,7 @@ async function uploadFile(input: { kbId: string; chapterId: string; file: File }
     fileName: input.file.name,
   });
   const name = input.file.name.toLowerCase();
-  const type =
-    input.file.type ||
-    (name.endsWith('.md') ? 'text/markdown' : name.endsWith('.txt') ? 'text/plain' : '');
+  const type = input.file.type || typeFromName(name);
   const res = await fetch(`${KB_FILE_UPLOAD_PATH}?${query}`, {
     method: 'POST',
     headers: { 'content-type': type || 'application/octet-stream' },

@@ -3,6 +3,7 @@ import type { KbFile, KbFileType } from '@kiwiteach/shared';
 import type { Bindings } from '../env';
 import { ApiError } from '../errors';
 import { errorFields, log } from '../log';
+import { DOC_SIGNATURE, DOCX_SIGNATURE, startsWith } from './docx';
 import { extractText } from './extract';
 
 /** Knowledge files (decision 0024): rows, R2 keys and text extraction. */
@@ -103,11 +104,14 @@ export async function extractInto(
   }
 }
 
-/** True when the first bytes are what the type says (text: valid UTF-8, no NULs). */
+/** True when the first bytes are what the type says (Word: zip or OLE; text: valid UTF-8, no NULs). */
 export function sniffKbFile(type: KbFileType, bytes: Uint8Array): boolean {
-  if (type === 'application/pdf') {
-    return [0x25, 0x50, 0x44, 0x46, 0x2d].every((b, i) => bytes[i] === b);
+  if (type === 'application/pdf') return startsWith(bytes, [0x25, 0x50, 0x44, 0x46, 0x2d]);
+  // A .docx is a zip; an old .doc is an OLE compound file, as Word 97-2003 writes.
+  if (type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+    return startsWith(bytes, DOCX_SIGNATURE);
   }
+  if (type === 'application/msword') return startsWith(bytes, DOC_SIGNATURE);
   const head = bytes.subarray(0, 4096);
   if (head.includes(0)) return false;
   try {
