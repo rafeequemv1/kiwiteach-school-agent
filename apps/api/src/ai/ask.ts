@@ -6,6 +6,8 @@ import { inSchool } from '../lib/tenant';
 import { limit, tooMany } from '../middleware/rate-limit';
 import { stepEstimate } from './agent-loop';
 import { answer, MAX_ANSWER_TOKENS, type Prepared } from './answer';
+import { earlierFiles, withFiles } from './ask-files';
+import { loadAttachments } from './attachments';
 import { reserveSpend, settleSpend } from './budget';
 import { contextPrompt, loadChatContext } from './chat-context';
 import { loadChapter, loadChat, loadPersonal, readMeta, toSummary } from './chat-db';
@@ -36,8 +38,10 @@ export async function ask(
     chapterId,
     skillId,
     format,
+    attachmentIds = [],
   }: {
     question: string;
+    attachmentIds?: string[] | undefined;
     chapterId?: string | null | undefined;
     skillId?: string | null | undefined;
     format?: Format | undefined;
@@ -89,6 +93,10 @@ export async function ask(
     if (skillRef && !personal.skill) {
       throw new ApiError(404, 'skill_not_found', 'That skill no longer exists.');
     }
+    const files = await loadAttachments(db, userId, schoolId, attachmentIds);
+    if (files.length !== new Set(attachmentIds).size) {
+      throw new ApiError(404, 'file_not_found', 'That file no longer exists.');
+    }
     const history = chat
       ? await db.query
           .selectFrom('ai_messages')
@@ -123,7 +131,7 @@ export async function ask(
           .executeTakeFirst()
       : undefined;
     const turns = buildTurns(
-      history.reverse(),
+      history.reverse().map((m) => ({ role: m.role, content: m.content })),
       question,
       chapter
         ? {
@@ -141,6 +149,8 @@ export async function ask(
         context: contextPrompt(context, agent),
       },
     );
+
+    withFiles(turns, files, earlierFiles([...history].reverse(), files));
 
     const estimate = agent
       ? stepEstimate(model.id, turns, mcp?.specs.length ? [...TOOL_SPECS, ...mcp.specs] : true)
@@ -168,9 +178,21 @@ export async function ask(
               chapter_id: chapter?.id ?? null,
               skill_id: skillRef,
             }),
-        db.query
-          .insertInto('ai_messages')
-          .values({ chat_id: chatId, user_id: userId, role: 'user', content: question }),
+        db.query.insertInto('ai_messages').values({
+          chat_id: chatId,
+          user_id: userId,
+          role: 'user',
+          content: question,
+          meta:
+            files.length > 0
+              ? JSON.stringify({
+                  steps: [],
+                  approvals: [],
+                  charts: [],
+                  files: files.map((f) => ({ id: f.id, name: f.file_name })),
+                })
+              : null,
+        }),
       ]);
     } catch (err) {
       await settleSpend(db, month, estimate, 0, c.var.requestId);

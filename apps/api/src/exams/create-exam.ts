@@ -6,6 +6,7 @@ import type { Bindings } from '../env';
 import { ApiError } from '../errors';
 import { inChunks } from '../lib/chunks';
 import { creatorNames, loadTest } from '../lib/class-test';
+import { bankIdsOf } from '../lib/own-questions';
 import { recordUsage } from '../lib/question-usage';
 import { EXAM_COLUMNS, type ExamRow, newExamCode, now } from './exam-info';
 import { deletePaper, putPaper, splitPaper } from './paper-store';
@@ -183,15 +184,7 @@ export async function createExam(
       }
     }
   }
-  await db.batch(
-    recordUsage(
-      db,
-      schoolId,
-      'online_exam',
-      examId,
-      gradable.map((q) => q.id),
-    ),
-  );
+  await db.batch(recordUsage(db, schoolId, 'online_exam', examId, bankIdsOf(gradable)));
   return {
     exam: await loadExam(db, schoolId, examId),
     skipped: test.questions.length - gradable.length,

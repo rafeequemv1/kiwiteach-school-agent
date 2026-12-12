@@ -20,6 +20,7 @@ import { requestContext } from './middleware/context';
 import { rateLimitByIp, rateLimitByUser } from './middleware/rate-limit';
 import { sameOrigin } from './middleware/same-origin';
 import { adminRoutes } from './routes/admin';
+import { adminBgJobRoutes } from './routes/admin-bg-jobs';
 import { adminBillingRoutes } from './routes/admin-billing';
 import { adminBusinessRoutes } from './routes/admin-business';
 import { adminEmbeddingRoutes } from './routes/admin-embeddings';
@@ -32,6 +33,7 @@ import { adminPromptRoutes } from './routes/admin-prompts';
 import { adminQualityRoutes } from './routes/admin-quality';
 import { adminRoleRoutes } from './routes/admin-roles';
 import { aiChatRoutes } from './routes/ai-chat';
+import { aiFileRoutes } from './routes/ai-files';
 import { aiOutputRoutes } from './routes/ai-outputs';
 import { aiSkillRoutes } from './routes/ai-skills';
 import { billingRoutes, SIGNED_WEBHOOKS } from './routes/billing';
@@ -91,7 +93,9 @@ const hasOwnBodyLimit = (c: Context<AppEnv>) =>
   (c.req.method !== 'GET' && c.req.path.startsWith('/api/admin/blog')) ||
   // AI chat saved outputs (long slide decks): routes/ai-outputs.ts sets its own limit.
   ((c.req.method === 'POST' || c.req.method === 'PATCH') &&
-    /^\/api\/schools\/[^/]+\/ai\/outputs(\/[^/]+)?$/.test(c.req.path));
+    /^\/api\/schools\/[^/]+\/ai\/outputs(\/[^/]+)?$/.test(c.req.path)) ||
+  // Files attached in the AI chat: routes/ai-files.ts sets its own limit (15 MB).
+  (c.req.method === 'POST' && /^\/api\/schools\/[^/]+\/ai\/attachments$/.test(c.req.path));
 
 app.use(
   '/api/*',
@@ -122,6 +126,7 @@ app.route('/', adminPlatformRoutes);
 app.route('/', adminPromptRoutes);
 app.route('/', adminEmbeddingRoutes);
 app.route('/', adminQualityRoutes);
+app.route('/', adminBgJobRoutes);
 app.route('/', adminLabRoutes);
 app.route('/', platformSkillRoutes);
 app.route('/', billingRoutes);
@@ -136,6 +141,7 @@ app.route('/', inviteRoutes);
 app.route('/', aiChatRoutes);
 app.route('/', aiSkillRoutes);
 app.route('/', aiOutputRoutes);
+app.route('/', aiFileRoutes);
 app.route('/', mcpRoutes);
 app.route('/', questionBankRoutes);
 app.route('/', practiceRoutes);

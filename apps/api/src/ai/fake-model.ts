@@ -24,6 +24,8 @@ import type { ToolCall, ToolSpec } from './tool-calls';
  *   and the streamed answer can be seen in the smoke test.
  * - "make it N questions", "rename it to X", "schedule it for …" act on the
  *   test named in the prompt's <recent_test> (follow-ups to a made test).
+ * - A question with an attached file that asks for questions drafts three
+ *   from the file, then proposes saving them as a class test.
  * - Drawn formats (slides, mind map, flash cards, lesson plan, descriptive
  *   paper) stream a fixed block after the echo (fake-blocks.ts).
  */
@@ -60,6 +62,20 @@ function scriptFor(question: string, system = ''): { script: Script; loop: boole
     script.push({ name: m[1] ?? '', args: m[2] ?? '{}' });
   }
   if (script.length > 0) return { script, loop: false };
+  // A question with an attached file asking for questions: draft them, then propose saving.
+  const file = /<file id="([0-9a-f-]{36})"/.exec(question)?.[1];
+  if (
+    file &&
+    /\b(mcqs?|questions?|quiz)\b/i.test(question.split('The teacher attached')[0] ?? '')
+  ) {
+    return {
+      script: [
+        { name: 'draft_questions_from_file', args: `{"fileId":"${file}","count":3}` },
+        { name: 'save_questions_as_test', args: '{"draftId":"$draft"}' },
+      ],
+      loop: false,
+    };
+  }
   const followUp = followUpScript(question, system);
   if (followUp) return { script: followUp, loop: false };
   if (/\bschedule\b.*\btest\b/i.test(question)) {
@@ -149,7 +165,8 @@ function fill(args: string, latest: string): Record<string, unknown> {
     .replace(/\$chapter/g, ids('chapterId'))
     .replace(/\$test/g, ids('testId'))
     .replace(/\$class/g, ids('classId'))
-    .replace(/\$dataset/g, /"dataset":"(d\d+)"/.exec(latest)?.[1] ?? '');
+    .replace(/\$dataset/g, /"dataset":"(d\d+)"/.exec(latest)?.[1] ?? '')
+    .replace(/\$draft/g, /"draftId":"([0-9a-f-]{36})"/.exec(latest)?.[1] ?? '');
   try {
     return JSON.parse(text) as Record<string, unknown>;
   } catch {

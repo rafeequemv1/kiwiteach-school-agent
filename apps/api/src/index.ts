@@ -5,6 +5,7 @@ import type { Bindings } from './env';
 import { errorFields, log } from './log';
 
 export { ExamAttempt } from './exams/attempt';
+export { JobRunner } from './jobs/runner';
 
 export default {
   fetch: app.fetch,

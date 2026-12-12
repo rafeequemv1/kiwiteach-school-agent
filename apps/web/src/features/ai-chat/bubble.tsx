@@ -3,6 +3,7 @@ import { memo } from 'react';
 import { t } from '../../i18n';
 import { ApprovalCards } from './agent/approval-card';
 import { CalendarCard } from './agent/calendar-card';
+import { GLYPHS, Glyph } from './agent/glyphs';
 import { suggestionsFor } from './agent/suggestions';
 import { type ShownStep, StatusLine, ToolTrace } from './agent/tool-trace';
 import { type CardState, useAgent } from './agent/use-approvals';
@@ -34,6 +35,19 @@ export const Bubble = memo(function Bubble({
       <div className="ml-8 whitespace-pre-wrap rounded-2xl rounded-br-md bg-kiwi-chat-user px-3.5 py-2.5 text-[12px] text-kiwi-text leading-relaxed sm:text-[13px]">
         <span className="sr-only">{t('chat.you')}: </span>
         {msg.content}
+        {(msg.meta?.files ?? []).length > 0 && (
+          <span className="mt-1.5 flex flex-wrap gap-1">
+            {msg.meta?.files.map((f) => (
+              <span
+                key={f.id}
+                className="inline-flex max-w-[14rem] items-center gap-1 truncate rounded-md bg-kiwi-surface px-1.5 py-0.5 text-[11px] text-kiwi-text-2"
+              >
+                <Glyph size={10}>{GLYPHS.clip}</Glyph>
+                {f.name}
+              </span>
+            ))}
+          </span>
+        )}
       </div>
     );
   }

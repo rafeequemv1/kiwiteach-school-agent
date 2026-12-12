@@ -169,6 +169,29 @@ export function asUserId<T>(
   return fn(createDb(env.DB, { userId }));
 }
 
+/**
+ * Database access as KiwiTeach staff outside a request: for a background job
+ * (jobs/runner.ts) that acts for the operator who started it. Their platform
+ * roles are read again each time, so a job stops when the role is taken away.
+ */
+export async function asPlatformUserId<T>(
+  env: Bindings,
+  userId: string,
+  allowed: readonly PlatformRole[],
+  fn: (db: TenantDb) => Promise<T>,
+): Promise<T> {
+  const rows = await createDb(env.DB, { userId })
+    .query.selectFrom('platform_roles')
+    .select('role')
+    .where('user_id', '=', userId)
+    .execute();
+  const roles = rows.map((r) => r.role);
+  if (!roles.some((r) => allowed.includes(r))) {
+    throw new ApiError(403, 'forbidden', 'Only operators can do that.');
+  }
+  return fn(createDb(env.DB, { userId, platform: roles }));
+}
+
 const BILLING_WEBHOOK = 'billing-webhook';
 
 /**
