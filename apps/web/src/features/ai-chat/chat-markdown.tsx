@@ -2,7 +2,7 @@ import { Fragment, memo, type ReactNode, useMemo } from 'react';
 import { MathText } from '../question-bank/math';
 import { Inlines } from './inline-view';
 import { Made } from './made/made-card';
-import { madeKindOf } from './made/made-kinds';
+import { madeKindOfBlock } from './made/made-kinds';
 import { type Block, parseBlocks, parseInline } from './markdown';
 
 /** A chat answer: Markdown as React elements, maths through KaTeX, [Cn] as citation chips. */
@@ -60,7 +60,7 @@ function renderBlock(b: Block): ReactNode {
       );
     }
     case 'code': {
-      const made = madeKindOf(b.lang);
+      const made = madeKindOfBlock(b.lang, b.text);
       if (made) return <Made kind={made} source={b.text} />;
       return (
         <pre className="overflow-x-auto rounded-lg bg-kiwi-hover p-3 font-mono text-[13px] leading-snug">
