@@ -81,7 +81,8 @@ export const enAdminUi = {
   'adminUi.emb.kicker.plot': 'Visualizer',
   'adminUi.emb.about.dupes': 'Pairs of questions in a chapter that read almost the same.',
   'adminUi.emb.about.similar': 'The closest questions to one question, across every bank.',
-  'adminUi.emb.about.plot': 'A 2D map of a subject’s questions, coloured by chapter or difficulty.',
+  'adminUi.emb.about.plot':
+    'Every question of one subject drawn in 2D, coloured by chapter or difficulty.',
   'adminUi.emb.open': 'Open',
   'adminUi.kb.chapters': 'Chapters',
   'adminUi.kb.files': 'Files',
