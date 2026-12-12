@@ -1,91 +1,110 @@
 /**
- * Agent evals against the real Workers AI model, through the Cloudflare REST
- * API (decision 0015). Not run in CI: it needs an account and costs a little.
+ * Agent evals against real Workers AI models, through the Cloudflare REST
+ * API (decisions 0015, 0025). Not run in CI: it needs an account and costs a
+ * little (each case once per model, a few cents in all).
  *
  *   CLOUDFLARE_ACCOUNT_ID=… CLOUDFLARE_API_TOKEN=… pnpm --filter @kiwiteach/api eval
  *
- * The token needs the "Workers AI: Read" permission. Optional: AI_CHAT_MODEL
- * (defaults to the app's model), EVAL_ONLY=id,id, EVAL_MIN_PASS=0.8.
- * Each case runs the same prompt, tools and parsing as the app's agent loop:
- * the first step should call the expected tool with the expected arguments;
- * with a canned tool result, the next step should answer well.
+ * The token needs the "Workers AI: Read" permission. Optional:
+ * EVAL_MODELS=id,id (default: every model that may run the agent; AI_CHAT_MODEL
+ * alone still works), EVAL_ONLY=caseid,caseid, EVAL_MIN_PASS=0.8,
+ * EVAL_CONCURRENCY=4, EVAL_DUMP=1 (print raw replies). Each case runs the
+ * app's prompt, tools, request shape and parsing, multi-step with canned tool
+ * results (simulate.ts), and prints a table of pass rate, latency per step and
+ * estimated cost per case. Behind an HTTPS proxy, Node's fetch needs
+ * NODE_USE_ENV_PROXY=1.
  */
-import { istNow, usesTools } from '../src/ai/intent';
-import { DEFAULT_MODEL } from '../src/ai/model';
-import { buildTurns } from '../src/ai/prompt';
-import {
-  fenceResult,
-  parseStep,
-  type StepResult,
-  toWorkersMessages,
-  toWorkersTools,
-  type WireTurn,
-} from '../src/ai/tool-calls';
+import { apiOf, costMicros, TOOL_MODELS } from '../src/ai/model';
+import { parseStep, type StepResult, stepBody, type WireTurn } from '../src/ai/tool-calls';
 import { TOOL_SPECS } from '../src/ai/tools';
-import { CASES, type EvalCase, formatOf } from './cases';
+import { CASES, type EvalCase } from './cases';
 import { type CaseScore, scoreCase, summarise } from './score';
+import { type Simulated, type StepFn, simulate } from './simulate';
 
 const account = process.env.CLOUDFLARE_ACCOUNT_ID;
 const token = process.env.CLOUDFLARE_API_TOKEN;
-const model = process.env.AI_CHAT_MODEL || DEFAULT_MODEL;
+const models = (process.env.EVAL_MODELS || process.env.AI_CHAT_MODEL || [...TOOL_MODELS].join(','))
+  .split(',')
+  .map((m) => m.trim())
+  .filter(Boolean);
 const only = process.env.EVAL_ONLY?.split(',').filter(Boolean);
 const minPass = Number(process.env.EVAL_MIN_PASS ?? 0.8);
+const concurrency = Math.max(1, Number(process.env.EVAL_CONCURRENCY ?? 4));
+const STEP_TOKENS = 2000;
 
-async function step(turns: WireTurn[], tools: boolean): Promise<StepResult> {
-  const res = await fetch(
-    `https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${model}`,
-    {
-      method: 'POST',
-      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-      body: JSON.stringify({
-        messages: toWorkersMessages(turns),
-        ...(tools && { tools: toWorkersTools(TOOL_SPECS) }),
-        max_tokens: 2000,
-        temperature: 0.2,
-      }),
-    },
-  );
-  const json = (await res.json()) as { success?: boolean; result?: unknown; errors?: unknown };
-  if (!res.ok || json.success === false) {
-    throw new Error(
-      `Workers AI ${res.status}: ${JSON.stringify(json.errors ?? json).slice(0, 300)}`,
+function stepper(model: string): StepFn {
+  return async (turns: WireTurn[], tools: boolean): Promise<StepResult> => {
+    const specs = tools ? TOOL_SPECS : [];
+    const res = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${model}`,
+      {
+        method: 'POST',
+        headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+        body: JSON.stringify(stepBody(apiOf(model), turns, specs, STEP_TOKENS)),
+      },
     );
-  }
-  return parseStep(json.result, tools ? TOOL_SPECS : []);
+    const json = (await res.json().catch(() => ({}))) as {
+      success?: boolean;
+      result?: unknown;
+      errors?: unknown;
+    };
+    if (!res.ok || json.success === false) {
+      throw new Error(
+        `Workers AI ${res.status}: ${JSON.stringify(json.errors ?? json).slice(0, 300)}`,
+      );
+    }
+    if (process.env.EVAL_DUMP) console.log(JSON.stringify(json.result).slice(0, 1500));
+    return parseStep(json.result, specs);
+  };
 }
 
-async function runCase(c: EvalCase): Promise<CaseScore> {
-  const format = formatOf(c);
-  const routed = usesTools(c.prompt, format);
-  const turns: WireTurn[] = buildTurns([], c.prompt, null, undefined, format, {
-    agentNow: routed ? istNow() : null,
-  });
-  if (c.before) {
-    turns.push(
-      {
-        role: 'assistant',
-        content: JSON.stringify([{ name: c.before.tool, arguments: c.before.args }]),
-      },
-      { role: 'tool', toolCallId: 'call_0', content: fenceResult(c.before.tool, c.before.result) },
-    );
+interface Row {
+  model: string;
+  scores: CaseScore[];
+  runs: Simulated[];
+}
+
+async function runModel(model: string, cases: EvalCase[]): Promise<Row> {
+  const step = stepper(model);
+  const scores: CaseScore[] = new Array(cases.length);
+  const runs: Simulated[] = [];
+  let next = 0;
+  async function worker() {
+    while (next < cases.length) {
+      const i = next++;
+      const c = cases[i] as EvalCase;
+      let s: CaseScore;
+      try {
+        const run = await simulate(c, step);
+        runs.push(run);
+        s = scoreCase(c, run);
+      } catch (err) {
+        s = { id: c.id, pass: false, reasons: [String(err instanceof Error ? err.message : err)] };
+      }
+      scores[i] = s;
+      const why = s.pass ? '' : `  (${s.reasons.join('; ')})`;
+      console.log(`${s.pass ? 'pass' : 'FAIL'}  ${model}  ${c.id}${why}`);
+    }
   }
-  const first = await step(turns, routed);
-  const call = first.toolCalls[0];
-  let second: StepResult | undefined;
-  if (c.fixture !== undefined && call && c.tool?.includes(call.name as never)) {
-    second = await step(
-      [
-        ...turns,
-        {
-          role: 'assistant',
-          content: JSON.stringify([{ name: call.name, arguments: call.arguments }]),
-        },
-        { role: 'tool', toolCallId: call.id, content: fenceResult(call.name, c.fixture) },
-      ],
-      true,
-    );
-  }
-  return scoreCase(c, { first, ...(second && { second }) });
+  await Promise.all(Array.from({ length: concurrency }, worker));
+  return { model, scores, runs };
+}
+
+/** One table row: pass rate, mean and p90 step latency, steps and cost per case. */
+function tableRow({ model, scores, runs }: Row): string {
+  const s = summarise(scores);
+  const ms = runs.flatMap((r) => r.stepMs).sort((a, b) => a - b);
+  const mean = ms.length ? ms.reduce((a, b) => a + b, 0) / ms.length : 0;
+  const p90 = ms[Math.min(ms.length - 1, Math.floor(ms.length * 0.9))] ?? 0;
+  const cost = runs.reduce(
+    (n, r) => n + costMicros(model, { inputTokens: r.inputTokens, outputTokens: r.outputTokens }),
+    0,
+  );
+  const perCase = runs.length ? cost / runs.length : 0;
+  const steps = runs.length ? runs.reduce((n, r) => n + r.steps, 0) / runs.length : 0;
+  const rate = `${s.passed}/${s.total} (${Math.round(s.rate * 100)}%)`;
+  const secs = (n: number) => `${(n / 1000).toFixed(1)} s`;
+  return `| ${model} | ${rate} | ${secs(mean)} | ${secs(p90)} | ${steps.toFixed(1)} | $${(perCase / 1e6).toFixed(5)} |`;
 }
 
 async function main() {
@@ -96,27 +115,20 @@ async function main() {
     process.exit(2);
   }
   const cases = only ? CASES.filter((c) => only.includes(c.id)) : CASES;
-  console.log(`Agent evals: ${cases.length} cases on ${model}\n`);
-  const scores: CaseScore[] = [];
-  for (const c of cases) {
-    let score: CaseScore;
-    try {
-      score = await runCase(c);
-    } catch (err) {
-      score = {
-        id: c.id,
-        pass: false,
-        reasons: [String(err instanceof Error ? err.message : err)],
-      };
-    }
-    scores.push(score);
-    console.log(
-      `${score.pass ? 'pass' : 'FAIL'}  ${c.id}${score.pass ? '' : `  (${score.reasons.join('; ')})`}`,
-    );
+  console.log(`Agent evals: ${cases.length} cases on ${models.join(', ')}\n`);
+  const rows: Row[] = [];
+  for (const model of models) rows.push(await runModel(model, cases));
+  console.log('\n| Model | Passed | Mean step | p90 step | Steps/case | Cost/case |');
+  console.log('| --- | --- | --- | --- | --- | --- |');
+  for (const row of rows) console.log(tableRow(row));
+  for (const row of rows) {
+    const fails = summarise(row.scores).failures;
+    if (fails.length === 0) continue;
+    console.log(`\n${row.model} failures:`);
+    for (const f of fails) console.log(`  ${f.id}: ${f.reasons.join('; ')}`);
   }
-  const s = summarise(scores);
-  console.log(`\n${s.passed}/${s.total} passed (${Math.round(s.rate * 100)}%)`);
-  process.exit(s.rate >= minPass ? 0 : 1);
+  const worst = Math.min(...rows.map((r) => summarise(r.scores).rate));
+  process.exit(worst >= minPass ? 0 : 1);
 }
 
 await main();

@@ -1,9 +1,11 @@
 import * as z from 'zod';
 import { adminLabRoutes } from './admin-labs';
 import { aiChatRoutes } from './ai-chat';
+import { aiFileRoutes } from './ai-files';
 import { mcpRoutes } from './ai-mcp';
 import { aiOutputRoutes } from './ai-outputs';
 import { aiSkillRoutes } from './ai-skills';
+import { bgJobRoutes } from './bg-jobs';
 import { billingRoutes } from './billing';
 import { blogRoutes } from './blog';
 import { classTestWorkflowRoutes } from './class-test-workflow';
@@ -375,6 +377,8 @@ export const routes = {
   ...qualityRoutes,
   ...adminLabRoutes,
   ...signupAttributionRoutes,
+  ...bgJobRoutes,
+  ...aiFileRoutes,
 } as const satisfies Record<string, RouteSpec>;
 
 export type Routes = typeof routes;

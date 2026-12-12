@@ -14,7 +14,7 @@ import { bodyLimit } from 'hono/body-limit';
 import type { AppEnv } from '../env';
 import { ApiError, errorResponse } from '../errors';
 import { now } from '../exams/exam-info';
-import { purgeSchoolFiles, schoolFilesOf } from '../lib/school-files';
+import { schoolPurgeTask, startSchoolPurge } from '../lib/school-files';
 import { inSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
 import { audit, targetMember } from './settings';
@@ -178,12 +178,13 @@ export const schoolExtraRoutes = new Hono<AppEnv>()
           throw new ApiError(400, 'slug_mismatch', 'Type the school’s web address to confirm.');
         }
         // Found first: the exams that name some of the files go with the school.
-        const found = await schoolFilesOf(db, schoolId);
+        const found = await schoolPurgeTask(db, schoolId, c.var.user.id);
         await db.query.deleteFrom('schools').where('id', '=', schoolId).execute();
         return found;
       });
-      // Its logo, chat files, saved outputs and exam papers, page by page after the reply.
-      c.executionCtx.waitUntil(purgeSchoolFiles(c.env.FILES, files));
+      // Its logo, chat files, saved outputs and exam papers: a background job
+      // deletes them page by page, resuming until done (lib/school-files.ts).
+      await startSchoolPurge(c.env, files);
       return c.json(routes.deleteSchool.response.parse(ok));
     },
   )

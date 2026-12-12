@@ -18,7 +18,8 @@ export const enEmbeddings = {
   'labs.coverage.count': '{embedded} of {total} embedded ({percent}%)',
   'labs.coverage.run': 'Embed missing',
   'labs.coverage.stop': 'Stop',
-  'labs.coverage.running': 'Working in batches… {left} left. Keep this page open.',
+  'labs.coverage.running':
+    'Working in the background… {left} left. It keeps going if you close this page.',
   'labs.dupes.title': 'Near duplicates in a chapter',
   'labs.dupes.threshold': 'Similarity threshold',
   'labs.dupes.atLeast': 'Similarity ≥ {value}',

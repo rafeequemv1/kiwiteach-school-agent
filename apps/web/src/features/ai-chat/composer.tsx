@@ -1,5 +1,6 @@
 import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 import { t } from '../../i18n';
+import { AttachButton, type Attachments, FileChips, useFileDrop } from './agent/attach-files';
 import { composerButtons } from './agent/composer-buttons';
 import {
   type AgentSkill,
@@ -47,6 +48,7 @@ export function Composer({
   skill,
   onSkill,
   onOpenPaper,
+  attachments,
 }: {
   variant: 'hero' | 'dock';
   schoolId: string;
@@ -62,6 +64,8 @@ export function Composer({
   skill: AgentSkill;
   onSkill: (skill: AgentSkill) => void;
   onOpenPaper: () => void;
+  /** Files for the next question (agent/attach-files.tsx). */
+  attachments: Attachments;
 }) {
   const hero = variant === 'hero';
   const [menu, setMenu] = useState<Menu | 'model' | null>(null);
@@ -119,7 +123,8 @@ export function Composer({
     return () => document.removeEventListener('mousedown', onDoc);
   }, [menu]);
 
-  const canSend = !busy && text.trim().length > 0;
+  const canSend = !busy && !attachments.uploading && text.trim().length > 0;
+  const drop = useFileDrop(attachments);
   function onKey(e: KeyboardEvent<HTMLTextAreaElement>) {
     if (token && rows.length > 0) {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -246,8 +251,10 @@ export function Composer({
           />
         )}
         <div
-          className={`relative flex flex-col border border-kiwi-border bg-kiwi-surface transition-[border-color] duration-150 focus-within:border-kiwi-border-strong ${hero ? 'gap-2.5 rounded-[22px] p-3.5' : 'gap-1.5 rounded-[24px] p-1.5'}`}
+          {...drop.props}
+          className={`relative flex flex-col border bg-kiwi-surface transition-[border-color] duration-150 focus-within:border-kiwi-border-strong ${drop.over ? 'border-kiwi-border-strong border-dashed' : 'border-kiwi-border'} ${hero ? 'gap-2.5 rounded-[22px] p-3.5' : 'gap-1.5 rounded-[24px] p-1.5'}`}
         >
+          <FileChips attachments={attachments} />
           {/* One row in both variants, so the textarea keeps its focus (and dictation
               its target) when the hero turns into the dock after the first question. */}
           <div
@@ -256,6 +263,10 @@ export function Composer({
             }
           >
             {buttons.plus}
+            <AttachButton
+              attachments={attachments}
+              round={hero ? 'rounded-[8px]' : 'rounded-full'}
+            />
             {textarea}
             {buttons.model}
             <span className={hero ? 'flex-1' : 'hidden'} />

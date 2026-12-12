@@ -4,6 +4,10 @@
  * against the Cloudflare REST API.
  */
 
+import { callsInText, cleanText, type RawCall, toCall } from './tool-text';
+
+export { writtenCalls } from './tool-text';
+
 export interface ToolSpec {
   name: string;
   description: string;
@@ -28,6 +32,8 @@ export interface WireTurn {
   role: 'system' | 'user' | 'assistant' | 'tool';
   content: string;
   toolCallId?: string;
+  /** For an assistant turn that called tools: the calls, for APIs that take them as items. */
+  toolCalls?: ToolCall[];
 }
 
 /** Most tool calls taken from one model step; more are dropped. */
@@ -48,135 +54,150 @@ export function toWorkersTools(tools: ToolSpec[]) {
   }));
 }
 
-interface RawCall {
-  id?: unknown;
+/** How a model takes a request: chat messages, or OpenAI Responses-style input (gpt-oss). */
+export type ModelApi = 'chat' | 'responses';
+
+/**
+ * Responses-style input: leading system turns become `instructions`, tool
+ * calls and results become function_call / function_call_output items. A
+ * result whose call is not in the history goes in as a user message.
+ */
+export function toResponsesInput(turns: WireTurn[]) {
+  const instructions: string[] = [];
+  const input: Record<string, unknown>[] = [];
+  const calls = new Set<string>();
+  for (const t of turns) {
+    if (t.role === 'system' && input.length === 0) {
+      instructions.push(t.content);
+    } else if (t.role === 'system') {
+      input.push({ role: 'developer', content: t.content });
+    } else if (t.role === 'assistant' && t.toolCalls?.length) {
+      for (const c of t.toolCalls) {
+        calls.add(c.id);
+        input.push({
+          type: 'function_call',
+          call_id: c.id,
+          name: c.name,
+          arguments: JSON.stringify(c.arguments),
+        });
+      }
+    } else if (t.role === 'tool') {
+      input.push(
+        t.toolCallId && calls.has(t.toolCallId)
+          ? { type: 'function_call_output', call_id: t.toolCallId, output: t.content }
+          : { role: 'user', content: t.content },
+      );
+    } else {
+      input.push({ role: t.role, content: t.content });
+    }
+  }
+  return { instructions: instructions.join('\n\n'), input };
+}
+
+/** The body of one non-streamed step, for the model's API (the app and the evals send the same). */
+export function stepBody(api: ModelApi, turns: WireTurn[], tools: ToolSpec[], maxTokens: number) {
+  if (api === 'responses') {
+    return {
+      ...toResponsesInput(turns),
+      ...(tools.length > 0 && {
+        tools: tools.map((t) => ({
+          type: 'function',
+          name: t.name,
+          description: t.description,
+          parameters: t.parameters,
+        })),
+      }),
+      // Low effort: the agent needs a quick, decisive call, not a long think.
+      reasoning: { effort: 'low' },
+      max_output_tokens: maxTokens,
+    };
+  }
+  return {
+    messages: toWorkersMessages(turns),
+    ...(tools.length > 0 && { tools: toWorkersTools(tools) }),
+    max_tokens: maxTokens,
+    temperature: 0.2,
+  };
+}
+
+interface ResponsesItem {
+  type?: unknown;
+  content?: { type?: unknown; text?: unknown }[] | string;
   name?: unknown;
   arguments?: unknown;
-  parameters?: unknown;
-  function?: { name?: unknown; arguments?: unknown };
+  call_id?: unknown;
+  id?: unknown;
 }
 
 interface RawOutput {
   response?: unknown;
   tool_calls?: RawCall[];
   choices?: { message?: { content?: unknown; tool_calls?: RawCall[] } }[];
-  usage?: { prompt_tokens?: number; completion_tokens?: number };
-}
-
-function argsOf(raw: unknown): Record<string, unknown> {
-  if (typeof raw === 'string') {
-    try {
-      const parsed: unknown = JSON.parse(raw);
-      return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-        ? (parsed as Record<string, unknown>)
-        : {};
-    } catch {
-      return {};
-    }
-  }
-  return raw && typeof raw === 'object' && !Array.isArray(raw)
-    ? (raw as Record<string, unknown>)
-    : {};
-}
-
-function toCall(raw: RawCall, i: number, known: Set<string>): ToolCall | null {
-  const name = raw.function?.name ?? raw.name;
-  if (typeof name !== 'string' || !known.has(name)) return null;
-  return {
-    id: typeof raw.id === 'string' && raw.id ? raw.id.slice(0, 40) : `call_${i + 1}`,
-    name,
-    arguments: argsOf(raw.function?.arguments ?? raw.arguments ?? raw.parameters),
+  /** OpenAI Responses shape (gpt-oss). */
+  output?: ResponsesItem[];
+  output_text?: unknown;
+  usage?: {
+    prompt_tokens?: number;
+    completion_tokens?: number;
+    input_tokens?: number;
+    output_tokens?: number;
   };
 }
 
-/**
- * Some models write the call as text instead of tool_calls, e.g.
- * {"name": "list_classes", "parameters": {}} or <|python_tag|>{...}.
- */
-function callsInText(text: string, known: Set<string>): ToolCall[] {
-  const body = text
-    .replace(/^<\|python_tag\|>/, '')
-    .replace(/^```(?:json)?\s*|\s*```$/g, '')
-    .trim();
-  if (!body.startsWith('{') && !body.startsWith('[')) return writtenCalls(text, known);
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(body);
-  } catch {
-    return [];
-  }
-  const list = (Array.isArray(parsed) ? parsed : [parsed]) as RawCall[];
-  return list.flatMap((raw, i) => {
-    const call = raw && typeof raw === 'object' ? toCall(raw, i, known) : null;
-    return call ? [call] : [];
-  });
-}
-
-/** One `key="value"` or `key=12` argument of a call written like Python. */
-const KWARG = /([A-Za-z_]\w*)\s*=\s*(?:"([^"]*)"|'([^']*)'|(-?\d+(?:\.\d+)?)|(true|false))/g;
-
-/**
- * Calls written inside the prose, as Llama models sometimes do instead of
- * tool_calls: `[list_chapters(className="Class 11", subject="Physics")]`,
- * `<function=list_chapters>{"subject":"Physics"}</function>`, or a JSON call
- * on a line of its own. Only known tool names count, so ordinary text that
- * happens to contain brackets is never run.
- */
-export function writtenCalls(text: string, known: Set<string>): ToolCall[] {
-  const calls: ToolCall[] = [];
-  for (const m of text.matchAll(/<function=([A-Za-z_]\w*)>\s*(\{[\s\S]*?\})\s*<\/function>/g)) {
-    const name = m[1] ?? '';
-    if (known.has(name))
-      calls.push({ id: `call_${calls.length + 1}`, name, arguments: argsOf(m[2]) });
-  }
-  for (const m of text.matchAll(/\b([A-Za-z_]\w*)\(([^()]*)\)/g)) {
-    const name = m[1] ?? '';
-    if (!known.has(name)) continue;
-    const args: Record<string, unknown> = {};
-    for (const a of (m[2] ?? '').matchAll(KWARG)) {
-      const [, key, dq, sq, num, bool] = a;
-      if (!key) continue;
-      args[key] = dq ?? sq ?? (num !== undefined ? Number(num) : bool === 'true');
-    }
-    calls.push({ id: `call_${calls.length + 1}`, name, arguments: args });
-  }
-  if (calls.length > 0) return calls;
-  for (const line of text.split('\n')) {
-    const s = line.trim();
-    if (!s.startsWith('{') || !s.endsWith('}')) continue;
-    try {
-      const raw = JSON.parse(s) as RawCall;
-      const call = toCall(raw, calls.length, known);
-      if (call) calls.push(call);
-    } catch {
-      // Not JSON: an ordinary line.
+/** Text and calls of a Responses-style reply: message items and function_call items. */
+function fromResponses(items: ResponsesItem[]): { text: string; calls: RawCall[] } {
+  const text: string[] = [];
+  const calls: RawCall[] = [];
+  for (const item of items) {
+    if (!item || typeof item !== 'object') continue;
+    if (item.type === 'function_call') {
+      calls.push({ id: item.call_id ?? item.id, name: item.name, arguments: item.arguments });
+    } else if (item.type === 'message' || item.type === undefined) {
+      if (typeof item.content === 'string') text.push(item.content);
+      else
+        for (const part of item.content ?? []) {
+          if (
+            (part.type === 'output_text' || part.type === 'text') &&
+            typeof part.text === 'string'
+          )
+            text.push(part.text);
+        }
     }
   }
-  return calls;
+  return { text: text.join(''), calls };
 }
 
-/** Reads one non-streamed model reply: its text or its tool calls. */
+/** Reads one non-streamed model reply, in any shape Workers AI returns: its text or its tool calls. */
 export function parseStep(body: unknown, tools: ToolSpec[]): StepResult {
   const out = (body ?? {}) as RawOutput;
   const message = out.choices?.[0]?.message;
-  const rawText = out.response ?? message?.content ?? '';
+  const responses = Array.isArray(out.output) ? fromResponses(out.output) : null;
+  const rawText =
+    out.response ??
+    message?.content ??
+    (responses?.text || (typeof out.output_text === 'string' ? out.output_text : ''));
   const text =
     typeof rawText === 'string' ? rawText : rawText === null ? '' : JSON.stringify(rawText);
   const known = new Set(tools.map((t) => t.name));
-  const rawCalls = out.tool_calls ?? message?.tool_calls ?? [];
+  // The first source that has calls: top-level (Workers AI), choices (OpenAI chat), output items (Responses).
+  const rawCalls =
+    [out.tool_calls, message?.tool_calls, responses?.calls].find(
+      (list): list is RawCall[] => Array.isArray(list) && list.length > 0,
+    ) ?? [];
   let toolCalls = rawCalls.flatMap((raw, i) => {
-    const call = toCall(raw, i, known);
+    const call = raw && typeof raw === 'object' ? toCall(raw, i, known) : null;
     return call ? [call] : [];
   });
   if (toolCalls.length === 0 && known.size > 0) toolCalls = callsInText(text.trim(), known);
-  const usage = out.usage
+  const u = out.usage;
+  const usage = u
     ? {
-        inputTokens: out.usage.prompt_tokens ?? 0,
-        outputTokens: out.usage.completion_tokens ?? 0,
+        inputTokens: u.prompt_tokens ?? u.input_tokens ?? 0,
+        outputTokens: u.completion_tokens ?? u.output_tokens ?? 0,
       }
     : null;
   return {
-    text: toolCalls.length > 0 ? '' : text,
+    text: toolCalls.length > 0 ? '' : cleanText(text),
     toolCalls: toolCalls.slice(0, MAX_CALLS_PER_STEP),
     usage,
   };

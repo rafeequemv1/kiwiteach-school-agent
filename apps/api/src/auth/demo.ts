@@ -5,7 +5,7 @@ import { DEMO_CLASSES, DEMO_TEACHER_NAME } from '../demo/fixtures';
 import { type DemoStudentAccount, seedDemoSchool } from '../demo/seed';
 import type { AppEnv, Bindings } from '../env';
 import { ApiError } from '../errors';
-import { purgeSchoolFiles, schoolFilesOf } from '../lib/school-files';
+import { schoolPurgeTask, startSchoolPurge } from '../lib/school-files';
 import { inOwnedSchools } from '../lib/tenant';
 import { errorFields, log } from '../log';
 import { ipKey } from '../middleware/rate-limit';
@@ -130,9 +130,9 @@ export async function deleteExpiredDemos(env: Bindings): Promise<number> {
   for (const u of ended) {
     if (u.account_type !== 'teacher') continue;
     await inOwnedSchools(env, u.id, async (db, schoolId) => {
-      const files = await schoolFilesOf(db, schoolId);
+      const files = await schoolPurgeTask(db, schoolId, u.id);
       await db.query.deleteFrom('schools').where('id', '=', schoolId).execute();
-      await purgeSchoolFiles(env.FILES, files);
+      await startSchoolPurge(env, files);
     }).catch((err: unknown) => log('error', 'demo school cleanup failed', errorFields(err)));
   }
   for (let i = 0; i < ended.length; i += 90) {

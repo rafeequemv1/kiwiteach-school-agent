@@ -1,9 +1,20 @@
+import { runDurableObjectAlarm } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
-import { purgeSchoolFiles } from '../src/lib/school-files';
-import { callWith, seed, sessionCookie, sessionFor } from './support';
+import { purgeStep } from '../src/lib/school-files';
+import { call, seed, sessionFor } from './support';
 
-/** Deleting a school removes its files from R2, and only its files. */
+/** Deleting a school removes its files from R2, and only its files, in a background job. */
+
+async function drain(name: string, max = 50) {
+  const stub = env.JOB_RUNNER.getByName(name);
+  for (let i = 0; i < max; i++) {
+    const state = await stub.status();
+    if (state && state.status !== 'running') return state;
+    if (!(await runDurableObjectAlarm(stub))) await new Promise((r) => setTimeout(r, 20));
+  }
+  return stub.status();
+}
 
 const u = seed.users;
 const keys = async (prefix: string) => (await env.FILES.list({ prefix })).objects.map((o) => o.key);
@@ -36,27 +47,36 @@ describe('school files', () => {
         .bind(target)
         .first<{ slug: string }>()
     )?.slug;
-    // callWith waits for the work the route leaves running after its reply.
-    const res = await callWith({}, `/api/schools/${target}/delete`, {
+    const res = await call(`/api/schools/${target}/delete`, {
       method: 'POST',
       body: { slug },
-      headers: { cookie: sessionCookie(await sessionFor(u.bOwner)) },
+      session: await sessionFor(u.bOwner),
     });
     expect(res.status).toBe(200);
+    const state = await drain(`purge.${target}`);
+    expect(state?.status).toBe('done');
     for (const k of mine) expect(await env.FILES.head(k)).toBeNull();
     for (const k of theirs) expect(await env.FILES.head(k)).not.toBeNull();
   });
 
-  it('empties a prefix with more files than one listing returns', async () => {
+  it('works through more files than one listing returns, stopping and resuming', async () => {
     const school = crypto.randomUUID();
     const prefix = `ai-files/${school}/`;
-    await Promise.all(Array.from({ length: 1205 }, (_, i) => env.FILES.put(`${prefix}${i}`, 'x')));
-    const deleted = await purgeSchoolFiles(env.FILES, {
-      schoolId: school,
-      keys: [],
-      prefixes: [prefix],
-    });
-    expect(deleted).toBe(1205);
+    const count = 1205;
+    await Promise.all(Array.from({ length: count }, (_, i) => env.FILES.put(`${prefix}${i}`, 'x')));
+    const task = { kind: 'purge' as const, schoolId: school, examIds: [], userId: u.aOwner };
+    let total = 0;
+    let steps = 0;
+    for (;;) {
+      steps++;
+      // One page per step, so the files take several steps, as a large school would.
+      const out = await purgeStep(env.FILES, task, 1);
+      total += out.done;
+      if (out.status === 'done') break;
+      expect(steps).toBeLessThan(10);
+    }
+    expect(steps).toBeGreaterThan(1);
+    expect(total).toBe(count);
     expect(await keys(prefix)).toEqual([]);
-  });
+  }, 60_000); // 1205 local R2 writes are slow on a busy machine
 });

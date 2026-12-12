@@ -298,6 +298,18 @@ export const RULES: Readonly<Record<string, Rule>> = {
   // teacher, like their chats; routes also pin the school.
   ai_saved_outputs: { user: ['user_id'], keys: ['id', 'user_id', 'school_id'] },
   mcp_servers: { user: ['user_id'], keys: ['id', 'user_id', 'school_id'] },
+  // Files attached in the AI chat and the questions it drafts from them. A
+  // file belongs to its school (the upload limit counts the school's files)
+  // and routes read only the teacher's own; drafts are the teacher's alone.
+  ai_attachments: {
+    school: ['school_id'],
+    user: ['user_id'],
+    keys: ['id', 'user_id', 'school_id'],
+  },
+  ai_question_drafts: { user: ['user_id'], keys: ['id', 'user_id', 'school_id'] },
+  // The school's own questions and the class tests that use them.
+  school_questions: { school: ['school_id'], keys: ['id', 'school_id'] },
+  class_test_own_questions: { school: ['school_id'], keys: ['test_id', 'school_id'] },
   // KiwiTeach's own branding, AI models and prompt overrides (decision 0021):
   // the app reads them for everyone; only operators change them.
   platform_branding: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['id'] },
