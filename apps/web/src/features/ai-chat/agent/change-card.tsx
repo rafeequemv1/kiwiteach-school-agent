@@ -1,0 +1,106 @@
+import type { MadeResult } from '@kiwiteach/shared';
+import { t } from '../../../i18n';
+import { TESTS_PATH } from '../../class-tests/paths';
+import { EXAMS_PATH } from '../../online-tests/paths';
+import { usePath } from '../../shell/route';
+import { STUDENTS_PATH } from '../../students/paths';
+import { dayLabel, when } from './change-text';
+import { skillIcon } from './skill-icon';
+import { useAgent } from './use-approvals';
+
+type Change = Extract<MadeResult, { kind: 'change' }>;
+
+const DARK =
+  'rounded-lg bg-zinc-900 px-3 py-1.5 font-semibold text-white text-xs hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-zinc-900';
+
+/** The line under the name: what changed. */
+function changeLine(r: Change): string {
+  switch (r.tool) {
+    case 'edit_class_test':
+      return t('agent.made.edit_class_test', { count: r.count ?? 0 });
+    case 'reschedule_online_exam':
+      return t('agent.made.reschedule_online_exam', { time: r.at ? when(r.at) : '' });
+    case 'set_exam_results':
+      return r.day === 'on_submit'
+        ? t('agent.made.set_exam_results.on_submit')
+        : t('agent.made.set_exam_results.after_close');
+    case 'create_class':
+      return t('agent.made.create_class', { code: r.day ?? '' });
+    case 'add_students':
+      return t('agent.made.add_students', { count: r.count ?? 0 });
+    case 'unschedule_class_test':
+      return r.day
+        ? `${t('agent.made.unschedule_class_test')} · ${dayLabel(r.day)}`
+        : t('agent.made.unschedule_class_test');
+    case 'delete_class_test':
+      return t('agent.made.delete_class_test');
+    case 'cancel_online_exam':
+      return t('agent.made.cancel_online_exam');
+    default:
+      return t('agent.made.report_question');
+  }
+}
+
+/** Where the result's button goes: the test, the calendar, exams, the class, or nowhere. */
+function useOpen(r: Change): { label: string; go: () => void } | null {
+  const agent = useAgent();
+  const [, navigate] = usePath();
+  const school = agent?.schoolId ?? '';
+  switch (r.tool) {
+    case 'edit_class_test': {
+      const id = r.id;
+      if (!id) return null;
+      return {
+        label: agent?.wide ? t('agent.showInPaper') : t('agent.openTest'),
+        go: () => agent?.openTest(id),
+      };
+    }
+    case 'delete_class_test':
+      return { label: t('agent.open.tests'), go: () => navigate(`${TESTS_PATH}/${school}`) };
+    case 'unschedule_class_test':
+      return { label: t('skills.showCalendar'), go: () => agent?.openCalendar() };
+    case 'reschedule_online_exam':
+    case 'cancel_online_exam':
+    case 'set_exam_results':
+      return { label: t('agent.openExams'), go: () => navigate(EXAMS_PATH) };
+    case 'create_class':
+    case 'add_students':
+      return {
+        label: t('agent.open.class'),
+        go: () => navigate(`${STUDENTS_PATH}/${school}${r.id ? `/${r.id}` : ''}`),
+      };
+    default:
+      return null;
+  }
+}
+
+const ICON: Partial<Record<Change['tool'], string>> = {
+  unschedule_class_test: 'calendar',
+  reschedule_online_exam: 'calendar',
+  create_class: 'lessonplan',
+  add_students: 'lessonplan',
+  report_question: 'mcq',
+};
+
+/** What an approved change did, with a button to the page that shows it. */
+export function ChangeCard({ result }: { result: Change }) {
+  const open = useOpen(result);
+  return (
+    <div className="flex w-full max-w-md flex-wrap items-center gap-3 rounded-xl border border-kiwi-border bg-kiwi-surface p-2.5">
+      <img
+        src={skillIcon(ICON[result.tool] ?? 'paper')}
+        alt=""
+        className="size-9 shrink-0 rounded-[9px]"
+      />
+      <span className="grid min-w-0 flex-1">
+        <span className="truncate font-semibold text-[13px] text-kiwi-text">{result.name}</span>
+        <span className="text-[11px] text-kiwi-muted">{changeLine(result)}</span>
+      </span>
+      {open && (
+        <button type="button" onClick={open.go} className={DARK}>
+          {open.label}
+        </button>
+      )}
+    </div>
+  );
+}

@@ -49,7 +49,7 @@ export const scheduleClassTestTool = writeTool({
   kind: 'write',
   permission: 'tests.write',
   description:
-    'Puts a class test on the school calendar for a day ("YYYY-MM-DD", Indian calendar) and marks it scheduled; optionally sets the classes it is for. Get the test id from list_class_tests and class ids from list_classes. The teacher must approve it first.',
+    'Puts a class test on the school calendar for a day ("YYYY-MM-DD", Indian calendar) and marks it scheduled; optionally sets the classes it is for. Also reschedules: a test already on the calendar moves to the new day. Get the test id from list_class_tests (or exam_calendar) and class ids from list_classes. The teacher must approve it first.',
   parameters: {
     type: 'object',
     properties: {
@@ -87,6 +87,9 @@ export const scheduleClassTestTool = writeTool({
         closesAt: null,
         durationMinutes: null,
         scheduledOn: args.date,
+        change: {
+          fromDay: test.scheduled_on && test.scheduled_on !== args.date ? test.scheduled_on : null,
+        },
       },
     };
   },

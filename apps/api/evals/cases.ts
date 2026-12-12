@@ -1,4 +1,5 @@
 import { type AgentToolName, type AnswerFormat, askedFormat } from '@kiwiteach/shared';
+import { ACTION_CASES } from './cases-actions';
 
 /**
  * Typical teacher prompts for the agent, with what a good first step does.
@@ -325,4 +326,5 @@ export const CASES: EvalCase[] = [
       },
     },
   },
+  ...ACTION_CASES,
 ];

@@ -87,3 +87,38 @@ export function fileResponse(object: R2ObjectBody, fileName: string, contentType
     },
   });
 }
+
+/**
+ * The materials of a collection the school uses (404 if it does not), newest
+ * first; with a chapter, that chapter's and the collection-wide ones. Shared
+ * by the school materials route and the AI chat's list_study_materials tool.
+ */
+export async function schoolMaterials(
+  db: TenantDb,
+  schoolId: string,
+  kbId: string,
+  chapterId?: string | null,
+) {
+  const linked = await db.query
+    .selectFrom('school_question_banks as a')
+    .select('a.kb_id')
+    .where('a.school_id', '=', schoolId)
+    .where('a.kb_id', '=', kbId)
+    .executeTakeFirst();
+  if (!linked) throw new ApiError(404, 'collection_not_found', 'Collection not found.');
+  let q = db.query
+    .selectFrom('school_question_banks as a')
+    .innerJoin('study_materials as m', 'm.kb_id', 'a.kb_id')
+    .leftJoin('chapters as ch', (j) =>
+      j.onRef('ch.id', '=', 'm.chapter_id').onRef('ch.kb_id', '=', 'a.kb_id'),
+    )
+    .select([...MATERIAL_COLUMNS, 'ch.name as chapter_name'])
+    .where('a.school_id', '=', schoolId)
+    .where('a.kb_id', '=', kbId);
+  if (chapterId) {
+    q = q.where((eb) =>
+      eb.or([eb('m.chapter_id', '=', chapterId), eb('m.chapter_id', 'is', null)]),
+    );
+  }
+  return q.orderBy('m.created_at', 'desc').limit(200).execute();
+}

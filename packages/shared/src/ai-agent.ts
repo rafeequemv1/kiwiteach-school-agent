@@ -29,12 +29,31 @@ export const READ_TOOLS = [
   'exam_participation',
   'ai_usage_stats',
   'make_chart',
+  /** One online exam with a results summary, and its per-student scores. */
+  'get_online_exam',
+  'exam_results',
+  /** Study materials (notes, files, links) for a chapter. */
+  'list_study_materials',
 ] as const;
 /** Tools that change something: they run only after the teacher approves a card. */
 export const WRITE_TOOLS = [
   'create_class_test',
   'publish_online_exam',
   'schedule_class_test',
+  /** Taking a class test off the calendar. */
+  'unschedule_class_test',
+  /** Renaming a class test, changing its questions or its difficulty mix. */
+  'edit_class_test',
+  'delete_class_test',
+  /** Moving an online exam's window, cancelling (deleting) it, releasing or holding results. */
+  'reschedule_online_exam',
+  'cancel_online_exam',
+  'set_exam_results',
+  /** Classes and the roster. */
+  'create_class',
+  'add_students',
+  /** Reporting a bank question (wrong answer, out of syllabus...). */
+  'report_question',
   /** A tool on one of the teacher's MCP servers (the model sees each by its own name). */
   'mcp_call',
 ] as const;
@@ -78,6 +97,28 @@ export const ApprovalCard = z.object({
   mcp: z
     .object({ server: z.string().max(60), tool: z.string().max(64), input: z.string().max(1000) })
     .nullish(),
+  /** Changes that are not about a test's questions: what the card says, per tool. */
+  change: z
+    .object({
+      /** edit_class_test: the new name. */
+      rename: z.string().max(200).nullish(),
+      /** edit_class_test: question numbers to remove or replace (1-based). */
+      remove: z.array(z.number().int()).max(100).nullish(),
+      replace: z.array(z.number().int()).max(100).nullish(),
+      /** schedule / unschedule: the day it was on before (YYYY-MM-DD). */
+      fromDay: z.string().max(10).nullish(),
+      /** add_students: names of new students, and of roster students moved into the class. */
+      added: z.array(z.string().max(120)).max(60).nullish(),
+      moved: z.array(z.string().max(120)).max(60).nullish(),
+      /** set_exam_results: release results now, or hold them until the exam closes. */
+      results: z.enum(['on_submit', 'after_close']).nullish(),
+      /** report_question: the reason and the start of the question. */
+      reason: z.string().max(40).nullish(),
+      question: z.string().max(160).nullish(),
+      /** reschedule_online_exam / cancel_online_exam: students who already started. */
+      started: z.number().int().nullish(),
+    })
+    .nullish(),
   expiresAt: z.number(),
 });
 export type ApprovalCard = z.infer<typeof ApprovalCard>;
@@ -103,6 +144,19 @@ export const MadeResult = z.discriminatedUnion('kind', [
     testId: z.string(),
     name: z.string(),
     scheduledOn: z.string(),
+  }),
+  /** Any other approved change: what changed, for a short line and a link to the right page. */
+  z.object({
+    kind: z.literal('change'),
+    tool: WriteToolName,
+    name: z.string(),
+    /** Questions, students… depending on the tool. */
+    count: z.number().nullable(),
+    /** A new day (YYYY-MM-DD) or time (unix seconds), when the change has one. */
+    day: z.string().nullable(),
+    at: z.number().nullable(),
+    /** The test, exam or class it changed, to open (null once deleted). */
+    id: z.string().nullable(),
   }),
   /** What an approved MCP tool call sent back (text, shortened). */
   z.object({

@@ -43,3 +43,18 @@ export async function scheduleClassTest(
   ]);
   return { id: test.id, name: test.name, scheduledOn };
 }
+
+/**
+ * Takes a class test off the calendar: no day, and back to "ready" (a test
+ * that was scheduled has its questions). The AI chat's unschedule_class_test.
+ */
+export async function unscheduleClassTest(db: TenantDb, schoolId: string, testId: string) {
+  const test = await findTest(db, schoolId, testId);
+  await db.query
+    .updateTable('class_tests')
+    .set({ status: 'ready', scheduled_on: null, updated_at: Math.floor(Date.now() / 1000) })
+    .where('school_id', '=', schoolId)
+    .where('id', '=', testId)
+    .execute();
+  return { id: test.id, name: test.name, wasOn: test.scheduled_on };
+}

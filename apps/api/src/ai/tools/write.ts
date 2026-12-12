@@ -12,7 +12,7 @@ import { writeTool } from './types';
  * approval card and the change runs when they press Approve (approvals.ts).
  */
 
-const Mix = z.object({
+export const Mix = z.object({
   easy: z.coerce.number().min(0).max(100),
   medium: z.coerce.number().min(0).max(100),
   hard: z.coerce.number().min(0).max(100),
@@ -32,12 +32,16 @@ const CreateArgs = z.object({
   mix: Mix.nullish(),
 });
 
+export type Mix = z.infer<typeof Mix>;
+
 /** Splits each chapter's count by the Easy / Medium / Hard percentages. */
-export function picksFor(args: z.infer<typeof CreateArgs>): TestPick[] {
-  const mix = args.mix;
+export function splitByMix(
+  chapters: readonly { chapterId: string; count: number }[],
+  mix: Mix | null | undefined,
+): TestPick[] {
   const total = mix ? mix.easy + mix.medium + mix.hard : 0;
-  if (!mix || total <= 0) return args.chapters.map((c) => ({ ...c, difficulty: null }));
-  return args.chapters.flatMap(({ chapterId, count }) => {
+  if (!mix || total <= 0) return chapters.map((c) => ({ ...c, difficulty: null }));
+  return chapters.flatMap(({ chapterId, count }) => {
     const easy = Math.round((count * mix.easy) / total);
     const hard = Math.min(count - easy, Math.round((count * mix.hard) / total));
     const parts = [easy, count - easy - hard, hard];
@@ -46,6 +50,8 @@ export function picksFor(args: z.infer<typeof CreateArgs>): TestPick[] {
     );
   });
 }
+
+export const picksFor = (args: z.infer<typeof CreateArgs>) => splitByMix(args.chapters, args.mix);
 
 export const createClassTestTool = writeTool({
   name: 'create_class_test',
@@ -143,7 +149,7 @@ export function parseWhen(text: string, at = now()): number | null {
   return Number.isNaN(ms) ? null : Math.floor(ms / 1000);
 }
 
-const When = z.union([z.string().max(40), z.number().int()]).transform((v, ctx) => {
+export const When = z.union([z.string().max(40), z.number().int()]).transform((v, ctx) => {
   const at = typeof v === 'number' ? v : parseWhen(v);
   if (at === null) {
     ctx.addIssue({ code: 'custom', message: 'use YYYY-MM-DD HH:mm (Indian time)' });
@@ -156,9 +162,10 @@ const PublishArgs = z.object({
   testId: z.uuid(),
   name: z.string().trim().min(1).max(200).optional(),
   classIds: z.array(z.uuid()).max(30).default([]),
-  opensAt: When,
+  /** Defaults to now. */
+  opensAt: When.optional(),
   closesAt: When.optional(),
-  durationMinutes: z.coerce.number().int().min(5).max(300),
+  durationMinutes: z.coerce.number().int().min(5).max(300).default(60),
   marksCorrect: z.coerce.number().int().min(1).max(10).default(4),
   marksWrong: z.coerce.number().int().min(0).max(10).default(1),
   shuffle: z.boolean().default(true),
@@ -173,7 +180,7 @@ export const publishOnlineExamTool = writeTool({
   kind: 'write',
   permission: 'tests.write',
   description:
-    'Publishes a class test as a timed online exam for classes: when it opens and closes (Indian time, "YYYY-MM-DD HH:mm"), its duration and marking (default +4/-1). Get the test id from list_class_tests and class ids from list_classes. The teacher must approve it before it is published.',
+    'Publishes a class test as a timed online exam for classes: when it opens and closes (Indian time, "YYYY-MM-DD HH:mm"; opens now by default), its duration (default 60 minutes) and marking (default +4/-1). Get the test id from list_class_tests (or make one first with create_class_test) and class ids from list_classes. The teacher must approve it before it is published.',
   parameters: {
     type: 'object',
     properties: {
@@ -186,12 +193,12 @@ export const publishOnlineExamTool = writeTool({
       marksCorrect: { type: 'integer' },
       marksWrong: { type: 'integer' },
     },
-    required: ['testId', 'opensAt', 'durationMinutes'],
+    required: ['testId'],
   },
   args: PublishArgs,
   async propose({ db, schoolId }, args) {
     const test = await loadTest(db, schoolId, args.testId);
-    const opensAt = Math.max(args.opensAt, now());
+    const opensAt = Math.max(args.opensAt ?? now(), now());
     const closesAt = args.closesAt ?? opensAt + args.durationMinutes * 60 + EXTRA_WINDOW;
     if (closesAt <= opensAt) {
       throw new ApiError(400, 'invalid_input', 'The exam must close after it opens.');
@@ -227,7 +234,8 @@ export const publishOnlineExamTool = writeTool({
     const { exam } = await createExam(env, db, schoolId, userId, {
       ...args,
       name: args.name ?? 'Online exam',
-      closesAt: args.closesAt ?? args.opensAt + args.durationMinutes * 60 + EXTRA_WINDOW,
+      opensAt: args.opensAt ?? now(),
+      closesAt: args.closesAt ?? (args.opensAt ?? now()) + args.durationMinutes * 60 + EXTRA_WINDOW,
       // The chat publishes the plain kind: one attempt, no fullscreen rule.
       maxAttempts: 1,
       requireFullscreen: false,

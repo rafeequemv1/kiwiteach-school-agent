@@ -1,10 +1,10 @@
-import { constraintOf } from '@kiwiteach/db';
 import { ClassBody, ClassParams, routes, SchoolParams } from '@kiwiteach/shared';
 import { Hono } from 'hono';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { newExamCode } from '../exams/exam-info';
 import { classesQuery, loadClass, toClass } from '../lib/roster';
+import { createClass, writeClass } from '../lib/roster-write';
 import { inSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
 
@@ -12,22 +12,6 @@ import { validate } from '../lib/validate';
  * A school's classes. Each has a join code: students who enter it join the
  * school as students and are put on the class's roster with their account.
  */
-
-const nameTaken = () =>
-  new ApiError(409, 'class_name_taken', 'A class with that name already exists.', {
-    details: { name: ['A class with that name already exists.'] },
-  });
-
-/** Runs a write that sets a class name or code; a clash on the name answers 409. */
-async function writeClass(run: () => Promise<unknown>) {
-  try {
-    await run();
-  } catch (err) {
-    const c = constraintOf(err);
-    if (c?.kind === 'unique' && c.detail.includes('name')) throw nameTaken();
-    throw err;
-  }
-}
 
 export const classRoutes = new Hono<AppEnv>()
   .get(routes.classes.path, validate('param', SchoolParams), async (c) => {
@@ -45,16 +29,9 @@ export const classRoutes = new Hono<AppEnv>()
     async (c) => {
       const { schoolId } = c.req.valid('param');
       const { name } = c.req.valid('json');
-      const body = await inSchool(c, schoolId, 'students.manage', async (db) => {
-        const id = crypto.randomUUID();
-        await writeClass(() =>
-          db.query
-            .insertInto('school_classes')
-            .values({ id, school_id: schoolId, name, join_code: newExamCode() })
-            .execute(),
-        );
-        return { class: await loadClass(db, schoolId, id) };
-      });
+      const body = await inSchool(c, schoolId, 'students.manage', async (db) => ({
+        class: await createClass(db, schoolId, name),
+      }));
       return c.json(routes.createClass.response.parse(body), 201);
     },
   )

@@ -107,6 +107,7 @@ export function Conversation({
     }, chip);
   const agent: AgentActions = {
     ...approvals,
+    schoolId,
     busy: c.busy,
     wide,
     ask: (text) => send(text),

@@ -27,6 +27,8 @@ export interface AgentActions {
   openTest(testId: string): void;
   /** Show the school's calendar in the panel (wide screens) or open Class Tests. */
   openCalendar(): void;
+  /** The chat's school, for links to its pages. */
+  schoolId: string;
   /** Send a suggestion chip as the next question. */
   ask(text: string): void;
   busy: boolean;
@@ -66,6 +68,8 @@ export function useApprovals(
       onMade?.(result);
       void client.invalidateQueries({ queryKey: ['class-tests', schoolId] });
       void client.invalidateQueries({ queryKey: ['online-exams', schoolId] });
+      void client.invalidateQueries({ queryKey: ['classes', schoolId] });
+      void client.invalidateQueries({ queryKey: ['roster', schoolId] });
     } catch (err) {
       if (err instanceof ApiCallError && err.code === 'approval_used') {
         set(card.key, { status: 'approved', result: null });

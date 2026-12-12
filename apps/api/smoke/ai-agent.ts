@@ -28,4 +28,21 @@ export async function aiAgentChecks(ctx: SmokeContext) {
     await page.getByRole('button', { name: 'Delete test' }).click();
     await page.getByRole('button', { name: 'Yes, delete it' }).click();
   });
+  await check('the AI chat creates a class after approval and opens it', async () => {
+    const name = `Smoke ${Date.now() % 100000}`;
+    await page.goto(`${base}/app/ai-chat`);
+    // The key is spelled \u006eame so the chat's title (shown in the sidebar)
+    // does not match later checks' getByLabel('Name').
+    await page
+      .getByLabel('Your question')
+      .fill(`For my school: [[tool:create_class {"\\u006eame":"${name}"}]]`);
+    await page.keyboard.press('Enter');
+    const card = page.getByRole('region', { name: 'Needs your approval' }).last();
+    await card.getByText(`Create the class “${name}” with its own join code.`).waitFor();
+    await card.getByRole('button', { name: 'Approve' }).click();
+    await card.getByText('Approved — done.').waitFor();
+    await page.getByText(/^New class · join code /).waitFor();
+    await page.getByRole('button', { name: 'Open the class' }).click();
+    await page.waitForURL(/\/app\/students\/[^/]+\/[^/]+$/);
+  });
 }

@@ -16,12 +16,22 @@ import { loadChat } from '../chat-db';
 import type { ToolCall, ToolSpec } from '../tool-calls';
 import { listChapters, searchQuestions } from './bank';
 import { makeChart } from './chart';
+import {
+  cancelOnlineExamTool,
+  examResultsTool,
+  getOnlineExam,
+  rescheduleOnlineExamTool,
+  setExamResultsTool,
+} from './exams';
+import { listStudyMaterials, reportQuestionTool } from './materials';
 import { type McpOffer, mcpCallTool } from './mcp-call';
 import { classSummary, listClasses, listStudents, studentSummary, topicAccuracy } from './people';
+import { addStudentsTool, createClassTool } from './roster';
 import { scheduleClassTestTool } from './schedule';
 import { classAverages, examResultsOverTime, scoreDistribution, studentPerformance } from './stats';
 import { aiUsageStats, examParticipation, questionBankStats, subjectAccuracy } from './stats-more';
 import type { Dataset } from './stats-util';
+import { deleteClassTestTool, editClassTestTool, unscheduleClassTestTool } from './test-edit';
 import { examCalendar, getClassTest, listClassTests, listOnlineExams } from './tests';
 import type { AgentTool, WriteTool } from './types';
 import { createClassTestTool, publishOnlineExamTool } from './write';
@@ -33,7 +43,10 @@ export const TOOLS: readonly AgentTool[] = [
   listClassTests,
   getClassTest,
   listOnlineExams,
+  getOnlineExam,
+  examResultsTool,
   examCalendar,
+  listStudyMaterials,
   listClasses,
   listStudents,
   classSummary,
@@ -51,6 +64,15 @@ export const TOOLS: readonly AgentTool[] = [
   createClassTestTool,
   publishOnlineExamTool,
   scheduleClassTestTool,
+  unscheduleClassTestTool,
+  editClassTestTool,
+  deleteClassTestTool,
+  rescheduleOnlineExamTool,
+  cancelOnlineExamTool,
+  setExamResultsTool,
+  createClassTool,
+  addStudentsTool,
+  reportQuestionTool,
   mcpCallTool,
 ];
 
@@ -256,7 +278,10 @@ export async function runApproval(
         .execute();
     let result: MadeResult;
     try {
-      result = await tool.execute({ db, env: c.env, schoolId, userId }, args);
+      result = await tool.execute(
+        { db, env: c.env, schoolId, userId, requestId: c.var.requestId },
+        args,
+      );
     } catch (err) {
       // Nothing was made: the card may be approved again once fixed.
       await forget();
@@ -269,15 +294,32 @@ export async function runApproval(
       .where('user_id', '=', userId)
       .where('key', '=', payload.k)
       .execute();
-    const target =
-      result.kind === 'online_exam'
-        ? result.examId
-        : result.kind === 'mcp_result'
-          ? payload.a.serverId === undefined
-            ? null
-            : String(payload.a.serverId)
-          : result.testId;
-    await audit(db, ids, tool.name, { ok: true, approval: 'approved' }, target);
+    await audit(
+      db,
+      ids,
+      tool.name,
+      { ok: true, approval: 'approved' },
+      targetOf(result, payload.a),
+    );
     return result;
   });
+}
+
+/** The audit line's target: what the change made or touched. */
+function targetOf(result: MadeResult, args: Record<string, unknown>): string | null {
+  switch (result.kind) {
+    case 'online_exam':
+      return result.examId;
+    case 'mcp_result':
+      return args.serverId === undefined ? null : String(args.serverId);
+    case 'change':
+      // A deleted test or exam: the id it had.
+      return (
+        result.id ??
+        (typeof args.testId === 'string' ? args.testId : null) ??
+        (typeof args.examId === 'string' ? args.examId : null)
+      );
+    default:
+      return result.testId;
+  }
 }

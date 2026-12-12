@@ -1,4 +1,3 @@
-import { constraintOf, type SchoolStudentsTable } from '@kiwiteach/db';
 import {
   ImportStudentsBody,
   routes,
@@ -8,10 +7,10 @@ import {
   StudentsQuery,
 } from '@kiwiteach/shared';
 import { Hono } from 'hono';
-import type { Insertable } from 'kysely';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { checkClass, loadStudent, STUDENT_COLUMNS, toRosterStudent } from '../lib/roster';
+import { importStudents, writeStudent } from '../lib/roster-write';
 import { inSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
 
@@ -21,23 +20,7 @@ import { validate } from '../lib/validate';
  */
 
 const SHOWN = 1000;
-/** D1 takes 100 bound values per statement; a roster row has 7. */
-const ROWS_PER_INSERT = 14;
 const now = () => Math.floor(Date.now() / 1000);
-
-const rollTaken = () =>
-  new ApiError(409, 'roll_taken', 'Another student already has that roll number.', {
-    details: { rollNumber: ['Another student already has that roll number.'] },
-  });
-
-async function writeStudent(run: () => Promise<unknown>) {
-  try {
-    await run();
-  } catch (err) {
-    if (constraintOf(err)?.kind === 'unique') throw rollTaken();
-    throw err;
-  }
-}
 
 export const studentRoutes = new Hono<AppEnv>()
   .get(
@@ -117,43 +100,7 @@ export const studentRoutes = new Hono<AppEnv>()
       const { schoolId } = c.req.valid('param');
       const { classId, students } = c.req.valid('json');
       const result = await inSchool(c, schoolId, 'students.manage', async (db) => {
-        await checkClass(db, schoolId, classId);
-        const taken = new Set(
-          (
-            await db.query
-              .selectFrom('school_students')
-              .select('roll_number')
-              .where('school_id', '=', schoolId)
-              .where('roll_number', 'is not', null)
-              .execute()
-          ).map((r) => r.roll_number),
-        );
-        const skipped: { row: number; name: string }[] = [];
-        const rows: Insertable<SchoolStudentsTable>[] = [];
-        for (const [i, s] of students.entries()) {
-          const roll = s.rollNumber ?? null;
-          if (roll && taken.has(roll)) {
-            skipped.push({ row: i + 1, name: s.name });
-            continue;
-          }
-          if (roll) taken.add(roll);
-          rows.push({
-            id: crypto.randomUUID(),
-            school_id: schoolId,
-            class_id: classId,
-            name: s.name,
-            roll_number: roll,
-            email: s.email ?? null,
-            phone: s.phone ?? null,
-          });
-        }
-        const inserts = Array.from({ length: Math.ceil(rows.length / ROWS_PER_INSERT) }, (_, i) =>
-          db.query
-            .insertInto('school_students')
-            .values(rows.slice(i * ROWS_PER_INSERT, (i + 1) * ROWS_PER_INSERT)),
-        );
-        await writeStudent(() => db.batch(inserts));
-        return { added: rows.length, skipped };
+        return importStudents(db, schoolId, classId, students);
       });
       return c.json(routes.importStudents.response.parse(result), 201);
     },

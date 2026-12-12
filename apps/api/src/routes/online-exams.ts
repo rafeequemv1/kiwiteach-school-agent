@@ -1,11 +1,8 @@
-import { CreateExamBody, ExamParams, examRunning, routes, SchoolParams } from '@kiwiteach/shared';
+import { CreateExamBody, ExamParams, routes, SchoolParams } from '@kiwiteach/shared';
 import { Hono } from 'hono';
 import type { AppEnv } from '../env';
-import { ApiError } from '../errors';
-import { createExam, examsWithCounts, loadExam, withNames } from '../exams/create-exam';
-import { now } from '../exams/exam-info';
-import { deletePaper, getKey, getPaper } from '../exams/paper-store';
-import { questionTally, studentResults } from '../exams/results';
+import { createExam, examsWithCounts, withNames } from '../exams/create-exam';
+import { deleteExam, examResults } from '../exams/manage';
 import { inSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
 
@@ -44,68 +41,9 @@ export const onlineExamRoutes = new Hono<AppEnv>()
 
   .get(routes.examResults.path, validate('param', ExamParams), async (c) => {
     const { schoolId, examId } = c.req.valid('param');
-    const result = await inSchool(c, schoolId, 'tests.write', async (db) => {
-      const exam = await loadExam(db, schoolId, examId);
-      const [attempts, paper, key] = await Promise.all([
-        db.query
-          .selectFrom('online_exams as e')
-          .innerJoin('exam_attempts as a', 'a.exam_id', 'e.id')
-          .selectAll('a')
-          .where('e.school_id', '=', schoolId)
-          .where('e.id', '=', examId)
-          .execute(),
-        getPaper(c.env, examId),
-        getKey(c.env, examId),
-      ]);
-      // Roster students of the exam's classes with no attempt yet.
-      const notStarted = await db.query
-        .selectFrom('school_students as s')
-        .select(['s.name', 's.roll_number', 's.user_id'])
-        .where('s.school_id', '=', schoolId)
-        .where('s.class_id', 'in', (eb) =>
-          eb
-            .selectFrom('exam_classes as k')
-            .select('k.class_id')
-            .where('k.school_id', '=', schoolId)
-            .where('k.exam_id', '=', examId),
-        )
-        .where((eb) =>
-          eb.or([
-            eb('s.user_id', 'is', null),
-            eb(
-              's.user_id',
-              'not in',
-              eb
-                .selectFrom('online_exams as e')
-                .innerJoin('exam_attempts as a', 'a.exam_id', 'e.id')
-                .select('a.user_id')
-                .where('e.school_id', '=', schoolId)
-                .where('e.id', '=', examId),
-            ),
-          ]),
-        )
-        .orderBy('s.roll_number')
-        .orderBy('s.name')
-        .limit(2000)
-        .execute();
-      const tally = questionTally(attempts, key?.answers);
-      return {
-        exam,
-        students: studentResults(attempts),
-        notStarted: notStarted.map((n) => ({
-          name: n.name,
-          rollNumber: n.roll_number,
-          joined: n.user_id !== null,
-        })),
-        questions: (paper ?? []).map((q, i) => ({
-          questionId: q.id,
-          number: i + 1,
-          questionText: q.questionText.slice(0, 200),
-          answered: tally.get(q.id)?.answered ?? 0,
-          correct: tally.get(q.id)?.correct ?? 0,
-        })),
-      };
-    });
+    const result = await inSchool(c, schoolId, 'tests.write', (db) =>
+      examResults(c.env, db, schoolId, examId),
+    );
     return c.json(routes.examResults.response.parse(result));
   })
 
@@ -113,37 +51,11 @@ export const onlineExamRoutes = new Hono<AppEnv>()
     const { schoolId, examId } = c.req.valid('param');
     // Deleting throws away every student's result: school admins only, and
     // never while students may still be writing.
-    await inSchool(c, schoolId, 'members.manage', async (db) => {
-      const exam = await db.query
-        .selectFrom('online_exams')
-        .select(['opens_at', 'closes_at'])
-        .where('school_id', '=', schoolId)
-        .where('id', '=', examId)
-        .executeTakeFirst();
-      if (!exam) throw new ApiError(404, 'exam_not_found', 'Exam not found.');
-      if (examRunning({ opensAt: exam.opens_at, closesAt: exam.closes_at }, now())) {
-        throw new ApiError(409, 'exam_running', 'This exam is running; delete it after it closes.');
-      }
-      const deleted = await db.query
-        .deleteFrom('online_exams')
-        .where('school_id', '=', schoolId)
-        .where('id', '=', examId)
-        .executeTakeFirst();
-      if (Number(deleted.numDeletedRows) === 0) {
-        throw new ApiError(404, 'exam_not_found', 'Exam not found.');
-      }
-      await db.query
-        .insertInto('audit_log')
-        .values({
-          school_id: schoolId,
-          actor_id: c.var.user.id,
-          action: 'exam.delete',
-          target: examId,
-          request_id: c.var.requestId,
-        })
-        .execute();
-    });
-    // Attempts still running find no key and record nothing.
-    await deletePaper(c.env, examId);
+    await inSchool(c, schoolId, 'members.manage', (db) =>
+      deleteExam(c.env, db, schoolId, examId, {
+        actorId: c.var.user.id,
+        requestId: c.var.requestId,
+      }),
+    );
     return c.json({ ok: true as const });
   });
