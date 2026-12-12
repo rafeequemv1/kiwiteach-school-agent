@@ -1,5 +1,6 @@
 import { fakeBlock } from './fake-blocks';
 import type { ChatModel, Turn } from './model';
+import { textStep } from './step-stream';
 import type { ToolCall, ToolSpec } from './tool-calls';
 
 /**
@@ -16,6 +17,13 @@ import type { ToolCall, ToolSpec } from './tool-calls';
  *   one-question test from the first one; "plot class averages (for the
  *   last N tests)" reads class_averages then charts it; another "chart"
  *   charts the first class's results over time; "calendar" reads the calendar.
+ * - `[[written:name]]`: the first step writes the call as text inside prose,
+ *   as Llama models sometimes do (the streamed text must be taken back).
+ * - `[[slow]]`: every step waits 0.7 s first (the smoke test watches the live steps).
+ * - Steps stream (streamStep) a few characters at a time, so the live steps
+ *   and the streamed answer can be seen in the smoke test.
+ * - "make it N questions", "rename it to X", "schedule it for …" act on the
+ *   test named in the prompt's <recent_test> (follow-ups to a made test).
  * - Drawn formats (slides, mind map, flash cards, lesson plan, descriptive
  *   paper) stream a fixed block after the echo (fake-blocks.ts).
  */
@@ -33,11 +41,13 @@ function reply(turns: Turn[]): string {
   const skill = /\nSkill: (.+)\n/.exec(system)?.[1];
   const notes = (/<memory>\n([\s\S]*?)\n<\/memory>/.exec(system)?.[1] ?? '').split('\n');
   const summary = system.includes('<thread_summary>');
+  const mcp = /<tool_result name="mcp:[^"]*">\n(.*)\n<\/tool_result>/.exec(system)?.[1];
+  const said = mcp ? (JSON.parse(mcp) as { text?: string }).text : undefined;
   return `**Answer.** You asked: ${question.slice(0, 80)}. The area is $\\pi r^2$.${
     grounded ? ' This is in the chapter [C1].' : ''
   }${skill ? ` Using the skill ${skill}.` : ''}${
     notes[0] ? ` I remember ${notes.length} note${notes.length === 1 ? '' : 's'}.` : ''
-  }${summary ? ' I have the earlier summary.' : ''}`;
+  }${summary ? ' I have the earlier summary.' : ''}${said ? ` The connected tool said: ${said}` : ''}`;
 }
 
 type Script = { name: string; args: string }[];
@@ -50,6 +60,8 @@ function scriptFor(question: string, system = ''): { script: Script; loop: boole
     script.push({ name: m[1] ?? '', args: m[2] ?? '{}' });
   }
   if (script.length > 0) return { script, loop: false };
+  const followUp = followUpScript(question, system);
+  if (followUp) return { script: followUp, loop: false };
   if (/\bschedule\b.*\btest\b/i.test(question)) {
     return {
       script: [
@@ -97,6 +109,36 @@ function scriptFor(question: string, system = ''): { script: Script; loop: boole
   return { script: [], loop: false };
 }
 
+/** "Make it 20 questions", "add 5 hard ones", "rename it to X", "schedule it for Friday". */
+function followUpScript(question: string, system: string): Script | null {
+  const json = /<recent_test>\n(.*)\n<\/recent_test>/.exec(system)?.[1];
+  if (!json) return null;
+  const test = JSON.parse(json) as {
+    testId: string;
+    questions: number;
+    chapters: { chapterId: string }[];
+  };
+  const edit = (args: Record<string, unknown>) => [
+    { name: 'edit_class_test', args: JSON.stringify({ testId: test.testId, ...args }) },
+  ];
+  const chapterId = test.chapters[0]?.chapterId ?? '';
+  const total = /\bmake it (\d+)/i.exec(question)?.[1];
+  if (total) return edit({ add: [{ chapterId, count: Number(total) - test.questions }] });
+  const more = /\badd (\d+)/i.exec(question)?.[1];
+  if (more) return edit({ add: [{ chapterId, count: Number(more) }] });
+  const name = /\b(?:rename it|change the name|call it)\b(?: to)? (.+)$/i.exec(question)?.[1];
+  if (name) return edit({ name: name.trim() });
+  if (/\bschedule it\b/i.test(question)) {
+    return [
+      {
+        name: 'schedule_class_test',
+        args: JSON.stringify({ testId: test.testId, date: '2030-01-11' }),
+      },
+    ];
+  }
+  return null;
+}
+
 /** Fills $chapter, $test and $class from the ids in the latest tool result. */
 function fill(args: string, latest: string): Record<string, unknown> {
   const ids = (key: string) =>
@@ -115,8 +157,32 @@ function fill(args: string, latest: string): Record<string, unknown> {
   }
 }
 
+const pause = () => new Promise((r) => setTimeout(r, 5));
+
+async function* pieces(text: string, size = 8) {
+  for (let i = 0; i < text.length; i += size) {
+    yield text.slice(i, i + size);
+    await pause();
+  }
+}
+
 export const fakeModel: ChatModel = {
   id: 'fake',
+  async *streamStep(turns, tools: ToolSpec[], maxTokens) {
+    const lastUser = turns.findLastIndex((t) => t.role === 'user');
+    const written = /\[\[written:(\w+)\]\]/.exec(turns[lastUser]?.content ?? '')?.[1];
+    if (written && turns.length - 1 === lastUser && tools.some((t) => t.name === written)) {
+      return yield* textStep(pieces(`Let me look that up for you. [${written}()]`), tools);
+    }
+    // `[[slow]]`: each step takes a moment, so the live steps can be seen.
+    if (turns[lastUser]?.content.includes('[[slow]]')) {
+      await new Promise((r) => setTimeout(r, 700));
+    }
+    const step = await fakeModel.step(turns, tools, maxTokens);
+    if (step.toolCalls.length > 0) return step;
+    yield* pieces(step.text);
+    return step;
+  },
   async step(turns, tools: ToolSpec[]) {
     const system = turns[0]?.content ?? '';
     if (system.startsWith('Summarise')) {

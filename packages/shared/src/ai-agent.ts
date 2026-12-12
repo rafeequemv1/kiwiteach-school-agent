@@ -74,6 +74,13 @@ export const ToolStep = z.object({
 });
 export type ToolStep = z.infer<typeof ToolStep>;
 
+/** What a running tool step asked for: how many (questions, students) and what (a topic, a name). */
+export const StepHint = z.object({
+  count: z.number().int().nullable(),
+  detail: z.string().max(120).nullable(),
+});
+export type StepHint = z.infer<typeof StepHint>;
+
 /** A change the assistant proposes; it runs only when the teacher approves it. */
 export const ApprovalCard = z.object({
   /** Signed: binds the teacher, school, chat, tool, arguments and expiry. */
@@ -186,8 +193,24 @@ export const AgentEvents = [
     stage: z.enum(['thinking', 'tool', 'writing']),
     tool: AgentToolName.nullable(),
   }),
-  /** A tool step began (running) or ended; the same id updates the row. */
-  z.object({ type: z.literal('step'), step: ToolStep, running: z.boolean() }),
+  /**
+   * A tool step began (running). `hint` is what the call asked for, for a
+   * label like "Picking 10 questions". Older servers also sent running: false
+   * when a step ended; step_done does that now.
+   */
+  z.object({
+    type: z.literal('step'),
+    step: ToolStep,
+    running: z.boolean(),
+    hint: StepHint.nullish(),
+  }),
+  /** A tool step ended: ok or failed, with what it found (count, detail). */
+  z.object({ type: z.literal('step_done'), step: ToolStep }),
+  /**
+   * The text streamed so far was the start of a tool call the model wrote as
+   * text, not the answer: clear it. The steps and the answer follow.
+   */
+  z.object({ type: z.literal('reset') }),
   z.object({ type: z.literal('approval'), approval: ApprovalCard }),
   z.object({ type: z.literal('chart'), chart: ChartSpec }),
 ] as const;

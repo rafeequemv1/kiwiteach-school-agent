@@ -1,6 +1,7 @@
 import { demoModel } from '../demo/model';
 import type { Bindings } from '../env';
 import { fakeModel } from './fake-model';
+import { textStep } from './step-stream';
 import {
   type ModelApi,
   parseStep,
@@ -41,6 +42,15 @@ export interface ChatModel {
    * no tools it is a plain answer (also used for the thread summary).
    */
   step(turns: Turn[], tools: ToolSpec[], maxTokens: number): Promise<StepResult>;
+  /**
+   * The same step, streamed: yields the reply's text as it arrives and
+   * returns the parsed step (step-stream.ts decides what may be shown).
+   */
+  streamStep?(
+    turns: Turn[],
+    tools: ToolSpec[],
+    maxTokens: number,
+  ): AsyncGenerator<string, StepResult>;
 }
 
 /** Workers AI model that streams teaching answers, unless AI_CHAT_MODEL names another. */
@@ -139,7 +149,7 @@ export function chatModel(env: Bindings, demo = false, id?: string): ChatModel {
 type RunAi = { run(model: string, input: unknown): Promise<unknown> };
 
 function workersAi(ai: Ai, id: string): ChatModel {
-  return {
+  const model: ChatModel = {
     id,
     async step(turns, tools, maxTokens) {
       const body = await (ai as unknown as RunAi).run(
@@ -147,6 +157,28 @@ function workersAi(ai: Ai, id: string): ChatModel {
         stepBody(apiOf(id), turns, tools, maxTokens),
       );
       return parseStep(body, tools);
+    },
+    async *streamStep(turns, tools, maxTokens) {
+      const body = await (ai as unknown as RunAi).run(id, {
+        messages: toWorkersMessages(turns),
+        ...(tools.length > 0 && { tools: toWorkersTools(tools) }),
+        max_tokens: maxTokens,
+        temperature: 0.2,
+        stream: true,
+      });
+      // Some models answer in one piece even when asked to stream.
+      if (!(body instanceof ReadableStream)) {
+        const step = parseStep(body, tools);
+        if (step.text) yield step.text;
+        return step;
+      }
+      const extra: StreamedExtra = { toolCalls: [] };
+      const step = yield* textStep(streamedPieces(body, extra), tools, extra);
+      // A model that drops tool calls when streaming sends nothing: ask again, not streamed.
+      if (!step.text.trim() && step.toolCalls.length === 0 && tools.length > 0) {
+        return model.step(turns, tools, maxTokens);
+      }
+      return step;
     },
     async *stream(turns, maxTokens) {
       const body = await (ai as unknown as RunAi).run(id, {
@@ -189,6 +221,7 @@ function workersAi(ai: Ai, id: string): ChatModel {
       return usage;
     },
   };
+  return model;
 }
 
 /**
@@ -222,4 +255,60 @@ export async function* serverSentData(body: ReadableStream<Uint8Array>): AsyncGe
     }
   }
   if (buffer.startsWith('data:')) yield buffer.slice(5).trim();
+}
+
+/** Tool calls and usage seen while streaming a step, filled by streamedPieces. */
+interface StreamedExtra {
+  toolCalls: unknown[];
+  usage?: { prompt_tokens?: number; completion_tokens?: number };
+}
+
+interface DeltaCall {
+  index?: number;
+  id?: string;
+  name?: string;
+  arguments?: unknown;
+  function?: { name?: string; arguments?: unknown };
+}
+
+/**
+ * The text of a streamed step, collecting its tool calls into `extra`: whole
+ * calls (Workers AI's tool_calls) or OpenAI-style deltas whose arguments come
+ * in pieces, joined by index.
+ */
+async function* streamedPieces(
+  body: ReadableStream<Uint8Array>,
+  extra: StreamedExtra,
+): AsyncGenerator<string> {
+  const byIndex = new Map<number, { id?: string; name: string; args: string; obj?: unknown }>();
+  for await (const data of serverSentData(body)) {
+    if (data === '[DONE]') break;
+    let chunk: WorkersAiChunk & {
+      tool_calls?: DeltaCall[];
+      choices?: { delta?: { content?: string | number; tool_calls?: DeltaCall[] } }[];
+    };
+    try {
+      chunk = JSON.parse(data);
+    } catch {
+      continue;
+    }
+    const text = tokenText(chunk.response ?? chunk.choices?.[0]?.delta?.content);
+    if (text) yield text;
+    if (chunk.usage) extra.usage = chunk.usage;
+    for (const raw of chunk.tool_calls ?? []) extra.toolCalls.push(raw);
+    for (const d of chunk.choices?.[0]?.delta?.tool_calls ?? []) {
+      const i = d.index ?? byIndex.size;
+      const at = byIndex.get(i) ?? { name: '', args: '' };
+      if (d.id) at.id = d.id;
+      const name = d.function?.name ?? d.name;
+      if (name) at.name += name;
+      const args = d.function?.arguments ?? d.arguments;
+      if (typeof args === 'string') at.args += args;
+      else if (args && typeof args === 'object') at.obj = args;
+      byIndex.set(i, at);
+    }
+  }
+  for (const c of byIndex.values()) {
+    extra.toolCalls.push({ id: c.id, name: c.name, arguments: c.obj ?? c.args });
+  }
 }
