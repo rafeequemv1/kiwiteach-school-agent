@@ -1,5 +1,8 @@
 import type { Generated } from 'kysely';
 import { BLOG_COLUMNS, type BlogDB } from './schema-blog';
+import { PEOPLE_COLUMNS, type PeopleDB } from './schema-people';
+
+export type { PeopleAuthDB } from './schema-people';
 
 /** KiwiTeach's own settings (migrations 0050 to 0052, decision 0021). Times are Unix seconds. */
 
@@ -43,8 +46,8 @@ export interface PlatformAuditLogTable {
   created_at: Generated<number>;
 }
 
-/** Operator-run tables, including the blog (schema-blog.ts). */
-export interface PlatformDB extends BlogDB {
+/** Operator-run tables, including the blog (schema-blog.ts) and people (schema-people.ts). */
+export interface PlatformDB extends BlogDB, PeopleDB {
   platform_branding: PlatformBrandingTable;
   platform_ai_settings: PlatformAiSettingsTable;
   prompt_versions: PromptVersionsTable;
@@ -53,6 +56,7 @@ export interface PlatformDB extends BlogDB {
 
 export const PLATFORM_COLUMNS = {
   ...BLOG_COLUMNS,
+  ...PEOPLE_COLUMNS,
   platform_branding: [
     'id',
     'product_name',

@@ -1,9 +1,9 @@
 import { constraintOf, type TenantDb } from '@kiwiteach/db';
-import { type ApprovalCard, can, type MadeResult, type ToolStep } from '@kiwiteach/shared';
+import type { ApprovalCard, MadeResult, ToolStep } from '@kiwiteach/shared';
 import type { Context } from 'hono';
 import type { AppEnv } from '../../env';
 import { ApiError } from '../../errors';
-import { inSchool } from '../../lib/tenant';
+import { allowed, inSchool } from '../../lib/tenant';
 import { errorFields, log } from '../../log';
 import { approvalKey, signApproval, verifyApproval } from '../approvals';
 import { loadChat } from '../chat-db';
@@ -170,7 +170,7 @@ export async function runApproval(
     const payload = await verifyApproval(c.env.AUTH_SECRET, token, { userId, schoolId, chatId });
     const tool = byName.get(payload.t);
     if (tool?.kind !== 'write') throw new ApiError(400, 'approval_invalid', 'Not valid.');
-    if (!can(role, tool.permission)) {
+    if (!(await allowed(c, role, tool.permission))) {
       throw new ApiError(403, 'forbidden', 'Your role in this school cannot do that.');
     }
     const args = tool.args.parse(payload.a);

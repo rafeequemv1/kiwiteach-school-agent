@@ -1,6 +1,6 @@
 import * as z from 'zod';
 import type { RouteSpec } from './contract';
-import { BILLING_INTERVALS, PLAN_KEYS } from './plans';
+import { BILLING_INTERVALS, PLAN_KEY_PATTERN } from './plans';
 
 /**
  * Paid plans through Dodo Payments (decision 0017): a school's plan and usage,
@@ -11,7 +11,7 @@ import { BILLING_INTERVALS, PLAN_KEYS } from './plans';
 const Ok = z.object({ ok: z.literal(true) });
 const Id = z.uuid();
 
-export const PlanKeySchema = z.enum(PLAN_KEYS);
+export const PlanKeySchema = z.string().regex(PLAN_KEY_PATTERN);
 export const BillingIntervalSchema = z.enum(BILLING_INTERVALS);
 /** active: paid up (or free); on_hold: a renewal payment failed and is being retried. */
 export const PlanStatusSchema = z.enum(['active', 'on_hold']);
@@ -23,6 +23,36 @@ export const SubscriptionStatusSchema = z.enum([
   'failed',
   'expired',
 ]);
+
+export const PlanFlagsSchema = z.object({
+  onlineExams: z.boolean(),
+  studentProfiles: z.boolean(),
+  reports: z.boolean(),
+  prioritySupport: z.boolean(),
+});
+
+/** One tier as Plan & billing shows it (the `Plan` interface in plans.ts). */
+export const PlanSchema = z.object({
+  key: PlanKeySchema,
+  title: z.string(),
+  description: z.string(),
+  currency: z.literal('INR'),
+  pricing: z.enum(['free', 'fixed', 'custom']),
+  monthlyPaise: z.number().nullable(),
+  yearlyPaise: z.number().nullable(),
+  highlight: z.boolean(),
+  badge: z.string().nullable(),
+  buttonText: z.string(),
+  features: z.array(
+    z.object({ name: z.string(), icon: z.literal('check'), iconColor: z.string() }),
+  ),
+  limits: z.object({
+    aiMonthlyMicros: z.number(),
+    staffSeats: z.number(),
+    studentSeats: z.number(),
+  }),
+  flags: PlanFlagsSchema,
+});
 
 export const SchoolPlan = z.object({
   key: PlanKeySchema,
@@ -55,6 +85,8 @@ export const BillingResponse = z.object({
   /** False when online payment is not set up: plans show, Upgrade does not. */
   checkoutEnabled: z.boolean(),
   plan: SchoolPlan,
+  /** The tiers on offer (active ones, plus the school's own even if retired). */
+  plans: z.array(PlanSchema),
   usage: BillingUsage,
   /** Plans and intervals this school can buy online now. */
   purchasable: z.array(z.object({ plan: PlanKeySchema, interval: BillingIntervalSchema })),

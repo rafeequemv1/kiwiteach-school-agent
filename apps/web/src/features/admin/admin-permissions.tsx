@@ -3,12 +3,22 @@ import { Check, Minus } from 'lucide-react';
 import { t } from '../../i18n';
 import { failureText } from '../review/errors';
 import { Card } from '../settings/card';
+import { CustomRoles } from './admin-roles';
 import { usePlatformAudit } from './use-platform-settings';
 
 const PERMISSIONS = Object.keys(PERMISSION_MATRIX) as Permission[];
 
-/** Admin → Permissions: what each school role may do (read-only; set in code). */
+/** Admin → Roles & permissions: the built-in roles (set in code) and custom roles. */
 export function AdminPermissions() {
+  return (
+    <>
+      <BuiltInRoles />
+      <CustomRoles />
+    </>
+  );
+}
+
+function BuiltInRoles() {
   return (
     <Card title={t('platform.perm.title')}>
       <p className="text-kiwi-muted text-sm">{t('platform.perm.hint')}</p>

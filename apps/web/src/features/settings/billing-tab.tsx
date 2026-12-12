@@ -1,4 +1,4 @@
-import { planOf, type ResponseOf, type routes } from '@kiwiteach/shared';
+import { planIn, type ResponseOf, type routes } from '@kiwiteach/shared';
 import { useEffect, useState } from 'react';
 import { t } from '../../i18n';
 import { failureText } from '../review/errors';
@@ -61,7 +61,7 @@ function SchoolBilling({ schoolId }: { schoolId: string }) {
     );
   }
   if (!data) return <p className="text-kiwi-muted text-sm">{t('common.loading')}</p>;
-  const plan = planOf(data.plan.key);
+  const plan = planIn(data.plans, data.plan.key);
   return (
     <>
       {returned && pending && (
@@ -86,7 +86,7 @@ function SchoolBilling({ schoolId }: { schoolId: string }) {
 }
 
 function CurrentPlan({ billing }: { billing: Billing }) {
-  const plan = planOf(billing.plan.key);
+  const plan = planIn(billing.plans, billing.plan.key);
   const { interval, renewsAt, cancelAtPeriodEnd, source, status } = billing.plan;
   return (
     <Card title={t('billing.current')}>
@@ -140,7 +140,7 @@ function Meter({
 }
 
 function overLimits(billing: Billing): string[] {
-  const { limits } = planOf(billing.plan.key);
+  const { limits } = planIn(billing.plans, billing.plan.key);
   return [
     billing.usage.staff > limits.staffSeats ? t('billing.overStaff') : '',
     billing.usage.students > limits.studentSeats ? t('billing.overStudents') : '',
@@ -167,7 +167,7 @@ export function SeatWarning({ schoolId }: { schoolId: string }) {
 
 /** Usage against the plan's limits. Seats are soft limits: admins are warned, nothing stops. */
 export function Usage({ billing }: { billing: Billing }) {
-  const { limits } = planOf(billing.plan.key);
+  const { limits } = planIn(billing.plans, billing.plan.key);
   const { staff, students, aiSpentMicros, aiLimitMicros } = billing.usage;
   return (
     <Card title={t('billing.usage')}>

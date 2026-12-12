@@ -1,10 +1,11 @@
-import { PLANS, type Plan, type PlanKey, type ResponseOf, type routes } from '@kiwiteach/shared';
+import type { PlanKey, ResponseOf, routes } from '@kiwiteach/shared';
 import { type FormEvent, useState } from 'react';
 import { t } from '../../i18n';
 import { Button, Field } from '../../ui';
 import { failureText } from '../review/errors';
 import { Card } from '../settings/card';
 import { day, rupees } from '../settings/use-billing';
+import { PlanTiers } from './admin-tiers';
 import { useCollections } from './use-admin';
 import {
   useAdminBilling,
@@ -13,6 +14,9 @@ import {
   useSetPlan,
   useSetPlanBanks,
 } from './use-admin-billing';
+import { usePlanTiers } from './use-people';
+
+type Tier = { key: string; title: string };
 
 type Payment = ResponseOf<typeof routes.adminBilling>['payments'][number];
 
@@ -24,6 +28,7 @@ export function AdminBilling() {
   const billing = useAdminBilling();
   return (
     <div className="grid min-w-0 gap-4">
+      <PlanTiers />
       {billing.error && (
         <p role="alert" className="text-kiwi-danger text-sm">
           {failureText(billing.error)}
@@ -104,11 +109,12 @@ function PaymentRow({ payment }: { payment: Payment }) {
 
 function PlanBanks() {
   const banks = usePlanBanks();
+  const tiers = usePlanTiers();
   return (
     <Card title={t('admin.planBanks')}>
       <p className="text-kiwi-muted text-xs">{t('admin.planBanksHint')}</p>
       {banks.data &&
-        PLANS.map((plan) => (
+        tiers.data?.tiers.map((plan) => (
           <PlanBankSet
             key={`${plan.key}${banks.data.plans.find((p) => p.plan === plan.key)?.kbIds.join()}`}
             plan={plan}
@@ -119,7 +125,7 @@ function PlanBanks() {
   );
 }
 
-function PlanBankSet({ plan, kbIds }: { plan: Plan; kbIds: string[] }) {
+function PlanBankSet({ plan, kbIds }: { plan: Tier; kbIds: string[] }) {
   const collections = useCollections();
   const [chosen, setChosen] = useState(new Set(kbIds));
   const save = useSetPlanBanks(plan.key);
@@ -166,6 +172,7 @@ function PlanBankSet({ plan, kbIds }: { plan: Plan; kbIds: string[] }) {
 export function SchoolPlan({ schoolId, plan }: { schoolId: string; plan: PlanKey }) {
   const [chosen, setChosen] = useState<PlanKey>(plan);
   const [note, setNote] = useState('');
+  const tiers = usePlanTiers();
   const save = useSetPlan(schoolId);
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -178,14 +185,16 @@ export function SchoolPlan({ schoolId, plan }: { schoolId: string; plan: PlanKey
           {t('admin.plan')}
           <select
             value={chosen}
-            onChange={(e) => setChosen(e.target.value as PlanKey)}
+            onChange={(e) => setChosen(e.target.value)}
             className="h-10 rounded-lg border border-kiwi-border-strong bg-kiwi-surface px-2"
           >
-            {PLANS.map((p) => (
-              <option key={p.key} value={p.key}>
-                {p.title}
-              </option>
-            ))}
+            {(tiers.data?.tiers ?? [{ key: plan, title: plan, active: true }])
+              .filter((p) => p.active || p.key === plan)
+              .map((p) => (
+                <option key={p.key} value={p.key}>
+                  {p.title}
+                </option>
+              ))}
           </select>
         </label>
         <div className="min-w-0 flex-1 basis-56">

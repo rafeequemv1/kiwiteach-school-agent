@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_PLAN, PLAN_KEYS, PLANS, planOf, pricePaise } from './plans';
+import { DEFAULT_PLAN, isPlanKey, PLAN_KEYS, PLANS, planIn, planOf, pricePaise } from './plans';
 import { MAX_MONTHLY_AI_MICROS } from './settings';
 
 describe('plans', () => {
@@ -24,5 +24,14 @@ describe('plans', () => {
 
   it('gives the free plan the starting AI allowance of a new school (US$5)', () => {
     expect(planOf('starter').limits.aiMonthlyMicros).toBe(5_000_000);
+  });
+
+  it('finds a served tier, falling back to the code defaults', () => {
+    const gold = { ...planOf('pro'), key: 'gold', title: 'Gold' };
+    expect(planIn([gold], 'gold').title).toBe('Gold');
+    expect(planIn([gold], 'starter').key).toBe('starter');
+    expect(planIn([gold], 'gone').key).toBe('gold');
+    expect(isPlanKey('gold_2')).toBe(true);
+    expect(isPlanKey('Gold!')).toBe(false);
   });
 });

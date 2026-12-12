@@ -1,8 +1,8 @@
+import type { TenantDb } from '@kiwiteach/db';
 import {
   AdminBillingQuery,
   AdminSchoolParams,
   PaymentParams,
-  PLAN_KEYS,
   PlanBanksBody,
   PlanParams,
   RefundNoteBody,
@@ -11,6 +11,7 @@ import {
 } from '@kiwiteach/shared';
 import { Hono } from 'hono';
 import { currentPlan, planStatements } from '../billing/apply';
+import { loadTiers } from '../billing/tiers';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { inChunks } from '../lib/chunks';
@@ -24,6 +25,12 @@ import { validate } from '../lib/validate';
  */
 
 const OPERATOR = ['operator'] as const;
+
+async function requireTier(db: TenantDb, key: string) {
+  if (!(await loadTiers(db)).some((t) => t.key === key)) {
+    throw new ApiError(404, 'tier_not_found', 'No such subscription tier.');
+  }
+}
 const PAGE = 100;
 const ok = { ok: true } as const;
 
@@ -95,9 +102,10 @@ export const adminBillingRoutes = new Hono<AppEnv>()
           .where('id', '=', schoolId)
           .executeTakeFirst();
         if (!school) throw new ApiError(404, 'school_not_found', 'School not found.');
+        await requireTier(db, plan);
         const was = await currentPlan(db, schoolId);
         await db.batch([
-          ...planStatements(db, schoolId, was, { plan, source: 'operator' }),
+          ...(await planStatements(db, schoolId, was, { plan, source: 'operator' })),
           db.query.insertInto('audit_log').values({
             school_id: schoolId,
             actor_id: c.var.user.id,
@@ -146,10 +154,13 @@ export const adminBillingRoutes = new Hono<AppEnv>()
   )
 
   .get(routes.planBanks.path, async (c) => {
-    const rows = await asPlatform(c, OPERATOR, (db) =>
-      db.query.selectFrom('plan_question_banks').select(['plan_key', 'kb_id']).execute(),
+    const [rows, tiers] = await asPlatform(c, OPERATOR, (db) =>
+      Promise.all([
+        db.query.selectFrom('plan_question_banks').select(['plan_key', 'kb_id']).execute(),
+        loadTiers(db),
+      ]),
     );
-    const plans = PLAN_KEYS.map((plan) => ({
+    const plans = tiers.map(({ key: plan }) => ({
       plan,
       kbIds: rows.filter((r) => r.plan_key === plan).map((r) => r.kb_id),
     }));
@@ -165,6 +176,7 @@ export const adminBillingRoutes = new Hono<AppEnv>()
       const { plan } = c.req.valid('param');
       const kbIds = [...new Set(c.req.valid('json').kbIds)];
       await asPlatform(c, OPERATOR, async (db) => {
+        await requireTier(db, plan);
         if (kbIds.length) {
           const found = await db.query
             .selectFrom('knowledge_bases')

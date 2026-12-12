@@ -15,6 +15,12 @@ const PERMISSIONS = {
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;
+/** Every permission, in the order Admin > Roles & permissions lists them. */
+export const PERMISSION_KEYS = Object.keys(PERMISSIONS) as Permission[];
+
+export function isPermission(value: unknown): value is Permission {
+  return typeof value === 'string' && Object.hasOwn(PERMISSIONS, value);
+}
 
 /** Each permission and the school roles that hold it (Admin's read-only matrix). */
 export const PERMISSION_MATRIX: Readonly<Record<Permission, readonly Role[]>> = PERMISSIONS;

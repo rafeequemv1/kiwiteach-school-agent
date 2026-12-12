@@ -202,10 +202,17 @@ export const RULES: Readonly<Record<string, Rule>> = {
     school: ['school_id'],
     secret: ['join_code'],
     via: [{ column: 'id', through: 'school_students', throughColumn: 'class_id' }],
+    // Operators see each school's classes (Admin > Business).
+    platformRead: ['operator'],
     keys: ['id', 'school_id'],
   },
   // The roster. A student reads their own entries (to find assigned exams).
-  school_students: { school: ['school_id'], user: ['user_id'], keys: ['id', 'school_id'] },
+  school_students: {
+    school: ['school_id'],
+    user: ['user_id'],
+    platformRead: ['operator'],
+    keys: ['id', 'school_id'],
+  },
   // Students see exams set for their class through their roster entry.
   exam_classes: {
     school: ['school_id'],
@@ -280,4 +287,27 @@ export const RULES: Readonly<Record<string, Rule>> = {
   platform_ai_settings: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['slot'] },
   prompt_versions: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['id', 'key'] },
   platform_audit_log: { platformRead: ['operator'], platformWrite: ['operator'], keys: ['id'] },
+  // People & access (migrations 0057 to 0059). Suspensions: operators only;
+  // the sign-in code reads them outside the guard.
+  user_suspensions: { platformRead: ['operator'], platformWrite: ['operator'], keys: ['user_id'] },
+  // Custom roles and their grants: names, not personal data; the permission
+  // check reads them for everyone, only operators change them.
+  custom_roles: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['id'] },
+  custom_role_grants: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: [] },
+  // Each person reads their own custom role (the permission check); operators assign them.
+  user_custom_roles: {
+    user: ['user_id'],
+    readOnly: true,
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
+    keys: ['user_id'],
+  },
+  businesses: { platformRead: ['operator'], platformWrite: ['operator'], keys: ['id'] },
+  school_businesses: {
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
+    keys: ['school_id'],
+  },
+  // Subscription tiers: everyone reads them (Plan & billing, the webhook); operators edit.
+  plan_tiers: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['key'] },
 };

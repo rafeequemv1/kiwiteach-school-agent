@@ -61,7 +61,7 @@ export const AdminSchool = z.object({
   /** Collections granted on top of the catalog every school has. */
   grants: z.array(z.string()),
   /** The school's plan (decision 0017). */
-  plan: z.enum(['starter', 'pro', 'enterprise']).default('starter'),
+  plan: z.string().default('starter'),
 });
 export const AdminSchoolsResponse = z.object({ schools: z.array(AdminSchool) });
 export const AdminSchoolParams = z.object({ schoolId: Id });

@@ -6,6 +6,7 @@ import { Button, Field } from '../../ui';
 import { failureText } from '../review/errors';
 import { dollars } from '../settings/use-settings';
 import { SchoolPlan } from './admin-billing';
+import { Businesses, SchoolPeople } from './admin-business';
 import { useAdminSchools, useCollections, useSetBudget, useSetGrants } from './use-admin';
 
 type School = ResponseOf<typeof routes.adminSchools>['schools'][number];
@@ -18,6 +19,7 @@ export function AdminSchools() {
   const [open, setOpen] = useState<string | null>(null);
   return (
     <div className="grid min-w-0 gap-3">
+      <Businesses />
       <input
         type="search"
         value={search}
@@ -86,6 +88,7 @@ function SchoolControls({ school }: { school: School }) {
 
   return (
     <div className="grid gap-4 border-kiwi-border border-t p-3">
+      <SchoolPeople schoolId={school.id} />
       <SchoolPlan schoolId={school.id} plan={school.plan} />
       <form onSubmit={saveBudget} className="flex flex-wrap items-end gap-2">
         <div className="w-44">
