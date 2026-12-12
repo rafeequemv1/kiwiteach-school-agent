@@ -49,19 +49,6 @@ export function adminPageFromPath(pathname: string): AdminPage {
   return isAdminPage(slug) ? slug : 'overview';
 }
 
-const WIDE: AdminPage[] = [
-  'blog',
-  'billing',
-  'schools',
-  'knowledge',
-  'question-db',
-  'question-table',
-  'users',
-  'permissions',
-  'omr',
-  'architecture',
-];
-
 /** The platform admin area for KiwiTeach operators, laid out like the old admin. */
 export function Admin() {
   const [path, navigate] = usePath();
@@ -82,9 +69,8 @@ export function Admin() {
           </span>
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto">
-          <div
-            className={`mx-auto grid w-full ${WIDE.includes(page) ? 'max-w-6xl' : 'max-w-4xl'} grid-cols-[minmax(0,1fr)] content-start gap-5 p-4 sm:p-6`}
-          >
+          {/* Full width like the old admin; each page sets its own layout. */}
+          <div className="grid w-full grid-cols-[minmax(0,1fr)] content-start gap-4 p-4 md:p-5">
             <Suspense fallback={<p className="text-kiwi-muted text-sm">{t('labs.loading')}</p>}>
               <AdminBody page={page} />
             </Suspense>

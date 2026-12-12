@@ -14,9 +14,12 @@ export async function knowledgeChecks(ctx: SmokeContext) {
       .getByRole('navigation', { name: 'Admin' })
       .getByRole('button', { name: 'Knowledge', exact: true })
       .click();
-    await page.getByLabel('Name', { exact: true }).fill('Smoke knowledge');
-    await page.getByLabel('Exam', { exact: true }).fill('NEET');
+    // As the old page: "New collection" opens a form in a dialog.
     await page.getByRole('button', { name: 'New collection' }).click();
+    const form = page.getByRole('dialog');
+    await form.getByLabel('Name', { exact: true }).fill('Smoke knowledge');
+    await form.getByLabel('Exam', { exact: true }).fill('NEET');
+    await form.getByRole('button', { name: 'New collection' }).click();
     const row = page.getByRole('listitem').filter({ hasText: 'Smoke knowledge' });
     await row.getByRole('button', { name: 'Open' }).click();
     await page.getByLabel('Class', { exact: true }).fill('Class 12');

@@ -1,6 +1,7 @@
 import { enAdminArch } from './en-admin-arch';
 import { enAdminLabs } from './en-admin-labs';
 import { enAdminNav } from './en-admin-nav';
+import { enAdminUi } from './en-admin-ui';
 import { enAgent } from './en-agent';
 import { enAgentActions } from './en-agent-actions';
 import { enAgentChatMore } from './en-agent-chat-more';
@@ -336,6 +337,7 @@ export const en = {
   ...enPlatformTools,
   ...enAgentFiles,
   ...enForge,
+  ...enAdminUi,
 } as const;
 
 export type MessageKey = keyof typeof en;

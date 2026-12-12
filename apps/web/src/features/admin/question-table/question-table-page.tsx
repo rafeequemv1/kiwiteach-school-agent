@@ -2,7 +2,7 @@ import type { QuestionTableRow } from '@kiwiteach/shared';
 import { Printer, Sparkles } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
 import { t } from '../../../i18n';
-import { Button, QuietButton } from '../../../ui';
+import { QuietButton } from '../../../ui';
 import { SELECT } from '../../question-bank/chapter-picker';
 import { EnrichPanel } from './enrich-panel';
 import { QuestionEditorDialog } from './question-editor';
@@ -13,6 +13,11 @@ import { TableRows } from './table-rows';
 import { type TableFilters as Query, useQuestionTable } from './use-question-table';
 
 const SIZES = [25, 50, 100] as const;
+// The old QDB toolbar buttons.
+const TOOL =
+  'inline-flex h-7 shrink-0 items-center gap-1 rounded border border-kiwi-border bg-kiwi-surface px-2 text-[11px] text-kiwi-text hover:bg-kiwi-hover disabled:opacity-50';
+const TOOL_PRIMARY =
+  'inline-flex h-7 shrink-0 items-center gap-1 rounded border border-zinc-900 bg-zinc-900 px-2 font-medium text-[11px] text-white hover:bg-zinc-800 disabled:opacity-40 dark:border-white dark:bg-white dark:text-zinc-900';
 
 /**
  * Admin > Libraries > Question table (the old QdbTableKit): browse a
@@ -60,26 +65,28 @@ export function AdminQuestionTable() {
         }}
       />
       <div className="flex flex-wrap items-center gap-2">
-        <p className="mr-auto text-kiwi-muted text-sm" aria-live="polite">
+        <p className="mr-auto text-[11px] text-kiwi-muted" aria-live="polite">
           {query ? t('qtable.total', { count: total }) : t('qtable.choose')}
         </p>
-        <QuietButton
-          className="inline-flex items-center gap-1.5 border border-kiwi-border"
+        <button
+          type="button"
+          className={TOOL}
           disabled={rows.length === 0}
           onClick={() => setPrinting(true)}
         >
-          <Printer aria-hidden="true" className="size-4" />
+          <Printer aria-hidden="true" className="size-3.5" />
           {t('qtable.print')}
-        </QuietButton>
-        <Button
-          className="inline-flex items-center gap-1.5"
+        </button>
+        <button
+          type="button"
+          className={TOOL_PRIMARY}
           disabled={!filters.collectionId || orphans}
           aria-expanded={enriching}
           onClick={() => setEnriching((v) => !v)}
         >
-          <Sparkles aria-hidden="true" className="size-4" />
+          <Sparkles aria-hidden="true" className="size-3.5" />
           {t('qtable.enrich')}
-        </Button>
+        </button>
       </div>
       {enriching && filters.collectionId && !orphans && (
         <EnrichPanel

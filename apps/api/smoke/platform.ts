@@ -57,10 +57,13 @@ export async function platformChecks(ctx: SmokeContext) {
       .getByRole('navigation', { name: 'Admin' })
       .getByRole('button', { name: 'Roles & permissions', exact: true })
       .click();
-    await page.getByLabel('Name').first().fill('Smoke lead');
+    // As the old page: "Create role" in the role list opens a small form.
     await page.getByRole('button', { name: 'Create role' }).click();
+    const form = page.getByRole('dialog');
+    await form.getByLabel('Name').fill('Smoke lead');
+    await form.getByRole('button', { name: 'Create', exact: true }).click();
     await page.getByText('Permissions granted (0 people have this role)').waitFor();
-    await page.getByLabel('See members').last().check();
+    await page.getByLabel('See members').check();
     await page.getByRole('button', { name: 'Save permissions' }).click();
     await page
       .getByRole('button', { name: 'Save permissions' })

@@ -65,7 +65,7 @@ export function BaseForm({ base, onDone }: { base?: KnowledgeBase; onDone?: () =
         <button type="submit" className={DARK_BUTTON} disabled={!name.trim() || busy}>
           {t(base ? 'kb.save' : 'kb.create')}
         </button>
-        {onDone && base && (
+        {onDone && (
           <button type="button" className={LIGHT_BUTTON} onClick={onDone}>
             {t('common.cancel')}
           </button>

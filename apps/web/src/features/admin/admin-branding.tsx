@@ -1,9 +1,8 @@
 import { DEFAULT_PLATFORM_BRANDING, LOGO_MAX_BYTES, LOGO_TYPES } from '@kiwiteach/shared';
 import { type FormEvent, useState } from 'react';
 import { t } from '../../i18n';
-import { Button, Field, QuietButton } from '../../ui';
+import { Field, QuietButton } from '../../ui';
 import { failureText } from '../review/errors';
-import { Card } from '../settings/card';
 import {
   platformLogoUrl,
   usePlatformBranding,
@@ -67,61 +66,58 @@ function BrandingForm() {
   }
 
   return (
-    <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
-      <Card title={t('platform.branding.title')}>
-        <p className="text-kiwi-muted text-sm">{t('platform.branding.hint')}</p>
-        <form onSubmit={submit} className="grid gap-3">
-          <Field
-            label={t('platform.name')}
-            value={draft.name}
-            maxLength={60}
-            required
-            onChange={(e) => patch('name', e.target.value)}
-          />
-          <Field
-            label={t('platform.tagline')}
-            value={draft.tagline}
-            maxLength={120}
-            onChange={(e) => patch('tagline', e.target.value)}
-          />
-          <Field
-            label={t('platform.supportEmail')}
-            type="email"
-            value={draft.supportEmail}
-            maxLength={254}
-            onChange={(e) => patch('supportEmail', e.target.value)}
-          />
-          <div className="flex flex-wrap gap-4">
+    <div className="flex min-w-0 flex-col gap-4 md:flex-row md:gap-6">
+      <form onSubmit={submit} className="min-w-0 flex-1 space-y-6 md:max-w-xl">
+        <p className="text-[12px] text-kiwi-muted">{t('platform.branding.hint')}</p>
+        <section className={SECTION}>
+          <h2 className="font-semibold text-kiwi-text text-sm">{t('adminUi.branding.product')}</h2>
+          <p className="mt-1 text-[12px] text-kiwi-muted">{t('adminUi.branding.productHint')}</p>
+          <div className="mt-4 grid gap-3">
+            <Field
+              label={t('platform.name')}
+              value={draft.name}
+              maxLength={60}
+              required
+              onChange={(e) => patch('name', e.target.value)}
+            />
+            <Field
+              label={t('platform.tagline')}
+              value={draft.tagline}
+              maxLength={120}
+              onChange={(e) => patch('tagline', e.target.value)}
+            />
+            <Field
+              label={t('platform.supportEmail')}
+              type="email"
+              value={draft.supportEmail}
+              maxLength={254}
+              onChange={(e) => patch('supportEmail', e.target.value)}
+            />
+          </div>
+        </section>
+        <section className={SECTION}>
+          <h2 className="font-semibold text-kiwi-text text-sm">{t('adminUi.branding.colors')}</h2>
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <ColorField
+              key={`p${draft.primaryColor === DEFAULT_DRAFT.primaryColor}`}
               label={t('platform.primary')}
               value={draft.primaryColor}
               onChange={(v) => patch('primaryColor', v)}
             />
             <ColorField
+              key={`a${draft.accentColor === DEFAULT_DRAFT.accentColor}`}
               label={t('platform.accent')}
               value={draft.accentColor}
               onChange={(v) => patch('accentColor', v)}
             />
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button type="submit" disabled={save.isPending || !draft.name.trim()}>
-              {t('platform.save')}
-            </Button>
-            <QuietButton type="button" onClick={() => setDraft(DEFAULT_DRAFT)}>
-              {t('platform.reset')}
-            </QuietButton>
-            {save.isSuccess && (
-              <span role="status" className="text-kiwi-muted text-sm">
-                {t('platform.saved')}
-              </span>
-            )}
-          </div>
-        </form>
-        <div className="grid gap-2 border-kiwi-border border-t pt-3">
-          <h3 className="font-medium text-sm">{t('platform.logo')}</h3>
-          <div className="flex flex-wrap items-center gap-3">
+        </section>
+        <section className={SECTION}>
+          <h2 className="font-semibold text-kiwi-text text-sm">{t('platform.logo')}</h2>
+          <p className="mt-1 text-[12px] text-kiwi-muted">{t('platform.logoHint')}</p>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
             <label className="inline-flex cursor-pointer items-center gap-2 font-medium text-sm">
-              <span className="rounded-lg border border-kiwi-border px-3 py-2 hover:bg-kiwi-hover">
+              <span className="rounded-xl border border-kiwi-border px-4 py-2 hover:bg-kiwi-hover">
                 {t(current.logoVersion ? 'platform.replaceLogo' : 'platform.uploadLogo')}
               </span>
               <input
@@ -138,19 +134,78 @@ function BrandingForm() {
               />
             </label>
             {current.logoVersion && (
-              <QuietButton onClick={() => remove.mutate()}>{t('platform.removeLogo')}</QuietButton>
+              <QuietButton type="button" onClick={() => remove.mutate()}>
+                {t('platform.removeLogo')}
+              </QuietButton>
             )}
           </div>
-          <p className="text-kiwi-muted text-xs">{t('platform.logoHint')}</p>
+        </section>
+        <div className="flex flex-wrap items-center gap-2 pb-4">
+          <button
+            type="submit"
+            className="rounded-xl bg-zinc-900 px-5 py-2.5 font-semibold text-sm text-white shadow-sm hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-zinc-900"
+            disabled={save.isPending || !draft.name.trim()}
+          >
+            {t('platform.save')}
+          </button>
+          <button
+            type="button"
+            className="rounded-xl border border-kiwi-border bg-kiwi-surface px-4 py-2.5 font-medium text-kiwi-text-2 text-sm hover:bg-kiwi-hover"
+            onClick={() => setDraft(DEFAULT_DRAFT)}
+          >
+            {t('platform.reset')}
+          </button>
+          {save.isSuccess && (
+            <span role="status" className="text-kiwi-muted text-sm">
+              {t('platform.saved')}
+            </span>
+          )}
         </div>
         {(failure || tooBig) && (
           <p role="alert" className="text-kiwi-danger text-sm">
             {tooBig ? t('error.logo_size') : failureText(failure)}
           </p>
         )}
-      </Card>
-      <Preview draft={draft} logoVersion={current.logoVersion} />
+      </form>
+      <div className="w-full shrink-0 space-y-4 md:w-[340px] lg:sticky lg:top-0 lg:self-start">
+        <Preview draft={draft} logoVersion={current.logoVersion} />
+        <TokenMap draft={draft} />
+      </div>
     </div>
+  );
+}
+
+const SECTION = 'rounded-2xl border border-kiwi-border bg-kiwi-surface p-5 shadow-sm';
+
+/** The old page's token map: each colour in use, with its swatch and hex. */
+function TokenMap({ draft }: { draft: Draft }) {
+  const rows = [
+    { key: 'primary', label: t('adminUi.branding.tokenPrimary'), hex: draft.primaryColor },
+    { key: 'accent', label: t('adminUi.branding.tokenAccent'), hex: draft.accentColor },
+  ];
+  return (
+    <section className="rounded-2xl border border-kiwi-border bg-kiwi-surface p-4 shadow-sm">
+      <h2 className="font-semibold text-kiwi-muted text-xs uppercase tracking-wider">
+        {t('adminUi.branding.tokens')}
+      </h2>
+      <ul className="mt-3 space-y-2 text-[11px]">
+        {rows.map((r) => (
+          <li
+            key={r.key}
+            className="flex items-center justify-between gap-2 border-kiwi-border border-b pb-2 last:border-0"
+          >
+            <span className="min-w-0 flex-1 text-kiwi-muted">{r.label}</span>
+            <span className="flex items-center gap-2 font-mono text-kiwi-text">
+              <span
+                className="size-5 shrink-0 rounded border border-kiwi-border"
+                style={{ backgroundColor: r.hex }}
+              />
+              {r.hex}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -163,26 +218,43 @@ function ColorField({
   value: string;
   onChange: (v: string) => void;
 }) {
+  const [text, setText] = useState(value);
   return (
-    <label className="flex items-center gap-2 text-sm">
+    <div className="flex flex-col gap-1.5">
+      <label className="flex items-center justify-between gap-2">
+        <span className="font-semibold text-[12px] text-kiwi-text">{label}</span>
+        <input
+          type="color"
+          value={value}
+          onChange={(e) => {
+            const v = e.target.value.toLowerCase();
+            setText(v);
+            onChange(v);
+          }}
+          className="h-8 w-10 cursor-pointer rounded border border-kiwi-border bg-kiwi-surface p-0.5"
+        />
+      </label>
       <input
-        type="color"
-        value={value}
-        onChange={(e) => onChange(e.target.value.toLowerCase())}
-        className="h-9 w-12 cursor-pointer rounded border border-kiwi-border bg-transparent"
+        type="text"
+        aria-label={t('adminUi.branding.hex', { label })}
+        value={text}
+        spellCheck={false}
+        placeholder="#000000"
+        onChange={(e) => {
+          const v = e.target.value.trim();
+          setText(v);
+          if (/^#[0-9a-fA-F]{6}$/.test(v)) onChange(v.toLowerCase());
+        }}
+        className="rounded-lg border border-kiwi-border bg-kiwi-surface px-3 py-2 font-mono text-[12px] text-kiwi-text outline-none focus:border-kiwi-border-strong"
       />
-      <span className="grid">
-        <span className="font-medium">{label}</span>
-        <span className="font-mono text-kiwi-muted text-xs">{value}</span>
-      </span>
-    </label>
+    </div>
   );
 }
 
 /** The old page's live preview: a small sidebar and card in the form's colours. */
 function Preview({ draft, logoVersion }: { draft: Draft; logoVersion: string | null }) {
   return (
-    <section className="grid content-start gap-2 rounded-2xl border border-kiwi-border bg-kiwi-surface p-4">
+    <section className="grid content-start gap-2 rounded-2xl border border-kiwi-border bg-kiwi-surface p-4 shadow-sm">
       <h2 className="font-semibold text-kiwi-muted text-xs uppercase tracking-wider">
         {t('platform.preview')}
       </h2>

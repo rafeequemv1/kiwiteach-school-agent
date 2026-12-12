@@ -28,7 +28,7 @@ export function AccountControls({
   const rolesChanged = [...platform].sort().join() !== [...account.platformRoles].sort().join();
   const error = saveRoles.error ?? saveCustom.error;
   return (
-    <div className="grid gap-4 border-kiwi-border border-t p-3 text-sm">
+    <div className="grid gap-4 border-kiwi-border border-t bg-kiwi-surface-muted/50 p-3 text-sm">
       <section className="grid gap-1">
         <h3 className="font-medium">{t('people.schools')}</h3>
         {account.schools.length === 0 && <p className="text-kiwi-muted">{t('people.noSchools')}</p>}
