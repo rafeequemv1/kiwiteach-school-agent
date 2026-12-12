@@ -302,6 +302,8 @@ export const RULES: Readonly<Record<string, Rule>> = {
   // The school's own questions and the class tests that use them.
   school_questions: { school: ['school_id'], keys: ['id', 'school_id'] },
   class_test_own_questions: { school: ['school_id'], keys: ['test_id', 'school_id'] },
+  // A written class test's own questions (migration 0091).
+  class_test_written_questions: { school: ['school_id'], keys: ['id', 'test_id', 'school_id'] },
   // KiwiTeach's AI models (decision 0021):
   // the app reads them for everyone; only operators change them.
   platform_ai_settings: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['slot'] },

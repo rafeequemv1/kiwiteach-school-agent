@@ -25,6 +25,6 @@ export async function aiFileChecks(ctx: SmokeContext) {
     await page.getByRole('list', { name: 'Drafted questions' }).waitFor();
     await card.getByRole('button', { name: 'Approve' }).click();
     await card.getByText('Approved — done.').waitFor();
-    await page.getByRole('list', { name: 'Questions in this test' }).waitFor();
+    await page.getByRole('region', { name: 'Questions in this test' }).waitFor();
   });
 }

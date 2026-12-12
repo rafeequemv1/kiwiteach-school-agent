@@ -35,6 +35,7 @@ import { enSettings } from './en-settings';
 import { enSettingsExtras } from './en-settings-extras';
 import { enSkills } from './en-skills';
 import { enStudents } from './en-students';
+import { enWrittenTests } from './en-written-tests';
 import { enWsOverview } from './en-ws-overview';
 import { enWsSettings } from './en-ws-settings';
 import { enWsStudents } from './en-ws-students';
@@ -336,6 +337,7 @@ export const en = {
   ...enForge,
   ...enAdminUi,
   ...enExtras,
+  ...enWrittenTests,
 } as const;
 
 export type MessageKey = keyof typeof en;

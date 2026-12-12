@@ -9,6 +9,7 @@ import { inChunks } from '../lib/chunks';
 import { creatorNames, loadTest } from '../lib/class-test';
 import { bankIdsOf } from '../lib/own-questions';
 import { recordUsage } from '../lib/question-usage';
+import { requireMcqTest } from '../lib/written-test';
 import { requireFolder } from './exam-folders';
 import { EXAM_COLUMNS, type ExamRow, newExamCode, now } from './exam-info';
 import { deletePaper, putPaper, splitPaper } from './paper-store';
@@ -115,6 +116,7 @@ export async function createExam(
   }
   await requireFeature(db, schoolId, 'onlineExams');
   const test = await loadTest(db, schoolId, body.testId);
+  requireMcqTest(test, 'an online exam');
   // Only questions with a right answer can be graded.
   const gradable = test.questions.filter(
     (q) => q.correctIndex !== null && q.correctIndex < q.options.length,

@@ -39,6 +39,8 @@ export function sheetStyle(layout: PaperLayout): CSSProperties {
     '--sheet-w': `${size.w}mm`,
     '--sheet-h': `${size.h}mm`,
     '--sheet-pad': `${layout.marginY}mm ${layout.marginX}mm`,
+    // The text area of one page: the sheet less its top and bottom margins (paper-pages.tsx).
+    '--sheet-body-h': `${size.h - 2 * layout.marginY}mm`,
   } as CSSProperties;
 }
 

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { t } from '../../../i18n';
+import { WrittenBadge } from '../written-test';
 import { ClassCell, type ViewProps } from './cells';
 import {
   type BoardColumn,
@@ -76,6 +77,7 @@ export function BoardView({
                     >
                       {item.name}
                     </button>
+                    {item.written && <WrittenBadge />}
                     {actions?.(item)}
                   </div>
                   <p className="mt-0.5 text-[11px] text-kiwi-muted">

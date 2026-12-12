@@ -18,6 +18,7 @@ import { touch } from '../lib/class-test-checks';
 import { insertOwnTestQuestions } from '../lib/own-questions';
 import { inSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
+import { requireMcqTest } from '../lib/written-test';
 
 /**
  * The school's own questions, for its teachers (Question bank > Browse >
@@ -281,11 +282,12 @@ export const ownQuestionRoutes = new Hono<AppEnv>()
       const result = await inSchool(c, schoolId, 'tests.write', async (db) => {
         const test = await db.query
           .selectFrom('class_tests')
-          .select('id')
+          .select(['id', 'paper_kind as paperKind'])
           .where('school_id', '=', schoolId)
           .where('id', '=', testId)
           .executeTakeFirst();
         if (!test) throw new ApiError(404, 'test_not_found', 'Test not found.');
+        requireMcqTest(test, 'adding multiple-choice questions');
         const found = await db.query
           .selectFrom('school_questions')
           .select('id')

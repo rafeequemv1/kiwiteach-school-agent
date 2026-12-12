@@ -1,5 +1,6 @@
 import { FileText } from 'lucide-react';
 import { t } from '../../../i18n';
+import { WrittenBadge } from '../written-test';
 import { ClassCell, SelectBox, type ViewProps } from './cells';
 import { createdLabel, ROW_GRID, setDragItem } from './types';
 
@@ -53,6 +54,7 @@ export function DetailsView({
               >
                 {item.name}
               </button>
+              {item.written && <WrittenBadge />}
             </div>
             <div className="flex min-w-0 items-center">
               <ClassCell item={item} classNames={classNames} schoolNames={schoolNames} />
@@ -104,6 +106,7 @@ export function IconsView(props: ViewProps) {
             <span className="text-[10px] text-kiwi-muted">
               {t('wsTests.qs', { count: item.questionCount })} · {item.statusLabel}
             </span>
+            {item.written && <WrittenBadge />}
           </button>
           <div className="mt-0.5 flex max-w-[128px] justify-center">
             <ClassCell item={item} classNames={classNames} schoolNames={schoolNames} compact />

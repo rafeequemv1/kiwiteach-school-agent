@@ -19,7 +19,7 @@ export interface SheetContext {
   meta: Record<string, PrintQuestionMeta>;
 }
 
-function Sheet({
+export function Sheet({
   ctx,
   kind,
   label,
@@ -27,7 +27,7 @@ function Sheet({
   children,
 }: {
   ctx: SheetContext;
-  kind?: 'answer-key' | 'omr';
+  kind?: 'answer-key' | 'omr' | 'paper-page';
   label: string;
   watermark: boolean;
   children: ReactNode;
@@ -58,7 +58,7 @@ function SetBadge({ code }: { code: string | null }) {
 }
 
 /** School, exam and set, then the class, date, duration and marks row (the old paper header). */
-function PaperHeader({
+export function PaperHeader({
   ctx,
   showLogo,
   title,

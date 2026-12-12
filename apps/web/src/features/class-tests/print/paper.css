@@ -26,6 +26,37 @@
   column-rule: 0.5pt solid #000000;
 }
 
+/* One page of questions (paper-pages.tsx): the old paper's fixed pages, filled column by column. */
+.paper-page-body {
+  position: relative;
+  height: var(--sheet-body-h);
+  overflow: hidden;
+}
+
+.paper-page-columns {
+  display: grid;
+  align-items: start;
+}
+
+.paper-page-rule {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 0.5pt;
+  background: #000000;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.paper-measure {
+  position: fixed;
+  top: 0;
+  left: -100000px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .paper-question,
 .paper-keep {
   break-inside: avoid;
@@ -158,7 +189,16 @@
     overflow: visible;
   }
 
-  .paper-sheet + .paper-sheet {
+  /* A hair under the page, so rounding never spills a blank page. */
+  .paper-page-body {
+    height: calc(var(--sheet-body-h) - 1mm);
+  }
+
+  .paper-measure {
+    display: none;
+  }
+
+  .paper-sheet ~ .paper-sheet {
     break-before: page;
     page-break-before: always;
   }

@@ -22,13 +22,34 @@ export function questionLabel(n: number, numbering: PaperLayout['numbering']): s
 
 const plain = (text: string) => text.replace(/\$[^$]*\$/g, 'xxxx').replace(/\\[a-z]+/gi, '');
 
-/** Short options sit four across, medium ones two across, long ones one per line. */
-function optionColumns(q: PrintQuestion, columns: number): number {
+/** The old paper's limits for a 2 x 2 option grid in a two-column paper (paperLayoutMeasure.ts). */
+const COMPACT_OPTION_LEN = 42;
+const COMPACT_OPTIONS_TOTAL = 200;
+const MATH_MARKUP = /\$|\\mathrm\{|\\ce\{|\\frac|\\dfrac/;
+
+/**
+ * How many options sit side by side. A two-column paper follows the old
+ * paper: four short options (or picture options) in a 2 x 2 grid, anything
+ * longer or with maths one per line. A one-column paper has room for four
+ * short options across, medium ones two across.
+ */
+export function optionColumns(q: PrintQuestion, columns: number): number {
   const pictures = q.options.some((_, i) => optionImageUrlsAt(q.optionImageUrls, i).length > 0);
+  const layout = resolveFigureLayout({ figure_layout: q.figureLayout });
+  if (columns === 2) {
+    if (layout === 'column' || q.options.length !== 4) return 1;
+    if (layout === 'grid_2x2' || pictures) return 2;
+    let total = 0;
+    for (const o of q.options) {
+      const text = plain(o).trim();
+      if (!text || MATH_MARKUP.test(o) || text.length > COMPACT_OPTION_LEN) return 1;
+      total += text.length;
+    }
+    return total <= COMPACT_OPTIONS_TOTAL ? 2 : 1;
+  }
   const longest = Math.max(0, ...q.options.map((o) => plain(o).length));
-  const narrow = columns === 2;
-  if (!pictures && longest <= (narrow ? 6 : 16)) return 4;
-  if (longest <= (narrow ? 18 : 38) || pictures) return 2;
+  if (!pictures && longest <= 16) return 4;
+  if (longest <= 38 || pictures) return 2;
   return 1;
 }
 

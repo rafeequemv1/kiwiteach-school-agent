@@ -10,6 +10,7 @@ import { OmrRosterPanel, useOmrRoster } from './print/omr-roster-panel';
 import { PaperLayoutPanel } from './print/paper-layout-panel';
 import { buildSet } from './print/paper-model';
 import { OmrSheet } from './print/paper-omr';
+import { QuestionPages } from './print/paper-pages';
 import { ALL_SETS, PaperSetsPanel } from './print/paper-sets-panel';
 import { AnswerKeySheet, CoverSheet, QuestionSheet, type SheetContext } from './print/paper-sheets';
 import { pageCss, printWhenReady, usePageRules } from './print/paper-style';
@@ -19,6 +20,7 @@ import {
   useSetPaperSettings,
   useTestPaper,
 } from './print/use-paper';
+import { PrintWrittenPaper } from './print-written';
 import './print/paper.css';
 
 const SAVE_DELAY_MS = 600;
@@ -40,6 +42,11 @@ export function PrintPaper({
   const paper = useTestPaper(schoolId, testId);
   if (paper.isPending) return <CenteredMessage>{t('common.loading')}</CenteredMessage>;
   if (paper.isError) return <CenteredMessage>{t('tests.notFound')}</CenteredMessage>;
+  if (paper.data.test.paperKind === 'written') {
+    return (
+      <PrintWrittenPaper schoolId={schoolId} testId={testId} data={paper.data} onBack={onBack} />
+    );
+  }
   return <PrintPaperLoaded schoolId={schoolId} testId={testId} data={paper.data} onBack={onBack} />;
 }
 
@@ -193,7 +200,11 @@ function PrintPaperLoaded({
           {sets.map((set) => (
             <Fragment key={set.setCode ?? 'paper'}>
               {layout.coverPage && <CoverSheet ctx={ctx(set)} />}
-              <QuestionSheet ctx={ctx(set)} />
+              {layout.gridView ? (
+                <QuestionSheet ctx={ctx(set)} />
+              ) : (
+                <QuestionPages ctx={ctx(set)} />
+              )}
               {layout.omrSheet && roster.length === 0 && <OmrSheet ctx={ctx(set)} />}
             </Fragment>
           ))}

@@ -22,6 +22,8 @@ export type ExplorerItem = {
   calendarDate?: number | null;
   /** The folder it is filed in, for tests that have folders. */
   folderId?: string | null;
+  /** A written paper (short and long answers), shown with a "Written" tag. */
+  written?: boolean;
 };
 
 /** A folder of one school's tests. */

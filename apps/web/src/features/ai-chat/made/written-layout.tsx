@@ -25,14 +25,17 @@ export function WrittenLayoutPanel({
   onLayout,
   options,
   onOptions,
+  className = 'grid items-start gap-5 rounded-xl border border-kiwi-border bg-kiwi-surface p-3 sm:grid-cols-2',
 }: {
+  /** The panel's frame: a bordered two-column card by default. */
+  className?: string;
   layout: PaperLayout;
   onLayout: (patch: Partial<PaperLayout>) => void;
   options: WrittenOptions;
   onOptions: (patch: Partial<WrittenOptions>) => void;
 }) {
   return (
-    <div className="grid items-start gap-5 rounded-xl border border-kiwi-border bg-kiwi-surface p-3 sm:grid-cols-2">
+    <div className={className}>
       <PanelGroup title={t('paper.formatting')}>
         <SelectControl
           label={t('paper.size')}

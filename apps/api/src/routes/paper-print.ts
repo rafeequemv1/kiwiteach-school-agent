@@ -25,6 +25,7 @@ import { bankIdsOf } from '../lib/own-questions';
 import { recordUsage } from '../lib/question-usage';
 import { inSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
+import { requireMcqTest } from '../lib/written-test';
 import { audit } from './settings';
 
 /**
@@ -159,7 +160,14 @@ export const paperPrintRoutes = new Hono<AppEnv>()
         printMeta(db, schoolId, bankIdsOf(test.questions)),
       ]);
       return {
-        test: { id: test.id, name: test.name, questions: test.questions },
+        test: {
+          id: test.id,
+          name: test.name,
+          questions: test.questions,
+          paperKind: test.paperKind,
+          subject: test.subject,
+          written: test.written,
+        },
         schoolName: school.name,
         logoVersion: school.logo_key?.split('/').at(-1) ?? null,
         layout: parsed(PaperLayout, own?.layout ?? null, settings.defaults),
@@ -203,6 +211,7 @@ export const paperPrintRoutes = new Hono<AppEnv>()
       const { sets, shuffleOptions } = c.req.valid('json');
       const variants = await inSchool(c, schoolId, 'tests.write', async (db) => {
         const test = await loadTest(db, schoolId, testId);
+        requireMcqTest(test, 'paper sets');
         if (test.questions.length < 2) {
           throw new ApiError(409, 'too_few_questions', 'A test needs two questions for sets.');
         }

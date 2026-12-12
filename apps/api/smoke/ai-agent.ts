@@ -35,7 +35,9 @@ export async function aiAgentChecks(ctx: SmokeContext) {
       await card.getByText('Approved — done.').waitFor();
       await page.getByRole('list', { name: 'Suggested next steps' }).waitFor();
       await page.getByRole('button', { name: 'Show in Paper' }).click();
-      await page.getByRole('list', { name: 'Questions in this test' }).waitFor();
+      await page.getByRole('region', { name: 'Questions in this test' }).waitFor();
+      // The paper as it prints: two columns, as the old paper preview.
+      await page.locator('.paper-page-rule').first().waitFor();
       await page.getByRole('button', { name: 'Open the test' }).click();
       await page.waitForURL(/\/app\/paper-tests\/[^/]+\/[^/]+$/);
       await page.getByRole('button', { name: 'Delete test' }).click();

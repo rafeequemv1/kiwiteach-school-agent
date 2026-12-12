@@ -27,6 +27,7 @@ import { ownCounts } from '../lib/own-questions';
 import { daysAgo, recordUsage } from '../lib/question-usage';
 import { inSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
+import { writtenCounts } from '../lib/written-questions';
 
 /**
  * Class tests: a school's teachers build a paper from chosen chapters and
@@ -56,7 +57,8 @@ export const classTestRoutes = new Hono<AppEnv>()
         .orderBy('t.updated_at', 'desc')
         .limit(500)
         .execute();
-      const [names, classes, own] = await Promise.all([
+      const ids = rows.map((r) => r.id);
+      const [names, classes, own, written] = await Promise.all([
         creatorNames(
           db,
           schoolId,
@@ -67,14 +69,16 @@ export const classTestRoutes = new Hono<AppEnv>()
           schoolId,
           rows.map((r) => r.id),
         ),
-        ownCounts(
-          db,
-          schoolId,
-          rows.map((r) => r.id),
-        ),
+        ownCounts(db, schoolId, ids),
+        writtenCounts(db, schoolId, ids),
       ]);
       return rows.map((r) =>
-        testSummary(r, Number(r.questionCount ?? 0) + (own.get(r.id) ?? 0), names, classes),
+        testSummary(
+          r,
+          Number(r.questionCount ?? 0) + (own.get(r.id) ?? 0) + (written.get(r.id) ?? 0),
+          names,
+          classes,
+        ),
       );
     });
     return c.json(routes.classTests.response.parse({ tests }));
