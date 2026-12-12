@@ -1,8 +1,7 @@
-/** Admin: platform branding, AI models, prompts, permissions (decision 0021). Spread into en.ts. */
+/** Admin: platform branding, AI models, permissions (decision 0021). Spread into en.ts. */
 export const enPlatform = {
   'admin.tab.branding': 'Branding',
   'admin.tab.ai': 'AI models',
-  'admin.tab.prompts': 'Prompts',
   'admin.tab.permissions': 'Roles & permissions',
 
   'platform.branding.title': 'Platform branding',
@@ -31,8 +30,6 @@ export const enPlatform = {
   'platform.ai.title': 'AI models',
   'platform.ai.hint':
     'Choose the Workers AI model for each job. Only models with a price in the budget code are offered; the agent only lists models that call tools, and the chat only models that stream answers.',
-  'platform.ai.evals':
-    'Run the AI evals against a model before switching to it (pnpm --filter @kiwiteach/api eval with AI_CHAT_MODEL set; see decisions 0015 and 0025).',
   'platform.ai.slot.chat': 'Chat: streamed teaching answers',
   'platform.ai.slot.agent': 'Agent: the School Agent acting with tools',
   'platform.ai.slot.assist': 'Assist: chat summaries and content suggestions',
@@ -41,45 +38,6 @@ export const enPlatform = {
   'platform.ai.running': 'Running now: {model}',
   'platform.ai.save': 'Save model',
   'platform.ai.saved': 'Saved. New answers use it within a minute.',
-
-  'platform.prompts.title': 'AI chat prompts',
-  'platform.prompts.hint':
-    'Override a part of the AI chat prompt or a skill’s instructions. Save a draft, preview the whole prompt, then publish. The fixed rules under a section stay in code and always follow your text.',
-  'platform.prompts.tag': 'Prompt version recorded with answers: {tag}',
-  'platform.prompts.section.system': 'Assistant: who it is and how it answers',
-  'platform.prompts.section.agent': 'Tools: reading the school’s data',
-  'platform.prompts.section.grounding': 'Chapter passages',
-  'platform.prompts.section.memory': 'Teacher memory',
-  'platform.prompts.section.skill': 'Teacher skills',
-  'platform.prompts.section.slides': 'Skill: slides',
-  'platform.prompts.section.mindmap': 'Skill: mind map',
-  'platform.prompts.section.flashcards': 'Skill: flash cards',
-  'platform.prompts.section.lessonplan': 'Skill: lesson plan',
-  'platform.prompts.section.descriptive': 'Skill: descriptive paper',
-  'platform.prompts.section.calendar': 'Skill: calendar',
-  'platform.prompts.builtIn': 'Built-in',
-  'platform.prompts.published': 'Published v{version}',
-  'platform.prompts.draft': 'Draft v{version}',
-  'platform.prompts.fixed': 'Fixed rules, always added after this section',
-  'platform.prompts.text': 'Text for {section}',
-  'platform.prompts.chars': '{n} / {max} characters',
-  'platform.prompts.saveDraft': 'Save draft',
-  'platform.prompts.publish': 'Publish draft',
-  'platform.prompts.discard': 'Discard draft',
-  'platform.prompts.useBuiltIn': 'Back to built-in text',
-  'platform.prompts.history': 'History',
-  'platform.prompts.noHistory': 'No versions yet.',
-  'platform.prompts.republish': 'Publish v{version} again',
-  'platform.prompts.versionRow': 'v{version} · {status} · {author}',
-  'platform.prompts.status.draft': 'draft',
-  'platform.prompts.status.published': 'published',
-  'platform.prompts.status.archived': 'archived',
-  'platform.prompts.preview': 'Preview the whole prompt',
-  'platform.prompts.previewDrafts': 'Use drafts',
-  'platform.prompts.previewTools': 'With tools',
-  'platform.prompts.previewFormat': 'Skill',
-  'platform.prompts.format.answer': 'Ordinary answer',
-  'platform.prompts.close': 'Close',
 
   'platform.perm.title': 'School roles and permissions',
   'platform.perm.hint':
@@ -107,6 +65,4 @@ export const enPlatform = {
   'error.last_operator':
     'KiwiTeach needs at least one operator. Make someone else an operator first.',
   'error.model_not_allowed': 'Choose a model from the list.',
-  'error.prompt_draft_not_found': 'There is no draft to publish.',
-  'error.prompt_version_not_found': 'That version no longer exists.',
 } as const;

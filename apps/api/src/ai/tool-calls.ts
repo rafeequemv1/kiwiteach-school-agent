@@ -1,7 +1,6 @@
 /**
  * Workers AI function calling, in and out. Pure functions with no Worker
- * imports, so the eval harness (apps/api/evals) uses exactly the same code
- * against the Cloudflare REST API.
+ * imports, so the reply shapes are unit-tested with fixtures.
  */
 
 import { callsInText, cleanText, type RawCall, toCall } from './tool-text';
@@ -94,7 +93,7 @@ export function toResponsesInput(turns: WireTurn[]) {
   return { instructions: instructions.join('\n\n'), input };
 }
 
-/** The body of one non-streamed step, for the model's API (the app and the evals send the same). */
+/** The body of one non-streamed step, for the model's API. */
 export function stepBody(api: ModelApi, turns: WireTurn[], tools: ToolSpec[], maxTokens: number) {
   if (api === 'responses') {
     return {

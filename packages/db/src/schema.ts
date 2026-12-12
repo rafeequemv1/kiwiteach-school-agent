@@ -390,10 +390,4 @@ type Missing = {
 const _noMissingColumns: [Missing] extends [never] ? true : Missing = true;
 void _noMissingColumns;
 
-/** Tables from Supabase the API cannot reach yet (no rule, no types): for the syllabus. */
-export const UNREACHABLE_TABLES = [
-  'kb_classes',
-  'subjects',
-  'syllabus_sets',
-  'syllabus_entries',
-] as const;
+export { UNREACHABLE_TABLES } from './schema-unreachable';

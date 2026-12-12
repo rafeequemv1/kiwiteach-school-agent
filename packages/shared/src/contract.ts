@@ -1,12 +1,10 @@
 import * as z from 'zod';
-import { adminLabRoutes } from './admin-labs';
 import { aiChatRoutes } from './ai-chat';
 import { mcpRoutes } from './ai-mcp';
 import { aiOutputRoutes } from './ai-outputs';
 import { aiSkillRoutes } from './ai-skills';
 import { billingRoutes } from './billing';
 import { billingManageRoutes } from './billing-manage';
-import { blogRoutes } from './blog';
 import { classTestWorkflowRoutes } from './class-test-workflow';
 import { classTestRoutes } from './class-tests';
 import { contentAdminRoutes } from './content-admin';
@@ -27,7 +25,6 @@ import { peopleRoutes } from './people';
 import { planTierRoutes } from './plan-tiers';
 import { platformSettingsRoutes } from './platform-settings';
 import { practiceRoutes } from './practice';
-import { qualityRoutes } from './quality';
 import { BankChaptersResponse, BankQuestionsQuery, BankQuestionsResponse } from './question-bank';
 import { referenceRoutes } from './references';
 import { reportExtraRoutes } from './report-extras';
@@ -374,15 +371,12 @@ export const routes = {
   ...platformSettingsRoutes,
   ...materialRoutes,
   ...referenceRoutes,
-  ...blogRoutes,
   ...knowledgeRoutes,
   ...kbPromptRoutes,
   ...knowledgeGenRoutes,
   ...peopleRoutes,
   ...planTierRoutes,
   ...embeddingRoutes,
-  ...qualityRoutes,
-  ...adminLabRoutes,
   ...laterRoutes,
 } as const satisfies Record<string, RouteSpec>;
 

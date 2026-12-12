@@ -46,7 +46,7 @@ interface Pick {
 }
 
 /** Thresholds from the sheet itself: empty bubbles are most of them, filled ones stand out. */
-export function thresholds(levels: readonly number[][]): { filled: number; faint: number } {
+function thresholds(levels: readonly number[][]): { filled: number; faint: number } {
   const all = levels.flat().sort((a, b) => a - b);
   const empty = all[Math.floor(all.length / 2)] ?? 0;
   const strong = levels
@@ -73,12 +73,6 @@ function frameMap(g: Gray, found: Pt[]): number[] {
   const turned = homography(MARKS, [br, bl, tr, tl]);
   const dot = (h: number[]) => sampleDisc(g, h, ORIENT, ORIENT.size * 0.3);
   return dot(turned) < dot(straight) ? turned : straight;
-}
-
-/** The frame-to-image map of a sheet, or null when its corner squares are not found (admin OMR lab). */
-export function sheetMap(g: Gray): number[] | null {
-  const found = findMarks(g, MARK_SIZE / SPAN_X, (MARKS[2].y - MARKS[0].y) / SPAN_X);
-  return found ? frameMap(g, found) : null;
 }
 
 export function readSheet(g: Gray, questionCount: number): SheetRead | ReadFailure {

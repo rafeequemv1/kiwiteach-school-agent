@@ -1,5 +1,3 @@
-import { enAdminArch } from './en-admin-arch';
-import { enAdminLabs } from './en-admin-labs';
 import { enAdminNav } from './en-admin-nav';
 import { enAgent } from './en-agent';
 import { enAgentActions } from './en-agent-actions';
@@ -10,7 +8,6 @@ import { enAgentTools } from './en-agent-tools';
 import { enAiOutputs } from './en-ai-outputs';
 import { enAiSkills } from './en-ai-skills';
 import { enBilling } from './en-billing';
-import { enBlog } from './en-blog';
 import { enChat } from './en-chat';
 import { enClassTestWorkflow } from './en-class-test-workflow';
 import { enContent } from './en-content';
@@ -297,8 +294,6 @@ export const en = {
   'link.mockTests': 'Free mock tests',
   ...enAdminNav,
   ...enQuestions,
-  ...enAdminLabs,
-  ...enAdminArch,
   ...enExams,
   ...enStudents,
   ...enChat,
@@ -325,7 +320,6 @@ export const en = {
   ...enAgentActions,
   ...enAgentChatMore,
   ...enClassTestWorkflow,
-  ...enBlog,
   ...enPwaDemo,
   ...enAiSkills,
   ...enKnowledge,

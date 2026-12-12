@@ -2,7 +2,7 @@ import type { Bindings } from '../env';
 import type { RunnerState } from './runner';
 import type { Task } from './steps';
 
-/** The background job object for `name` (gen:<job id>, embed.<source>, quality.<chapter id>). */
+/** The background job object for `name` (gen:<job id>, embed.<source>, enrich.<scope>). */
 const runner = (env: Bindings, name: string) => env.JOB_RUNNER.getByName(name);
 
 /** Starts the job, or returns the run already going under that name. */

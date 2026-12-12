@@ -3,7 +3,7 @@ import { readConfig } from '../config';
 import type { AppEnv } from '../env';
 
 /**
- * Pages the Worker serves (the app, the blog) on an old address — the bare
+ * Pages the Worker serves (the app) on an old address — the bare
  * domain or the workers.dev address — move to the main address (APP_URL), so
  * sign-in cookies and the same-origin check see one origin. API calls are left
  * alone: they come from pages already on the main address. Static site pages

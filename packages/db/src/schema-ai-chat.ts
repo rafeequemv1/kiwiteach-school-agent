@@ -70,7 +70,7 @@ export interface AiSkillsTable {
   instructions: string;
   created_at: Generated<number>;
   updated_at: Generated<number>;
-  /** The platform skill this was installed from (migration 0066). */
+  /** The platform skill this was installed from (migration 0066; that catalog was removed). */
   platform_skill_id: Generated<string | null>;
 }
 

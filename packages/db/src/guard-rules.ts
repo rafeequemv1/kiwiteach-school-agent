@@ -18,11 +18,6 @@ export interface Rule {
    * may see that row without belonging to its school. Never allows writes.
    */
   secret?: readonly string[];
-  /**
-   * Rows anyone may read when the query pins `column` to one of `values`
-   * (`=` or `in`): published blog posts, never drafts. Never allows writes.
-   */
-  visibleWhen?: { column: string; values: readonly string[] };
   /** Readable by everyone, writable by no one (shared exam content). */
   public?: true;
   /** Never written through the API (licensed content, grants made by operators). */
@@ -92,7 +87,7 @@ export const RULES: Readonly<Record<string, Rule>> = {
   ai_budgets: { ...SCHOOL_OWNED, platformRead: ['operator'], platformWrite: ['operator'] },
   ai_spend: { ...SCHOOL_OWNED, platformRead: ['operator'] },
   // A teacher reads their own usage across schools (the daily question limit);
-  // operators read totals for the DB assistant.
+  // operators may read totals.
   ai_usage: { ...SCHOOL_OWNED, user: ['user_id'], platformRead: ['operator'] },
   // Every school's AI reservations also book against this month's total.
   // Operators' own AI tools (content tools' suggestions) book against it directly.
@@ -144,13 +139,6 @@ export const RULES: Readonly<Record<string, Rule>> = {
   question_bank_neet: {
     ...licensed('chapter_id', 'chapters', 'id'),
     platformWrite: STAFF,
-    keys: ['id'],
-  },
-  // Blog posts: operators write them; anyone reads the published ones (decision 0022).
-  blog_posts: {
-    visibleWhen: { column: 'status', values: ['published', 'scheduled'] },
-    platformRead: ['operator'],
-    platformWrite: ['operator'],
     keys: ['id'],
   },
   // Operators grant and take away staff roles.
@@ -314,11 +302,10 @@ export const RULES: Readonly<Record<string, Rule>> = {
   // The school's own questions and the class tests that use them.
   school_questions: { school: ['school_id'], keys: ['id', 'school_id'] },
   class_test_own_questions: { school: ['school_id'], keys: ['test_id', 'school_id'] },
-  // KiwiTeach's own branding, AI models and prompt overrides (decision 0021):
+  // KiwiTeach's own branding and AI models (decision 0021):
   // the app reads them for everyone; only operators change them.
   platform_branding: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['id'] },
   platform_ai_settings: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['slot'] },
-  prompt_versions: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['id', 'key'] },
   platform_audit_log: { platformRead: ['operator'], platformWrite: ['operator'], keys: ['id'] },
   // Knowledge files, generation prompt sets, jobs and AI drafts (decision 0024):
   // operators' tools only; no school or person reaches them.
@@ -368,7 +355,7 @@ export const RULES: Readonly<Record<string, Rule>> = {
   plan_tiers: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['key'] },
   // Which questions a school used in its tests, exams and papers: its own only.
   question_usage: { ...SCHOOL_OWNED, keys: ['school_id', 'question_id', 'kind', 'source_id'] },
-  // Embeddings and the AI quality check: operators' tools. Reviewers clear a
+  // Embeddings: operators' tools. Reviewers clear a
   // question's embedding when they correct it, so the backfill embeds it again.
   question_embeddings: {
     platformRead: ['operator'],

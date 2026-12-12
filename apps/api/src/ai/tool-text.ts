@@ -2,7 +2,7 @@
  * Tool calls and answers as models write them in text, when they do not use
  * the structured tool_calls field. Each Workers AI model family has its own
  * habit; only known tool names count, so ordinary prose is never run.
- * Pure functions (no Worker imports) for the eval harness.
+ * Pure functions (no Worker imports), unit-tested with fixtures.
  */
 
 import type { ToolCall } from './tool-calls';

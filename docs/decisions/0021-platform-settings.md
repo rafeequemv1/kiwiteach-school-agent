@@ -54,8 +54,11 @@ chat only `TOOL_MODELS`, which call tools. Anything else is refused
 (`model_not_allowed`), and a stored choice that loses its price falls back.
 No choice means `AI_CHAT_MODEL`, then the default in code, so the variable
 is still the fallback and the way to set a model without the database. The
-page shows each model's price per million tokens and asks for the evals
-(0015) to be run first. Read with a 30 s cache.
+page shows each model's price per million tokens (the evals it once asked
+for were removed, decision 0025). Read with a 30 s cache.
+
+_Update, December 2026: the Prompts page and the overrides were removed
+(decision 0026); the chat always uses the built-in sections and fixed rules._
 
 **Prompts** (Admin → Prompts, migration 0051). The chat prompt is split into
 sections operators can override: the assistant (`system`), tools, chapter
@@ -110,5 +113,4 @@ Custom roles only add; there are no denials.
 - **One app role per user, primary school, per-user bank access.** Platform
   roles are reviewer and operator (0006); school roles are per membership
   and managed in Settings (0011); banks are granted per school (0011).
-- **The evals do not read prompt overrides.** They run the code's prompt;
-  check an override with the preview and a few questions in the chat.
+- **Prompt changes are code changes** (overrides removed, decision 0026).

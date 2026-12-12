@@ -3,7 +3,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import type * as z from 'zod';
 import { api } from '../../../lib/api';
 
-/** Data for Admin → Embeddings and Admin → Quality check. */
+/** Data for Admin → Embeddings. */
 
 const STATS = ['admin-embedding-stats'];
 type StartBgJob = z.input<typeof StartBgJobBody>;
@@ -107,52 +107,5 @@ export function useEmbeddingMap(kbId: string | null, subjectName: string | null)
         query: { kbId: kbId ?? '', subjectName: subjectName ?? '' },
         signal,
       }),
-  });
-}
-
-const QUALITY = 'admin-quality';
-
-export function useQualityFindings(
-  chapterId: string | null,
-  status: 'open' | 'fixed' | 'dismissed',
-  since: number | undefined,
-) {
-  return useQuery({
-    queryKey: [QUALITY, chapterId, status, since],
-    enabled: chapterId !== null,
-    placeholderData: keepPreviousData,
-    queryFn: ({ signal }) =>
-      api(routes.qualityChapter, {
-        query: { chapterId: chapterId ?? '', status, since },
-        signal,
-      }),
-  });
-}
-
-/** `since` is read when each batch starts, so "check all again" can set it just before. */
-export function useQualityRun(chapterId: string, since: { current: number | undefined }) {
-  const client = useQueryClient();
-  return useBgJob(
-    `quality.${chapterId}`,
-    () => ({ kind: 'quality', chapterId, since: since.current }),
-    () => void client.invalidateQueries({ queryKey: [QUALITY] }),
-  );
-}
-
-export function useResolveFinding() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, status }: { id: string; status: 'open' | 'fixed' | 'dismissed' }) =>
-      api(routes.qualityResolve, { params: { findingId: id }, body: { status } }),
-    onSuccess: () => client.invalidateQueries({ queryKey: [QUALITY] }),
-  });
-}
-
-export function useQualityQuestion(questionId: string | null) {
-  return useQuery({
-    queryKey: ['admin-quality-question', questionId],
-    enabled: questionId !== null,
-    queryFn: ({ signal }) =>
-      api(routes.qualityQuestion, { params: { questionId: questionId ?? '' }, signal }),
   });
 }
