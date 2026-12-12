@@ -1,9 +1,11 @@
+import { blogChecks } from './blog';
 import type { SmokeContext } from './online-exam';
 
 /**
  * Content tools: the operator imports a CSV into the bank (one row has no
  * answer and is held back by the preview), then sees the new questions in
- * the syllabus counts and an empty retired list.
+ * the syllabus counts and an empty retired list. Then the operator's blog
+ * (smoke/blog.ts).
  */
 export async function contentToolChecks(ctx: SmokeContext) {
   const { page, base, check, chapter } = ctx;
@@ -30,4 +32,5 @@ export async function contentToolChecks(ctx: SmokeContext) {
     await page.getByRole('button', { name: 'Retired' }).click();
     await page.getByText('0 retired questions').waitFor();
   });
+  await blogChecks(ctx);
 }
