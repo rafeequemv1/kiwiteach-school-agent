@@ -1,4 +1,5 @@
 import { APP_PATH } from '@kiwiteach/shared';
+import { lazy, Suspense } from 'react';
 import { t } from '../../i18n';
 import { AdminKnowledge } from '../knowledge/knowledge-page';
 import { AdminQuestionDb } from '../knowledge/question-db-page';
@@ -20,6 +21,24 @@ import { AdminQuality } from './labs/admin-quality';
 
 const ADMIN_PATH = `${APP_PATH}/admin`;
 
+// Labs load on first visit: they bring their own libraries (KaTeX, smiles-drawer, the OMR reader).
+const LatexLab = lazy(() =>
+  import('../admin-labs/latex-lab').then((m) => ({ default: m.LatexLab })),
+);
+const SmilesLab = lazy(() =>
+  import('../admin-labs/smiles-lab').then((m) => ({ default: m.SmilesLab })),
+);
+const OmrLab = lazy(() => import('../admin-labs/omr-lab').then((m) => ({ default: m.OmrLab })));
+const DbAssistant = lazy(() =>
+  import('../admin-labs/db-assistant').then((m) => ({ default: m.DbAssistant })),
+);
+const Architecture = lazy(() =>
+  import('../admin-labs/architecture').then((m) => ({ default: m.Architecture })),
+);
+const SkillsCatalog = lazy(() =>
+  import('../admin-labs/skills-catalog').then((m) => ({ default: m.SkillsCatalog })),
+);
+
 /** The page an address like /app/admin/billing points at; Overview by default. */
 export function adminPageFromPath(pathname: string): AdminPage {
   const slug = pathname.startsWith(`${ADMIN_PATH}/`)
@@ -36,6 +55,8 @@ const WIDE: AdminPage[] = [
   'question-db',
   'users',
   'permissions',
+  'omr',
+  'architecture',
 ];
 
 /** The platform admin area for KiwiTeach operators, laid out like the old admin. */
@@ -60,7 +81,9 @@ export function Admin() {
           <div
             className={`mx-auto grid w-full ${WIDE.includes(page) ? 'max-w-6xl' : 'max-w-4xl'} grid-cols-[minmax(0,1fr)] content-start gap-5 p-4 sm:p-6`}
           >
-            <AdminBody page={page} />
+            <Suspense fallback={<p className="text-kiwi-muted text-sm">{t('labs.loading')}</p>}>
+              <AdminBody page={page} />
+            </Suspense>
           </div>
         </div>
       </div>
@@ -100,5 +123,17 @@ function AdminBody({ page }: { page: AdminPage }) {
       return <AdminEmbeddings />;
     case 'quality':
       return <AdminQuality />;
+    case 'latex':
+      return <LatexLab />;
+    case 'smiles':
+      return <SmilesLab />;
+    case 'omr':
+      return <OmrLab />;
+    case 'db-assistant':
+      return <DbAssistant />;
+    case 'architecture':
+      return <Architecture />;
+    case 'skills-catalog':
+      return <SkillsCatalog />;
   }
 }

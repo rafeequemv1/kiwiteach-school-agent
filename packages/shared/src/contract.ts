@@ -1,4 +1,5 @@
 import * as z from 'zod';
+import { adminLabRoutes } from './admin-labs';
 import { aiChatRoutes } from './ai-chat';
 import { aiSkillRoutes } from './ai-skills';
 import { billingRoutes } from './billing';
@@ -367,6 +368,7 @@ export const routes = {
   ...planTierRoutes,
   ...embeddingRoutes,
   ...qualityRoutes,
+  ...adminLabRoutes,
 } as const satisfies Record<string, RouteSpec>;
 
 export type Routes = typeof routes;

@@ -87,8 +87,9 @@ export const RULES: Readonly<Record<string, Rule>> = {
   // Operators set each school's AI allowance; schools only read theirs.
   ai_budgets: { ...SCHOOL_OWNED, platformRead: ['operator'], platformWrite: ['operator'] },
   ai_spend: { ...SCHOOL_OWNED, platformRead: ['operator'] },
-  // A teacher reads their own usage across schools (the daily question limit).
-  ai_usage: { ...SCHOOL_OWNED, user: ['user_id'] },
+  // A teacher reads their own usage across schools (the daily question limit);
+  // operators read totals for the DB assistant.
+  ai_usage: { ...SCHOOL_OWNED, user: ['user_id'], platformRead: ['operator'] },
   // Every school's AI reservations also book against this month's total.
   // Operators' own AI tools (content tools' suggestions) book against it directly.
   ai_platform_spend: {
@@ -348,5 +349,14 @@ export const RULES: Readonly<Record<string, Rule>> = {
     platformRead: ['operator'],
     platformWrite: ['operator'],
     keys: ['id', 'question_id'],
+  },
+  // A signed-in user's failed request records itself; operators read them all (DB assistant).
+  app_errors: { user: ['user_id'], platformRead: ['operator'], keys: ['id', 'user_id'] },
+  // Platform AI skills: every teacher reads the enabled ones; only operators write them.
+  platform_skills: {
+    visibleWhen: { column: 'status', values: ['enabled'] },
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
+    keys: ['id'],
   },
 };

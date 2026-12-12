@@ -5,6 +5,7 @@ import { PEOPLE_COLUMNS, type PeopleDB } from './schema-people';
 
 export type { PeopleAuthDB } from './schema-people';
 
+import { LABS_COLUMNS, type LabsDB } from './schema-labs';
 import { QUALITY_COLUMNS, type QualityDB } from './schema-quality';
 
 /** KiwiTeach's own settings (migrations 0050 to 0052, decision 0021). Times are Unix seconds. */
@@ -49,8 +50,8 @@ export interface PlatformAuditLogTable {
   created_at: Generated<number>;
 }
 
-/** Operator-run tables: blog, knowledge, people, embeddings and quality (schema-*.ts). */
-export interface PlatformDB extends BlogDB, KnowledgeDB, PeopleDB, QualityDB {
+/** Operator-run tables: blog, knowledge, people, embeddings, quality and labs (schema-*.ts). */
+export interface PlatformDB extends BlogDB, KnowledgeDB, PeopleDB, QualityDB, LabsDB {
   platform_branding: PlatformBrandingTable;
   platform_ai_settings: PlatformAiSettingsTable;
   prompt_versions: PromptVersionsTable;
@@ -62,6 +63,7 @@ export const PLATFORM_COLUMNS = {
   ...KNOWLEDGE_COLUMNS,
   ...PEOPLE_COLUMNS,
   ...QUALITY_COLUMNS,
+  ...LABS_COLUMNS,
   platform_branding: [
     'id',
     'product_name',

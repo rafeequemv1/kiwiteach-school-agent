@@ -1,3 +1,5 @@
+import { enAdminArch } from './en-admin-arch';
+import { enAdminLabs } from './en-admin-labs';
 import { enAdminNav } from './en-admin-nav';
 import { enAgent } from './en-agent';
 import { enAgentTools } from './en-agent-tools';
@@ -285,6 +287,8 @@ export const en = {
   'link.neetPyq': 'NEET previous year papers',
   'link.mockTests': 'Free mock tests',
   ...enAdminNav,
+  ...enAdminLabs,
+  ...enAdminArch,
   ...enExams,
   ...enStudents,
   ...enChat,

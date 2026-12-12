@@ -12,6 +12,7 @@ import { ApiError, errorResponse } from './errors';
 import { knowledgeBaseRoutes } from './knowledge/routes-bases';
 import { knowledgeGenRoutes } from './knowledge/routes-gen';
 import { kbPromptRoutes } from './knowledge/routes-prompts';
+import { recordServerError } from './labs/record-error';
 import { databaseUnavailable } from './lib/d1';
 import { errorFields, log } from './log';
 import { canonicalHost } from './middleware/canonical-host';
@@ -23,6 +24,7 @@ import { adminBillingRoutes } from './routes/admin-billing';
 import { adminBusinessRoutes } from './routes/admin-business';
 import { adminEmbeddingRoutes } from './routes/admin-embeddings';
 import { adminExtraRoutes } from './routes/admin-extras';
+import { adminLabRoutes } from './routes/admin-labs';
 import { adminPeopleRoutes } from './routes/admin-people';
 import { adminPlanTierRoutes } from './routes/admin-plan-tiers';
 import { adminPlatformRoutes } from './routes/admin-platform';
@@ -54,6 +56,7 @@ import { onlineExamRoutes } from './routes/online-exams';
 import { onlineTestRoutes } from './routes/online-tests';
 import { paperPrintRoutes } from './routes/paper-print';
 import { paperResultRoutes } from './routes/paper-results';
+import { platformSkillRoutes } from './routes/platform-skills';
 import { practiceRoutes } from './routes/practice';
 import { questionBankRoutes } from './routes/question-bank';
 import { questionReportRoutes } from './routes/question-reports';
@@ -114,6 +117,8 @@ app.route('/', adminPlatformRoutes);
 app.route('/', adminPromptRoutes);
 app.route('/', adminEmbeddingRoutes);
 app.route('/', adminQualityRoutes);
+app.route('/', adminLabRoutes);
+app.route('/', platformSkillRoutes);
 app.route('/', billingRoutes);
 app.route('/', adminBillingRoutes);
 app.route('/', adminPeopleRoutes);
@@ -171,6 +176,7 @@ app.onError((err, c) => {
       path: c.req.path,
       ...errorFields(apiError.cause ?? err),
     });
+    recordServerError(c, apiError);
   }
   return errorResponse(c, apiError);
 });

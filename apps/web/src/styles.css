@@ -180,3 +180,18 @@
     color: var(--kiwi-text-muted);
   }
 }
+
+/* Atom labels of structures drawn by smiles-drawer (admin SMILES lab). Its own
+   <style> element is removed before the drawing joins the page (CSP). */
+.smiles-svg .element {
+  font:
+    9pt Arial,
+    Helvetica,
+    sans-serif;
+}
+.smiles-svg .sub {
+  font:
+    7pt Arial,
+    Helvetica,
+    sans-serif;
+}
