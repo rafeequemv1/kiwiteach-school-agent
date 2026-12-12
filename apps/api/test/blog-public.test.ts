@@ -30,6 +30,9 @@ const SITEMAP = `<?xml version="1.0" encoding="UTF-8"?>
 const ASSETS = {
   async fetch(input: Request | string) {
     const path = new URL(typeof input === 'string' ? input : input.url).pathname;
+    if (typeof input !== 'string' && input.headers.has('if-none-match')) {
+      return new Response(null, { status: 304 });
+    }
     const html = { 'content-type': 'text/html; charset=utf-8' };
     if (path === '/') return new Response(SHELL, { headers: html });
     if (path === '/blog') return new Response(INDEX, { headers: html });
@@ -151,6 +154,10 @@ describe('public blog', () => {
     expect(index).toContain(`<a href="${SITE}/blog/in-the-sitemap">Title in-the-sitemap</a>`);
     expect(index).toContain('Replaced static post');
     expect(index.match(/blog\/static-one"/g)).toHaveLength(1);
+    // A browser revalidating its copy of the static page still gets the posts.
+    const again = await callWith({ ASSETS }, '/blog', { headers: { 'if-none-match': '"x"' } });
+    expect(again.status).toBe(200);
+    expect(await again.text()).toContain('Title in-the-sitemap');
   });
 
   it('lets a published post replace a static one with the same slug', async () => {

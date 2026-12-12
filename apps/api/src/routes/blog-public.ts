@@ -64,8 +64,11 @@ export const blogPublicRoutes = new Hono<AppEnv>()
   })
 
   .get('/blog', async (c) => {
-    const [page, posts] = await Promise.all([c.env.ASSETS.fetch(c.req.raw), publicBlogList(c)]);
-    if (!isHtml(page) || posts.length === 0) return page;
+    const posts = await publicBlogList(c);
+    if (posts.length === 0) return c.env.ASSETS.fetch(c.req.raw);
+    // A plain GET: a browser's If-None-Match would get a 304 for the unchanged file.
+    const page = await asset(c, '/blog');
+    if (!isHtml(page)) return page;
     return withSiteHeaders(rewriteBlogIndex(page, posts));
   })
 
