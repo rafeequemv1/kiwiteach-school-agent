@@ -3,6 +3,7 @@ import { t } from '../../../i18n';
 import { CalendarPane } from '../made/calendar-pane';
 import { MADE_ICON, MadeView } from '../made/made-card';
 import { MADE_KINDS, type MadeKind } from '../made/made-kinds';
+import { McqPaperView } from '../made/mcq-paper';
 import { PaneDraft } from '../made/pane-draft';
 import { PaneTest } from '../made/pane-test';
 import { PaperPanel } from '../made/paper-panel';
@@ -65,6 +66,7 @@ export function RightPane({
   onCloseTest,
   paperDraft = null,
   onCloseDraft,
+  mcqPaper = null,
 }: {
   tab: PaneTab;
   onTab: (tab: PaneTab) => void;
@@ -78,10 +80,12 @@ export function RightPane({
   /** Questions drafted from a file, waiting for the teacher's approval. */
   paperDraft?: string | null;
   onCloseDraft?: () => void;
+  /** An MCQ paper the assistant wrote (the one opened, else the chat's latest). */
+  mcqPaper?: string | null;
 }) {
   const has = (id: PaneTab) =>
     id === 'paper'
-      ? Boolean(paperChapter || paperTest || paperDraft)
+      ? Boolean(paperChapter || paperTest || paperDraft || mcqPaper)
       : id === 'calendar' || id === 'saved' || Boolean(made[id]);
   const shown = tab !== 'paper' && tab !== 'calendar' && tab !== 'saved' ? made[tab] : null;
   return (
@@ -155,6 +159,10 @@ export function RightPane({
         <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
           <PaneDraft schoolId={schoolId} draftId={paperDraft} onClose={() => onCloseDraft?.()} />
         </div>
+      ) : tab === 'paper' && mcqPaper ? (
+        <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
+          <McqPaperView key={mcqPaper} source={mcqPaper} />
+        </div>
       ) : tab === 'paper' && paperChapter ? (
         <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
           <PaperPanel schoolId={schoolId} chapter={paperChapter} />
@@ -162,7 +170,7 @@ export function RightPane({
       ) : (
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1 px-6 text-center text-[12px] text-kiwi-muted sm:text-[13px]">
           <p>{t(`agent.empty.${tab}`)}</p>
-          {tab === 'paper' && <p className="text-kiwi-faint">{t('made.paperNeedsChapter')}</p>}
+          {tab === 'paper' && <p className="text-kiwi-faint">{t('agent.empty.paperHint')}</p>}
         </div>
       )}
     </section>

@@ -1,4 +1,5 @@
 import {
+  type CreateAiMcqTestBody,
   type CreateTestBody,
   type CreateWrittenTestBody,
   type ReplaceQuery,
@@ -59,6 +60,13 @@ export function useCreateTest(schoolId: string) {
 export function useCreateWrittenTest(schoolId: string) {
   return useTestChange(schoolId, (body: z.input<typeof CreateWrittenTestBody>) =>
     api(routes.createWrittenTest, { params: { schoolId }, body }),
+  );
+}
+
+/** Saves an MCQ paper the AI chat wrote as a class test of the school's own questions. */
+export function useCreateAiMcqTest(schoolId: string) {
+  return useTestChange(schoolId, (body: z.input<typeof CreateAiMcqTestBody>) =>
+    api(routes.createAiMcqTest, { params: { schoolId }, body }),
   );
 }
 

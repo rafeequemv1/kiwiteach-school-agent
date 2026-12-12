@@ -1,4 +1,4 @@
-import { fakeBlock } from './fake-blocks';
+import { FAKE_MCQ_MARKDOWN, fakeBlock } from './fake-blocks';
 import type { ChatModel, Turn } from './model';
 import { textStep } from './step-stream';
 import type { ToolCall, ToolSpec } from './tool-calls';
@@ -29,6 +29,7 @@ import type { ToolCall, ToolSpec } from './tool-calls';
  *   test named in the prompt's <recent_test> (follow-ups to a made test).
  * - A question with an attached file that asks for questions drafts three
  *   from the file, then proposes saving them as a class test.
+ * - "sample mcq …": an MCQ paper in free Markdown, cut off (fake-blocks.ts).
  * - Drawn formats (slides, mind map, flash cards, lesson plan, descriptive
  *   paper) stream a fixed block after the echo (fake-blocks.ts).
  */
@@ -48,6 +49,7 @@ function reply(turns: Turn[]): string {
   const summary = system.includes('<thread_summary>');
   const mcp = /<tool_result name="mcp:[^"]*">\n(.*)\n<\/tool_result>/.exec(system)?.[1];
   const said = mcp ? (JSON.parse(mcp) as { text?: string }).text : undefined;
+  if (/\bsample mcq\b/i.test(question)) return FAKE_MCQ_MARKDOWN;
   return `**Answer.** You asked: ${question.slice(0, 80)}. The area is $\\pi r^2$.${
     grounded ? ' This is in the chapter [C1].' : ''
   }${skill ? ` Using the skill ${skill}.` : ''}${

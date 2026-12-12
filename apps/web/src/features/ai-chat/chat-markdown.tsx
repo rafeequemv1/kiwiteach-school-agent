@@ -3,10 +3,30 @@ import { MathText } from '../question-bank/math';
 import { Inlines } from './inline-view';
 import { Made } from './made/made-card';
 import { madeKindOfBlock } from './made/made-kinds';
+import { McqMade } from './made/mcq-card';
+import { findMcqPaper, isMcqLang } from './made/mcq-parse';
 import { type Block, parseBlocks, parseInline } from './markdown';
 
-/** A chat answer: Markdown as React elements, maths through KaTeX, [Cn] as citation chips. */
+/**
+ * A chat answer: Markdown as React elements, maths through KaTeX, [Cn] as
+ * citation chips. An MCQ paper in it (fenced or written as plain Markdown)
+ * shows as a card that opens the paper in the Paper tab.
+ */
 export function ChatMarkdown({ text }: { text: string }) {
+  const paper = useMemo(() => findMcqPaper(text), [text]);
+  if (paper) {
+    return (
+      <div className="grid min-w-0 gap-2.5 leading-relaxed">
+        {paper.before && <MarkdownBlocks text={paper.before} />}
+        <McqMade source={paper.source} />
+        {paper.after && <MarkdownBlocks text={paper.after} />}
+      </div>
+    );
+  }
+  return <MarkdownBlocks text={text} />;
+}
+
+function MarkdownBlocks({ text }: { text: string }) {
   const blocks = useMemo(() => parseBlocks(text), [text]);
   return (
     <div className="grid min-w-0 gap-2.5 leading-relaxed">
@@ -60,6 +80,7 @@ function renderBlock(b: Block): ReactNode {
       );
     }
     case 'code': {
+      if (isMcqLang(b.lang)) return <McqMade source={b.text} />;
       const made = madeKindOfBlock(b.lang, b.text);
       if (made) return <Made kind={made} source={b.text} />;
       return (

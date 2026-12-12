@@ -21,6 +21,7 @@ import { enForge } from './en-forge';
 import { enKnowledge } from './en-knowledge';
 import { enMade } from './en-made';
 import { enMaterials } from './en-materials';
+import { enMcqPaper } from './en-mcq-paper';
 import { enMock } from './en-mock';
 import { enOmr } from './en-omr';
 import { enPaper } from './en-paper';
@@ -338,6 +339,7 @@ export const en = {
   ...enAdminUi,
   ...enExtras,
   ...enWrittenTests,
+  ...enMcqPaper,
 } as const;
 
 export type MessageKey = keyof typeof en;

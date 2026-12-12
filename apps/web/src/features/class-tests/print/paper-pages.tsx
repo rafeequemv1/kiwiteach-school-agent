@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { t } from '../../../i18n';
-import { type Block, paginate } from '../../ai-chat/made/paginate';
+import { type Block, type Pages, paginate } from '../../ai-chat/made/paginate';
 import { sections } from './paper-model';
 import { PaperQuestionView } from './paper-question';
 import { PaperHeader, Sheet, type SheetContext } from './paper-sheets';
@@ -44,7 +44,17 @@ interface Measured {
 
 const same = (a: Measured | null, b: Measured) => JSON.stringify(a) === JSON.stringify(b);
 
-export function QuestionPages({ ctx }: { ctx: SheetContext }) {
+export function QuestionPages({
+  ctx,
+  fixed,
+  onPages,
+}: {
+  ctx: SheetContext;
+  /** Pages already measured on screen: drawn as they are, nothing measured (a print copy). */
+  fixed?: Pages;
+  /** Told the pages whenever they change, so a print copy can draw the same ones. */
+  onPages?: (pages: Pages) => void;
+}) {
   const { layout } = ctx;
   const columns = layout.columns;
   const list = itemsOf(ctx);
@@ -79,14 +89,19 @@ export function QuestionPages({ ctx }: { ctx: SheetContext }) {
     keepWithNext: it.kind === 'heading',
   }));
   const pages =
-    measured && measured.blocks.length === list.length && measured.body > 0
+    fixed ??
+    (measured && measured.blocks.length === list.length && measured.body > 0
       ? paginate(
           sized,
           measured.body - measured.header - SAFETY_PX,
           measured.body - SAFETY_PX,
           columns,
         )
-      : [[list.map((_, i) => i)]];
+      : [[list.map((_, i) => i)]]);
+  const pagesKey = JSON.stringify(pages);
+  useEffect(() => {
+    if (!fixed) onPages?.(JSON.parse(pagesKey) as Pages);
+  }, [pagesKey]);
 
   const draw = (i: number) => {
     const it = list[i];
@@ -141,22 +156,24 @@ export function QuestionPages({ ctx }: { ctx: SheetContext }) {
           </div>
         </Sheet>
       ))}
-      <div aria-hidden="true" className="paper-measure">
-        <Sheet ctx={ctx} kind="paper-page" label="" watermark={false}>
-          <div ref={body} className="paper-page-body">
-            <div ref={header} className="flow-root">
-              <PaperHeader ctx={ctx} showLogo={showLogo} />
+      {!fixed && (
+        <div aria-hidden="true" className="paper-measure">
+          <Sheet ctx={ctx} kind="paper-page" label="" watermark={false}>
+            <div ref={body} className="paper-page-body">
+              <div ref={header} className="flow-root">
+                <PaperHeader ctx={ctx} showLogo={showLogo} />
+              </div>
+            </div>
+          </Sheet>
+          <div className="paper" style={{ ...paperTextStyle(layout), width: `${columnWidth}mm` }}>
+            <div ref={blocks}>
+              {list.map((_, i) => (
+                <Fragment key={i}>{draw(i)}</Fragment>
+              ))}
             </div>
           </div>
-        </Sheet>
-        <div className="paper" style={{ ...paperTextStyle(layout), width: `${columnWidth}mm` }}>
-          <div ref={blocks}>
-            {list.map((_, i) => (
-              <Fragment key={i}>{draw(i)}</Fragment>
-            ))}
-          </div>
         </div>
-      </div>
+      )}
     </>
   );
 }

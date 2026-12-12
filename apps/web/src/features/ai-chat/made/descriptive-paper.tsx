@@ -29,7 +29,7 @@ const printCss = (size: PaperLayout['paperSize']) =>
   `@media print { @page { size: ${size === 'a4' ? 'A4' : 'letter'}; margin: 0; } }`;
 
 /** The school's name, logo and paper branding, as the class-test paper prints them. */
-function useSchoolPaper(schoolId: string | undefined) {
+export function useSchoolPaper(schoolId: string | undefined) {
   const me = useMe();
   // The school's paper settings need test rights; without them the paper uses the defaults.
   const settings = useQuery({

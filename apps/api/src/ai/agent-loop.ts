@@ -27,7 +27,7 @@ const WRITE_NAMES = new Set<string>(WRITE_TOOLS);
 
 export const MAX_STEPS = 6;
 /** Longest model output per step, in tokens; also what each step reserves. */
-export const STEP_TOKENS = 2000;
+export const STEP_TOKENS = 4000;
 const MAX_STEPS_SHOWN = 24;
 const MAX_CHARTS = 3;
 const DELTA_CHARS = 24;

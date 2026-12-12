@@ -14,9 +14,9 @@ import type { McpOffer } from './tools/mcp-call';
 /** Longest answer kept, in characters. */
 export const MAX_ANSWER_CHARS = 30_000;
 /** Longest streamed answer, in tokens; also what a plain answer reserves. */
-export const MAX_ANSWER_TOKENS = 2000;
+export const MAX_ANSWER_TOKENS = 4000;
 /** An answer still running after this long is cut off and kept as it is. */
-const ANSWER_DEADLINE_MS = 90_000;
+const ANSWER_DEADLINE_MS = 120_000;
 
 export interface Prepared {
   db: TenantDb;
