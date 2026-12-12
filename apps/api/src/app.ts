@@ -81,6 +81,7 @@ import { siteDataRoutes } from './routes/site-data';
 import { staticRoutes } from './routes/static';
 import { studentRoutes } from './routes/students';
 import { syllabusRoutes } from './routes/syllabus';
+import { writtenClassTestRoutes } from './routes/written-tests';
 
 /**
  * Routes anyone may call. Every other /api route needs a session: deny by
@@ -183,6 +184,7 @@ app.route('/', paperPrintRoutes);
 app.route('/', paperResultRoutes);
 app.route('/', classTestQuestionRoutes);
 app.route('/', classTestFolderRoutes);
+app.route('/', writtenClassTestRoutes);
 app.route('/', blueprintRoutes);
 app.route('/', onlineExamRoutes);
 app.route('/', onlineTestRoutes);

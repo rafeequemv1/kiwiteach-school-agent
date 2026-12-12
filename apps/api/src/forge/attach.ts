@@ -3,6 +3,7 @@ import type { ForgeAttachBody } from '@kiwiteach/shared';
 import type * as z from 'zod';
 import { ApiError } from '../errors';
 import { checkFolder, touch } from '../lib/class-test-checks';
+import { requireMcqTest } from '../lib/written-test';
 import { draftQuestions } from './chunk';
 import { draftInserts } from './save';
 
@@ -66,11 +67,12 @@ export async function attachDraft(
   const { testId } = target;
   const test = await db.query
     .selectFrom('class_tests')
-    .select('id')
+    .select(['id', 'paper_kind as paperKind'])
     .where('school_id', '=', schoolId)
     .where('id', '=', testId)
     .executeTakeFirst();
   if (!test) throw new ApiError(404, 'test_not_found', 'Test not found.');
+  requireMcqTest(test, 'adding multiple-choice questions');
   const [bankRows, ownRows] = await Promise.all([
     db.query
       .selectFrom('class_test_questions')

@@ -8,6 +8,7 @@ import {
   updateClassTest,
 } from '../../lib/class-test-edit';
 import { findTest, unscheduleClassTest } from '../../lib/class-test-schedule';
+import { requireMcqTest } from '../../lib/written-test';
 import { blankCard, type ToolEnv, writeTool } from './types';
 import { Mix, splitByMix } from './write';
 
@@ -98,6 +99,9 @@ export const editClassTestTool = writeTool({
   args: EditArgs,
   async propose({ db, schoolId }, args) {
     const test = await loadTest(db, schoolId, args.testId);
+    if (args.remove?.length || args.replace?.length || args.add?.length || args.mix) {
+      requireMcqTest(test, 'changing its questions from the bank');
+    }
     const remove = [...new Set(args.remove ?? [])].sort((a, b) => a - b);
     const replace = [...new Set(args.replace ?? [])]
       .filter((n) => !remove.includes(n))

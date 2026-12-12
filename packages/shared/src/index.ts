@@ -51,3 +51,4 @@ export * from './settings-extras';
 export * from './signup-attribution';
 export * from './students';
 export * from './syllabus';
+export * from './written-tests';

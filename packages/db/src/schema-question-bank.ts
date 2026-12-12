@@ -268,6 +268,9 @@ export interface ClassTestsTable {
   folder_id: string | null;
   status: Generated<ClassTestStatus>;
   scheduled_on: string | null;
+  /** Migration 0091: a multiple-choice paper, or a written one (class_test_written_questions). */
+  paper_kind: Generated<'mcq' | 'written'>;
+  subject: string | null;
 }
 
 export interface ClassTestQuestionsTable {
@@ -303,6 +306,8 @@ export const CLASS_TEST_COLUMNS = {
     'folder_id',
     'status',
     'scheduled_on',
+    'paper_kind',
+    'subject',
   ],
   class_test_questions: ['test_id', 'school_id', 'question_id', 'position'],
   ...ONLINE_EXAM_COLUMNS,

@@ -19,7 +19,8 @@ export function AddToTestDialog({
   const tests = useClassTests(schoolId);
   const add = useAddOwnToTest(schoolId);
   const [testId, setTestId] = useState('');
-  const list = tests.data?.tests ?? [];
+  // Own questions are multiple choice: written papers cannot take them.
+  const list = (tests.data?.tests ?? []).filter((x) => x.paperKind !== 'written');
   return (
     <Dialog label={t('own.addToTest')} onClose={onClose}>
       <div className="grid w-full max-w-md gap-4 rounded-2xl border border-kiwi-border bg-kiwi-surface p-5 text-kiwi-text shadow-raised">

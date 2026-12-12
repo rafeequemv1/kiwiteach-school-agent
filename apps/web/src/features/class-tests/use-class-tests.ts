@@ -1,5 +1,6 @@
 import {
   type CreateTestBody,
+  type CreateWrittenTestBody,
   type ReplaceQuery,
   type ResponseOf,
   routes,
@@ -51,6 +52,13 @@ function useTestChange<V>(schoolId: string, call: (v: V) => Promise<TestResponse
 export function useCreateTest(schoolId: string) {
   return useTestChange(schoolId, (body: z.input<typeof CreateTestBody>) =>
     api(routes.createTest, { params: { schoolId }, body }),
+  );
+}
+
+/** Saves a written paper (the AI chat's descriptive paper) as a class test of its own. */
+export function useCreateWrittenTest(schoolId: string) {
+  return useTestChange(schoolId, (body: z.input<typeof CreateWrittenTestBody>) =>
+    api(routes.createWrittenTest, { params: { schoolId }, body }),
   );
 }
 

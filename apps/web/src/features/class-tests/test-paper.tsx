@@ -32,6 +32,7 @@ import {
   useSetQuestions,
   useUpdateTest,
 } from './use-class-tests';
+import { WrittenBadge, WrittenQuestionList } from './written-test';
 
 const TOOL = 'inline-flex items-center gap-1.5';
 
@@ -79,6 +80,8 @@ export function TestPaper({
     );
   }
   const { test: paper } = test.data;
+  // A written paper's questions are its own: no bank edits, no OMR results (written-test.tsx).
+  const written = paper.paperKind === 'written';
   const ids = paper.questions.map((q) => q.id);
   const busy = replace.isPending || remove.isPending || setQuestions.isPending;
   const error =
@@ -131,6 +134,7 @@ export function TestPaper({
           })}
         </p>
         <p className="flex flex-wrap items-center gap-2 px-1 text-xs">
+          {written && <WrittenBadge />}
           <span className="rounded-full border border-kiwi-border bg-kiwi-surface-muted px-2 py-0.5 font-medium">
             {t(`testStatus.${status}`)}
           </span>
@@ -156,28 +160,36 @@ export function TestPaper({
           <input type="checkbox" checked={answers} onChange={(e) => setAnswers(e.target.checked)} />
           {t('tests.showAnswers')}
         </label>
-        <QuietButton
-          className={TOOL}
-          aria-label={t('paper.undo')}
-          title={t('paper.undo')}
-          disabled={!history.canUndo || busy}
-          onClick={() => step('undo')}
-        >
-          <Undo2 aria-hidden="true" className="size-4" />
-        </QuietButton>
-        <QuietButton
-          className={TOOL}
-          aria-label={t('paper.redo')}
-          title={t('paper.redo')}
-          disabled={!history.canRedo || busy}
-          onClick={() => step('redo')}
-        >
-          <Redo2 aria-hidden="true" className="size-4" />
-        </QuietButton>
-        <QuietButton className={TOOL} disabled={!bank.isSuccess} onClick={() => setAdding(true)}>
-          <Hand aria-hidden="true" className="size-4" />
-          {t('paper.add')}
-        </QuietButton>
+        {!written && (
+          <>
+            <QuietButton
+              className={TOOL}
+              aria-label={t('paper.undo')}
+              title={t('paper.undo')}
+              disabled={!history.canUndo || busy}
+              onClick={() => step('undo')}
+            >
+              <Undo2 aria-hidden="true" className="size-4" />
+            </QuietButton>
+            <QuietButton
+              className={TOOL}
+              aria-label={t('paper.redo')}
+              title={t('paper.redo')}
+              disabled={!history.canRedo || busy}
+              onClick={() => step('redo')}
+            >
+              <Redo2 aria-hidden="true" className="size-4" />
+            </QuietButton>
+            <QuietButton
+              className={TOOL}
+              disabled={!bank.isSuccess}
+              onClick={() => setAdding(true)}
+            >
+              <Hand aria-hidden="true" className="size-4" />
+              {t('paper.add')}
+            </QuietButton>
+          </>
+        )}
         <span className="flex-1" />
         <QuietButton
           className={TOOL}
@@ -198,13 +210,15 @@ export function TestPaper({
           <Printer aria-hidden="true" className="size-4" />
           {t('tests.print')}
         </Button>
-        <QuietButton
-          className={TOOL}
-          onClick={() => navigate(`${TESTS_PATH}/${schoolId}/${testId}/results`)}
-        >
-          <ClipboardCheck aria-hidden="true" className="size-4" />
-          {t('omr.resultsButton')}
-        </QuietButton>
+        {!written && (
+          <QuietButton
+            className={TOOL}
+            onClick={() => navigate(`${TESTS_PATH}/${schoolId}/${testId}/results`)}
+          >
+            <ClipboardCheck aria-hidden="true" className="size-4" />
+            {t('omr.resultsButton')}
+          </QuietButton>
+        )}
         {confirmDelete ? (
           <>
             <QuietButton onClick={() => setConfirmDelete(false)}>{t('review.cancel')}</QuietButton>
@@ -225,8 +239,11 @@ export function TestPaper({
           {failureText(error)}
         </p>
       )}
-      {paper.questions.length === 0 && (
+      {paper.questionCount === 0 && (
         <p className="py-10 text-center text-kiwi-muted text-sm">{t('tests.noQuestions')}</p>
+      )}
+      {written && (
+        <WrittenQuestionList questions={paper.written} subject={paper.subject} answers={answers} />
       )}
       <ol aria-label={t('paper.questions')} className="grid grid-cols-[minmax(0,1fr)] gap-4">
         {paper.questions.map((q, i) => (

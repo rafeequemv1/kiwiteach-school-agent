@@ -9,6 +9,7 @@ import { ownQuestionRoutes } from './own-questions';
 import { questionEnrichRoutes } from './question-enrich';
 import { questionTableRoutes } from './question-table';
 import { signupAttributionRoutes } from './signup-attribution';
+import { writtenTestRoutes } from './written-tests';
 
 /** Route groups added after the contract reached its size limit; spread into `routes`. */
 export const laterRoutes = {
@@ -23,4 +24,5 @@ export const laterRoutes = {
   ...aiForgeRoutes,
   ...figureImportRoutes,
   ...bankMapRoutes,
+  ...writtenTestRoutes,
 } as const;

@@ -5,6 +5,7 @@ import { createExam } from '../../exams/create-exam';
 import { now } from '../../exams/exam-info';
 import { bank, loadTest } from '../../lib/class-test';
 import { createClassTest, type TestPick } from '../../lib/create-test';
+import { requireMcqTest } from '../../lib/written-test';
 import { writeTool } from './types';
 
 /**
@@ -198,6 +199,7 @@ export const publishOnlineExamTool = writeTool({
   args: PublishArgs,
   async propose({ db, schoolId }, args) {
     const test = await loadTest(db, schoolId, args.testId);
+    requireMcqTest(test, 'an online exam');
     const opensAt = Math.max(args.opensAt ?? now(), now());
     const closesAt = args.closesAt ?? opensAt + args.durationMinutes * 60 + EXTRA_WINDOW;
     if (closesAt <= opensAt) {

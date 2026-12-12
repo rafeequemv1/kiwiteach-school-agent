@@ -13,6 +13,7 @@ import {
 import { candidates } from './class-test-pick';
 import { insertOwnTestQuestions, ownIdsIn } from './own-questions';
 import { recordUsage } from './question-usage';
+import { requireMcqTest } from './written-test';
 
 /**
  * Changing a class test: its fields, its questions, deleting it. Shared by the
@@ -66,6 +67,7 @@ export async function replaceTestQuestion(
   options: z.infer<typeof ReplaceQuery> = {},
 ) {
   const current = await loadTest(db, schoolId, testId);
+  requireMcqTest(current, 'replacing a question');
   const old = current.questions.find((q) => q.id === questionId);
   if (old && old.chapterId === '') {
     throw new ApiError(
@@ -128,6 +130,7 @@ export async function setTestQuestions(
   questionIds: readonly string[],
 ) {
   const current = await loadTest(db, schoolId, testId);
+  requireMcqTest(current, 'adding or reordering bank questions');
   const kept = new Set(current.questions.map((q) => q.id));
   // The test's own questions keep their place in the order; they cannot be added from here.
   const own = await ownIdsIn(db, schoolId, testId);

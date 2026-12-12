@@ -103,7 +103,9 @@ describe('paper variants', () => {
   });
 
   it('reads an old saved layout with defaults for newer fields', () => {
-    expect(PaperLayout.parse({ columns: 2 })).toEqual({ ...DEFAULT_PAPER_LAYOUT, columns: 2 });
+    expect(PaperLayout.parse({ columns: 1 })).toEqual({ ...DEFAULT_PAPER_LAYOUT, columns: 1 });
+    // Two columns unless a layout says otherwise (the old app's columnCount 2).
+    expect(PaperLayout.parse({}).columns).toBe(2);
     expect(PaperLayout.safeParse({ fontSize: 40 }).success).toBe(false);
   });
 });

@@ -10,6 +10,7 @@ export type { PeopleAuthDB } from './schema-people';
 
 import { QUALITY_COLUMNS, type QualityDB } from './schema-quality';
 import { QUESTIONS_COLUMNS, type QuestionsDB } from './schema-questions';
+import { WRITTEN_TESTS_COLUMNS, type WrittenTestsDB } from './schema-written-tests';
 
 /**
  * KiwiTeach's own settings (migrations 0050 to 0052, decision 0021). Times are
@@ -36,7 +37,7 @@ export interface PlatformAuditLogTable {
 /**
  * Operator-run tables: knowledge, people, embeddings and enrichment,
  * plus the AI chat's saved outputs and MCP servers, access tokens and
- * business owners (schema-*.ts).
+ * business owners, written class tests (schema-*.ts).
  */
 export interface PlatformDB
   extends KnowledgeDB,
@@ -46,7 +47,8 @@ export interface PlatformDB
     AccessDB,
     AiFilesDB,
     QuestionsDB,
-    FiguresDB {
+    FiguresDB,
+    WrittenTestsDB {
   platform_ai_settings: PlatformAiSettingsTable;
   platform_audit_log: PlatformAuditLogTable;
 }
@@ -60,6 +62,7 @@ export const PLATFORM_COLUMNS = {
   ...AI_FILES_COLUMNS,
   ...QUESTIONS_COLUMNS,
   ...FIGURES_COLUMNS,
+  ...WRITTEN_TESTS_COLUMNS,
   platform_ai_settings: ['slot', 'model', 'updated_by', 'updated_at'],
   platform_audit_log: ['id', 'actor_id', 'action', 'target', 'meta', 'request_id', 'created_at'],
 } as const;

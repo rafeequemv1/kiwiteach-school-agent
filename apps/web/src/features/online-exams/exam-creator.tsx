@@ -57,7 +57,11 @@ export function ExamCreator({
 
   if (tests.isPending) return <CenteredMessage>{t('common.loading')}</CenteredMessage>;
   if (tests.isError) return <CenteredMessage>{t('tests.loadFailed')}</CenteredMessage>;
-  const list = tests.data.tests.filter((test) => test.questionCount > 0);
+  // Written papers are marked by hand, so they cannot be online exams (the API refuses them too).
+  const list = tests.data.tests.filter(
+    (test) => test.questionCount > 0 && test.paperKind !== 'written',
+  );
+  const writtenLeftOut = tests.data.tests.some((test) => test.paperKind === 'written');
 
   function pick(id: string) {
     setTestId(id);
@@ -128,6 +132,11 @@ export function ExamCreator({
                 </option>
               ))}
             </select>
+            {writtenLeftOut && (
+              <span className="font-normal text-kiwi-muted text-xs">
+                {t('written.examSkipped')}
+              </span>
+            )}
           </label>
           <label className={LABEL}>
             {t('exams.name')}

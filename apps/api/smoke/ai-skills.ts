@@ -50,6 +50,33 @@ export async function aiSkillChecks(ctx: SmokeContext) {
     await page.getByRole('button', { name: 'Show marking scheme' }).last().click();
     await page.getByRole('region', { name: /^Marking scheme, page 1 of / }).waitFor();
   });
+  await check(
+    'the written paper saves as a class test that prints as a written paper',
+    async () => {
+      await page.getByRole('button', { name: 'Save as class test' }).last().click();
+      await page.getByText(/^Saved to Class Tests as /).waitFor();
+      await page.getByRole('button', { name: 'Print page', exact: true }).click();
+      await page.waitForURL(/\/paper-tests\/[^/]+\/[^/]+\/print$/);
+      const testPath = new URL(page.url()).pathname.replace(/\/print$/, '');
+      await page
+        .getByRole('region', { name: /^Question paper, page 1 of / })
+        .first()
+        .waitFor();
+      await page.getByText('Section B: Long answer questions').first().waitFor();
+      await page
+        .getByRole('region', { name: /^Marking scheme, page 1 of / })
+        .first()
+        .waitFor();
+      // No OMR sheet or paper sets for a written paper.
+      if ((await page.getByLabel('OMR sheet').count()) > 0) throw new Error('OMR on written paper');
+      await page.goto(`${base}/app/paper-tests`);
+      await page.getByText('Written', { exact: true }).first().waitFor();
+      await page.goto(`${base}${testPath}`);
+      await page.getByRole('list', { name: 'Written questions' }).waitFor();
+      const [, , , school, test] = testPath.split('/');
+      await page.evaluate(`fetch('/api/schools/${school}/tests/${test}', { method: 'DELETE' })`);
+    },
+  );
   // Saved outputs and MCP (smoke.ts is at its size limit).
   await aiOutputChecks(ctx);
 }

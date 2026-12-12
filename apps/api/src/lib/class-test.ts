@@ -5,6 +5,7 @@ import { QUESTION_COLUMNS, toBankQuestion } from './bank-question';
 import { inChunks } from './chunks';
 import { ownTestQuestions } from './own-questions';
 import { excludedFor } from './syllabus';
+import { writtenQuestions } from './written-questions';
 
 /** Class tests: reading one with its questions, and picking questions from the bank. */
 
@@ -81,7 +82,7 @@ export async function loadTest(db: TenantDb, schoolId: string, testId: string) {
     .where('id', '=', testId)
     .executeTakeFirst();
   if (!test) throw new ApiError(404, 'test_not_found', 'Test not found.');
-  const [rows, own, names, classes] = await Promise.all([
+  const [rows, own, names, classes, written] = await Promise.all([
     bank(db, schoolId)
       .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
       .innerJoin('class_test_questions as t', 't.question_id', 'q.id')
@@ -93,6 +94,7 @@ export async function loadTest(db: TenantDb, schoolId: string, testId: string) {
     ownTestQuestions(db, schoolId, testId),
     creatorNames(db, schoolId, [test.created_by]),
     testClasses(db, schoolId, [testId]),
+    test.paper_kind === 'written' ? writtenQuestions(db, schoolId, testId) : [],
   ]);
   // Bank and own questions share one order (lib/own-questions.ts).
   const questions = [
@@ -108,7 +110,14 @@ export async function loadTest(db: TenantDb, schoolId: string, testId: string) {
   ]
     .sort((a, b) => a.position - b.position)
     .map((q) => q.question);
-  return { ...testSummary(test, questions.length, names, classes), questions };
+  // A written paper has only its own written questions (written-test.ts).
+  const count = test.paper_kind === 'written' ? written.length : questions.length;
+  return {
+    ...testSummary(test, count, names, classes),
+    questions,
+    written,
+    subject: test.subject,
+  };
 }
 
 export const TEST_COLUMNS = [
@@ -120,6 +129,8 @@ export const TEST_COLUMNS = [
   'folder_id',
   'status',
   'scheduled_on',
+  'paper_kind',
+  'subject',
 ] as const;
 
 interface TestRow {
@@ -131,6 +142,8 @@ interface TestRow {
   folder_id: string | null;
   status: 'draft' | 'ready' | 'scheduled' | 'done';
   scheduled_on: string | null;
+  paper_kind: 'mcq' | 'written';
+  subject: string | null;
 }
 
 /** A class_tests row as the contract's ClassTestSummary. */
@@ -143,6 +156,7 @@ export function testSummary(
   return {
     id: t.id,
     name: t.name,
+    paperKind: t.paper_kind,
     questionCount,
     createdBy: names.get(t.created_by) ?? null,
     createdAt: t.created_at,

@@ -107,9 +107,30 @@ export const CreateTestBody = z
 export const TestParams = z.object({ schoolId: z.uuid(), testId: z.uuid() });
 export const TestQuestionParams = TestParams.extend({ questionId: Id });
 
+/**
+ * A multiple-choice paper (bank and own questions), or a written paper: short
+ * and long answer questions owned by the test (written-tests.ts).
+ */
+export const PAPER_KINDS = ['mcq', 'written'] as const;
+export const PaperKindSchema = z.enum(PAPER_KINDS);
+export type PaperKind = z.infer<typeof PaperKindSchema>;
+
+/** One question of a written paper: no options, its marks, section and marking scheme. */
+export const WrittenTestQuestion = z.object({
+  id: z.string(),
+  /** The section heading it prints under ("Section A"), or null. */
+  section: z.string().nullable(),
+  text: z.string(),
+  marks: z.number().nullable(),
+  /** The marking scheme: the points marks are given for. */
+  answer: z.string().nullable(),
+});
+export type WrittenTestQuestion = z.infer<typeof WrittenTestQuestion>;
+
 export const ClassTestSummary = z.object({
   id: z.string(),
   name: z.string(),
+  paperKind: PaperKindSchema.default('mcq'),
   questionCount: z.number(),
   createdBy: z.string().nullable(),
   createdAt: z.number(),
@@ -122,7 +143,14 @@ export const ClassTestSummary = z.object({
 export const ClassTestsResponse = z.object({ tests: z.array(ClassTestSummary) });
 
 export const TestQuestion = BankQuestion.extend({ chapterName: z.string().nullable() });
-export const ClassTest = ClassTestSummary.extend({ questions: z.array(TestQuestion) });
+export const ClassTest = ClassTestSummary.extend({
+  /** A multiple-choice paper's questions; empty for a written paper. */
+  questions: z.array(TestQuestion),
+  /** A written paper's questions, in order; empty for a multiple-choice paper. */
+  written: z.array(WrittenTestQuestion).default([]),
+  /** A written paper's subject, for its header. */
+  subject: z.string().nullable().default(null),
+});
 export const ClassTestResponse = z.object({
   test: ClassTest,
   /** Chapters that had fewer questions than asked for: chapter name and how many were found. */

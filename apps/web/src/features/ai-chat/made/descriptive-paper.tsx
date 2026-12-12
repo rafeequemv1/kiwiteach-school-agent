@@ -16,6 +16,7 @@ import { useAgent } from '../agent/use-approvals';
 import { cleanBlock } from './clean-text';
 import { parseDescriptive } from './parse-skills';
 import { DownloadButton, fileName, PrintButton, saveFile, TOOL_BUTTON, usePrint } from './print';
+import { SaveWrittenTest, writtenTestBody } from './save-written';
 import { useFitZoom } from './use-fit-zoom';
 import type { WrittenDoc } from './written-frame';
 import { WrittenLayoutPanel, type WrittenOptions } from './written-layout';
@@ -56,7 +57,8 @@ function useSchoolPaper(schoolId: string | undefined) {
  */
 export function DescriptivePaper({ source }: { source: string }) {
   const paper = parseDescriptive(source);
-  const school = useSchoolPaper(useAgent()?.schoolId);
+  const schoolId = useAgent()?.schoolId;
+  const school = useSchoolPaper(schoolId);
   const [patch, setPatch] = useState<Partial<PaperLayout>>({});
   const [options, setOptions] = useState<WrittenOptions>({
     subject: paper.subject,
@@ -125,6 +127,10 @@ export function DescriptivePaper({ source }: { source: string }) {
         </button>
         <span className="text-[11px] text-kiwi-muted">{t('skills.pages', { count })}</span>
         <span className="flex-1" />
+        <SaveWrittenTest
+          schoolId={schoolId}
+          body={() => writtenTestBody(paper, layout, doc.title, options.subject)}
+        />
         <PrintButton label={t('tests.print')} onClick={() => print(pages)} />
         <button type="button" onClick={printAsPdf} className={TOOL_BUTTON}>
           <FileDown aria-hidden="true" className="size-4" />

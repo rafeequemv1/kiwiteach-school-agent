@@ -1,5 +1,5 @@
 import * as z from 'zod';
-import { TestQuestion } from './class-tests';
+import { PaperKindSchema, TestQuestion, WrittenTestQuestion } from './class-tests';
 import type { RouteSpec } from './contract';
 
 /**
@@ -36,7 +36,12 @@ export const PaperLayout = z.object({
   font: z.enum(PAPER_FONTS).default('times'),
   /** Points. */
   fontSize: z.number().int().min(8).max(16).default(11),
-  columns: z.union([z.literal(1), z.literal(2)]).default(1),
+  /**
+   * Multiple-choice papers print in two columns with a rule between them, as
+   * the old app's paper did (layout_config columnCount 2). A saved layout
+   * keeps the column count it was saved with; written papers use one.
+   */
+  columns: z.union([z.literal(1), z.literal(2)]).default(2),
   /** Millimetres. */
   marginX: z.number().int().min(5).max(30).default(12),
   marginY: z.number().int().min(5).max(30).default(12),
@@ -118,7 +123,15 @@ export type PrintQuestionMeta = z.infer<typeof PrintQuestionMeta>;
 export type PrintQuestion = z.infer<typeof PrintQuestion>;
 
 export const PaperResponse = z.object({
-  test: z.object({ id: z.string(), name: z.string(), questions: z.array(PrintQuestion) }),
+  test: z.object({
+    id: z.string(),
+    name: z.string(),
+    questions: z.array(PrintQuestion),
+    /** A written paper prints on the written paper's pages (written-tests.ts). */
+    paperKind: PaperKindSchema.default('mcq'),
+    subject: z.string().nullable().default(null),
+    written: z.array(WrittenTestQuestion).default([]),
+  }),
   schoolName: z.string(),
   logoVersion: z.string().nullable(),
   /** This test's own layout, or the school's default when it has none. */

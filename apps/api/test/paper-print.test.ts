@@ -58,6 +58,8 @@ describe('paper printing', () => {
     const first = await callAs<Paper>(teacher, paper());
     expect(first.status).toBe(200);
     expect(first.body.layout).toEqual(DEFAULT_PAPER_LAYOUT);
+    // Multiple-choice papers start in two columns, as the old app printed them.
+    expect(first.body.layout.columns).toBe(2);
     expect(first.body.layoutSaved).toBe(false);
     expect(first.body.branding).toEqual(DEFAULT_PAPER_BRANDING);
     expect(first.body.schoolName).toBe('Alpha School');
@@ -67,7 +69,8 @@ describe('paper printing', () => {
     expect(first.body.test.questions).toHaveLength(8);
     expect(first.body.test.questions[0]?.subjectName).toBe('Physics');
 
-    const layout = { ...DEFAULT_PAPER_LAYOUT, columns: 2, font: 'computer-modern', fontSize: 10 };
+    // A layout saved with one column keeps it.
+    const layout = { ...DEFAULT_PAPER_LAYOUT, columns: 1, font: 'computer-modern', fontSize: 10 };
     const saved = await callAs(teacher, `${paper()}/layout`, {
       method: 'PATCH',
       body: { layout },

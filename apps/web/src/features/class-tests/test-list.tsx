@@ -59,6 +59,7 @@ export function TestList({
             name: test.name,
             classIds: test.classIds,
             questionCount: test.questionCount,
+            written: test.paperKind === 'written',
             status,
             statusLabel: t(`testStatus.${status}`),
             date: test.createdAt,

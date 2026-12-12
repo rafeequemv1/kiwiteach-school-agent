@@ -2,7 +2,7 @@ import type { SmokeContext } from './online-exam';
 
 /**
  * Smoke checks for printing a class test: the owner sets a footer for papers,
- * then lays out a two-question test in two columns, makes paper sets A to D
+ * then lays out a two-question test (two columns by default, then one), makes paper sets A to D
  * with shuffled options, and sees every set with its own answer key; the
  * layout is still there after a reload.
  */
@@ -39,7 +39,10 @@ export async function paperPrintChecks(ctx: SmokeContext) {
     })()`);
     await page.goto(`${base}/app/paper-tests/${testId}/print`);
     await page.getByRole('heading', { name: 'Answer key · Smoke print test' }).waitFor();
-    await page.getByLabel('Columns').selectOption('2');
+    // Two columns by default, as the old paper; choosing one column is kept.
+    if ((await page.getByLabel('Columns').inputValue()) !== '2') throw new Error('not 2 columns');
+    await page.locator('.paper-page-rule').first().waitFor();
+    await page.getByLabel('Columns').selectOption('1');
     await page.getByLabel('Class', { exact: true }).fill('XI-A');
     await page.getByText('Layout saved').waitFor();
     await page.getByLabel('Shuffle options too').check();
@@ -55,7 +58,7 @@ export async function paperPrintChecks(ctx: SmokeContext) {
     await page.locator('.paper-sheet .katex').first().waitFor();
     await page.reload();
     await page.getByText('Class: XI-A').first().waitFor();
-    if ((await page.getByLabel('Columns').inputValue()) !== '2') throw new Error('layout lost');
+    if ((await page.getByLabel('Columns').inputValue()) !== '1') throw new Error('layout lost');
     await page.getByLabel('Cover page with instructions').check();
     await page.getByLabel('OMR sheet').check();
     await page.getByRole('heading', { name: 'Instructions' }).first().waitFor();
