@@ -373,8 +373,7 @@ async function main() {
     await classTestWorkflowChecks(smoke);
     await pwaDemoChecks(smoke);
     await aiFailedStepCheck(smoke);
-    // SMOKE_HOLD=<file>: keep the app running with this data and save the
-    // signed-in session there, for screenshots and manual checks.
+    // SMOKE_HOLD=<file>: keep the app running and save the session there, for manual checks.
     const hold = process.env.SMOKE_HOLD;
     if (hold) {
       await page.context().storageState({ path: hold });
