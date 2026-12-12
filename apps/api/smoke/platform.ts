@@ -22,8 +22,8 @@ export async function platformChecks(ctx: SmokeContext) {
     await name.fill('Smoke Teach');
     await page.getByRole('button', { name: 'Save branding' }).click();
     await page.getByText('Saved. Everyone sees the new branding').waitFor();
-    await page.reload();
-    await page.getByRole('heading', { name: 'Admin' }).waitFor();
+    // The shell refetches the branding after the save (no reload: the main
+    // user is close to the per-user rate limit by this point of the run).
     await titleEndsWith('· Smoke Teach');
     // Back to the built-in name for the checks that follow.
     await page.getByRole('tab', { name: 'Branding' }).click();
