@@ -7,6 +7,7 @@ import { Card } from '../settings/card';
 import { pathForSection, usePath } from '../shell/route';
 import { AdminAiModels } from './admin-ai-models';
 import { AdminBilling } from './admin-billing';
+import { AdminBlog } from './admin-blog';
 import { AdminBlueprints } from './admin-blueprints';
 import { AdminBranding } from './admin-branding';
 import { AdminMockTests, AdminOverview } from './admin-extras';
@@ -26,6 +27,7 @@ const TABS = [
   'prompts',
   'mock',
   'blueprints',
+  'blog',
 ] as const;
 type Tab = (typeof TABS)[number];
 
@@ -34,7 +36,9 @@ export function Admin() {
   const [tab, setTab] = useState<Tab>('overview');
   const [, navigate] = usePath();
   return (
-    <div className="mx-auto grid w-full max-w-4xl grid-cols-[minmax(0,1fr)] content-start gap-5 p-4 sm:p-6">
+    <div
+      className={`mx-auto grid w-full ${tab === 'blog' ? 'max-w-6xl' : 'max-w-4xl'} grid-cols-[minmax(0,1fr)] content-start gap-5 p-4 sm:p-6`}
+    >
       <h1 className="font-semibold text-xl tracking-tight">{t('section.admin')}</h1>
       <div role="tablist" className="flex flex-wrap gap-1 border-kiwi-border border-b">
         {TABS.map((id) => (
@@ -72,6 +76,8 @@ export function Admin() {
         <AdminPrompts />
       ) : tab === 'blueprints' ? (
         <AdminBlueprints />
+      ) : tab === 'blog' ? (
+        <AdminBlog />
       ) : (
         <AdminMockTests />
       )}

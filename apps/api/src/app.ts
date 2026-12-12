@@ -22,6 +22,9 @@ import { adminPromptRoutes } from './routes/admin-prompts';
 import { aiChatRoutes } from './routes/ai-chat';
 import { aiSkillRoutes } from './routes/ai-skills';
 import { billingRoutes, SIGNED_WEBHOOKS } from './routes/billing';
+import { blogAdminRoutes } from './routes/blog-admin';
+import { blogImageRoutes } from './routes/blog-images';
+import { blogPublicRoutes } from './routes/blog-public';
 import { blueprintRoutes } from './routes/blueprints';
 import { classTestFolderRoutes } from './routes/class-test-folders';
 import { classTestQuestionRoutes } from './routes/class-test-questions';
@@ -63,11 +66,12 @@ const MAX_BODY_BYTES = 64 * 1024;
 
 export const app = new Hono<AppEnv>();
 
-/** Uploads that take a larger body and set their own limit (school-extras.ts, admin-platform.ts, materials.ts). */
+/** Uploads that take a larger body and set their own limit (school-extras.ts, admin-platform.ts, materials.ts, blog-admin.ts). */
 const hasOwnBodyLimit = (c: Context<AppEnv>) =>
   (c.req.method === 'PUT' &&
     (/^\/api\/schools\/[^/]+\/logo$/.test(c.req.path) || c.req.path === PLATFORM_LOGO_PATH)) ||
-  (c.req.method === 'POST' && c.req.path === '/api/admin/materials/upload');
+  (c.req.method === 'POST' && c.req.path === '/api/admin/materials/upload') ||
+  (c.req.method !== 'GET' && c.req.path.startsWith('/api/admin/blog'));
 
 app.use(
   '/api/*',
@@ -130,6 +134,9 @@ app.route('/', studentRoutes);
 app.route('/', codeRoutes);
 app.route('/', reportRoutes);
 app.route('/', contentRoutes);
+app.route('/', blogImageRoutes);
+app.route('/', blogAdminRoutes);
+app.route('/', blogPublicRoutes);
 app.route('/', staticRoutes);
 
 app.notFound((c) => errorResponse(c, new ApiError(404, 'not_found', 'Not found.')));

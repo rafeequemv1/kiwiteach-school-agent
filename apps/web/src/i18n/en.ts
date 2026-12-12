@@ -2,6 +2,7 @@ import { enAgent } from './en-agent';
 import { enAgentTools } from './en-agent-tools';
 import { enAiSkills } from './en-ai-skills';
 import { enBilling } from './en-billing';
+import { enBlog } from './en-blog';
 import { enChat } from './en-chat';
 import { enClassTestWorkflow } from './en-class-test-workflow';
 import { enContent } from './en-content';
@@ -302,6 +303,7 @@ export const en = {
   ...enMaterials,
   ...enAgentTools,
   ...enClassTestWorkflow,
+  ...enBlog,
   ...enPwaDemo,
   ...enAiSkills,
 } as const;
