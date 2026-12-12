@@ -104,6 +104,36 @@ describe('descriptive paper', () => {
     ]);
     expect(parseDescriptive('just words').sections).toEqual([]);
   });
+  it('takes odd numbering, bold and plain section lines, missing answers and a cut-off end', () => {
+    const paper = parseDescriptive(
+      '**Light test**\nClass: 10 | Subject: Science | Time: 60\n**Section A: Short answers**\nQ1) [2] Define refraction.\nQ.2: What is a focus? [2]\n**Answer:** The point where rays meet (2)\n(3) Name a lens. (2 marks)\nSECTION B - Long answers\nQuestion 4: (5) Explain the formation of a rainbow and draw the ray diag',
+    );
+    expect(paper.title).toBe('Light test');
+    expect(paper.time).toBe('60');
+    expect(paper.sections.map((s) => s.title)).toEqual([
+      'Section A: Short answers',
+      'SECTION B - Long answers',
+    ]);
+    expect(paper.sections.flatMap((s) => s.questions)).toEqual([
+      { n: 1, marks: 2, text: 'Define refraction.', answer: '' },
+      { n: 2, marks: 2, text: 'What is a focus?', answer: 'The point where rays meet (2)' },
+      { n: 3, marks: 2, text: 'Name a lens.', answer: '' },
+      {
+        n: 4,
+        marks: 5,
+        text: 'Explain the formation of a rainbow and draw the ray diag',
+        answer: '',
+      },
+    ]);
+    expect(paper.totalMarks).toBe(11);
+  });
+  it('keeps maths and chemistry as written for the renderer', () => {
+    const q = parseDescriptive(
+      '1. [3] Balance $\\ce{H2 + O2 -> H2O}$ and find $x^2$.\nAnswer: $\\ce{2H2 + O2 -> 2H2O}$ (3)',
+    ).sections[0]?.questions[0];
+    expect(q?.text).toBe('Balance $\\ce{H2 + O2 -> H2O}$ and find $x^2$.');
+    expect(q?.answer).toBe('$\\ce{2H2 + O2 -> 2H2O}$ (3)');
+  });
 });
 
 describe('fence names', () => {

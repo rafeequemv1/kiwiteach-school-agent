@@ -263,9 +263,17 @@ export interface WrittenPaper {
 }
 
 const MAX_QUESTIONS = 60;
+/** "1. [2] …", "Q1) …", "Q.3: …", "(4) …", "5. (3 marks) …": number, then marks if given. */
 const QUESTION =
-  /^(?:q(?:uestion)?\s*)?(\d{1,3})[.):]\s*(?:\[\s*(\d+(?:\.5)?)\s*(?:marks?|m)?\s*\]\s*)?(.*)$/i;
-const TRAILING_MARKS = /\s*[([]\s*(\d+(?:\.5)?)\s*marks?\s*[)\]]\s*$/i;
+  /^(?:q(?:uestion)?\s*\.?\s*)?\(?(\d{1,3})\s*[.):]\s*(?:[([]\s*(\d{1,2}(?:\.5)?)\s*(?:marks?|m)?\s*[)\]](?=\s|$)\s*)?(.*)$/i;
+/** Marks at the end: "(3 marks)", "[3]", "[3 M]". */
+const TRAILING_MARKS =
+  /\s*(?:\(\s*(\d{1,2}(?:\.5)?)\s*(?:marks?|m)\s*\)|\[\s*(\d{1,2}(?:\.5)?)\s*(?:marks?|m)?\s*\])\s*$/i;
+/** "Section B: Long answer questions" written without a heading mark. */
+const SECTION_LINE = /^section\s+[a-z0-9]{1,3}\s*(?:[:.\-–—].{0,80})?$/i;
+/** A line that is only bold ("**Section A**") or starts bold ("**Answer:** …"). */
+const unbold = (line: string) =>
+  line.replace(/^\*\*([^*]+)\*\*/, '$1').replace(/^__([^_]+)__/, '$1');
 
 export function parseDescriptive(raw: string): WrittenPaper {
   const source = cleanBlock(raw);
@@ -306,10 +314,10 @@ export function parseDescriptive(raw: string): WrittenPaper {
     let question: WrittenQuestion | null = null;
     let inAnswer = false;
     for (const raw of source.replace(/\r/g, '').split('\n')) {
-      const line = raw.trim();
+      const line = unbold(raw.trim()).trim();
       if (!line) continue;
       const h1 = /^#\s+(.*)$/.exec(line);
-      const h2 = /^#{2,4}\s+(.*)$/.exec(line);
+      const h2 = /^#{2,4}\s+(.*)$/.exec(line) ?? (SECTION_LINE.test(line) ? [line, line] : null);
       const numbered = QUESTION.exec(line);
       // Inside a marking scheme, "1. Definition (1)" is a point, not the next question.
       const q =
@@ -329,7 +337,7 @@ export function parseDescriptive(raw: string): WrittenPaper {
         let marks = q[2] ? Number(q[2]) : null;
         const tail = TRAILING_MARKS.exec(text);
         if (tail) {
-          marks ??= Number(tail[1]);
+          marks ??= Number(tail[1] ?? tail[2]);
           text = text.slice(0, tail.index).trim();
         }
         current ??= section('');

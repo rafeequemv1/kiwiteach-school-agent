@@ -7,6 +7,7 @@ import {
 } from '@kiwiteach/questions/matching';
 import { optionImageUrlsAt } from '@kiwiteach/questions/option-images';
 import type { PaperLayout, PrintQuestion, PrintQuestionMeta } from '@kiwiteach/shared';
+import type { ReactNode } from 'react';
 import { t } from '../../../i18n';
 import { MathText, renderMath } from '../../question-bank/math';
 
@@ -31,17 +32,28 @@ function optionColumns(q: PrintQuestion, columns: number): number {
   return 1;
 }
 
+/** A written (short or long answer) question: its own marks and ruled lines for the answer. */
+export interface WrittenMarks {
+  marks: number | null;
+  lines: number;
+}
+
 /** One question as it prints: number, stem, matching columns, figures, options; never the answer. */
 export function PaperQuestionView({
   question: q,
   number,
   layout,
   meta,
+  written,
+  text,
 }: {
   question: PrintQuestion;
   number: number;
   layout: PaperLayout;
   meta?: PrintQuestionMeta | undefined;
+  written?: WrittenMarks | undefined;
+  /** Draws the stem; the bank's maths renderer when left out. */
+  text?: ((text: string) => ReactNode) | undefined;
 }) {
   const matching =
     q.kind === 'matching'
@@ -64,13 +76,21 @@ export function PaperQuestionView({
       <div className="grid min-w-0 gap-[0.35em]">
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
-            <MathText text={matching?.stemForPaper ?? q.questionText} />
+            {text ? (
+              text(q.questionText)
+            ) : (
+              <MathText text={matching?.stemForPaper ?? q.questionText} />
+            )}
           </div>
-          {layout.showMarks && (
-            <span className="shrink-0 font-semibold">
-              [{t('paper.marks', { n: layout.marksPerQuestion })}]
-            </span>
-          )}
+          {written
+            ? written.marks !== null && (
+                <span className="shrink-0 font-semibold tabular-nums">[{written.marks}]</span>
+              )
+            : layout.showMarks && (
+                <span className="shrink-0 font-semibold">
+                  [{t('paper.marks', { n: layout.marksPerQuestion })}]
+                </span>
+              )}
         </div>
         {matching && (
           <table className="w-full border-collapse text-[0.95em]">
@@ -151,9 +171,9 @@ export function PaperQuestionView({
             className="paper-figure paper-keep justify-self-center"
           />
         )}
-        {q.options.length === 0 && layout.answerLines > 0 && (
+        {q.options.length === 0 && (written?.lines ?? layout.answerLines) > 0 && (
           <div aria-hidden="true" className="grid gap-[0.2em] pt-[0.3em]">
-            {Array.from({ length: layout.answerLines }, (_, i) => (
+            {Array.from({ length: written?.lines ?? layout.answerLines }, (_, i) => (
               <span key={i} className="h-[1.5em] border-black border-b-[0.5pt]" />
             ))}
           </div>
