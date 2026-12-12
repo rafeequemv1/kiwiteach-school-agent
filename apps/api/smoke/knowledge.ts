@@ -1,0 +1,41 @@
+import type { SmokeContext } from './online-exam';
+
+/**
+ * Knowledge (decision 0024): the operator creates a collection, adds a
+ * chapter, uploads its text, generates AI drafts (the fake model in the
+ * smoke test), approves one into the bank and writes AI study notes.
+ */
+export async function knowledgeChecks(ctx: SmokeContext) {
+  const { page, base, check } = ctx;
+
+  await check('an operator builds a knowledge base and generates drafts from it', async () => {
+    await page.goto(`${base}/app/admin`);
+    await page
+      .getByRole('navigation', { name: 'Admin' })
+      .getByRole('button', { name: 'Knowledge', exact: true })
+      .click();
+    await page.getByLabel('Name', { exact: true }).fill('Smoke knowledge');
+    await page.getByLabel('Exam', { exact: true }).fill('NEET');
+    await page.getByRole('button', { name: 'New collection' }).click();
+    const row = page.getByRole('listitem').filter({ hasText: 'Smoke knowledge' });
+    await row.getByRole('button', { name: 'Open' }).click();
+    await page.getByLabel('Class', { exact: true }).fill('Class 12');
+    await page.getByLabel('Subject', { exact: true }).fill('Physics');
+    await page.getByLabel('Chapter name').fill('Smoke optics');
+    await page.getByRole('button', { name: 'Add chapter' }).click();
+    await page.getByRole('heading', { name: 'Files: Smoke optics' }).waitFor();
+    await page.getByLabel('Upload files').setInputFiles({
+      name: 'optics.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('Lenses form images. The lens formula is 1/v - 1/u = 1/f.'),
+    });
+    await page.getByText(/characters read/).waitFor();
+    await page.getByRole('button', { name: 'Generate drafts' }).click();
+    await page.getByText('Finished', { exact: true }).waitFor({ timeout: 30_000 });
+    await page.getByRole('button', { name: 'Approve', exact: true }).first().waitFor();
+    await page.getByRole('button', { name: 'Approve', exact: true }).first().click();
+    await page.getByText(/^2 drafts$/).waitFor();
+    await page.getByRole('button', { name: 'Generate notes with AI' }).click();
+    await page.getByText('Saved as a note in the study materials.').waitFor();
+  });
+}

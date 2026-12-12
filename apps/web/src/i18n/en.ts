@@ -8,6 +8,7 @@ import { enChat } from './en-chat';
 import { enClassTestWorkflow } from './en-class-test-workflow';
 import { enContent } from './en-content';
 import { enExams } from './en-exams';
+import { enKnowledge } from './en-knowledge';
 import { enMade } from './en-made';
 import { enMaterials } from './en-materials';
 import { enMock } from './en-mock';
@@ -308,6 +309,7 @@ export const en = {
   ...enBlog,
   ...enPwaDemo,
   ...enAiSkills,
+  ...enKnowledge,
 } as const;
 
 export type MessageKey = keyof typeof en;

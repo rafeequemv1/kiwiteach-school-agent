@@ -8,6 +8,9 @@ import { classTestRoutes } from './class-tests';
 import { contentAdminRoutes } from './content-admin';
 import { contentToolRoutes } from './content-tools';
 import { demoRoutes } from './demo';
+import { knowledgeRoutes } from './knowledge';
+import { knowledgeGenRoutes } from './knowledge-gen';
+import { kbPromptRoutes } from './knowledge-prompts';
 import { materialRoutes } from './materials';
 import { mockTestRoutes } from './mock-tests';
 import { onlineExamRoutes } from './online-exams';
@@ -353,6 +356,9 @@ export const routes = {
   ...materialRoutes,
   ...referenceRoutes,
   ...blogRoutes,
+  ...knowledgeRoutes,
+  ...kbPromptRoutes,
+  ...knowledgeGenRoutes,
 } as const satisfies Record<string, RouteSpec>;
 
 export type Routes = typeof routes;

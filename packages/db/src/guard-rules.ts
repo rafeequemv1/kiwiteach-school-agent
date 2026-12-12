@@ -51,6 +51,13 @@ const licensed = (column: string, through: string, throughColumn: string): Rule 
   keys: [],
 });
 
+const OPERATOR_ONLY = (keys: readonly string[]): Rule => ({
+  readOnly: true,
+  platformRead: ['operator'],
+  platformWrite: ['operator'],
+  keys,
+});
+
 export const RULES: Readonly<Record<string, Rule>> = {
   users: {
     user: ['id'],
@@ -111,7 +118,12 @@ export const RULES: Readonly<Record<string, Rule>> = {
   },
   // View: the grants plus the catalog collections every school may use.
   school_question_banks: { school: ['school_id'], readOnly: true, keys: ['school_id', 'kb_id'] },
-  knowledge_bases: licensed('id', 'school_question_banks', 'kb_id'),
+  // Operators create, rename and delete collections (decision 0024).
+  knowledge_bases: {
+    ...licensed('id', 'school_question_banks', 'kb_id'),
+    platformWrite: ['operator'],
+    keys: ['id'],
+  },
   // Operators keep the syllabus: add, rename and reorder chapters (content tools).
   chapters: {
     ...licensed('kb_id', 'school_question_banks', 'kb_id'),
@@ -280,4 +292,12 @@ export const RULES: Readonly<Record<string, Rule>> = {
   platform_ai_settings: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['slot'] },
   prompt_versions: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['id', 'key'] },
   platform_audit_log: { platformRead: ['operator'], platformWrite: ['operator'], keys: ['id'] },
+  // Knowledge files, generation prompt sets, jobs and AI drafts (decision 0024):
+  // operators' tools only; no school or person reaches them.
+  kb_files: OPERATOR_ONLY(['id', 'kb_id', 'chapter_id']),
+  kb_prompt_sets: OPERATOR_ONLY(['id']),
+  kb_prompt_versions: OPERATOR_ONLY(['id', 'set_id']),
+  kb_gen_jobs: OPERATOR_ONLY(['id', 'kb_id']),
+  kb_gen_items: OPERATOR_ONLY(['id', 'job_id', 'chapter_id']),
+  kb_question_drafts: OPERATOR_ONLY(['id', 'kb_id']),
 };
