@@ -1,9 +1,8 @@
-import { type ResponseOf, routes } from '@kiwiteach/shared';
+import type { ResponseOf, routes } from '@kiwiteach/shared';
 import { ChevronsUpDown, Globe, Library, LogOut, Moon, ShieldCheck, Sun } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { t } from '../../i18n';
-import { api } from '../../lib/api';
-import { useResetSession } from '../auth/use-me';
+import { signOutAndLeave } from '../auth/use-me';
 import { useTheme } from './theme';
 
 type Me = ResponseOf<typeof routes.me>;
@@ -34,7 +33,6 @@ export function AccountMenu({
   const [open, setOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [theme, toggleTheme] = useTheme();
-  const resetSession = useResetSession();
   const box = useRef<HTMLDivElement>(null);
   const menuId = useId();
   const name = me.user.displayName?.trim() || me.user.email;
@@ -55,8 +53,7 @@ export function AccountMenu({
 
   async function logOut() {
     setLeaving(true);
-    await api(routes.signOut).catch(() => undefined);
-    await resetSession();
+    await signOutAndLeave();
   }
 
   return (

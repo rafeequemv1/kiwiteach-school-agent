@@ -1,10 +1,9 @@
-import { type ResponseOf, routes } from '@kiwiteach/shared';
+import type { ResponseOf, routes } from '@kiwiteach/shared';
 import { ChevronLeft, ChevronRight, LogOut, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Dialog } from '../../dialog';
 import { t } from '../../i18n';
-import { api } from '../../lib/api';
-import { useResetSession } from '../auth/use-me';
+import { signOutAndLeave } from '../auth/use-me';
 import { pathForSection, usePath } from '../shell/route';
 import { MemoryPanel } from '../skills/memory-panel';
 import { SkillsPanel } from '../skills/skills-panel';
@@ -210,12 +209,10 @@ function Soon({ title, text }: { title: string; text: string }) {
 
 /** The same sign-out as the sidebar's account menu (features/shell/account-menu.tsx). */
 function SignOutButton() {
-  const resetSession = useResetSession();
   const [leaving, setLeaving] = useState(false);
   async function signOut() {
     setLeaving(true);
-    await api(routes.signOut).catch(() => undefined);
-    await resetSession();
+    await signOutAndLeave();
   }
   return (
     <button
