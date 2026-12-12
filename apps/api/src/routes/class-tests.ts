@@ -20,9 +20,10 @@ import {
   testSummary,
 } from '../lib/class-test';
 import { checkClasses, checkFolder, checkQuestions, setClassRows } from '../lib/class-test-checks';
+import { duplicateClassTest } from '../lib/class-test-copy';
 import { deleteClassTest, updateClassTest } from '../lib/class-test-edit';
 import { candidates, choose, poolSize } from '../lib/class-test-pick';
-import { bankIdsOf, insertOwnTestQuestions, ownCounts } from '../lib/own-questions';
+import { ownCounts } from '../lib/own-questions';
 import { daysAgo, recordUsage } from '../lib/question-usage';
 import { inSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
@@ -189,44 +190,9 @@ export const classTestRoutes = new Hono<AppEnv>()
   .post(routes.duplicateTest.path, validate('param', TestParams), async (c) => {
     const { schoolId, testId } = c.req.valid('param');
     const userId = c.var.user.id;
-    const test = await inSchool(c, schoolId, 'tests.write', async (db) => {
-      const from = await loadTest(db, schoolId, testId);
-      // The copy keeps the order; own questions are shared, not copied (own-questions.ts).
-      const placed = from.questions.map((q, position) => ({
-        id: q.id,
-        position,
-        own: q.chapterId === '',
-      }));
-      const copyId = crypto.randomUUID();
-      const suffix = ' (copy)';
-      await db.batch([
-        db.query.insertInto('class_tests').values({
-          id: copyId,
-          school_id: schoolId,
-          created_by: userId,
-          name: from.name.slice(0, 200 - suffix.length) + suffix,
-          folder_id: from.folderId,
-          status: 'draft',
-          scheduled_on: null,
-        }),
-        ...insertTestQuestions(
-          db,
-          schoolId,
-          copyId,
-          placed.filter((p) => !p.own).map((p) => p.id),
-          placed.filter((p) => !p.own).map((p) => p.position),
-        ),
-        ...insertOwnTestQuestions(
-          db,
-          schoolId,
-          copyId,
-          placed.filter((p) => p.own).map((p) => ({ questionId: p.id, position: p.position })),
-        ),
-        ...recordUsage(db, schoolId, 'class_test', copyId, bankIdsOf(from.questions)),
-        ...setClassRows(db, schoolId, copyId, from.classIds).slice(1),
-      ]);
-      return loadTest(db, schoolId, copyId);
-    });
+    const test = await inSchool(c, schoolId, 'tests.write', (db) =>
+      duplicateClassTest(db, schoolId, userId, testId),
+    );
     return c.json(routes.duplicateTest.response.parse({ test, shortfalls: [] }), 201);
   })
 

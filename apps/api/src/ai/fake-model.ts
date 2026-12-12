@@ -11,7 +11,10 @@ import type { ToolCall, ToolSpec } from './tool-calls';
  * - `[[tool:name {"arg":1}]]` in the question: call these tools in order, one
  *   per step, then answer. `$chapter`, `$test` or `$class` in the arguments
  *   is replaced by the first such id in the latest tool result.
- * - `[[loop:name]]`: call that tool at every step (tests the step cap).
+ * - `[[loop:name {"arg":1}]]`: call that tool at every step (tests the step cap and
+ *   that a failed call is not repeated).
+ * - The final answer names the tools used, the error codes they returned and,
+ *   when list_chapters found nothing, the classes it offered.
  * - Otherwise "schedule … test" lists tests and proposes putting the first
  *   on the calendar on 2030-01-07; "class test" asks for chapters and then a
  *   one-question test from the first one; "plot class averages (for the
@@ -55,8 +58,8 @@ function reply(turns: Turn[]): string {
 type Script = { name: string; args: string }[];
 
 function scriptFor(question: string, system = ''): { script: Script; loop: boolean } {
-  const loop = /\[\[loop:(\w+)\]\]/.exec(question);
-  if (loop?.[1]) return { script: [{ name: loop[1], args: '{}' }], loop: true };
+  const loop = /\[\[loop:(\w+)\s*(\{.*?\})?\]\]/.exec(question);
+  if (loop?.[1]) return { script: [{ name: loop[1], args: loop[2] ?? '{}' }], loop: true };
   const script: Script = [];
   for (const m of question.matchAll(/\[\[tool:(\w+)\s*(\{.*?\})?\]\]/g)) {
     script.push({ name: m[1] ?? '', args: m[2] ?? '{}' });
@@ -222,8 +225,12 @@ export const fakeModel: ChatModel = {
     }
     const used = results.map((t) => /name="(\w+)"/.exec(t.content)?.[1]).filter(Boolean);
     const waiting = results.some((t) => t.content.includes('awaiting_approval'));
+    const errors = results.flatMap((t) => /"error":"(\w+)"/.exec(t.content)?.[1] ?? []);
+    const offered = results.map((t) => /"classes":\[([^\]]*)\]/.exec(t.content)?.[1]).find(Boolean);
     const text = used.length
-      ? `**Done.** I used ${used.join(', ')}.${waiting ? ' Please approve the card to go ahead.' : ''}`
+      ? `**Done.** I used ${used.join(', ')}.${waiting ? ' Please approve the card to go ahead.' : ''}${
+          errors.length ? ` Errors: ${errors.join(', ')}.` : ''
+        }${offered ? ` Classes: ${offered.replace(/"/g, '')}.` : ''}`
       : reply(turns);
     return { text, toolCalls: [], usage: usage(turns) };
   },

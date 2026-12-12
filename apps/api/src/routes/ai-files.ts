@@ -48,7 +48,7 @@ const wrongType = () =>
   new ApiError(
     415,
     'file_type',
-    'Attach a PDF, a photo (PNG, JPEG or WebP), a Word file (.docx) or a text file.',
+    'Attach a PDF, a photo (PNG, JPEG or WebP), a Word file (.docx or .doc), a CSV or a text file.',
   );
 const notFound = () => new ApiError(404, 'file_not_found', 'That file no longer exists.');
 const fileKey = (schoolId: string, id: string) => `ai-files/${schoolId}/${id}`;

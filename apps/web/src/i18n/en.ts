@@ -3,6 +3,7 @@ import { enAdminLabs } from './en-admin-labs';
 import { enAdminNav } from './en-admin-nav';
 import { enAgent } from './en-agent';
 import { enAgentActions } from './en-agent-actions';
+import { enAgentChatMore } from './en-agent-chat-more';
 import { enAgentFiles } from './en-agent-files';
 import { enAgentLive } from './en-agent-live';
 import { enAgentTools } from './en-agent-tools';
@@ -322,6 +323,7 @@ export const en = {
   ...enAgentTools,
   ...enAgentLive,
   ...enAgentActions,
+  ...enAgentChatMore,
   ...enClassTestWorkflow,
   ...enBlog,
   ...enPwaDemo,

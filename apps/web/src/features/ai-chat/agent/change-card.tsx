@@ -4,6 +4,7 @@ import { TESTS_PATH } from '../../class-tests/paths';
 import { EXAMS_PATH } from '../../online-tests/paths';
 import { usePath } from '../../shell/route';
 import { STUDENTS_PATH } from '../../students/paths';
+import { madeMore, OPENS_TEST } from './change-more';
 import { dayLabel, when } from './change-text';
 import { skillIcon } from './skill-icon';
 import { useAgent } from './use-approvals';
@@ -15,6 +16,8 @@ const DARK =
 
 /** The line under the name: what changed. */
 function changeLine(r: Change): string {
+  const more = madeMore(r);
+  if (more) return more;
   switch (r.tool) {
     case 'edit_class_test':
       return t('agent.made.edit_class_test', { count: r.count ?? 0 });
@@ -46,6 +49,13 @@ function useOpen(r: Change): { label: string; go: () => void } | null {
   const agent = useAgent();
   const [, navigate] = usePath();
   const school = agent?.schoolId ?? '';
+  if (OPENS_TEST.has(r.tool) && r.id) {
+    const id = r.id;
+    return {
+      label: agent?.wide ? t('agent.showInPaper') : t('agent.openTest'),
+      go: () => agent?.openTest(id),
+    };
+  }
   switch (r.tool) {
     case 'edit_class_test': {
       const id = r.id;
@@ -56,6 +66,8 @@ function useOpen(r: Change): { label: string; go: () => void } | null {
       };
     }
     case 'delete_class_test':
+    case 'create_test_folder':
+    case 'move_tests_to_folder':
       return { label: t('agent.open.tests'), go: () => navigate(`${TESTS_PATH}/${school}`) };
     case 'unschedule_class_test':
       return { label: t('skills.showCalendar'), go: () => agent?.openCalendar() };
@@ -80,6 +92,7 @@ const ICON: Partial<Record<Change['tool'], string>> = {
   create_class: 'lessonplan',
   add_students: 'lessonplan',
   report_question: 'mcq',
+  remember_note: 'lessonplan',
 };
 
 /** What an approved change did, with a button to the page that shows it. */

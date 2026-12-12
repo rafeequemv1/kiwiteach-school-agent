@@ -4,17 +4,20 @@ import {
   AI_IMAGE_TYPES,
   type AiAttachment,
   type AiAttachmentType,
+  CSV_TYPE,
+  DOC_TYPE,
   DOCX_TYPE,
 } from '@kiwiteach/shared';
 import type { Bindings } from '../env';
 import { pdfLiteralText, tidy } from '../knowledge/extract';
 import { sniffKbFile } from '../knowledge/files';
+import { csvToMarkdown, docTextRuns } from './csv';
 import { DEFAULT_MODEL, estimateTokens, type Usage } from './model';
 
 /**
  * Files attached in the teacher chat: reading their text once at upload, and
  * putting it in front of the model as material from a file, never as
- * instructions. Documents (PDF, Word) go through Workers AI document
+ * instructions. CSV files become a Markdown table; documents (PDF, Word) go through Workers AI document
  * conversion (toMarkdown), photos through a vision model that copies out
  * the text. The fake model (tests, smoke) reads simple PDFs and plain text
  * and writes a fixed transcription for photos.
@@ -59,6 +62,15 @@ export async function extractAttachment(
   if (type === 'text/plain' || type === 'text/markdown') {
     return { text: cap(new TextDecoder().decode(bytes)), usage: null };
   }
+  if (type === CSV_TYPE) {
+    // A table the model can read row by row; long cells and very long files are cut.
+    return {
+      text: csvToMarkdown(new TextDecoder().decode(bytes)).slice(0, AI_ATTACHMENT_TEXT_MAX),
+      usage: null,
+    };
+  }
+  if (type === DOC_TYPE)
+    return { text: cap(await docText(env, bytes, fileName, fake)), usage: null };
   if (isImage(type)) {
     if (fake) {
       return {
@@ -109,6 +121,22 @@ export async function extractAttachment(
   return { text: cap(result.data), usage: null };
 }
 
+/** An old Word file's text: document conversion first, else the file's own text runs. */
+async function docText(env: Bindings, bytes: ArrayBuffer, fileName: string, fake: boolean) {
+  if (!fake) {
+    try {
+      const result = await env.AI.toMarkdown({
+        name: fileName.toLowerCase().endsWith('.doc') ? fileName : `${fileName}.doc`,
+        blob: new Blob([bytes], { type: DOC_TYPE }),
+      });
+      if (result.format !== 'error' && result.data.trim()) return result.data;
+    } catch {
+      // Conversion does not read every .doc; the text runs below usually do.
+    }
+  }
+  return docTextRuns(new Uint8Array(bytes));
+}
+
 /** The first bytes match the declared type (PDF, PNG, JPEG, WebP, a zip for Word, UTF-8 text). */
 export function sniffAttachment(type: AiAttachmentType, b: Uint8Array): boolean {
   const starts = (...sig: number[]) => sig.every((x, i) => b[i] === x);
@@ -123,6 +151,9 @@ export function sniffAttachment(type: AiAttachmentType, b: Uint8Array): boolean 
       return starts(0x52, 0x49, 0x46, 0x46) && b[8] === 0x57 && b[9] === 0x45;
     case DOCX_TYPE:
       return starts(0x50, 0x4b, 0x03, 0x04);
+    case DOC_TYPE:
+      // An OLE compound file, as Word 97-2003 writes.
+      return starts(0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1);
     default:
       return sniffKbFile('text/plain', b);
   }

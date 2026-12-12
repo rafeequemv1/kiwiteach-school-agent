@@ -4,6 +4,8 @@ import {
   AI_ATTACHMENT_UPLOAD_PATH,
   AiAttachmentResponse,
   ApiCallError,
+  CSV_TYPE,
+  DOC_TYPE,
   DOCX_TYPE,
   MAX_QUESTION_FILES,
   routes,
@@ -28,9 +30,12 @@ export interface PendingFile {
   error: string | null;
 }
 
-/** The type to send: the browser's, or one guessed from the name (.md, .txt, .docx). */
+/** The type to send: the browser's, or one guessed from the name (.csv, .doc, .md, .txt, .docx). */
 function typeOf(file: File): string {
   const name = file.name.toLowerCase();
+  // Windows often calls a CSV "application/vnd.ms-excel"; the name says what it is.
+  if (name.endsWith('.csv')) return CSV_TYPE;
+  if (name.endsWith('.doc')) return DOC_TYPE;
   if (file.type && file.type !== 'application/octet-stream') return file.type;
   if (name.endsWith('.md')) return 'text/markdown';
   if (name.endsWith('.txt')) return 'text/plain';
@@ -159,7 +164,7 @@ export function AttachButton({ attachments, round }: { attachments: Attachments;
         type="file"
         multiple
         hidden
-        accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md,.docx"
+        accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md,.csv,.docx,.doc"
         onChange={(e: ChangeEvent<HTMLInputElement>) => {
           if (e.target.files) attachments.add(e.target.files);
           e.target.value = '';
