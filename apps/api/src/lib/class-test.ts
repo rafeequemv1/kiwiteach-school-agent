@@ -57,7 +57,7 @@ export async function pickQuestions(
       eb
         .exists(
           eb
-            .selectFrom('class_test_questions as u')
+            .selectFrom('question_usage as u')
             .select('u.question_id')
             .where('u.school_id', '=', schoolId)
             .whereRef('u.question_id', '=', 'q.id'),

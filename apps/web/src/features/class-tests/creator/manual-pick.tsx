@@ -59,6 +59,7 @@ export function ManualPickModal({
   const list = useBankQuestions(schoolId, filters);
   const pages = list.data?.pages ?? [];
   const used = new Set(pages.flatMap((p) => p.used));
+  const usedCounts = Object.assign({}, ...pages.map((p) => p.usedCounts)) as Record<string, number>;
   const questions = pages.flatMap((p) => p.questions).filter((q) => !unusedOnly || !used.has(q.id));
 
   const toggle = (q: BankQuestion) =>
@@ -172,7 +173,8 @@ export function ManualPickModal({
                         </label>
                         {used.has(q.id) && (
                           <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] text-amber-700 dark:text-amber-300">
-                            {t('manual.used')}
+                            {t('manual.used')} ·{' '}
+                            {t('usage.usedTimes', { count: usedCounts[q.id] ?? 1 })}
                           </span>
                         )}
                       </div>

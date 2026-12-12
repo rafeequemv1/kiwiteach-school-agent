@@ -13,6 +13,8 @@ import { AdminPrompts } from './admin-prompts';
 import { AdminSchools } from './admin-schools';
 import { AdminSidebar } from './admin-sidebar';
 import { StaffRoles } from './admin-staff';
+import { AdminEmbeddings } from './labs/admin-embeddings';
+import { AdminQuality } from './labs/admin-quality';
 
 const ADMIN_PATH = `${APP_PATH}/admin`;
 
@@ -80,5 +82,9 @@ function AdminBody({ page }: { page: AdminPage }) {
       return <AdminBlog />;
     case 'mock':
       return <AdminMockTests />;
+    case 'embeddings':
+      return <AdminEmbeddings />;
+    case 'quality':
+      return <AdminQuality />;
   }
 }

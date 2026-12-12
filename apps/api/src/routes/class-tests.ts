@@ -21,6 +21,7 @@ import {
 } from '../lib/class-test';
 import { checkClasses, checkFolder, checkQuestions, setClassRows } from '../lib/class-test-checks';
 import { candidates, choose, poolSize } from '../lib/class-test-pick';
+import { daysAgo, recordUsage } from '../lib/question-usage';
 import { inSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
 
@@ -109,6 +110,7 @@ export const classTestRoutes = new Hono<AppEnv>()
               topics: pick.topics,
               // A test for one class follows that class's syllabus exclusions too.
               classId: body.classId ?? (classIds.length === 1 ? classIds[0] : undefined),
+              avoidSince: body.avoidUsedDays ? daysAgo(body.avoidUsedDays) : undefined,
               limit: poolSize(pick.count),
             }),
           ),
@@ -145,6 +147,7 @@ export const classTestRoutes = new Hono<AppEnv>()
             scheduled_on: scheduledOn,
           }),
           ...insertTestQuestions(db, schoolId, testId, picked),
+          ...recordUsage(db, schoolId, 'class_test', testId, picked),
           ...setClassRows(db, schoolId, testId, classIds).slice(1),
         ]);
         return { test: await loadTest(db, schoolId, testId), shortfalls };
@@ -216,6 +219,13 @@ export const classTestRoutes = new Hono<AppEnv>()
         ...insertTestQuestions(
           db,
           schoolId,
+          copyId,
+          from.questions.map((q) => q.id),
+        ),
+        ...recordUsage(
+          db,
+          schoolId,
+          'class_test',
           copyId,
           from.questions.map((q) => q.id),
         ),

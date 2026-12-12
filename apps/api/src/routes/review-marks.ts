@@ -6,6 +6,7 @@ import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { QUESTION_COLUMNS, toBankQuestion } from '../lib/bank-question';
 import { decodeCursor, encodeCursor } from '../lib/cursor';
+import { forgetEmbeddings } from '../lib/embeddings';
 import { questionUpdate as updateFor } from '../lib/question-fix';
 import { flagColumns, MARK_COLUMNS, toReviewMark } from '../lib/review-mark';
 import { asPlatform } from '../lib/tenant';
@@ -99,6 +100,8 @@ export const reviewMarkRoutes = new Hono<AppEnv>()
                   .updateTable('question_bank_neet')
                   .set(questionUpdate)
                   .where('id', '=', own.question_id),
+                // The backfill embeds the corrected question again.
+                forgetEmbeddings(db, 'bank', [own.question_id]),
               ]
             : []),
         ]);

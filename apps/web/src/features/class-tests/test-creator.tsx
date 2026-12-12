@@ -5,6 +5,7 @@ import { errorMessage, t } from '../../i18n';
 import { Button, CenteredMessage, QuietButton } from '../../ui';
 import { type Chapter, ChapterPicker } from '../question-bank/chapter-picker';
 import { useBankChapters } from '../question-bank/use-bank';
+import { AvoidRecent } from './creator/avoid-recent';
 import { BlueprintStart } from './creator/blueprint-start';
 import { BOX, ChapterRow, type ChapterRowState, mixTooBig } from './creator/chapter-row';
 import { ManualPickModal } from './creator/manual-pick';
@@ -42,6 +43,7 @@ export function TestCreator({
   const [folderId, setFolderId] = useState(initialFolder ?? '');
   const [scheduledOn, setScheduledOn] = useState('');
   const [notes, setNotes] = useState<string[]>([]);
+  const [avoidDays, setAvoidDays] = useState<number | null>(null);
 
   if (bank.isPending) return <CenteredMessage>{t('common.loading')}</CenteredMessage>;
   if (bank.isError) {
@@ -93,6 +95,7 @@ export function TestCreator({
         questionIds: manual.map((q) => q.id),
         ...(folderId && { folderId }),
         ...(scheduledOn && { scheduledOn }),
+        ...(avoidDays !== null && { avoidUsedDays: avoidDays }),
       },
       {
         onSuccess: (data) => {
@@ -192,6 +195,7 @@ export function TestCreator({
             />
           </label>
         </div>
+        <AvoidRecent days={avoidDays} onChange={setAvoidDays} />
         {rows.length === 0 && manual.length === 0 ? (
           <p className="rounded-xl border border-kiwi-border border-dashed p-6 text-center text-kiwi-muted text-sm">
             {t('tests.noChapters')}

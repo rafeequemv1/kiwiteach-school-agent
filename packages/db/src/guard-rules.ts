@@ -280,4 +280,23 @@ export const RULES: Readonly<Record<string, Rule>> = {
   platform_ai_settings: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['slot'] },
   prompt_versions: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['id', 'key'] },
   platform_audit_log: { platformRead: ['operator'], platformWrite: ['operator'], keys: ['id'] },
+  // Which questions a school used in its tests, exams and papers: its own only.
+  question_usage: { ...SCHOOL_OWNED, keys: ['school_id', 'question_id', 'kind', 'source_id'] },
+  // Embeddings and the AI quality check: operators' tools. Reviewers clear a
+  // question's embedding when they correct it, so the backfill embeds it again.
+  question_embeddings: {
+    platformRead: ['operator'],
+    platformWrite: STAFF,
+    keys: ['source', 'question_id'],
+  },
+  question_quality_checks: {
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
+    keys: ['question_id'],
+  },
+  question_quality_findings: {
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
+    keys: ['id', 'question_id'],
+  },
 };
