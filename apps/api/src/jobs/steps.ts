@@ -3,6 +3,7 @@ import type { EnrichField, EnrichScope } from '@kiwiteach/shared';
 import { embedder } from '../ai/embed';
 import type { Bindings } from '../env';
 import { ApiError } from '../errors';
+import { type ForgeTask, runForgeStep } from '../forge/job';
 import { claimJob, releaseJob, runChunk } from '../knowledge/jobs';
 import { backfillBatch } from '../lib/embeddings';
 import { runQualityBatch } from '../lib/quality-run';
@@ -29,7 +30,8 @@ export type Task =
       runId: string;
       jobId: string;
       userId: string;
-    };
+    }
+  | ForgeTask;
 
 export interface StepResult {
   /** running: call again; paused: the platform's AI ceiling was reached. */
@@ -54,6 +56,8 @@ export async function runStep(
 ): Promise<StepResult> {
   // A deleted school's files: R2 only, no database and no operator role involved.
   if (task.kind === 'purge') return purgeStep(env.FILES, task);
+  // A chapter draft runs as the teacher who asked for it, in their school (forge/job.ts).
+  if (task.kind === 'forge') return runForgeStep(env, task, waitUntil);
   const c = jobContext(env, task.userId, `job-${crypto.randomUUID()}`, waitUntil);
   return asPlatformUserId(env, task.userId, OPERATOR, async (db): Promise<StepResult> => {
     if (task.kind === 'gen') {

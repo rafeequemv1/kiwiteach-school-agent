@@ -17,7 +17,7 @@ import { checkScope } from './question-enrich';
 const OPERATOR = ['operator'] as const;
 
 function toJob(s: RunnerState | null): BgJob | null {
-  if (!s || s.task.kind === 'gen' || s.task.kind === 'purge') return null;
+  if (!s || s.task.kind === 'gen' || s.task.kind === 'purge' || s.task.kind === 'forge') return null;
   return {
     id: s.id,
     kind: s.task.kind,

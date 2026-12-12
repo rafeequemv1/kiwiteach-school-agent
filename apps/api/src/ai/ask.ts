@@ -2,6 +2,7 @@ import { constraintOf } from '@kiwiteach/db';
 import type { Context } from 'hono';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
+import { withSlideFigures } from '../forge/figures';
 import { inSchool, permissionsOf } from '../lib/tenant';
 import { limit, tooMany } from '../middleware/rate-limit';
 import { stepEstimate } from './agent-loop';
@@ -151,6 +152,7 @@ export async function ask(
     );
 
     withFiles(turns, files, earlierFiles([...history].reverse(), files));
+    if (format === 'slides' && chapter) await withSlideFigures(turns, db, schoolId, chapter.id);
 
     // Only the tools this teacher may run (their role plus any custom role grants).
     const specs = toolSpecsFor(await permissionsOf(c, role));

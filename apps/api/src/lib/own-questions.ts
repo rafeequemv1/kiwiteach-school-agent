@@ -1,5 +1,5 @@
 import type { TenantDb } from '@kiwiteach/db';
-import type { DraftedQuestion } from '@kiwiteach/shared';
+import { type DraftedQuestion, stemHash } from '@kiwiteach/shared';
 import { toBankQuestion } from './bank-question';
 import { inChunks } from './chunks';
 
@@ -133,8 +133,8 @@ export function insertOwnTestQuestions(
   return inserts;
 }
 
-/** D1's bound-value limit: a school_questions row binds 13 values. */
-const QUESTIONS_PER_INSERT = 7;
+/** D1's bound-value limit: a school_questions row binds 15 values. */
+const QUESTIONS_PER_INSERT = 6;
 
 const DIFFICULTY = new Set(['Easy', 'Medium', 'Hard']);
 
@@ -144,26 +144,40 @@ export function insertOwnQuestions(
   schoolId: string,
   userId: string,
   drafted: readonly DraftedQuestion[],
-  from: { attachmentId: string | null },
+  from: {
+    attachmentId: string | null;
+    /** How the AI wrote them: from a chat file (default) or a chapter's text. */
+    source?: 'ai_file' | 'ai_chapter';
+    /** Names of the chapters chapter-drafted questions came from. */
+    chapters?: ReadonlyMap<string, { name: string; subject: string | null }>;
+  },
 ) {
-  const values = drafted.map((q) => ({
-    id: crypto.randomUUID(),
-    school_id: schoolId,
-    created_by: userId,
-    question_text: q.text,
-    options: JSON.stringify(q.options),
-    correct_index:
-      q.correctIndex !== null && q.correctIndex >= 0 && q.correctIndex < q.options.length
-        ? q.correctIndex
-        : null,
-    explanation: q.explanation || null,
-    difficulty:
-      q.difficulty && DIFFICULTY.has(q.difficulty)
-        ? (q.difficulty as 'Easy' | 'Medium' | 'Hard')
-        : null,
-    source: 'ai_file' as const,
-    attachment_id: from.attachmentId,
-  }));
+  const values = drafted.map((q) => {
+    const chapter = q.chapterId ? from.chapters?.get(q.chapterId) : undefined;
+    return {
+      id: crypto.randomUUID(),
+      school_id: schoolId,
+      created_by: userId,
+      question_text: q.text,
+      options: JSON.stringify(q.options),
+      correct_index:
+        q.correctIndex !== null && q.correctIndex >= 0 && q.correctIndex < q.options.length
+          ? q.correctIndex
+          : null,
+      explanation: q.explanation || null,
+      difficulty:
+        q.difficulty && DIFFICULTY.has(q.difficulty)
+          ? (q.difficulty as 'Easy' | 'Medium' | 'Hard')
+          : null,
+      source: from.source ?? ('ai_file' as const),
+      attachment_id: from.attachmentId,
+      chapter_id: chapter ? (q.chapterId ?? null) : null,
+      chapter_name: chapter?.name.slice(0, 200) ?? null,
+      subject_name: chapter?.subject?.slice(0, 200) ?? null,
+      topic_tag: q.topic?.slice(0, 200) || null,
+      stem_hash: stemHash(q.text),
+    };
+  });
   const inserts = [];
   for (let i = 0; i < values.length; i += QUESTIONS_PER_INSERT) {
     inserts.push(

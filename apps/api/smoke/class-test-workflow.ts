@@ -1,4 +1,5 @@
 import { aiFileChecks } from './ai-files';
+import { forgeChecks } from './forge';
 import type { SmokeContext } from './online-exam';
 import { questionChecks } from './questions';
 
@@ -59,4 +60,5 @@ export async function classTestWorkflowChecks(ctx: SmokeContext) {
   });
   await aiFileChecks(ctx);
   await questionChecks(ctx);
+  await forgeChecks(ctx);
 }

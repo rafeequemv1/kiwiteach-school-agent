@@ -37,6 +37,8 @@ export const READ_TOOLS = [
   'list_study_materials',
   /** Multiple-choice questions written from a file attached in the chat, kept as a draft. */
   'draft_questions_from_file',
+  /** New questions written from chapters' text (and optionally bank ones), kept as a draft. */
+  'draft_questions_from_chapters',
 ] as const;
 /** Tools that change something: they run only after the teacher approves a card. */
 export const WRITE_TOOLS = [

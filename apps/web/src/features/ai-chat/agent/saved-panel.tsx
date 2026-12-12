@@ -111,6 +111,7 @@ function SavedItem({
     view = (
       <DeckEditor
         key={o.id}
+        schoolId={schoolId}
         title={o.title}
         slides={parseSlides(o.body)}
         onSave={async (title, body) => {

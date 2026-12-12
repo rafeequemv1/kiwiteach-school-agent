@@ -204,6 +204,7 @@ export const aiFileRoutes = new Hono<AppEnv>()
       const draft = await db.query
         .selectFrom('ai_question_drafts')
         .select(['id', 'title', 'questions', 'created_at', 'attachment_id'])
+        .select(['kind', 'status', 'spec', 'error'])
         .where('user_id', '=', userId)
         .where('school_id', '=', schoolId)
         .where('id', '=', draftId)
@@ -229,6 +230,11 @@ export const aiFileRoutes = new Hono<AppEnv>()
           fileName: row.file_name,
           questions,
           createdAt: row.created_at,
+          // Chapter drafts (forge/) are written in chunks.
+          kind: row.kind,
+          status: row.status,
+          target: row.spec ? Number(JSON.parse(row.spec).count) || null : null,
+          error: row.error,
         },
       }),
     );

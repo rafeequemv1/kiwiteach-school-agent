@@ -3,6 +3,7 @@ import type { ApprovalCard, ChartSpec, MadeResult, Permission, ToolStep } from '
 import type { Context } from 'hono';
 import type { AppEnv } from '../../env';
 import { ApiError } from '../../errors';
+import { draftQuestionsFromChapters } from '../../forge/tool';
 import { allowed, inSchool } from '../../lib/tenant';
 import { errorFields, log } from '../../log';
 import { approvalKey, signApproval, verifyApproval } from '../approvals';
@@ -43,6 +44,7 @@ export const TOOLS: readonly AgentTool[] = [
   examCalendar,
   listStudyMaterials,
   draftQuestionsFromFile,
+  draftQuestionsFromChapters,
   listClasses,
   listStudents,
   classSummary,

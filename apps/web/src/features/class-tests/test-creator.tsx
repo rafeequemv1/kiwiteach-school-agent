@@ -5,6 +5,7 @@ import { errorMessage, t } from '../../i18n';
 import { Button, CenteredMessage, QuietButton } from '../../ui';
 import { type Chapter, ChapterPicker } from '../question-bank/chapter-picker';
 import { useBankChapters } from '../question-bank/use-bank';
+import { AiGenerate, type ForgeState } from './creator/ai-generate';
 import { AvoidRecent } from './creator/avoid-recent';
 import { type BatchFilter, BatchFilterControl } from './creator/batch-filter';
 import { BlueprintStart } from './creator/blueprint-start';
@@ -12,6 +13,7 @@ import { BOX, ChapterRow, type ChapterRowState, mixTooBig } from './creator/chap
 import { ManualPickModal } from './creator/manual-pick';
 import { chapterPicks, type PaperMix } from './creator/mix';
 import { MixPanel } from './creator/mix-panel';
+import { attachForge } from './creator/use-forge';
 import { pathOf } from './explorer/folder-dialog';
 import { useCreateTest } from './use-class-tests';
 import { useAllTestFolders } from './use-test-folders';
@@ -46,6 +48,9 @@ export function TestCreator({
   const [notes, setNotes] = useState<string[]>([]);
   const [avoidDays, setAvoidDays] = useState<number | null>(null);
   const [batch, setBatch] = useState<BatchFilter>('all');
+  // Questions the AI is writing (or wrote) from the chosen chapters, added once the test exists.
+  const [forge, setForge] = useState<ForgeState | null>(null);
+  const [forgeFailed, setForgeFailed] = useState(false);
 
   if (bank.isPending) return <CenteredMessage>{t('common.loading')}</CenteredMessage>;
   if (bank.isError) {
@@ -64,7 +69,7 @@ export function TestCreator({
 
   const folders = folderQuery?.data?.folders ?? [];
   const folderNodes = folders.map((f) => ({ ...f, schoolId }));
-  const total = rows.reduce((sum, p) => sum + p.count, 0) + manual.length;
+  const total = rows.reduce((sum, p) => sum + p.count, 0) + manual.length + (forge?.ready ?? 0);
   const add = (chapter: Chapter) =>
     setRows((prev) =>
       prev.some((p) => p.chapter.id === chapter.id) || prev.length >= 120
@@ -101,13 +106,33 @@ export function TestCreator({
         ...(batch !== 'all' && { studentBatch: batch }),
       },
       {
-        onSuccess: (data) => {
+        onSuccess: async (data) => {
+          const attached = forge?.ready
+            ? await attachForge(schoolId, forge.draftId, { testId: data.test.id }).then(
+                () => true,
+                () => false,
+              )
+            : true;
+          setForgeFailed(!attached);
           const short = data.shortfalls.map((s) =>
             t('tests.shortfall', { chapter: s.chapterName, found: s.found, wanted: s.wanted }),
           );
           setNotes(short);
-          if (short.length === 0) onDone(data.test.id);
+          if (short.length === 0 && attached) onDone(data.test.id);
           else setTimeout(() => onDone(data.test.id), 2500);
+        },
+        // No bank question fits (a chapter the bank barely covers): the AI questions alone make the test.
+        onError: (err) => {
+          if (!(err instanceof ApiCallError) || err.code !== 'no_questions' || !forge?.ready)
+            return;
+          void attachForge(schoolId, forge.draftId, {
+            name: name.trim() || t('tests.untitled'),
+            ...(folderId && { folderId }),
+            ...(scheduledOn && { scheduledOn }),
+          }).then(
+            (res) => onDone(res.testId),
+            () => setForgeFailed(true),
+          );
         },
       },
     );
@@ -115,7 +140,9 @@ export function TestCreator({
 
   const failure =
     create.error instanceof ApiCallError
-      ? (errorMessage(create.error.code) ?? t('error.generic'))
+      ? create.error.code === 'no_questions' && forge?.ready
+        ? null
+        : (errorMessage(create.error.code) ?? t('error.generic'))
       : create.error
         ? t('error.generic')
         : null;
@@ -248,14 +275,22 @@ export function TestCreator({
             </ul>
           </section>
         )}
+        {rows.length > 0 && (
+          <AiGenerate
+            schoolId={schoolId}
+            chapters={rows.map((r) => r.chapter)}
+            value={forge}
+            onChange={setForge}
+          />
+        )}
         {rows.length > 0 && <MixPanel mix={mix} onChange={setMix} total={total} />}
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" disabled={total === 0 || invalid || create.isPending}>
             {create.isPending ? t('tests.creating') : t('tests.create', { count: total })}
           </Button>
-          {failure && (
+          {(failure || forgeFailed) && (
             <p role="alert" className="text-rose-600 text-sm">
-              {failure}
+              {failure ?? t('forge.attachFailed')}
             </p>
           )}
         </div>

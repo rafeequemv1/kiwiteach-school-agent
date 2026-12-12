@@ -5,6 +5,8 @@ import { downloadPptx, plainText } from './deck-export';
 import { type Slide, serializeSlides } from './parse';
 import { DownloadButton, PrintButton, TOOL_BUTTON, usePrint } from './print';
 import { SlideDeck } from './slide-deck';
+import { SlideFigureRow } from './slide-figure-row';
+import { FigurePicker } from './slide-figures';
 
 /**
  * The slide deck editor for a saved deck: edit each slide's title, bullets
@@ -20,6 +22,7 @@ interface Draft {
   title: string;
   bullets: string;
   notes: string;
+  image?: string | undefined;
 }
 
 let nextKey = 1;
@@ -28,6 +31,7 @@ const toDraft = (s: Slide): Draft => ({
   title: s.title,
   bullets: s.bullets.join('\n'),
   notes: s.notes,
+  image: s.image,
 });
 const toSlide = (d: Draft): Slide => ({
   title: d.title.trim(),
@@ -37,6 +41,7 @@ const toSlide = (d: Draft): Slide => ({
     .filter(Boolean)
     .slice(0, MAX_BULLETS),
   notes: d.notes.trim(),
+  ...(d.image && { image: d.image }),
 });
 
 const INPUT =
@@ -48,9 +53,12 @@ export function DeckEditor({
   title: initialTitle,
   slides: initial,
   onSave,
+  schoolId,
 }: {
   title: string;
   slides: Slide[];
+  /** With a school, slides can take pictures from its chapters. */
+  schoolId?: string;
   /** Saves the deck back; resolves when it is saved. */
   onSave: (title: string, source: string) => Promise<void>;
 }) {
@@ -61,6 +69,7 @@ export function DeckEditor({
   const [dirty, setDirty] = useState(false);
   const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle');
   const [preview, setPreview] = useState(false);
+  const [picking, setPicking] = useState<number | null>(null);
   const printer = usePrint();
   const slides = drafts.map(toSlide);
 
@@ -100,6 +109,7 @@ export function DeckEditor({
       slides.map((s, i) => (
         <section key={i} className={`made-slide ${i > 0 ? 'made-page-break' : ''}`}>
           <h2>{plainText(s.title)}</h2>
+          {s.image && <img src={s.image} alt="" className="made-slide-figure" />}
           <ul>
             {s.bullets.map((b, j) => (
               <li key={j}>{plainText(b)}</li>
@@ -218,6 +228,14 @@ export function DeckEditor({
                 maxLength={500}
                 className={`${INPUT} text-[12px]`}
               />
+              {schoolId && (
+                <SlideFigureRow
+                  image={d.image}
+                  n={i + 1}
+                  onPick={() => setPicking(d.key)}
+                  onRemove={() => edit(d.key, { image: undefined })}
+                />
+              )}
               <button
                 type="button"
                 onClick={() => add(i + 1)}
@@ -232,6 +250,14 @@ export function DeckEditor({
         </ol>
       )}
       {printer.portal}
+      {schoolId && picking !== null && (
+        <FigurePicker
+          schoolId={schoolId}
+          slide={drafts.findIndex((d) => d.key === picking) + 1}
+          onPick={(f) => edit(picking, { image: f.url })}
+          onClose={() => setPicking(null)}
+        />
+      )}
     </div>
   );
 }

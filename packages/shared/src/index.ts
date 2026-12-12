@@ -2,6 +2,7 @@ export * from './admin-labs';
 export * from './ai-agent';
 export * from './ai-chat';
 export * from './ai-files';
+export * from './ai-forge';
 export * from './ai-formats';
 export * from './ai-mcp';
 export * from './ai-outputs';

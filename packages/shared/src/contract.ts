@@ -2,6 +2,7 @@ import * as z from 'zod';
 import { adminLabRoutes } from './admin-labs';
 import { aiChatRoutes } from './ai-chat';
 import { aiFileRoutes } from './ai-files';
+import { aiForgeRoutes } from './ai-forge';
 import { mcpRoutes } from './ai-mcp';
 import { aiOutputRoutes } from './ai-outputs';
 import { aiSkillRoutes } from './ai-skills';
@@ -394,6 +395,7 @@ export const routes = {
   ...ownQuestionRoutes,
   ...questionTableRoutes,
   ...questionEnrichRoutes,
+  ...aiForgeRoutes,
 } as const satisfies Record<string, RouteSpec>;
 
 export type Routes = typeof routes;
