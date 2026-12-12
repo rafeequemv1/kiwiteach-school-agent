@@ -129,15 +129,47 @@ export function writtenCalls(text: string, known: Set<string>): ToolCall[] {
     calls.push({ id: `call_${calls.length + 1}`, name, arguments: args });
   }
   if (calls.length > 0) return calls;
-  for (const line of text.split('\n')) {
-    const s = line.trim();
-    if (!s.startsWith('{') || !s.endsWith('}')) continue;
-    const raw = parseJson(s);
-    const call =
-      raw && typeof raw === 'object' ? toCall(raw as RawCall, calls.length, known) : null;
-    if (call) calls.push(call);
-  }
+  // A JSON call (or a list of them) after some prose, on one line or many.
+  for (const block of jsonBlocks(text))
+    calls.push(...callsOf(parseJson(block), known, calls.length));
   return calls;
+}
+
+/**
+ * Balanced JSON-looking blocks that start a line: `{…}` or `[…]`, across
+ * lines, skipping brackets inside strings.
+ */
+export function jsonBlocks(text: string): string[] {
+  const blocks: string[] = [];
+  let after = -1;
+  for (const m of text.matchAll(/(?:^|\n)[ \t]*(?:```(?:json)?\s*)?([[{])/g)) {
+    const from = (m.index ?? 0) + m[0].length - 1;
+    if (from <= after) continue; // inside the block before
+    const end = balancedEnd(text, from);
+    if (end > from) {
+      blocks.push(text.slice(from, end + 1));
+      after = end;
+    }
+  }
+  return blocks;
+}
+
+function balancedEnd(text: string, from: number): number {
+  let depth = 0;
+  let inString = false;
+  for (let i = from; i < text.length; i++) {
+    const ch = text[i];
+    if (inString) {
+      if (ch === '\\') i++;
+      else if (ch === '"') inString = false;
+    } else if (ch === '"') inString = true;
+    else if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') {
+      depth--;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
 }
 
 /**
