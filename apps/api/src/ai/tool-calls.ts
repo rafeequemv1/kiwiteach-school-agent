@@ -98,7 +98,7 @@ function callsInText(text: string, known: Set<string>): ToolCall[] {
     .replace(/^<\|python_tag\|>/, '')
     .replace(/^```(?:json)?\s*|\s*```$/g, '')
     .trim();
-  if (!body.startsWith('{') && !body.startsWith('[')) return [];
+  if (!body.startsWith('{') && !body.startsWith('[')) return writtenCalls(text, known);
   let parsed: unknown;
   try {
     parsed = JSON.parse(body);
@@ -110,6 +110,49 @@ function callsInText(text: string, known: Set<string>): ToolCall[] {
     const call = raw && typeof raw === 'object' ? toCall(raw, i, known) : null;
     return call ? [call] : [];
   });
+}
+
+/** One `key="value"` or `key=12` argument of a call written like Python. */
+const KWARG = /([A-Za-z_]\w*)\s*=\s*(?:"([^"]*)"|'([^']*)'|(-?\d+(?:\.\d+)?)|(true|false))/g;
+
+/**
+ * Calls written inside the prose, as Llama models sometimes do instead of
+ * tool_calls: `[list_chapters(className="Class 11", subject="Physics")]`,
+ * `<function=list_chapters>{"subject":"Physics"}</function>`, or a JSON call
+ * on a line of its own. Only known tool names count, so ordinary text that
+ * happens to contain brackets is never run.
+ */
+export function writtenCalls(text: string, known: Set<string>): ToolCall[] {
+  const calls: ToolCall[] = [];
+  for (const m of text.matchAll(/<function=([A-Za-z_]\w*)>\s*(\{[\s\S]*?\})\s*<\/function>/g)) {
+    const name = m[1] ?? '';
+    if (known.has(name))
+      calls.push({ id: `call_${calls.length + 1}`, name, arguments: argsOf(m[2]) });
+  }
+  for (const m of text.matchAll(/\b([A-Za-z_]\w*)\(([^()]*)\)/g)) {
+    const name = m[1] ?? '';
+    if (!known.has(name)) continue;
+    const args: Record<string, unknown> = {};
+    for (const a of (m[2] ?? '').matchAll(KWARG)) {
+      const [, key, dq, sq, num, bool] = a;
+      if (!key) continue;
+      args[key] = dq ?? sq ?? (num !== undefined ? Number(num) : bool === 'true');
+    }
+    calls.push({ id: `call_${calls.length + 1}`, name, arguments: args });
+  }
+  if (calls.length > 0) return calls;
+  for (const line of text.split('\n')) {
+    const s = line.trim();
+    if (!s.startsWith('{') || !s.endsWith('}')) continue;
+    try {
+      const raw = JSON.parse(s) as RawCall;
+      const call = toCall(raw, calls.length, known);
+      if (call) calls.push(call);
+    } catch {
+      // Not JSON: an ordinary line.
+    }
+  }
+  return calls;
 }
 
 /** Reads one non-streamed model reply: its text or its tool calls. */
