@@ -155,7 +155,9 @@ describe('Dodo webhook', () => {
   it('holds on on_hold, and returns to the free plan when cancelled', async () => {
     const { school } = await freshSchool();
     const subId = `sub_${school}`;
-    const at = (s: number) => new Date(Date.now() + s * 1000).toISOString();
+    // One clock reading: event times must keep their order however slow the run is.
+    const base = Date.now();
+    const at = (s: number) => new Date(base + s * 1000).toISOString();
     const send = (type: string, status: string, s: number) =>
       deliver(
         subscriptionEvent(type, {
