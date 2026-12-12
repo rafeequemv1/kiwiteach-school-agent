@@ -8,8 +8,8 @@ import { pathForSection, usePath } from '../shell/route';
 import { MemoryPanel } from '../skills/memory-panel';
 import { SkillsPanel } from '../skills/skills-panel';
 import { BillingTab } from './billing-tab';
-import { SectionHead, Unavailable } from './box';
 import { DatabaseTab } from './database-tab';
+import { McpPanel } from './mcp-panel';
 import { ProfileTab } from './profile-tab';
 import { AllowanceTab, BrandingTab, InstitutesTab, TeamTab } from './school-tabs';
 import { pathForTab, type SettingsTab, type TabInfo, tabFromPath, tabsFor } from './tabs';
@@ -194,17 +194,8 @@ function Content({ tab, me, school }: { tab: SettingsTab; me: Me; school: School
     case 'database':
       return <DatabaseTab me={me} />;
     case 'mcp':
-      return <Soon title={t('wsSettings.nav.mcp')} text={t('wsSettings.mcpSoon')} />;
+      return <McpPanel me={me} />;
   }
-}
-
-function Soon({ title, text }: { title: string; text: string }) {
-  return (
-    <div className="grid gap-4">
-      <SectionHead title={title} />
-      <Unavailable title={t('wsSettings.notAvailable')} text={text} />
-    </div>
-  );
 }
 
 /** The same sign-out as the sidebar's account menu (features/shell/account-menu.tsx). */

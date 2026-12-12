@@ -2,12 +2,14 @@ import type { TenantDb } from '@kiwiteach/db';
 import type {
   AgentToolName,
   ApprovalCard,
+  ChartSpec,
   MadeResult,
   Permission,
   WriteToolName,
 } from '@kiwiteach/shared';
 import type * as z from 'zod';
 import type { Bindings } from '../../env';
+import type { Dataset } from './stats-util';
 
 /** What a tool runs with: the school, the teacher, and a database limited to both. */
 export interface ToolEnv {
@@ -15,6 +17,8 @@ export interface ToolEnv {
   env: Bindings;
   schoolId: string;
   userId: string;
+  /** Datasets the analytics tools returned in this answer, for make_chart. */
+  datasets?: Map<string, Dataset>;
 }
 
 /** A read tool's answer: data for the model, and a count and subject for the step row. */
@@ -22,6 +26,10 @@ export interface ReadOutcome {
   data: unknown;
   count?: number | null;
   detail?: string | null;
+  /** A chart for the teacher (make_chart); shown with the answer and saved. */
+  chart?: ChartSpec;
+  /** Rows an analytics tool read, kept for make_chart in this answer. */
+  dataset?: Dataset;
 }
 
 interface ToolBase<A extends z.ZodType> {

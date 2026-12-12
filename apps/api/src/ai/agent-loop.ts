@@ -1,9 +1,9 @@
 import { reserveAiSpend, type TenantDb } from '@kiwiteach/db';
-import type { ApprovalCard, ChatEvent, ToolStep } from '@kiwiteach/shared';
+import type { ApprovalCard, ChartSpec, ChatEvent, ToolStep } from '@kiwiteach/shared';
 import { errorFields, log } from '../log';
 import { settleSpend } from './budget';
 import { type ChatModel, costMicros, estimateTokens, type Turn, type Usage } from './model';
-import { fenceResult, type StepResult } from './tool-calls';
+import { fenceResult, type StepResult, type ToolSpec } from './tool-calls';
 import { type CallContext, runToolCall, TOOL_SPECS } from './tools';
 
 /**
@@ -18,13 +18,15 @@ export const MAX_STEPS = 6;
 /** Longest model output per step, in tokens; also what each step reserves. */
 export const STEP_TOKENS = 2000;
 const MAX_STEPS_SHOWN = 24;
+const MAX_CHARTS = 3;
 const DELTA_CHARS = 24;
 
 const TOOLS_CHARS = JSON.stringify(TOOL_SPECS).length;
 
-/** Worst-case cost of one step: the turns (and tools) in, STEP_TOKENS out. */
-export function stepEstimate(modelId: string, turns: Turn[], tools: boolean): number {
-  const chars = turns.reduce((n, t) => n + t.content.length, 0) + (tools ? TOOLS_CHARS : 0);
+/** Worst-case cost of one step: the turns (and tools: all, these, or none) in, STEP_TOKENS out. */
+export function stepEstimate(modelId: string, turns: Turn[], tools: boolean | ToolSpec[]): number {
+  const toolChars = Array.isArray(tools) ? JSON.stringify(tools).length : tools ? TOOLS_CHARS : 0;
+  const chars = turns.reduce((n, t) => n + t.content.length, 0) + toolChars;
   return costMicros(modelId, {
     inputTokens: Math.ceil(chars / 4),
     outputTokens: STEP_TOKENS,
@@ -51,6 +53,7 @@ export interface LoopResult {
   text: string;
   steps: ToolStep[];
   approvals: ApprovalCard[];
+  charts: ChartSpec[];
   usage: Usage;
   cost: number;
   stopped: boolean;
@@ -81,18 +84,20 @@ export async function runAgentLoop(
     text: '',
     steps: [],
     approvals: [],
+    charts: [],
     usage: { inputTokens: 0, outputTokens: 0 },
     cost: 0,
     stopped: false,
     failed: false,
     refused: null,
   };
+  const specs = call.mcp?.specs.length ? [...TOOL_SPECS, ...call.mcp.specs] : TOOL_SPECS;
   for (let n = 1; n <= MAX_STEPS; n++) {
     const tools = n < MAX_STEPS;
     let estimate = budget.firstEstimate;
     let month = budget.month;
     if (n > 1) {
-      estimate = stepEstimate(model.id, work, tools);
+      estimate = stepEstimate(model.id, work, tools ? specs : false);
       const r = await reserveAiSpend(budget.db, estimate, budget.platformLimitMicros);
       if (!('month' in r)) {
         out.refused =
@@ -106,10 +111,7 @@ export async function runAgentLoop(
     await io.send({ type: 'status', stage: 'thinking', tool: null });
     let step: StepResult;
     try {
-      step = await beforeDeadline(
-        model.step(work, tools ? TOOL_SPECS : [], STEP_TOKENS),
-        io.deadline,
-      );
+      step = await beforeDeadline(model.step(work, tools ? specs : [], STEP_TOKENS), io.deadline);
     } catch (err) {
       await settleSpend(budget.db, month, estimate, 0, budget.requestId);
       if (err instanceof Timeout) {
@@ -150,8 +152,8 @@ export async function runAgentLoop(
         break;
       }
       const id = `s${out.steps.length + 1}`;
-      // parseStep keeps only calls to tools that exist.
-      const name = c.name as ToolStep['name'];
+      // parseStep keeps only calls to tools that exist; an MCP tool shows as mcp_call.
+      const name = (call.mcp?.byName.has(c.name) ? 'mcp_call' : c.name) as ToolStep['name'];
       await io.send({ type: 'status', stage: 'tool', tool: name });
       await io.send({
         type: 'step',
@@ -165,6 +167,10 @@ export async function runAgentLoop(
       if (result.approval && !out.approvals.some((a) => a.key === result.approval?.key)) {
         out.approvals.push(result.approval);
         await io.send({ type: 'approval', approval: result.approval });
+      }
+      if (result.chart && out.charts.length < MAX_CHARTS) {
+        out.charts.push(result.chart);
+        await io.send({ type: 'chart', chart: result.chart });
       }
       work.push({ role: 'tool', toolCallId: c.id, content: fenceResult(c.name, result.result) });
     }

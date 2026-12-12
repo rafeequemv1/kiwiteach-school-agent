@@ -7,7 +7,7 @@
  * common Hinglish words, like the old app's intent check.
  */
 const SCHOOL_DATA =
-  /\b(question ?bank|bank|chapters?|class ?tests?|tests?|papers?|online ?exams?|exams?|calendar|schedul\w*|publish\w*|classes|sections?|students?|roll ?(no|number)s?|reports?|results?|scores?|marks|accuracy|weak(est)?|strong(est)?|toppers?|average|performance|revis\w+|how many|kitne|kitna|banao|bana ?do|dikhao|dikha ?do|batao|bata ?do|kaun|kab)\b/i;
+  /\b(question ?bank|bank|chapters?|class ?tests?|tests?|papers?|online ?exams?|exams?|calendar|schedul\w*|publish\w*|classes|sections?|students?|roll ?(no|number)s?|reports?|results?|scores?|marks|accuracy|weak(est)?|strong(est)?|toppers?|average|performance|charts?|graphs?|plot|plots|pie ?charts?|trends?|attendance|participation|distribution|analytics|statistics|stats|usage|revis\w+|how many|kitne|kitna|banao|bana ?do|dikhao|dikha ?do|batao|bata ?do|kaun|kab)\b/i;
 
 /** Asking for questions or a paper: the agent makes it from the school's question bank. */
 const QUESTION_SET =
@@ -33,10 +33,14 @@ export function usesTools(
   question: string,
   format: string = 'answer',
   previousQuestion?: string,
+  /** Names of the teacher's MCP servers and tools: a question naming one goes to the agent. */
+  mcpWords: string[] = [],
 ): boolean {
   if (format === 'calendar') return true;
   if (format !== 'answer') return false;
   if (wantsTools(question)) return true;
+  const lower = question.toLowerCase();
+  if (mcpWords.some((w) => w.length >= 3 && lower.includes(w))) return true;
   const short = question.trim().split(/\s+/).length <= FOLLOW_UP_WORDS;
   return short && previousQuestion !== undefined && wantsTools(previousQuestion);
 }

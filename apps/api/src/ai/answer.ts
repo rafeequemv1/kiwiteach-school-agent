@@ -6,7 +6,9 @@ import { errorFields, log } from '../log';
 import { runAgentLoop } from './agent-loop';
 import { settleSpend } from './budget';
 import { type ChatModel, costMicros, estimateTokens, type Turn, type Usage } from './model';
+import { keepOutputs } from './outputs';
 import { maybeSummarise } from './summary';
+import type { McpOffer } from './tools/mcp-call';
 
 /** Longest answer kept, in characters. */
 export const MAX_ANSWER_CHARS = 30_000;
@@ -22,6 +24,8 @@ export interface Prepared {
   estimate: number;
   /** Offer tools (the agent loop) instead of streaming a plain answer. */
   agent: boolean;
+  /** The teacher's enabled MCP tools, offered in the agent loop. */
+  mcp?: McpOffer;
   /** Recorded with the usage: the prompt version and any live overrides. */
   promptVersion: string;
   /** The model for the chat's rolling summary ('assist' in Admin). */
@@ -129,6 +133,7 @@ export async function answer(
         userId: ids.userId,
         chatId: ids.chatId,
         turnId: ids.requestId,
+        ...(prepared.mcp && { mcp: prepared.mcp }),
       },
       { send, gone, deadline },
     );
@@ -139,8 +144,8 @@ export async function answer(
       stopped: loop.stopped,
       failed: loop.failed,
       meta:
-        loop.steps.length > 0 || loop.approvals.length > 0
-          ? { steps: loop.steps, approvals: loop.approvals }
+        loop.steps.length > 0 || loop.approvals.length > 0 || loop.charts.length > 0
+          ? { steps: loop.steps, approvals: loop.approvals, charts: loop.charts }
           : null,
       refused: loop.refused,
     };
@@ -200,6 +205,11 @@ export async function answer(
       ...errorFields(err),
       requestId: ids.requestId,
     });
+  }
+
+  // Slides, mind maps and charts it made are kept in the teacher's Saved list.
+  if (messageId && !out.failed) {
+    await keepOutputs(c.env, db, ids, out.text, out.meta?.charts ?? []);
   }
 
   if (nothing && out.refused) {

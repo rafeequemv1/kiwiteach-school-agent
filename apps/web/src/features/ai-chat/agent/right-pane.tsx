@@ -6,12 +6,13 @@ import { MADE_KINDS, type MadeKind } from '../made/made-kinds';
 import { PaneTest } from '../made/pane-test';
 import { PaperPanel } from '../made/paper-panel';
 import { GLYPHS, Glyph } from './glyphs';
+import { SavedPanel } from './saved-panel';
 import { skillIcon } from './skill-icon';
 
 export { skillIcon };
 
-/** The panel's tabs: Paper, each kind of made block, and the calendar. */
-export type PaneTab = 'paper' | MadeKind | 'calendar';
+/** The panel's tabs: Paper, each kind of made block, the calendar and what was saved. */
+export type PaneTab = 'paper' | MadeKind | 'calendar' | 'saved';
 
 const STORE = 'kt.agent.rightPane';
 const read = () => {
@@ -49,6 +50,7 @@ const TABS: { id: PaneTab; icon: string }[] = [
   { id: 'paper', icon: 'paper' },
   ...MADE_KINDS.map((id) => ({ id, icon: MADE_ICON[id] })),
   { id: 'calendar', icon: 'calendar' },
+  { id: 'saved', icon: 'saved' },
 ];
 
 /** The panel beside the chat: Paper, the made blocks and the calendar, as in the old app. */
@@ -72,8 +74,10 @@ export function RightPane({
   onCloseTest?: () => void;
 }) {
   const has = (id: PaneTab) =>
-    id === 'paper' ? Boolean(paperChapter || paperTest) : id === 'calendar' || Boolean(made[id]);
-  const shown = tab !== 'paper' && tab !== 'calendar' ? made[tab] : null;
+    id === 'paper'
+      ? Boolean(paperChapter || paperTest)
+      : id === 'calendar' || id === 'saved' || Boolean(made[id]);
+  const shown = tab !== 'paper' && tab !== 'calendar' && tab !== 'saved' ? made[tab] : null;
   return (
     <section
       aria-label={t(`agent.tab.${tab}`)}
@@ -125,9 +129,13 @@ export function RightPane({
           })}
         </div>
       </div>
-      {shown && tab !== 'paper' && tab !== 'calendar' ? (
+      {shown && tab !== 'paper' && tab !== 'calendar' && tab !== 'saved' ? (
         <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
           <MadeView key={shown} kind={tab} source={shown} />
+        </div>
+      ) : tab === 'saved' ? (
+        <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
+          <SavedPanel schoolId={schoolId} />
         </div>
       ) : tab === 'calendar' ? (
         <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">

@@ -54,6 +54,15 @@ describe('scoreCase', () => {
     expect(scoreCase(c, { first: says('Sure!') }).reasons[0]).toMatch(/^no tool call/);
   });
 
+  it('scores "plot class averages for the last 5 tests": a data tool, then the chart', () => {
+    const data = byId('plot-class-averages');
+    expect(scoreCase(data, { first: calls('class_averages', { lastTests: 5 }) }).pass).toBe(true);
+    expect(scoreCase(data, { first: calls('make_chart', { dataset: 'd1' }) }).pass).toBe(false);
+    const chart = byId('plot-class-averages-chart');
+    expect(scoreCase(chart, { first: calls('make_chart', { dataset: 'd1' }) }).pass).toBe(true);
+    expect(scoreCase(chart, { first: says('Here is a chart: ▇▇▇') }).pass).toBe(false);
+  });
+
   it('fails a plain question that calls a tool', () => {
     const c = byId('explain');
     expect(scoreCase(c, { first: calls('list_chapters') }).pass).toBe(false);

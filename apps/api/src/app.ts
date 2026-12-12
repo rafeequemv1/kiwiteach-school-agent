@@ -21,6 +21,7 @@ import { adminExtraRoutes } from './routes/admin-extras';
 import { adminPlatformRoutes } from './routes/admin-platform';
 import { adminPromptRoutes } from './routes/admin-prompts';
 import { aiChatRoutes } from './routes/ai-chat';
+import { aiOutputRoutes } from './routes/ai-outputs';
 import { aiSkillRoutes } from './routes/ai-skills';
 import { billingRoutes, SIGNED_WEBHOOKS } from './routes/billing';
 import { blogAdminRoutes } from './routes/blog-admin';
@@ -39,6 +40,7 @@ import { contentSyllabusRoutes } from './routes/content-syllabus';
 import { contentToolRoutes } from './routes/content-tools';
 import { inviteRoutes } from './routes/invites';
 import { materialRoutes } from './routes/materials';
+import { mcpRoutes } from './routes/mcp';
 import { meRoutes } from './routes/me';
 import { mockTestRoutes } from './routes/mock-tests';
 import { onlineExamRoutes } from './routes/online-exams';
@@ -73,7 +75,10 @@ const hasOwnBodyLimit = (c: Context<AppEnv>) =>
   (c.req.method === 'PUT' &&
     (/^\/api\/schools\/[^/]+\/logo$/.test(c.req.path) || c.req.path === PLATFORM_LOGO_PATH)) ||
   (c.req.method === 'POST' && c.req.path === '/api/admin/materials/upload') ||
-  (c.req.method !== 'GET' && c.req.path.startsWith('/api/admin/blog'));
+  (c.req.method !== 'GET' && c.req.path.startsWith('/api/admin/blog')) ||
+  // AI chat saved outputs (long slide decks): routes/ai-outputs.ts sets its own limit.
+  ((c.req.method === 'POST' || c.req.method === 'PATCH') &&
+    /^\/api\/schools\/[^/]+\/ai\/outputs(\/[^/]+)?$/.test(c.req.path));
 
 app.use(
   '/api/*',
@@ -109,6 +114,8 @@ app.route('/', schoolExtraRoutes);
 app.route('/', inviteRoutes);
 app.route('/', aiChatRoutes);
 app.route('/', aiSkillRoutes);
+app.route('/', aiOutputRoutes);
+app.route('/', mcpRoutes);
 app.route('/', questionBankRoutes);
 app.route('/', practiceRoutes);
 app.route('/', syllabusRoutes);

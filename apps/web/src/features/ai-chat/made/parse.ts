@@ -121,3 +121,15 @@ export function layoutMindMap(root: MapNode): {
   place(root, 0, -1, null);
   return { nodes, width: (deepest + 1) * MAP_COLUMN, height: row * MAP_ROW };
 }
+
+/** A deck back in the "slides" block format, so a saved deck reads like one the assistant wrote. */
+export function serializeSlides(slides: Slide[]): string {
+  return slides
+    .map((s) => {
+      const one = (text: string) => text.replace(/\s*\n\s*/g, ' ').trim();
+      const lines = [`# ${one(s.title) || 'Untitled'}`, ...s.bullets.map((b) => `- ${one(b)}`)];
+      if (s.notes.trim()) lines.push(`Notes: ${one(s.notes)}`);
+      return lines.join('\n');
+    })
+    .join('\n---\n');
+}
