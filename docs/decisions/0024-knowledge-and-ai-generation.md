@@ -58,3 +58,11 @@ else). Admin gets a **Libraries** group with **Knowledge** and **Question DB**.
   (decision 0021): one draft and one published version, older ones archived;
   reverting publishes an old version as a new one. Empty sections use the
   built-in text; the output format the API parses stays in code.
+
+## Update: Word files (migration 0090)
+
+Knowledge files may also be .docx and .doc. Their text comes from Workers AI
+document conversion; when that fails or returns nothing (and always with the
+fake model) a .docx is unzipped in the Worker and word/document.xml read,
+and a .doc falls back to its UTF-16 text runs. The first bytes must be a zip
+(.docx) or an OLE file (.doc).

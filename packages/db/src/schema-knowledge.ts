@@ -7,7 +7,12 @@ export interface KbFilesTable {
   kb_id: string;
   chapter_id: string;
   file_name: string;
-  content_type: 'application/pdf' | 'text/plain' | 'text/markdown';
+  content_type:
+    | 'application/pdf'
+    | 'text/plain'
+    | 'text/markdown'
+    | 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    | 'application/msword';
   size_bytes: number;
   file_key: string;
   text_key: string | null;

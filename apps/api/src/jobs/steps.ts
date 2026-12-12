@@ -3,6 +3,7 @@ import type { EnrichField, EnrichScope } from '@kiwiteach/shared';
 import { embedder } from '../ai/embed';
 import type { Bindings } from '../env';
 import { ApiError } from '../errors';
+import { type FigureTask, runFigureStep } from '../figures/job';
 import { type ForgeTask, runForgeStep } from '../forge/job';
 import { claimJob, releaseJob, runChunk } from '../knowledge/jobs';
 import { backfillBatch } from '../lib/embeddings';
@@ -31,7 +32,8 @@ export type Task =
       jobId: string;
       userId: string;
     }
-  | ForgeTask;
+  | ForgeTask
+  | FigureTask;
 
 export interface StepResult {
   /** running: call again; paused: the platform's AI ceiling was reached. */
@@ -41,6 +43,8 @@ export interface StepResult {
   remaining: number | null;
   /** Seconds to wait before the next chunk. */
   wait?: number;
+  /** The task for the next chunk, when it carries a cursor (figures). */
+  task?: Task;
 }
 
 const OPERATOR = ['operator'] as const;
@@ -75,6 +79,7 @@ export async function runStep(
       const status = await genStatus(db, task.jobId);
       return { ...idle, status: status === 'running' ? 'running' : 'done' };
     }
+    if (task.kind === 'figures') return runFigureStep(env, db, task);
     if (task.kind === 'embed') {
       const out = await backfillBatch(
         db,

@@ -3,7 +3,7 @@ import type { RouteSpec } from './contract';
 
 /**
  * Knowledge bases (decision 0024): the operators' collections (exam,
- * classes, subjects, chapters) and the PDF or text context files uploaded
+ * classes, subjects, chapters) and the PDF, Word or text context files uploaded
  * per chapter, whose text the AI reads when it writes questions and notes.
  */
 
@@ -11,9 +11,15 @@ const Ok = z.object({ ok: z.literal(true) });
 const Id = z.string().min(1).max(64);
 const Name = z.string().trim().min(1).max(120);
 
-/** PDFs and plain or Markdown text, up to 25 MB. */
+/** PDFs, Word files (.docx, old .doc) and plain or Markdown text, up to 25 MB. */
 export const KB_FILE_MAX_BYTES = 25 * 1024 * 1024;
-export const KB_FILE_TYPES = ['application/pdf', 'text/plain', 'text/markdown'] as const;
+export const KB_FILE_TYPES = [
+  'application/pdf',
+  'text/plain',
+  'text/markdown',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/msword',
+] as const;
 export type KbFileType = (typeof KB_FILE_TYPES)[number];
 /** Extracted text kept per file (characters); longer text is cut. */
 export const KB_TEXT_MAX_CHARS = 400_000;

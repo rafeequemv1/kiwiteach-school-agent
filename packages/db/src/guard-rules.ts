@@ -328,6 +328,8 @@ export const RULES: Readonly<Record<string, Rule>> = {
   kb_gen_jobs: OPERATOR_ONLY(['id', 'kb_id']),
   kb_gen_items: OPERATOR_ONLY(['id', 'job_id', 'chapter_id']),
   kb_question_drafts: OPERATOR_ONLY(['id', 'kb_id']),
+  // Figures that could not be copied from outside websites (migration 0089).
+  figure_import_issues: OPERATOR_ONLY(['id']),
   // People & access (migrations 0057 to 0059). Suspensions: operators only;
   // the sign-in code reads them outside the guard.
   user_suspensions: { platformRead: ['operator'], platformWrite: ['operator'], keys: ['user_id'] },

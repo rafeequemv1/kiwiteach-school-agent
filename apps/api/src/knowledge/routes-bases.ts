@@ -34,7 +34,7 @@ const OPERATOR = ['operator'] as const;
 const ok = { ok: true } as const;
 const TEXT_PREVIEW = 20_000;
 const tooLarge = () => new ApiError(413, 'kb_file_size', 'Use a file under 25 MB.');
-const wrongType = () => new ApiError(415, 'kb_file_type', 'Use a PDF, .txt or .md file.');
+const wrongType = () => new ApiError(415, 'kb_file_type', 'Use a PDF, Word, .txt or .md file.');
 
 async function listBases(db: TenantDb, kbId?: string) {
   let q = db.query

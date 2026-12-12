@@ -3,6 +3,7 @@ import { ACCESS_COLUMNS, type AccessDB } from './schema-access';
 import { AI_FILES_COLUMNS, type AiFilesDB } from './schema-ai-files';
 import { AI_OUTPUTS_COLUMNS, type AiOutputsDB } from './schema-ai-outputs';
 import { BLOG_COLUMNS, type BlogDB } from './schema-blog';
+import { FIGURES_COLUMNS, type FiguresDB } from './schema-figures';
 import { KNOWLEDGE_COLUMNS, type KnowledgeDB } from './schema-knowledge';
 import { PEOPLE_COLUMNS, type PeopleDB } from './schema-people';
 
@@ -68,7 +69,8 @@ export interface PlatformDB
     AiOutputsDB,
     AccessDB,
     AiFilesDB,
-    QuestionsDB {
+    QuestionsDB,
+    FiguresDB {
   platform_branding: PlatformBrandingTable;
   platform_ai_settings: PlatformAiSettingsTable;
   prompt_versions: PromptVersionsTable;
@@ -85,6 +87,7 @@ export const PLATFORM_COLUMNS = {
   ...ACCESS_COLUMNS,
   ...AI_FILES_COLUMNS,
   ...QUESTIONS_COLUMNS,
+  ...FIGURES_COLUMNS,
   platform_branding: [
     'id',
     'product_name',

@@ -1,10 +1,13 @@
-import type { QuestionTableRow } from '@kiwiteach/shared';
-import { Printer, Sparkles } from 'lucide-react';
+import { type QuestionTableRow, routes } from '@kiwiteach/shared';
+import { ImageDown, Network, Printer, Sparkles } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
 import { t } from '../../../i18n';
+import { api } from '../../../lib/api';
 import { Button, QuietButton } from '../../../ui';
+import { BankMapView } from '../../bank-map/bank-map-view';
 import { SELECT } from '../../question-bank/chapter-picker';
 import { EnrichPanel } from './enrich-panel';
+import { FigureImportPanel } from './figure-import-panel';
 import { QuestionEditorDialog } from './question-editor';
 import { QuestionViewDialog } from './question-view';
 import { type FilterState, NO_FILTERS, TableFilters } from './table-filters';
@@ -28,6 +31,13 @@ export function AdminQuestionTable() {
   const [editing, setEditing] = useState<QuestionTableRow | null>(null);
   const [printing, setPrinting] = useState(false);
   const [enriching, setEnriching] = useState(false);
+  const [panel, setPanel] = useState<'map' | 'figures' | null>(null);
+  const toggle = (p: 'map' | 'figures') => setPanel((cur) => (cur === p ? null : p));
+  // A broken figure's question opens in the editor (loaded by id).
+  const editById = (questionId: string) =>
+    void api(routes.questionTableRow, { params: { questionId } })
+      .then((res) => setEditing(res.row))
+      .catch(() => undefined);
   const words = useDeferredValue(filters.search.trim());
   const orphans = filters.gaps.includes('chapter');
   const query: Query | null =
@@ -71,6 +81,22 @@ export function AdminQuestionTable() {
           <Printer aria-hidden="true" className="size-4" />
           {t('qtable.print')}
         </QuietButton>
+        <QuietButton
+          className="inline-flex items-center gap-1.5 border border-kiwi-border"
+          aria-expanded={panel === 'map'}
+          onClick={() => toggle('map')}
+        >
+          <Network aria-hidden="true" className="size-4" />
+          {t('bankMap.open')}
+        </QuietButton>
+        <QuietButton
+          className="inline-flex items-center gap-1.5 border border-kiwi-border"
+          aria-expanded={panel === 'figures'}
+          onClick={() => toggle('figures')}
+        >
+          <ImageDown aria-hidden="true" className="size-4" />
+          {t('figimport.open')}
+        </QuietButton>
         <Button
           className="inline-flex items-center gap-1.5"
           disabled={!filters.collectionId || orphans}
@@ -90,6 +116,19 @@ export function AdminQuestionTable() {
           }
         />
       )}
+      {panel === 'map' && (
+        <BankMapView
+          key={filters.collectionId}
+          scope={{ admin: true }}
+          {...(filters.collectionId && { collectionId: filters.collectionId })}
+          onOpenChapter={(chapterId, collectionId) => {
+            setFilters((f) => ({ ...f, collectionId, chapterId, subject: '' }));
+            setPage(1);
+            setPanel(null);
+          }}
+        />
+      )}
+      {panel === 'figures' && <FigureImportPanel onEditQuestion={editById} />}
       {table.isError && (
         <p role="alert" className="text-rose-600 text-sm">
           {t('qtable.loadFailed')}
