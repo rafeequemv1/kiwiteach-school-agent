@@ -62,6 +62,9 @@ export async function platformChecks(ctx: SmokeContext) {
     await page.getByText('Permissions granted (0 people have this role)').waitFor();
     await page.getByLabel('See members').last().check();
     await page.getByRole('button', { name: 'Save permissions' }).click();
-    await page.getByRole('button', { name: 'Save permissions' }).and(page.locator(':disabled')).waitFor();
+    await page
+      .getByRole('button', { name: 'Save permissions' })
+      .and(page.locator(':disabled'))
+      .waitFor();
   });
 }
