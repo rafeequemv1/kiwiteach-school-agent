@@ -1,5 +1,5 @@
-import { materialChecks } from './materials';
 import { blogChecks } from './blog';
+import { materialChecks } from './materials';
 import type { SmokeContext } from './online-exam';
 
 /**

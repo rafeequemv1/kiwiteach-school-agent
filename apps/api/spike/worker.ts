@@ -5,8 +5,8 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
-import { createServer } from 'node:net';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:net';
 
 export function wrangler(args: string[], dir: string) {
   execFileSync('pnpm', ['exec', 'wrangler', ...args, '--persist-to', dir], {
