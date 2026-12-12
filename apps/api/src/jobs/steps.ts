@@ -7,7 +7,6 @@ import { type FigureTask, runFigureStep } from '../figures/job';
 import { type ForgeTask, runForgeStep } from '../forge/job';
 import { claimJob, releaseJob, runChunk } from '../knowledge/jobs';
 import { backfillBatch } from '../lib/embeddings';
-import { runQualityBatch } from '../lib/quality-run';
 import { runEnrichBatch } from '../lib/question-enrich';
 import { type PurgeTask, purgeStep } from '../lib/school-files';
 import { asPlatformUserId } from '../lib/tenant';
@@ -22,7 +21,6 @@ import { jobContext } from './context';
 export type Task =
   | { kind: 'gen'; jobId: string; userId: string }
   | { kind: 'embed'; source: EmbeddingSource; userId: string }
-  | { kind: 'quality'; chapterId: string; since?: number | undefined; userId: string }
   | PurgeTask
   | {
       kind: 'enrich';
@@ -50,8 +48,6 @@ export interface StepResult {
 const OPERATOR = ['operator'] as const;
 /** Questions embedded per alarm (one Workers AI call per 100 texts). */
 export const EMBED_BATCH = 40;
-/** Questions reviewed per alarm (one model request). */
-export const QUALITY_BATCH = 6;
 
 export async function runStep(
   env: Bindings,
@@ -113,25 +109,8 @@ export async function runStep(
         throw err;
       }
     }
-    try {
-      const out = await runQualityBatch(c, db, {
-        chapterId: task.chapterId,
-        batch: QUALITY_BATCH,
-        since: task.since,
-      });
-      const finished = out.remaining === 0 || out.checked === 0;
-      return {
-        status: finished ? 'done' : 'running',
-        done: out.checked,
-        found: out.found,
-        remaining: out.remaining,
-      };
-    } catch (err) {
-      if (err instanceof ApiError && err.code === 'ai_platform_limit') {
-        return { status: 'paused', done: 0, found: 0, remaining: null };
-      }
-      throw err;
-    }
+    // A run of a removed job kind (the old quality check) stored before a deploy: stop it.
+    return { status: 'done', done: 0, found: 0, remaining: 0 };
   });
 }
 

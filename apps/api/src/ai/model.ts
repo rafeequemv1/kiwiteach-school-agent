@@ -58,7 +58,7 @@ export const DEFAULT_MODEL = '@cf/meta/llama-4-scout-17b-16e-instruct';
 
 /**
  * Workers AI model for the School Agent's tool loop, unless AI_AGENT_MODEL
- * names another. Chosen by the evals (decision 0025).
+ * names another or an operator picks one in Admin > AI models (decision 0025).
  */
 export const DEFAULT_AGENT_MODEL = DEFAULT_MODEL;
 
@@ -75,7 +75,7 @@ interface ModelInfo {
 /**
  * The Workers AI models the app may run. Prices are used to reserve and book
  * spend against each school's budget: Cloudflare's Workers AI list prices,
- * rounded up. Check them when adding a model, and run the evals (decision 0025).
+ * rounded up. Check them when adding a model (decision 0025).
  */
 export const MODELS: Readonly<Record<string, ModelInfo>> = {
   [DEFAULT_MODEL]: { input: 300_000, output: 900_000, tools: true, api: 'chat' },

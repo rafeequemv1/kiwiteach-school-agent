@@ -3,13 +3,12 @@ import { Hono } from 'hono';
 import type { AppEnv } from '../env';
 import type { RunnerState } from '../jobs/runner';
 import { cancelRunner, runnerStatus, startRunner } from '../jobs/start';
-import { loadQualityChapter } from '../lib/quality-run';
 import { asPlatform } from '../lib/tenant';
 import { validate } from '../lib/validate';
 import { checkScope } from './question-enrich';
 
 /**
- * Background runs of the embeddings backfill, the AI quality check and bulk
+ * Background runs of the embeddings backfill and bulk
  * AI enrichment (done: questions visited; found: questions filled), for
  * operators (jobs/runner.ts). Starting one already running returns it.
  */
@@ -17,14 +16,7 @@ import { checkScope } from './question-enrich';
 const OPERATOR = ['operator'] as const;
 
 function toJob(s: RunnerState | null): BgJob | null {
-  if (
-    !s ||
-    s.task.kind === 'gen' ||
-    s.task.kind === 'purge' ||
-    s.task.kind === 'forge' ||
-    s.task.kind === 'figures'
-  )
-    return null;
+  if (!s || (s.task.kind !== 'embed' && s.task.kind !== 'enrich')) return null;
   return {
     id: s.id,
     kind: s.task.kind,
@@ -50,23 +42,14 @@ export const adminBgJobRoutes = new Hono<AppEnv>()
           userId,
         });
       }
-      if (body.kind === 'enrich') {
-        await checkScope(db, body.scope);
-        const jobId = enrichJobId(body.scope);
-        return startRunner(c.env, jobId, {
-          kind: 'enrich',
-          scope: body.scope,
-          fields: body.fields,
-          runId: crypto.randomUUID(),
-          jobId,
-          userId,
-        });
-      }
-      await loadQualityChapter(db, body.chapterId);
-      return startRunner(c.env, `quality.${body.chapterId}`, {
-        kind: 'quality',
-        chapterId: body.chapterId,
-        since: body.since,
+      await checkScope(db, body.scope);
+      const jobId = enrichJobId(body.scope);
+      return startRunner(c.env, jobId, {
+        kind: 'enrich',
+        scope: body.scope,
+        fields: body.fields,
+        runId: crypto.randomUUID(),
+        jobId,
         userId,
       });
     });

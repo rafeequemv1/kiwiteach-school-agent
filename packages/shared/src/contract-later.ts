@@ -3,7 +3,6 @@ import { aiFileRoutes } from './ai-files';
 import { aiForgeRoutes } from './ai-forge';
 import { bankMapRoutes } from './bank-map';
 import { bgJobRoutes } from './bg-jobs';
-import { blogAiRoutes } from './blog-ai';
 import { businessOwnerRoutes } from './business-owner';
 import { figureImportRoutes } from './figure-import';
 import { ownQuestionRoutes } from './own-questions';
@@ -16,7 +15,6 @@ export const laterRoutes = {
   ...signupAttributionRoutes,
   ...accessTokenRoutes,
   ...businessOwnerRoutes,
-  ...blogAiRoutes,
   ...bgJobRoutes,
   ...aiFileRoutes,
   ...ownQuestionRoutes,

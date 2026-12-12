@@ -23,7 +23,7 @@ import { askChat, useChat } from './use-chats';
 
 export type { Msg };
 
-// Intent detection lives in @kiwiteach/shared (ai-formats.ts), shared with the evals.
+// Intent detection lives in @kiwiteach/shared (ai-formats.ts).
 export { askedFormat, leadingFormat };
 
 /** One chat's messages, the answer streaming in, and what the next question uses. */

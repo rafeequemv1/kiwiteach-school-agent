@@ -4,8 +4,6 @@ import type {
   EmbeddingMapResponse,
   EmbeddingStatsResponse,
   NearDuplicatesResponse,
-  QualityChapterResponse,
-  QualityRunResponse,
   SimilarResponse,
 } from '@kiwiteach/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -17,8 +15,6 @@ type Backfill = z.infer<typeof BackfillResponse> & ErrorJson;
 type Similar = z.infer<typeof SimilarResponse> & ErrorJson;
 type Dupes = z.infer<typeof NearDuplicatesResponse> & ErrorJson;
 type MapRes = z.infer<typeof EmbeddingMapResponse> & ErrorJson;
-type Quality = z.infer<typeof QualityChapterResponse> & ErrorJson;
-type Run = z.infer<typeof QualityRunResponse> & ErrorJson;
 
 const id = () => crypto.randomUUID();
 const kb = id();
@@ -72,14 +68,6 @@ describe('embeddings', () => {
       expect((await backfill(userId)).status).toBe(403);
       expect(
         (await callAs(userId, `/api/admin/embeddings/near-duplicates?chapterId=${optics}`)).status,
-      ).toBe(403);
-      expect(
-        (
-          await callAs(userId, '/api/admin/quality/run', {
-            method: 'POST',
-            body: { chapterId: optics },
-          })
-        ).status,
       ).toBe(403);
     }
   });
@@ -161,68 +149,5 @@ describe('embeddings', () => {
     const now = await hash();
     expect(now?.text_hash).toBeTruthy();
     expect(now?.text_hash).not.toBe(was?.text_hash);
-  });
-});
-
-describe('quality check', () => {
-  const findings = (query = '') =>
-    callAs<Quality>(operator, `/api/admin/quality/findings?chapterId=${optics}${query}`);
-  const run = (body: Record<string, unknown> = {}) =>
-    callAs<Run>(operator, '/api/admin/quality/run', {
-      method: 'POST',
-      body: { chapterId: optics, batch: 2, ...body },
-    });
-
-  it('reviews a chapter in batches until every question is checked', async () => {
-    expect((await findings()).body).toMatchObject({ total: 3, checked: 0, findings: [] });
-    const first = await run();
-    expect(first.status).toBe(200);
-    expect(first.body).toMatchObject({ checked: 2, remaining: 1 });
-    const second = await run();
-    expect(second.body).toMatchObject({ checked: 1, remaining: 0 });
-    expect((await run()).body).toMatchObject({ checked: 0, remaining: 0 });
-    expect((await findings()).body).toMatchObject({ total: 3, checked: 3 });
-
-    // "Check all again" counts everything checked before it started.
-    const since = Math.floor(Date.now() / 1000) + 1;
-    expect((await findings(`&since=${since}`)).body.checked).toBe(0);
-  });
-
-  it('checks a question again after it changes', async () => {
-    await callAs(operator, `/api/admin/questions/${qids[0]}`, {
-      method: 'PATCH',
-      body: { questionText: 'What is the focal length of a lens of power +2 D?' },
-    });
-    expect((await findings()).body.checked).toBe(2);
-    expect((await run()).body).toMatchObject({ checked: 1, remaining: 0 });
-  });
-
-  it('lists findings and resolves them', async () => {
-    const fid = id();
-    await env.DB.prepare(
-      `insert into question_quality_findings (id, question_id, chapter_id, category, severity, note)
-       values (?, ?, ?, 'answer', 'high', 'The marked answer is wrong.')`,
-    )
-      .bind(fid, qids[1], optics)
-      .run();
-    const open = await findings();
-    expect(open.body.findings.map((f) => f.id)).toEqual([fid]);
-    expect(open.body.findings[0]).toMatchObject({ category: 'answer', severity: 'high' });
-    const resolve = (userId: string, findingId = fid) =>
-      callAs(userId, `/api/admin/quality/findings/${findingId}`, {
-        method: 'PATCH',
-        body: { status: 'dismissed' },
-      });
-    expect((await resolve(reviewer)).status).toBe(403);
-    expect((await resolve(operator, id())).status).toBe(404);
-    expect((await resolve(operator)).status).toBe(200);
-    expect((await findings()).body.findings).toEqual([]);
-    expect((await findings('&status=dismissed')).body.findings).toHaveLength(1);
-    const question = await callAs<{ question: { id: string } }>(
-      operator,
-      `/api/admin/quality/questions/${qids[1]}`,
-    );
-    expect(question.body.question.id).toBe(qids[1]);
-    expect((await callAs(reviewer, `/api/admin/quality/questions/${qids[1]}`)).status).toBe(403);
   });
 });

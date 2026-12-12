@@ -1,4 +1,4 @@
-/** Strings for the MCP server tokens, business owners and blog AI helpers. */
+/** Strings for the MCP server tokens, and business owners. */
 export const enPlatformTools = {
   'wsSettings.nav.connect': 'Connect Claude / Cursor',
   'wsSettings.nav.business': 'Business',
@@ -71,18 +71,4 @@ export const enPlatformTools = {
   'admin.business.removeOwner': 'Remove',
   'admin.business.noOwners': 'No owners yet.',
   'error.user_not_found': 'Nobody has signed up with that email yet.',
-  'admin.blog.ai': 'AI helpers',
-  'admin.blog.aiTopic': 'Topic',
-  'admin.blog.aiNotes': 'Notes (audience, length)',
-  'admin.blog.aiDraft': 'Draft from topic',
-  'admin.blog.aiSeo': 'Suggest SEO',
-  'admin.blog.aiFaqs': 'Generate FAQs',
-  'admin.blog.aiWorking': 'Working…',
-  'admin.blog.aiDraftDone': 'Draft added to the body. Check it before publishing.',
-  'admin.blog.aiSeoDone': 'SEO title and description filled in.',
-  'admin.blog.aiFaqsDone': '{n} FAQs added.',
-  'admin.blog.aiReplace': 'The body is not empty. Replace it with the draft?',
-  'admin.blog.aiNeedTitle': 'Add a title first.',
-  'admin.blog.aiHint':
-    'Suggestions use Workers AI and count towards the monthly AI limit. Nothing is saved until you press Save.',
 } as const;
