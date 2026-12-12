@@ -14,6 +14,7 @@ import { bodyLimit } from 'hono/body-limit';
 import type { AppEnv } from '../env';
 import { ApiError, errorResponse } from '../errors';
 import { now } from '../exams/exam-info';
+import { purgeSchoolFiles, schoolFilesOf } from '../lib/school-files';
 import { inSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
 import { audit, targetMember } from './settings';
@@ -167,19 +168,22 @@ export const schoolExtraRoutes = new Hono<AppEnv>()
     async (c) => {
       const { schoolId } = c.req.valid('param');
       const { slug } = c.req.valid('json');
-      const logo = await inSchool(c, schoolId, 'school.manage', async (db) => {
+      const files = await inSchool(c, schoolId, 'school.manage', async (db) => {
         const row = await db.query
           .selectFrom('schools')
-          .select(['slug', 'logo_key'])
+          .select('slug')
           .where('id', '=', schoolId)
           .executeTakeFirstOrThrow();
         if (row.slug !== slug) {
           throw new ApiError(400, 'slug_mismatch', 'Type the school’s web address to confirm.');
         }
+        // Found first: the exams that name some of the files go with the school.
+        const found = await schoolFilesOf(db, schoolId);
         await db.query.deleteFrom('schools').where('id', '=', schoolId).execute();
-        return row.logo_key;
+        return found;
       });
-      if (logo) c.executionCtx.waitUntil(c.env.FILES.delete(logo));
+      // Its logo, chat files, saved outputs and exam papers, page by page after the reply.
+      c.executionCtx.waitUntil(purgeSchoolFiles(c.env.FILES, files));
       return c.json(routes.deleteSchool.response.parse(ok));
     },
   )

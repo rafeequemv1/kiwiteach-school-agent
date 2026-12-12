@@ -19,8 +19,6 @@ rmSync(out, { recursive: true, force: true });
 cpSync(site, out, { recursive: true });
 cpSync(web, path.join(out, 'app'), { recursive: true });
 
-// The website keeps the policy it had on Vercel: it loads analytics, fonts,
-// icons and a chat widget from other hosts. The app allows only itself.
 // The public site: its own files, plus Google Analytics and Piqo analytics,
 // and Google One Tap on the sign-in page (script, iframe, FedCM calls and
 // its stylesheet, all under accounts.google.com/gsi/).
@@ -35,8 +33,31 @@ const SITE_CSP = siteHeaders.csp.join('; ');
 
 // worker-src and manifest-src name the app's own service worker and manifest
 // (decision 0018); 'self' only, so no other script can be installed as one.
-const APP_CSP =
-  "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
+// Other hosts, each for one thing and no more:
+//   Google Analytics and Piqo analytics, as on the site (apps/web/index.html;
+//   gtag's set-up is the self-hosted analytics.js, so no inline scripts);
+//   Charla live chat, which only operators load, on the admin pages
+//   (apps/web/src/features/admin/live-chat.ts).
+const GA = 'https://*.google-analytics.com https://*.analytics.google.com';
+const GTM = 'https://www.googletagmanager.com';
+const PIQO = 'https://piqo.app';
+const CHARLA = 'https://app.charla.com';
+const APP_CSP = [
+  "default-src 'self'",
+  `script-src 'self' ${GTM} ${PIQO} ${CHARLA}`,
+  `style-src 'self' ${CHARLA}`,
+  "style-src-attr 'unsafe-inline'",
+  `img-src 'self' data: ${GA} ${GTM} ${CHARLA}`,
+  "font-src 'self'",
+  `connect-src 'self' ${GA} ${GTM} ${PIQO} ${CHARLA} wss://app.charla.com`,
+  `frame-src ${CHARLA}`,
+  "worker-src 'self'",
+  "manifest-src 'self'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+].join('; ');
 
 // The app's own rules. Its pages reach the assets as /app (routes/static.ts
 // asks for the app's page by that address), which '/app/*' does not match,

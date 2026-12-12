@@ -36,7 +36,7 @@ export type AppDatabaseAdapter = {
   pyq: PyqAccess;
 };
 
-export const supabaseDatabaseAdapter: AppDatabaseAdapter = {
+export const apiDatabaseAdapter: AppDatabaseAdapter = {
   questionBank: {
     // The question bank is not part of the public website.
     fetchReplacementCandidates: async () => [],

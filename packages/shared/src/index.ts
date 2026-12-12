@@ -40,5 +40,6 @@ export * from './review-admin';
 export * from './roles';
 export * from './settings';
 export * from './settings-extras';
+export * from './signup-attribution';
 export * from './students';
 export * from './syllabus';

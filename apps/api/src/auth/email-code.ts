@@ -6,6 +6,7 @@ import { ApiError } from '../errors';
 import { mailBrand } from '../platform/branding';
 import { hmacHex, nowSeconds, randomDigits, timingSafeEqual } from './crypto';
 import { sendSignInCode } from './mailer';
+import { piqoVisitorId } from './piqo';
 import { startSession } from './session';
 import { userForEmail } from './users';
 
@@ -120,7 +121,7 @@ export async function verifyCode(c: Ctx, email: string, code: string): Promise<s
     .where('expires_at', '>', now)
     .executeTakeFirst();
   if (used.numUpdatedRows === 0n) throw invalid();
-  const userId = await userForEmail(c.env.DB, email);
+  const userId = await userForEmail(c.env.DB, email, null, piqoVisitorId(c));
   await startSession(c, userId);
   return userId;
 }

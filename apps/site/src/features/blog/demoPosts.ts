@@ -1,8 +1,8 @@
 import type { BlogPost } from './types';
 
 /**
- * Fallback when `blog_posts` is empty or unreachable (offline / RLS / migration).
- * Prefer Supabase rows; keep mock-test articles here for offline SEO demos.
+ * Fallback when the blog API (/api/public/blog) is empty or unreachable (offline).
+ * Prefer its posts; keep mock-test articles here for offline SEO demos.
  */
 export const FALLBACK_BLOG_POSTS: BlogPost[] = [
   {

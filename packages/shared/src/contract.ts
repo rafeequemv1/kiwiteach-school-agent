@@ -54,6 +54,7 @@ import {
 import { ROLES } from './roles';
 import { settingsRoutes } from './settings';
 import { settingsExtraRoutes } from './settings-extras';
+import { signupAttributionRoutes } from './signup-attribution';
 import { studentRoutes } from './students';
 import { syllabusRoutes } from './syllabus';
 
@@ -373,6 +374,7 @@ export const routes = {
   ...embeddingRoutes,
   ...qualityRoutes,
   ...adminLabRoutes,
+  ...signupAttributionRoutes,
 } as const satisfies Record<string, RouteSpec>;
 
 export type Routes = typeof routes;

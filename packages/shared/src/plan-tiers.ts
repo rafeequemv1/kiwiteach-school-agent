@@ -50,7 +50,15 @@ export const PlanTierBody = z.strictObject({
 export const CreatePlanTierBody = PlanTierBody.extend({ key: PlanKeySchema });
 export const PlanTierParams = z.object({ key: PlanKeySchema });
 
+/** The active tiers for the public pricing page, in display order. */
+export const PublicPlansResponse = z.object({ plans: z.array(PlanSchema) });
+
 export const planTierRoutes = {
+  publicPlans: {
+    method: 'GET',
+    path: '/api/public/plans',
+    response: PublicPlansResponse,
+  },
   adminPlanTiers: {
     method: 'GET',
     path: '/api/admin/plan-tiers',

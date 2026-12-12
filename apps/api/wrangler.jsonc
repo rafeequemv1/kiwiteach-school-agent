@@ -24,8 +24,12 @@
     "html_handling": "drop-trailing-slash",
     "not_found_handling": "single-page-application",
     // The blog pages and the sitemap merge in posts written in the app (decision 0022).
+    // "/app" is listed on its own: "/app/*" does not match it, and without it a
+    // plain /app on the bare domain or workers.dev would skip the canonical-host
+    // redirect (test/app-route.test.ts).
     "run_worker_first": [
       "/api/*",
+      "/app",
       "/app/*",
       "/files/*",
       "/dashboard",

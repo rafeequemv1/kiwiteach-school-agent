@@ -56,7 +56,7 @@ const PAGES = [
 ];
 
 // Analytics hosts are allowed by the policy but unreachable in CI.
-const IGNORED = /googletagmanager|google-analytics|piqo\.app|net::ERR_/;
+const IGNORED = /googletagmanager|google-analytics|piqo\.app|charla\.com|net::ERR_/;
 
 function seed(dir: string) {
   const q = (v: string) => `'${v.replace(/'/g, "''")}'`;
