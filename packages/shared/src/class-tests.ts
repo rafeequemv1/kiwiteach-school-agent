@@ -1,6 +1,11 @@
 import * as z from 'zod';
 import type { RouteSpec } from './contract';
-import { BankQuestion, DifficultySchema, QuestionKindSchema } from './question-bank';
+import {
+  BankQuestion,
+  DifficultySchema,
+  QuestionKindSchema,
+  StudentBatchSchema,
+} from './question-bank';
 
 /**
  * Teachers' reports on bank questions, and class tests: question papers a
@@ -91,6 +96,8 @@ export const CreateTestBody = z
     classId: z.uuid().optional(),
     /** Skip questions the school used in the last so many days (picked questions only). */
     avoidUsedDays: z.number().int().min(1).max(3650).optional(),
+    /** Only the repeater or regular (+1/+2) batch's questions (picked questions only). */
+    studentBatch: StudentBatchSchema.optional(),
   })
   .refine((b) => b.chapters.length + b.questionIds.length > 0, {
     message: 'Pick chapters or questions.',

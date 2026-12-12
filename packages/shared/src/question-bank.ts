@@ -22,6 +22,10 @@ export function questionKind(raw: string | null): QuestionKind {
   return 'other';
 }
 
+/** Who a bank question was written for: NEET repeaters, or the regular +1/+2 batch. */
+export const STUDENT_BATCHES = ['repeater', 'regular'] as const;
+export const StudentBatchSchema = z.enum(STUDENT_BATCHES);
+
 export const DIFFICULTIES = ['Easy', 'Medium', 'Hard'] as const;
 export const DifficultySchema = z.enum(DIFFICULTIES);
 
@@ -52,6 +56,8 @@ export const BankQuestionsQuery = z.object({
   q: z.string().trim().min(2).max(100).optional(),
   /** Only questions with this topic tag. */
   topic: z.string().min(1).max(200).optional(),
+  /** Only the repeater (NEET) or regular (+1/+2) batch's questions. */
+  batch: z.enum(STUDENT_BATCHES).optional(),
   limit: z.coerce.number<number>().int().min(1).max(50).default(20),
   cursor: z.string().max(512).optional(),
 });

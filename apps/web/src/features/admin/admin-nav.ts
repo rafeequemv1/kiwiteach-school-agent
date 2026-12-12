@@ -21,6 +21,7 @@ import {
   Sigma,
   Sparkles,
   SquareTerminal,
+  Table2,
   Ticket,
   UserCog,
 } from 'lucide-react';
@@ -42,6 +43,7 @@ export const ADMIN_PAGES = [
   'mock',
   'knowledge',
   'question-db',
+  'question-table',
   'embeddings',
   'quality',
   'latex',
@@ -96,6 +98,7 @@ export const ADMIN_NAV: { title: MessageKey; items: AdminNavItem[] }[] = [
     items: [
       { kind: 'page', id: 'knowledge', icon: BookOpen },
       { kind: 'page', id: 'question-db', icon: DatabaseZap },
+      { kind: 'page', id: 'question-table', icon: Table2 },
       { kind: 'page', id: 'embeddings', icon: Fingerprint },
     ],
   },

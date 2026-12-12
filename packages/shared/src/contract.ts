@@ -20,6 +20,7 @@ import { kbPromptRoutes } from './knowledge-prompts';
 import { materialRoutes } from './materials';
 import { mockTestRoutes } from './mock-tests';
 import { onlineExamRoutes } from './online-exams';
+import { ownQuestionRoutes } from './own-questions';
 import { paperPrintRoutes } from './paper-print';
 import { paperResultRoutes } from './paper-results';
 import { peopleRoutes } from './people';
@@ -28,6 +29,8 @@ import { platformSettingsRoutes } from './platform-settings';
 import { practiceRoutes } from './practice';
 import { qualityRoutes } from './quality';
 import { BankChaptersResponse, BankQuestionsQuery, BankQuestionsResponse } from './question-bank';
+import { questionEnrichRoutes } from './question-enrich';
+import { questionTableRoutes } from './question-table';
 import { referenceRoutes } from './references';
 import { reportExtraRoutes } from './report-extras';
 import {
@@ -377,6 +380,9 @@ export const routes = {
   ...adminLabRoutes,
   ...bgJobRoutes,
   ...aiFileRoutes,
+  ...ownQuestionRoutes,
+  ...questionTableRoutes,
+  ...questionEnrichRoutes,
 } as const satisfies Record<string, RouteSpec>;
 
 export type Routes = typeof routes;

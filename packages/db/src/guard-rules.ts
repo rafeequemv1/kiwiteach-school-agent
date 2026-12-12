@@ -366,6 +366,12 @@ export const RULES: Readonly<Record<string, Rule>> = {
     platformWrite: ['operator'],
     keys: ['id', 'question_id'],
   },
+  // Bulk AI enrichment's log (migration 0079): operators only.
+  question_enrich_log: {
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
+    keys: ['id', 'job_id', 'run_id', 'question_id'],
+  },
   // A signed-in user's failed request records itself; operators read them all (DB assistant).
   app_errors: { user: ['user_id'], platformRead: ['operator'], keys: ['id', 'user_id'] },
   // Platform AI skills: every teacher reads the enabled ones; only operators write them.

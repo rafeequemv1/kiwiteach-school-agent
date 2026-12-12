@@ -58,12 +58,15 @@ import { meRoutes } from './routes/me';
 import { mockTestRoutes } from './routes/mock-tests';
 import { onlineExamRoutes } from './routes/online-exams';
 import { onlineTestRoutes } from './routes/online-tests';
+import { ownQuestionRoutes } from './routes/own-questions';
 import { paperPrintRoutes } from './routes/paper-print';
 import { paperResultRoutes } from './routes/paper-results';
 import { platformSkillRoutes } from './routes/platform-skills';
 import { practiceRoutes } from './routes/practice';
 import { questionBankRoutes } from './routes/question-bank';
+import { questionEnrichRoutes } from './routes/question-enrich';
 import { questionReportRoutes } from './routes/question-reports';
+import { questionTableRoutes } from './routes/question-table';
 import { referenceRoutes } from './routes/references';
 import { reportRoutes } from './routes/reports';
 import { reviewRoutes } from './routes/review';
@@ -95,7 +98,9 @@ const hasOwnBodyLimit = (c: Context<AppEnv>) =>
   ((c.req.method === 'POST' || c.req.method === 'PATCH') &&
     /^\/api\/schools\/[^/]+\/ai\/outputs(\/[^/]+)?$/.test(c.req.path)) ||
   // Files attached in the AI chat: routes/ai-files.ts sets its own limit (15 MB).
-  (c.req.method === 'POST' && /^\/api\/schools\/[^/]+\/ai\/attachments$/.test(c.req.path));
+  (c.req.method === 'POST' && /^\/api\/schools\/[^/]+\/ai\/attachments$/.test(c.req.path)) ||
+  // Question figures from the operator question table: routes/question-table.ts (3 MB).
+  (c.req.method === 'POST' && /^\/api\/admin\/questions\/[^/]+\/figure$/.test(c.req.path));
 
 app.use(
   '/api/*',
@@ -144,6 +149,9 @@ app.route('/', aiOutputRoutes);
 app.route('/', aiFileRoutes);
 app.route('/', mcpRoutes);
 app.route('/', questionBankRoutes);
+app.route('/', ownQuestionRoutes);
+app.route('/', questionTableRoutes);
+app.route('/', questionEnrichRoutes);
 app.route('/', practiceRoutes);
 app.route('/', syllabusRoutes);
 app.route('/', reviewRoutes);

@@ -1,6 +1,7 @@
 import * as z from 'zod';
 import type { RouteSpec } from './contract';
 import { EmbeddingSourceSchema } from './embeddings';
+import { ENRICH_FIELDS, EnrichFieldSchema, EnrichScope } from './question-enrich';
 
 /**
  * Background jobs for operators: the embeddings backfill and the AI quality
@@ -10,16 +11,19 @@ import { EmbeddingSourceSchema } from './embeddings';
  * one that is already running returns it instead of starting another.
  */
 
-/** `embed.<source>` or `quality.<chapter id>`. */
+/** `embed.<source>`, `quality.<chapter id>` or `enrich.(ch|kb)-<id>` (question-enrich.ts). */
 export const BgJobId = z
   .string()
-  .regex(/^(embed\.(bank|pyq|reference)|quality\.[A-Za-z0-9-]{1,64})$/, 'not a job id');
+  .regex(
+    /^(embed\.(bank|pyq|reference)|quality\.[A-Za-z0-9-]{1,64}|enrich\.(ch|kb)-[A-Za-z0-9-]{1,64})$/,
+    'not a job id',
+  );
 
 export const BgJobStatusSchema = z.enum(['running', 'done', 'cancelled', 'failed', 'paused']);
 
 export const BgJob = z.object({
   id: z.string(),
-  kind: z.enum(['embed', 'quality']),
+  kind: z.enum(['embed', 'quality', 'enrich']),
   /** paused: the platform's monthly AI ceiling was reached. */
   status: BgJobStatusSchema,
   /** Questions embedded or checked so far by this run. */
@@ -41,6 +45,11 @@ export const StartBgJobBody = z.discriminatedUnion('kind', [
     chapterId: z.string().min(1).max(64),
     /** Check again questions last checked before this time (unix seconds). */
     since: z.number().int().min(0).optional(),
+  }),
+  z.strictObject({
+    kind: z.literal('enrich'),
+    scope: EnrichScope,
+    fields: z.array(EnrichFieldSchema).min(1).max(ENRICH_FIELDS.length),
   }),
 ]);
 export const BgJobParams = z.object({ jobId: BgJobId });
