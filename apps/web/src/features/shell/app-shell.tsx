@@ -30,6 +30,7 @@ import {
 import { pathForSection, sectionFromPath, usePath } from './route';
 import { canOpen, homeSection, SECTIONS, type SectionId } from './sections';
 import { Sidebar } from './sidebar';
+import { useBrandColors, usePlatformBranding } from './use-platform-branding';
 
 type Me = ResponseOf<typeof routes.me>;
 
@@ -68,9 +69,11 @@ export function AppShell({ me }: { me: Me }) {
     if (requested !== active) navigate(pathForSection(active), { replace: true });
   }, [requested, active, navigate]);
 
+  const platform = usePlatformBranding();
+  useBrandColors(platform);
   useEffect(() => {
-    document.title = `${t(SECTIONS[active].title)} · ${t('app.name')}`;
-  }, [active]);
+    document.title = `${t(SECTIONS[active].title)} · ${platform.name}`;
+  }, [active, platform.name]);
 
   // Ctrl K / Cmd K starts a new chat, as in the old app.
   useEffect(() => {

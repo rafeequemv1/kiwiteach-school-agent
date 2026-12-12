@@ -2,6 +2,7 @@ import type { Generated } from 'kysely';
 import { BILLING_COLUMNS, type BillingDB } from './schema-billing';
 import { DEMO_STARTS_COLUMNS, type DemoStartsTable, USERS_COLUMNS } from './schema-demo';
 import { PAPER_PRINT_COLUMNS, type PaperPrintDB } from './schema-paper-print';
+import { PLATFORM_COLUMNS, type PlatformDB } from './schema-platform';
 import {
   type ChaptersTable,
   CLASS_TEST_COLUMNS,
@@ -209,7 +210,7 @@ export interface MockTestReportsTable {
 }
 
 /** Tables the API reaches through the tenant guard. */
-export interface DB extends ClassTestDB, PaperPrintDB, BillingDB {
+export interface DB extends ClassTestDB, PaperPrintDB, BillingDB, PlatformDB {
   users: UsersTable;
   schools: SchoolsTable;
   memberships: MembershipsTable;
@@ -377,6 +378,7 @@ export const TABLE_COLUMNS = {
   ...CLASS_TEST_COLUMNS,
   ...PAPER_PRINT_COLUMNS,
   ...BILLING_COLUMNS,
+  ...PLATFORM_COLUMNS,
 } as const satisfies { [T in keyof AllTables]: readonly Columns<AllTables[T]>[] };
 
 type Listed = typeof TABLE_COLUMNS;
@@ -387,10 +389,7 @@ type Missing = {
 const _noMissingColumns: [Missing] extends [never] ? true : Missing = true;
 void _noMissingColumns;
 
-/**
- * Tables moved from Supabase that the API cannot reach yet (no guard rule, no
- * types): they wait for the syllabus features.
- */
+/** Tables moved from Supabase the API cannot reach yet (no guard rule, no types). */
 export const UNREACHABLE_TABLES = [
   'kb_classes',
   'subjects',

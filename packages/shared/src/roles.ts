@@ -16,6 +16,9 @@ const PERMISSIONS = {
 
 export type Permission = keyof typeof PERMISSIONS;
 
+/** Each permission and the school roles that hold it (Admin's read-only matrix). */
+export const PERMISSION_MATRIX: Readonly<Record<Permission, readonly Role[]>> = PERMISSIONS;
+
 /** True when `a` is a higher role than `b`; ROLES runs from highest to lowest. */
 export function outranks(a: Role, b: Role): boolean {
   return ROLES.indexOf(a) < ROLES.indexOf(b);

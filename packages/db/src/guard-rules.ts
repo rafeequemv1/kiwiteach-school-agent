@@ -246,4 +246,10 @@ export const RULES: Readonly<Record<string, Rule>> = {
     keys: [],
   },
   ai_tool_approvals: { user: ['user_id'], keys: ['key', 'chat_id', 'school_id', 'user_id'] },
+  // KiwiTeach's own branding, AI models and prompt overrides (decision 0021):
+  // the app reads them for everyone; only operators change them.
+  platform_branding: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['id'] },
+  platform_ai_settings: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['slot'] },
+  prompt_versions: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['id', 'key'] },
+  platform_audit_log: { platformRead: ['operator'], platformWrite: ['operator'], keys: ['id'] },
 };

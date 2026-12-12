@@ -6,7 +6,6 @@ import { errorFields, log } from '../log';
 import { runAgentLoop } from './agent-loop';
 import { settleSpend } from './budget';
 import { type ChatModel, costMicros, estimateTokens, type Turn, type Usage } from './model';
-import { PROMPT_VERSION } from './prompt';
 import { maybeSummarise } from './summary';
 
 /** Longest answer kept, in characters. */
@@ -23,6 +22,10 @@ export interface Prepared {
   estimate: number;
   /** Offer tools (the agent loop) instead of streaming a plain answer. */
   agent: boolean;
+  /** Recorded with the usage: the prompt version and any live overrides. */
+  promptVersion: string;
+  /** The model for the chat's rolling summary ('assist' in Admin). */
+  summaryModel: ChatModel;
   event: Extract<ChatEvent, { type: 'chat' }>;
 }
 
@@ -185,7 +188,7 @@ export async function answer(
         user_id: ids.userId,
         task: 'chat',
         model: model.id,
-        prompt_version: PROMPT_VERSION,
+        prompt_version: prepared.promptVersion,
         input_tokens: used.inputTokens,
         output_tokens: used.outputTokens,
         cost_micros: cost,
@@ -215,5 +218,5 @@ export async function answer(
   } catch {
     // Already closed by the client.
   }
-  if (messageId) await maybeSummarise(db, model, ids, platformLimitMicros);
+  if (messageId) await maybeSummarise(db, prepared.summaryModel, ids, platformLimitMicros);
 }

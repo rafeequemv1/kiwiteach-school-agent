@@ -52,6 +52,9 @@ export function useSetRoles(userId: string) {
   return useMutation({
     mutationFn: (roles: PlatformRole[]) =>
       api(routes.setUserRoles, { params: { userId }, body: { roles } }),
-    onSuccess: () => void client.invalidateQueries({ queryKey: ['admin-users'] }),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ['admin-users'] });
+      void client.invalidateQueries({ queryKey: ['platform-audit'] });
+    },
   });
 }

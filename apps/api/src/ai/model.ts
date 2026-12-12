@@ -47,7 +47,7 @@ export const DEFAULT_MODEL = '@cf/meta/llama-4-scout-17b-16e-instruct';
  * against each school's budget. These are estimates on the high side; check
  * Cloudflare's Workers AI pricing when changing models.
  */
-const PRICES: Record<string, { input: number; output: number }> = {
+export const PRICES: Readonly<Record<string, { input: number; output: number }>> = {
   [DEFAULT_MODEL]: { input: 300_000, output: 900_000 },
   // Other Workers AI models that call tools, for AI_CHAT_MODEL (decision 0015).
   '@cf/meta/llama-3.3-70b-instruct-fp8-fast': { input: 300_000, output: 2_300_000 },
@@ -57,6 +57,18 @@ const PRICES: Record<string, { input: number; output: number }> = {
   demo: { input: 0, output: 0 },
 };
 const FALLBACK_PRICE = { input: 1_000_000, output: 3_000_000 };
+
+/**
+ * Priced models that call tools reliably enough for the chat's agent loop.
+ * Operators choose among these in Admin (decision 0021); run the AI evals
+ * before switching.
+ */
+export const TOOL_MODELS: ReadonlySet<string> = new Set([
+  DEFAULT_MODEL,
+  '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+  '@cf/qwen/qwen3-30b-a3b-fp8',
+  '@cf/mistralai/mistral-small-3.1-24b-instruct',
+]);
 
 /** Cost in whole micro-dollars (at least 1). */
 export function costMicros(model: string, usage: Usage): number {
@@ -70,10 +82,14 @@ export function costMicros(model: string, usage: Usage): number {
 /** A rough token count: about four characters a token. */
 export const estimateTokens = (text: string) => Math.ceil(text.length / 4);
 
-export function chatModel(env: Bindings, demo = false): ChatModel {
+/** The model behind every job until an operator picks one: AI_CHAT_MODEL, else the default. */
+export const fallbackModel = (env: Bindings) => env.AI_CHAT_MODEL || DEFAULT_MODEL;
+
+/** `id` is the model chosen in Admin (see model-choice.ts); without it, the fallback. */
+export function chatModel(env: Bindings, demo = false, id?: string): ChatModel {
   if (demo) return demoModel;
   if (env.AI_FAKE === '1' && env.APP_ENV !== 'production') return fakeModel;
-  return workersAi(env.AI, env.AI_CHAT_MODEL || DEFAULT_MODEL);
+  return workersAi(env.AI, id || fallbackModel(env));
 }
 
 type RunAi = { run(model: string, input: unknown): Promise<unknown> };
