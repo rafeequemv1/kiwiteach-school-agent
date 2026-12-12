@@ -36,6 +36,12 @@ export async function startSession(
   userId: string,
   seconds = SESSION_SECONDS,
 ): Promise<void> {
+  const suspended = await createAuthDb(c.env.DB)
+    .query.selectFrom('user_suspensions')
+    .select('user_id')
+    .where('user_id', '=', userId)
+    .executeTakeFirst();
+  if (suspended) throw suspendedError();
   const token = randomToken();
   const now = nowSeconds();
   await createAuthDb(c.env.DB)
@@ -49,6 +55,30 @@ export async function startSession(
     })
     .execute();
   writeCookie(c, token, seconds);
+}
+
+const suspendedError = () =>
+  new ApiError(403, 'account_suspended', 'This account is suspended. Contact KiwiTeach support.');
+
+/** Ends every session of a user (an operator suspended the account); returns how many. */
+export async function endUserSessions(c: Ctx, userId: string): Promise<number> {
+  const result = await createAuthDb(c.env.DB)
+    .query.deleteFrom('sessions')
+    .where('user_id', '=', userId)
+    .executeTakeFirst();
+  return Number(result.numDeletedRows);
+}
+
+/** The ids among `userIds` that have a Google sign-in linked (Admin > Users). */
+export async function googleLinked(c: Ctx, userIds: string[]): Promise<Set<string>> {
+  if (!userIds.length) return new Set();
+  const rows = await createAuthDb(c.env.DB)
+    .query.selectFrom('user_identities')
+    .select('user_id')
+    .where('provider', '=', 'google')
+    .where('user_id', 'in', userIds)
+    .execute();
+  return new Set(rows.map((r) => r.user_id));
 }
 
 /** Signs this browser out. Safe to call when there is no session. */
@@ -87,7 +117,9 @@ export const requireSession = createMiddleware<AppEnv>(async (c, next) => {
   const row = await db
     .selectFrom('sessions as s')
     .innerJoin('users as u', 'u.id', 's.user_id')
+    .leftJoin('user_suspensions as x', 'x.user_id', 's.user_id')
     .select([
+      'x.user_id as suspended',
       'u.id',
       'u.email',
       'u.display_name',
@@ -102,6 +134,11 @@ export const requireSession = createMiddleware<AppEnv>(async (c, next) => {
   if (!row || (row.demo_expires_at !== null && row.demo_expires_at <= now)) {
     deleteCookie(c, SESSION_COOKIE, { prefix: 'host', path: '/', secure: true });
     throw new ApiError(401, 'session_expired', 'Your session has ended. Please sign in again.');
+  }
+  if (row.suspended !== null) {
+    // Suspended after this session began: it ends here too.
+    deleteCookie(c, SESSION_COOKIE, { prefix: 'host', path: '/', secure: true });
+    throw new ApiError(401, 'account_suspended', 'This account is suspended.');
   }
   c.set('user', {
     id: row.id,

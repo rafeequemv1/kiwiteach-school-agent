@@ -14,7 +14,7 @@ import { AdminPermissions } from './admin-permissions';
 import { AdminPrompts } from './admin-prompts';
 import { AdminSchools } from './admin-schools';
 import { AdminSidebar } from './admin-sidebar';
-import { StaffRoles } from './admin-staff';
+import { AdminUsers } from './admin-staff';
 
 const ADMIN_PATH = `${APP_PATH}/admin`;
 
@@ -26,7 +26,15 @@ export function adminPageFromPath(pathname: string): AdminPage {
   return isAdminPage(slug) ? slug : 'overview';
 }
 
-const WIDE: AdminPage[] = ['blog', 'billing', 'schools', 'knowledge', 'question-db'];
+const WIDE: AdminPage[] = [
+  'blog',
+  'billing',
+  'schools',
+  'knowledge',
+  'question-db',
+  'users',
+  'permissions',
+];
 
 /** The platform admin area for KiwiTeach operators, laid out like the old admin. */
 export function Admin() {
@@ -67,7 +75,7 @@ function AdminBody({ page }: { page: AdminPage }) {
     case 'billing':
       return <AdminBilling />;
     case 'users':
-      return <StaffRoles />;
+      return <AdminUsers />;
     case 'permissions':
       return <AdminPermissions />;
     case 'branding':

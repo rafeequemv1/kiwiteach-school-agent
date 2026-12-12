@@ -16,6 +16,8 @@ import { mockTestRoutes } from './mock-tests';
 import { onlineExamRoutes } from './online-exams';
 import { paperPrintRoutes } from './paper-print';
 import { paperResultRoutes } from './paper-results';
+import { peopleRoutes } from './people';
+import { planTierRoutes } from './plan-tiers';
 import { platformSettingsRoutes } from './platform-settings';
 import { practiceRoutes } from './practice';
 import { BankChaptersResponse, BankQuestionsQuery, BankQuestionsResponse } from './question-bank';
@@ -359,6 +361,8 @@ export const routes = {
   ...knowledgeRoutes,
   ...kbPromptRoutes,
   ...knowledgeGenRoutes,
+  ...peopleRoutes,
+  ...planTierRoutes,
 } as const satisfies Record<string, RouteSpec>;
 
 export type Routes = typeof routes;

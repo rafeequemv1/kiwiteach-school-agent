@@ -2,7 +2,7 @@ import type { Generated } from 'kysely';
 import { BILLING_COLUMNS, type BillingDB } from './schema-billing';
 import { DEMO_STARTS_COLUMNS, type DemoStartsTable, USERS_COLUMNS } from './schema-demo';
 import { PAPER_PRINT_COLUMNS, type PaperPrintDB } from './schema-paper-print';
-import { PLATFORM_COLUMNS, type PlatformDB } from './schema-platform';
+import { type PeopleAuthDB, PLATFORM_COLUMNS, type PlatformDB } from './schema-platform';
 import {
   type ChaptersTable,
   CLASS_TEST_COLUMNS,
@@ -237,7 +237,7 @@ export interface DB extends ClassTestDB, PaperPrintDB, BillingDB, PlatformDB {
 export const VIEWS = ['school_question_banks'] as const;
 
 /** Tables only the sign-in code may touch. */
-export interface AuthDB {
+export interface AuthDB extends PeopleAuthDB {
   users: UsersTable;
   user_identities: UserIdentitiesTable;
   email_codes: EmailCodesTable;

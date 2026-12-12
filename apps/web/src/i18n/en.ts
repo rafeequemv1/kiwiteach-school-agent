@@ -14,6 +14,7 @@ import { enMaterials } from './en-materials';
 import { enMock } from './en-mock';
 import { enOmr } from './en-omr';
 import { enPaper } from './en-paper';
+import { enPeople } from './en-people';
 import { enPlatform } from './en-platform';
 import { enPractice } from './en-practice';
 import { enPracticeMore } from './en-practice-more';
@@ -310,6 +311,7 @@ export const en = {
   ...enPwaDemo,
   ...enAiSkills,
   ...enKnowledge,
+  ...enPeople,
 } as const;
 
 export type MessageKey = keyof typeof en;

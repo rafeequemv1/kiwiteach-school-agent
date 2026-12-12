@@ -8,6 +8,7 @@ import { asBillingWebhook, inBillingSchool } from '../lib/tenant';
 import { log } from '../log';
 import { currentPlan, planStatements } from './apply';
 import type { BillingConfig } from './settings';
+import { productsFor } from './tiers';
 
 /**
  * Applies one verified Dodo webhook event (shapes as in the old app's
@@ -134,7 +135,8 @@ async function onSubscription(
   raw: unknown,
 ): Promise<Outcome> {
   const data = SubscriptionData.parse(raw);
-  const product = config.products.find((p) => p.productId === data.product_id);
+  const products = await asBillingWebhook(env, (db) => productsFor(db, config, false));
+  const product = products.find((p) => p.productId === data.product_id);
   if (!product) {
     log('warn', 'billing_unknown_product', { type: delivery.type });
     return 'ignored';
@@ -227,11 +229,11 @@ async function entitlements(
         .where('school_id', '=', schoolId)
         .where('status', '=', 'open');
       return [
-        ...planStatements(db, schoolId, was, {
+        ...(await planStatements(db, schoolId, was, {
           ...bought,
           source: 'dodo',
           subscriptionId: subId,
-        }),
+        })),
         done,
       ];
     }

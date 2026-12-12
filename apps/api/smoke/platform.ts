@@ -51,4 +51,20 @@ export async function platformChecks(ctx: SmokeContext) {
       .getByText(/press Approve/)
       .waitFor();
   });
+
+  await check('the operator creates a custom role with a permission', async () => {
+    await page
+      .getByRole('navigation', { name: 'Admin' })
+      .getByRole('button', { name: 'Roles & permissions', exact: true })
+      .click();
+    await page.getByLabel('Name').first().fill('Smoke lead');
+    await page.getByRole('button', { name: 'Create role' }).click();
+    await page.getByText('Permissions granted (0 people have this role)').waitFor();
+    await page.getByLabel('See members').last().check();
+    await page.getByRole('button', { name: 'Save permissions' }).click();
+    await page
+      .getByRole('button', { name: 'Save permissions' })
+      .and(page.locator(':disabled'))
+      .waitFor();
+  });
 }

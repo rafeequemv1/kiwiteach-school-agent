@@ -2,7 +2,8 @@ import type { Generated } from 'kysely';
 
 /** Paid plans (migrations 0033 and 0034, decision 0017). Times are Unix seconds. */
 
-export type PlanKeyColumn = 'starter' | 'pro' | 'enterprise';
+/** A plan_tiers key (migration 0059 opened the fixed list). */
+export type PlanKeyColumn = string;
 export type IntervalColumn = 'monthly' | 'yearly';
 
 export interface SchoolPlansTable {
