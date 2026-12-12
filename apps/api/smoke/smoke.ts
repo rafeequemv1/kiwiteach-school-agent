@@ -359,8 +359,7 @@ async function main() {
     const { studentContext, classUrl } = await classChecks(smoke);
     await practiceChecks(smoke, studentContext);
     await onlineExamChecks(smoke, studentContext);
-    // Class reports come with Pro (the default plan has no reports): buy it first.
-    await billingChecks(smoke);
+    await billingChecks(smoke); // Pro first: class reports need it
     await reportChecks(smoke, classUrl);
     await syllabusReportChecks(smoke, classUrl);
     await aiChatChecks(smoke);
