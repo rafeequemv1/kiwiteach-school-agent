@@ -9,6 +9,29 @@ export function madeKindOf(info: string): MadeKind | null {
   return kindOf(info) ?? kindOf(info.trim().split(/\s+/)[0] ?? '');
 }
 
+/** Fence names that say nothing about the content (or none at all). */
+const PLAIN = new Set(['', 'text', 'txt', 'plain', 'plaintext', 'markdown', 'md']);
+
+/**
+ * The kind a fenced block draws: by its language, or, when the model left the
+ * language off ("```" or "```text"), by its shape. Only shapes no ordinary
+ * code block has are read this way.
+ */
+export function madeKindOfBlock(info: string, body: string): MadeKind | null {
+  const named = madeKindOf(info);
+  if (named || !PLAIN.has(info.trim().toLowerCase())) return named;
+  return kindByShape(body);
+}
+
+function kindByShape(body: string): MadeKind | null {
+  const count = (re: RegExp) => body.match(re)?.length ?? 0;
+  if (count(/^\s*\d+\.\s*\[\d+\]/gm) >= 2 && count(/^\s*Answer:/gim) >= 1) return 'descriptive';
+  if (/^##\s*Objectives/im.test(body) && /^##\s*Activities/im.test(body)) return 'lessonplan';
+  if (count(/^\s*Q:/gm) >= 2 && count(/^\s*A:/gm) >= 2) return 'flashcards';
+  if (count(/^---\s*$/gm) >= 2 && count(/^#\s+\S/gm) >= 3) return 'slides';
+  return null;
+}
+
 function kindOf(lang: string): MadeKind | null {
   const l = lang.toLowerCase().replace(/[\s_-]/g, '');
   if (l === 'slides' || l === 'slide') return 'slides';
@@ -28,7 +51,7 @@ export function latestMade(answers: string[]): Record<MadeKind, string | null> {
   const fence = /```([^\n`]*)\n([\s\S]*?)(?:```|$)/g;
   for (const text of answers) {
     for (const m of text.matchAll(fence)) {
-      const kind = madeKindOf(m[1] ?? '');
+      const kind = madeKindOfBlock(m[1] ?? '', m[2] ?? '');
       if (kind) found[kind] = m[2] ?? '';
     }
   }
