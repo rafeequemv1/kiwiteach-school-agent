@@ -7,7 +7,6 @@ import { DARK_BUTTON, LIGHT_BUTTON } from '../../workspace';
 import { failureText } from '../review/errors';
 import { SectionHead } from '../settings/box';
 import { ConfirmButton } from '../students/confirm-button';
-import { SkillCatalog } from './skill-catalog';
 import { SkillForm } from './skill-form';
 import { SkillBadge, SkillIcon } from './skill-icon';
 import { useCreateSkill, useDeleteSkill, useSkills } from './use-skills';
@@ -134,7 +133,6 @@ export function SkillsPanel() {
               </li>
             ))}
           </ul>
-          <SkillCatalog />
         </>
       )}
     </div>

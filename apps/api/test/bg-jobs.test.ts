@@ -74,37 +74,36 @@ describe('background jobs', () => {
     }
   });
 
-  it('refuses a chapter that does not exist and bad job ids', async () => {
+  it('refuses removed job kinds and bad job ids', async () => {
     const res = await callAs<JobJson>(operator, '/api/admin/bg-jobs', {
       method: 'POST',
-      body: { kind: 'quality', chapterId: id() },
+      body: { kind: 'quality', chapterId: chapter },
     });
-    expect(res.status).toBe(404);
+    expect(res.status).toBe(400);
     expect((await callAs(operator, '/api/admin/bg-jobs/gen:x')).status).toBe(400);
+    expect((await callAs(operator, `/api/admin/bg-jobs/quality.${chapter}`)).status).toBe(400);
   });
 
-  it('the quality check finishes by alarms alone, without polling', async () => {
-    const start = await callAs<JobJson>(operator, '/api/admin/bg-jobs', {
-      method: 'POST',
-      body: { kind: 'quality', chapterId: chapter },
+  it('ends a stored run of a removed job kind', async () => {
+    const stub = env.JOB_RUNNER.getByName('quality.old');
+    await runInDurableObject(stub, async (_obj, state) => {
+      const t = Math.floor(Date.now() / 1000);
+      await state.storage.put('state', {
+        id: 'quality.old',
+        task: { kind: 'quality', chapterId: chapter, userId: operator },
+        status: 'running',
+        done: 0,
+        found: 0,
+        remaining: 5,
+        error: null,
+        failures: 0,
+        startedAt: t,
+        updatedAt: t,
+      });
+      await state.storage.setAlarm(Date.now());
     });
-    expect(start.status).toBe(200);
-    expect(start.body.job).toMatchObject({ status: 'running', kind: 'quality' });
-    // Starting it again returns the same run.
-    const again = await callAs<JobJson>(operator, '/api/admin/bg-jobs', {
-      method: 'POST',
-      body: { kind: 'quality', chapterId: chapter },
-    });
-    expect(again.body.job?.startedAt).toBe(start.body.job?.startedAt);
-    await drain(`quality.${chapter}`);
-    const checks = await env.DB.prepare(
-      'select count(*) as n from question_quality_checks where chapter_id = ?',
-    )
-      .bind(chapter)
-      .first<{ n: number }>();
-    expect(checks?.n).toBe(9);
-    const status = await callAs<JobJson>(operator, `/api/admin/bg-jobs/quality.${chapter}`);
-    expect(status.body.job).toMatchObject({ status: 'done', done: 9, remaining: 0 });
+    await runDurableObjectAlarm(stub);
+    expect((await stub.status())?.status).toBe('done');
   });
 
   it('the embeddings backfill finishes by alarms alone', async () => {

@@ -24,9 +24,6 @@ export function AdminAiModels() {
   return (
     <Card title={t('platform.ai.title')}>
       <p className="text-kiwi-muted text-sm">{t('platform.ai.hint')}</p>
-      <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm">
-        {t('platform.ai.evals')}
-      </p>
       {AI_MODEL_SLOTS.map((slot) => (
         <SlotPicker key={`${slot}${models.dataUpdatedAt}`} slot={slot} data={models.data} />
       ))}

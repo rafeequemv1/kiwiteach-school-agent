@@ -1,4 +1,3 @@
-import { adminLabChecks } from './admin-labs';
 import type { SmokeContext } from './online-exam';
 import { platformChecks } from './platform';
 import { platformToolChecks } from './platform-tools';
@@ -99,21 +98,15 @@ export async function settingsChecks(ctx: SmokeContext) {
     }
   });
 
-  await check('the operator sees the overview and the mock tests', async () => {
+  await check('the operator sees the overview', async () => {
     await page.goto(`${base}/app/admin`);
     await page
       .getByRole('navigation', { name: 'Admin' })
       .getByRole('button', { name: 'Overview', exact: true })
       .click();
     await page.getByText('People signed up').waitFor();
-    await page
-      .getByRole('navigation', { name: 'Admin' })
-      .getByRole('button', { name: 'Mock tests', exact: true })
-      .click();
-    await page.getByRole('checkbox', { name: 'Published: Smoke Mock Test' }).waitFor();
   });
-  // KiwiTeach's own branding and prompts (platform.ts).
+  // KiwiTeach's own branding and roles (platform.ts).
   await platformChecks(ctx);
-  await adminLabChecks(ctx);
   await platformToolChecks(ctx);
 }

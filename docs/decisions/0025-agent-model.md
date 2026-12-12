@@ -19,7 +19,7 @@ migration 0071):
   Default `@cf/meta/llama-4-scout-17b-16e-instruct`; env `AI_CHAT_MODEL`.
   Only models that stream here (`STREAM_MODELS`) may be chosen.
 - `agent` runs the tool loop: `ask.ts` when `usesTools` is true, and the
-  platform database assistant (labs). Default `DEFAULT_AGENT_MODEL` in
+  platform database assistant (labs; removed, decision 0026). Default `DEFAULT_AGENT_MODEL` in
   `ai/model.ts`; env `AI_AGENT_MODEL`. Only tool callers (`TOOL_MODELS`).
 - `assist` (summaries, suggestions) is unchanged.
 
@@ -43,8 +43,7 @@ The gpt-oss prices were taken from Cloudflare's published Workers AI
 prices ($0.35/$0.75 and $0.20/$0.30) and could not be re-checked from the
 build container; check them on the model pages before relying on them.
 
-**Request and reply shapes** (`ai/tool-calls.ts`, `ai/tool-text.ts`, pure, shared
-with the evals): `stepBody()` builds chat messages + nested `function` tools,
+**Request and reply shapes** (`ai/tool-calls.ts`, `ai/tool-text.ts`, pure functions): `stepBody()` builds chat messages + nested `function` tools,
 or Responses input (`instructions`, `function_call` / `function_call_output`
 items, flat tools, `reasoning.effort: low`, `max_output_tokens`). Assistant
 turns now carry their structured `toolCalls` so the Responses history pairs
@@ -55,31 +54,13 @@ text: Llama's Python-style and `<function=…>`, Qwen's `<tool_call>`, Mistral's
 analysis channels from answers. Covered by `test/ai-model-formats.test.ts`
 with fixtures in each documented shape.
 
-**Evals** (`apps/api/evals`): `run.ts` runs every tool model (or
-`EVAL_MODELS`) over all cases, through `simulate.ts`, which mirrors the
-agent loop: up to 6 steps, the case's fixture for its expected tool, the
-other cases' fixtures for further reads, the app's "awaiting approval" result
-for writes, no tools on the last step. It prints pass rate, mean and p90
-step latency, steps per case and estimated cost per case.
-
-## Results
-
-Not yet run. The build container's Cloudflare API token is valid but lacks
-the Workers AI permission (every call returns code 10000, "Authentication
-error"), so `DEFAULT_AGENT_MODEL` stays Llama 4 Scout, the model the agent
-already ran on. To decide:
-
-```bash
-NODE_USE_ENV_PROXY=1 CLOUDFLARE_ACCOUNT_ID=… CLOUDFLARE_API_TOKEN=… \
-  pnpm --filter @kiwiteach/api eval
-```
-
-then fill in this table and set `DEFAULT_AGENT_MODEL` to the best pass rate
-whose mean step stays under about 8 s at an acceptable cost per case.
-
-| Model     | Passed | Mean step | p90 step | Steps/case | Cost/case |
-| --------- | ------ | --------- | -------- | ---------- | --------- |
-| (pending) |        |           |          |            |           |
+**Evals: removed.** A real-AI eval runner (`apps/api/evals`, `pnpm eval`)
+was planned to choose the agent's default, but it was never run (the build
+container's Cloudflare token lacked the Workers AI permission) and the owner
+asked for model testing to be removed. The agent model stays on
+`DEFAULT_AGENT_MODEL` (Llama 4 Scout, the model the agent already ran on)
+unless an operator picks another tool caller in Admin → AI models, which
+remains the way to choose the model for each feature.
 
 ## Consequences
 
@@ -87,5 +68,6 @@ whose mean step stays under about 8 s at an acceptable cost per case.
   move to a stronger tool caller without raising the cost of every answer.
 - A model with an unfamiliar reply shape needs a fixture test in
   `ai-model-formats.test.ts` before it joins the catalog.
-- The Responses request shape is built from documentation; the first eval
-  run confirms it (`EVAL_DUMP=1` prints raw replies).
+- The Responses request shape is built from documentation and checked only by
+  the fixture tests; an operator who picks a gpt-oss model should try a few
+  agent questions in the chat first.

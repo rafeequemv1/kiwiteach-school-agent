@@ -24,8 +24,7 @@ cpSync(web, path.join(out, 'app'), { recursive: true });
 // its stylesheet, all under accounts.google.com/gsi/).
 // Inline scripts stay allowed for the analytics snippets and JSON-LD in the
 // pre-rendered pages; nothing may use eval. The policy lives in
-// packages/shared/src/site-headers.json because the Worker sends the same
-// headers on the blog pages it renders (decision 0022).
+// packages/shared/src/site-headers.json.
 const siteHeaders = JSON.parse(
   readFileSync(path.join(root, 'packages/shared/src/site-headers.json'), 'utf8'),
 );

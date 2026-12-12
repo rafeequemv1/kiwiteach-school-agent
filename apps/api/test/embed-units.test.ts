@@ -9,7 +9,6 @@ import {
   toBlob,
 } from '../src/ai/embed';
 import { embedText, optionList, textHash } from '../src/lib/embeddings';
-import { qualityPrompt, readIssues } from '../src/lib/quality';
 
 describe('vector helpers', () => {
   it('stores float32 vectors as blobs and reads them back from any D1 shape', () => {
@@ -59,37 +58,5 @@ describe('embedding text', () => {
     );
     expect(textHash('a')).not.toBe(textHash('b'));
     expect(textHash('a')).toHaveLength(14);
-  });
-});
-
-describe('quality check replies', () => {
-  it('keeps well-formed issues for known questions and drops the rest', () => {
-    const reply = `Here you go:
-[{"n": 1, "issues": [{"category": "Answer", "severity": "high", "note": "Answer should be B."}]},
- {"n": 2, "issues": []},
- {"n": 9, "issues": [{"category": "answer", "note": "out of range"}]},
- {"n": 3, "issues": [{"category": "weird", "severity": "extreme", "note": "Typo in option C."}, {"note": ""}]}]`;
-    expect(readIssues(reply, 3)).toEqual([
-      { n: 1, category: 'answer', severity: 'high', note: 'Answer should be B.' },
-      { n: 3, category: 'other', severity: 'medium', note: 'Typo in option C.' },
-    ]);
-    expect(readIssues('no json here', 3)).toEqual([]);
-    expect(readIssues('[not json', 3)).toEqual([]);
-  });
-
-  it('numbers the questions and gives the chapter and its topics', () => {
-    const { user } = qualityPrompt({ name: 'Optics', subjectName: 'Physics', topics: ['Lenses'] }, [
-      {
-        id: 'q',
-        question_text: 'Power of lens?',
-        options: '["1 D","2 D"]',
-        correct_index: 1,
-        explanation: null,
-        question_type: 'mcq',
-      },
-    ]);
-    expect(user).toContain('Chapter: Optics');
-    expect(user).toContain('Chapter topics: Lenses');
-    expect(user).toContain('Question 1:\nPower of lens?\n(A) 1 D\n(B) 2 D\nMarked answer: (B)');
   });
 });

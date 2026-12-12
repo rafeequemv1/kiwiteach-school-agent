@@ -113,6 +113,9 @@ CLOUDFLARE_ACCOUNT_ID=… CLOUDFLARE_API_TOKEN=… pnpm --filter @kiwiteach/api 
 The token needs the Workers AI Read permission. Not run in CI (it needs the
 account and costs a little); the scoring and the routing are unit-tested.
 
+_Update, December 2026:_ the evals were removed (decision 0025). The routing
+and the reply parsing keep their unit tests.
+
 **Testing.** The fake model (`AI_FAKE=1`) follows a script: `[[tool:name
 {…}]]` in the question calls tools in order (`$chapter`, `$test`, `$class`
 take ids from the previous result), `[[loop:name]]` calls a tool every step,

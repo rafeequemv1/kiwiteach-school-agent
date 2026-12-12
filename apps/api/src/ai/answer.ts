@@ -29,7 +29,7 @@ export interface Prepared {
   mcp?: McpOffer;
   /** The tools this teacher's permissions allow (toolSpecsFor). */
   specs?: ToolSpec[];
-  /** Recorded with the usage: the prompt version and any live overrides. */
+  /** Recorded with the usage: the prompt version. */
   promptVersion: string;
   /** The model for the chat's rolling summary ('assist' in Admin). */
   summaryModel: ChatModel;

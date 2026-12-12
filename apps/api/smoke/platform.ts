@@ -2,8 +2,8 @@ import type { SmokeContext } from './online-exam';
 
 /**
  * Smoke checks for KiwiTeach's own settings (decision 0021): the operator
- * renames the platform and sees the new name in the app shell, and the
- * prompt preview shows the assembled prompt with its fixed rules.
+ * renames the platform and sees the new name in the app shell, and creates
+ * a custom role with a permission.
  */
 export async function platformChecks(ctx: SmokeContext) {
   const { page, base, check } = ctx;
@@ -36,20 +36,6 @@ export async function platformChecks(ctx: SmokeContext) {
     await page.getByRole('button', { name: 'Reset form to defaults' }).click();
     await page.getByRole('button', { name: 'Save branding' }).click();
     await titleEndsWith('· KiwiTeach');
-  });
-
-  await check('the operator previews the AI chat prompt with its fixed rules', async () => {
-    await page
-      .getByRole('navigation', { name: 'Admin' })
-      .getByRole('button', { name: 'Prompts', exact: true })
-      .click();
-    await page.getByRole('button', { name: /Tools: reading the school/ }).waitFor();
-    await page.getByRole('button', { name: 'Preview the whole prompt' }).click();
-    await page.getByLabel('With tools').check();
-    await page
-      .getByTestId('prompt-preview')
-      .getByText(/press Approve/)
-      .waitFor();
   });
 
   await check('the operator creates a custom role with a permission', async () => {

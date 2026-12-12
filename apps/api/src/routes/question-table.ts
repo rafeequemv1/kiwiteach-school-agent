@@ -11,9 +11,9 @@ import { bodyLimit } from 'hono/body-limit';
 import type { AppEnv } from '../env';
 import { ApiError, errorResponse } from '../errors';
 import { tablePage, tableRow } from '../lib/question-table';
+import { sniffImage } from '../lib/sniff-image';
 import { asPlatform } from '../lib/tenant';
 import { validate } from '../lib/validate';
-import { sniffImage } from './blog-images';
 
 /**
  * The operators' question table (Admin > Libraries > Question table): a page

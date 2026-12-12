@@ -1,10 +1,5 @@
 import { env, exports } from 'cloudflare:workers';
-import type {
-  AdminMockTestsResponse,
-  AdminOverviewResponse,
-  AuditResponse,
-  MyInvitesResponse,
-} from '@kiwiteach/shared';
+import type { AdminOverviewResponse, AuditResponse, MyInvitesResponse } from '@kiwiteach/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type * as z from 'zod';
 import type { Bindings } from '../src/env';
@@ -242,38 +237,17 @@ describe('school management', () => {
 });
 
 describe('operator pages', () => {
-  it('shows totals and lets operators hide or price mock tests', async () => {
+  it('shows platform totals to operators only', async () => {
     const operator = id();
     await sessionFor(operator);
     await env.DB.prepare("insert into platform_roles (user_id, role) values (?, 'operator')")
       .bind(operator)
       .run();
-    const db = id();
-    const test = id();
-    await env.DB.batch([
-      env.DB.prepare(
-        `insert into b2c_mock_databases (id, slug, name, sort_order, is_active, created_at, updated_at) values (?, ?, 'Set', 1, 1, '2026', '2026')`,
-      ).bind(db, `set-${db.slice(0, 6)}`),
-      env.DB.prepare(
-        `insert into b2c_mock_tests (id, database_id, title, duration_minutes, question_count, marks_correct, marks_wrong, marks_unattempted, access_tier, is_published, sort_order, created_at, updated_at, slug)
-         values (?, ?, 'T', 10, 0, 4, -1, 0, 'free', 1, 1, '2026', '2026', ?)`,
-      ).bind(test, db, `t-${test.slice(0, 6)}`),
-    ]);
     const overview = await callAs<z.infer<typeof AdminOverviewResponse>>(
       operator,
       '/api/admin/overview',
     );
     expect(overview.body.users).toBeGreaterThan(5);
     expect((await callAs(u.aOwner, '/api/admin/overview')).status).toBe(403);
-    await callAs(operator, `/api/admin/mock-tests/${test}`, {
-      method: 'PATCH',
-      body: { published: false },
-    });
-    const list = await callAs<z.infer<typeof AdminMockTestsResponse>>(
-      operator,
-      '/api/admin/mock-tests',
-    );
-    expect(list.body.tests.find((t) => t.id === test)?.published).toBe(false);
-    expect((await callAs(u.aStudent, `/api/mock-tests/${test}`)).status).toBe(404);
   });
 });
