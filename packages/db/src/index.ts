@@ -15,6 +15,7 @@ export type * from './schema-access';
 export type * from './schema-ai-chat';
 export type * from './schema-ai-outputs';
 export type * from './schema-billing';
+export type * from './schema-figures';
 export type * from './schema-materials';
 export type * from './schema-online-exams';
 export type * from './schema-people';

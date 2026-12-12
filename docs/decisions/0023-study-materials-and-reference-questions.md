@@ -102,3 +102,17 @@ run twice; collection kept if it exists, chapter matched by name; format
   does not load, so the editor links to them.
 - Previews of PDFs and images in the browser (files always download), and
   schools' own materials.
+
+## Update: copying outside figures (migration 0089)
+
+Admin > Question table > Figures finds figure addresses that are not ours
+(question bank, past papers, reference questions, chapter figure lists:
+url, JSON and text fields) and copies them into R2 as a JobRunner job
+(`figures.import`, resumable). Each image is fetched https-only through the
+MCP SSRF guard (public hosts, names resolved, redirects checked per hop),
+within 10 s and 5 MB, and must be a PNG, JPEG, WebP, GIF or SVG. It is
+stored at `question-figures/imported/<sha256 of address>.<ext>` (served by
+`/files/`), so the same address is fetched once; old Supabase public-bucket
+addresses whose file is already in R2 are only rewritten. Reference
+`image_url` must stay absolute https, so it gets `<APP_URL>/files/...`.
+Failures are left unchanged and logged in `figure_import_issues`.

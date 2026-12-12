@@ -33,7 +33,7 @@ export const enKnowledge = {
   'kb.chapterName': 'Chapter name',
   'kb.files': 'Files: {chapter}',
   'kb.filesHint':
-    'PDF, .txt or .md, up to 25 MB each. The text is read when the file is uploaded and used as the AI’s context for this chapter.',
+    'PDF, Word (.docx or .doc), .txt or .md, up to 25 MB each. The text is read when the file is uploaded and used as the AI’s context for this chapter.',
   'kb.upload': 'Upload files',
   'kb.uploading': 'Uploading {count}…',
   'kb.noFiles': 'No files for this chapter yet.',
@@ -151,7 +151,7 @@ export const enKnowledge = {
 
   'error.kb_has_questions':
     'This collection has questions. Retire or move them before deleting it.',
-  'error.kb_file_type': 'Use a PDF, .txt or .md file.',
+  'error.kb_file_type': 'Use a PDF, Word (.docx or .doc), .txt or .md file.',
   'error.kb_file_size': 'Use a file under 25 MB.',
   'error.kb_file_empty': 'That file is empty.',
   'error.kb_file_not_found': 'That file no longer exists.',

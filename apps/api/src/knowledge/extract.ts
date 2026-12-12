@@ -1,12 +1,25 @@
 import { KB_TEXT_MAX_CHARS, type KbFileType } from '@kiwiteach/shared';
+import { docTextRuns } from '../ai/csv';
 import type { Bindings } from '../env';
+import { docxText } from './docx';
 
 /**
  * Reads the text of an uploaded knowledge file (decision 0024): text files
- * as they are, PDFs through Workers AI document conversion (toMarkdown). With
- * the fake model (tests, smoke) PDFs are read by `pdfLiteralText`, which
- * finds the text of simple, uncompressed PDFs only.
+ * as they are, PDFs and Word files through Workers AI document conversion
+ * (toMarkdown). A .docx that conversion cannot read (and every .docx with the
+ * fake model) is unzipped here and its word/document.xml read; an old .doc
+ * falls back to its own text runs. With the fake model (tests, smoke) PDFs
+ * are read by `pdfLiteralText`, which finds the text of simple, uncompressed
+ * PDFs only.
  */
+
+const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const DOC = 'application/msword';
+const EXTENSION: Partial<Record<KbFileType, string>> = {
+  'application/pdf': '.pdf',
+  [DOCX]: '.docx',
+  [DOC]: '.doc',
+};
 
 export async function extractText(
   env: Bindings,
@@ -14,16 +27,35 @@ export async function extractText(
   type: KbFileType,
   fileName: string,
 ): Promise<string> {
-  if (type !== 'application/pdf') return tidy(new TextDecoder().decode(bytes));
-  if (env.AI_FAKE === '1' && env.APP_ENV !== 'production') {
-    return tidy(pdfLiteralText(new Uint8Array(bytes)));
+  const ext = EXTENSION[type];
+  if (!ext) return tidy(new TextDecoder().decode(bytes));
+  const fake = env.AI_FAKE === '1' && env.APP_ENV !== 'production';
+  if (fake) return tidy(await localText(bytes, type));
+  let converted = '';
+  let failure: string | null = null;
+  try {
+    const result = await env.AI.toMarkdown({
+      name: fileName.toLowerCase().endsWith(ext) ? fileName : `${fileName}${ext}`,
+      blob: new Blob([bytes], { type }),
+    });
+    if (result.format === 'error') failure = result.error.slice(0, 300);
+    else converted = result.data;
+  } catch (err) {
+    failure = err instanceof Error ? err.message.slice(0, 300) : 'Conversion failed.';
   }
-  const result = await env.AI.toMarkdown({
-    name: fileName.toLowerCase().endsWith('.pdf') ? fileName : `${fileName}.pdf`,
-    blob: new Blob([bytes], { type }),
-  });
-  if (result.format === 'error') throw new Error(result.error.slice(0, 300));
-  return tidy(result.data);
+  if (converted.trim() || type === 'application/pdf') {
+    if (failure) throw new Error(failure);
+    return tidy(converted);
+  }
+  // Word files the conversion could not read: read them here instead.
+  return tidy(await localText(bytes, type));
+}
+
+/** Text read in the Worker, with no model: PDF literals, docx XML, doc text runs. */
+async function localText(bytes: ArrayBuffer, type: KbFileType): Promise<string> {
+  if (type === DOCX) return docxText(bytes);
+  if (type === DOC) return docTextRuns(new Uint8Array(bytes));
+  return pdfLiteralText(new Uint8Array(bytes));
 }
 
 /** The strings shown with Tj/TJ in a PDF's uncompressed content streams. */

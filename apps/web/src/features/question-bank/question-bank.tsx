@@ -2,6 +2,7 @@ import { DIFFICULTIES, type ResponseOf, type routes } from '@kiwiteach/shared';
 import { useState } from 'react';
 import { t } from '../../i18n';
 import { Button, CenteredMessage, QuietButton } from '../../ui';
+import { BankMapView } from '../bank-map/bank-map-view';
 import { MyReviews } from '../review/my-reviews';
 import { QuestionReports } from '../review/question-reports';
 import { ReviewApprovals } from '../review/review-approvals';
@@ -74,13 +75,14 @@ export function QuestionBank({ me }: { me: Me }) {
 function Browse({ me }: { me: Me }) {
   const schools = me.schools.filter((s) => STAFF.has(s.role));
   const [schoolId, setSchoolId] = useState(schools[0]?.id ?? null);
-  const [view, setView] = useState<'bank' | 'own'>('bank');
+  const [view, setView] = useState<'bank' | 'own' | 'map'>('bank');
+  const [opened, setOpened] = useState<string | null>(null);
   if (!schoolId) return <CenteredMessage>{t('bank.noSchool')}</CenteredMessage>;
   return (
     <div className="grid min-h-full grid-cols-[minmax(0,1fr)] content-start">
       <div className="flex flex-wrap items-center gap-3 border-kiwi-border border-b px-4 py-2">
         <div role="tablist" aria-label={t('own.views')} className="flex gap-1">
-          {(['bank', 'own'] as const).map((v) => (
+          {(['bank', 'own', 'map'] as const).map((v) => (
             <button
               key={v}
               type="button"
@@ -112,18 +114,38 @@ function Browse({ me }: { me: Me }) {
           </label>
         )}
       </div>
-      {view === 'bank' ? (
-        <SchoolBank key={schoolId} schoolId={schoolId} />
-      ) : (
-        <OwnQuestions key={schoolId} schoolId={schoolId} />
+      {view === 'bank' && (
+        <SchoolBank key={`${schoolId}:${opened}`} schoolId={schoolId} initialChapterId={opened} />
+      )}
+      {view === 'own' && <OwnQuestions key={schoolId} schoolId={schoolId} />}
+      {view === 'map' && (
+        <div className="p-4 sm:p-6">
+          <BankMapView
+            key={schoolId}
+            scope={{ schoolId }}
+            onOpenChapter={(chapterId) => {
+              setOpened(chapterId);
+              setView('bank');
+            }}
+          />
+        </div>
       )}
     </div>
   );
 }
 
-function SchoolBank({ schoolId }: { schoolId: string }) {
+function SchoolBank({
+  schoolId,
+  initialChapterId,
+}: {
+  schoolId: string;
+  initialChapterId: string | null;
+}) {
   const bank = useBankChapters(schoolId);
-  const [chapter, setChapter] = useState<Chapter | null>(null);
+  // The chapter is kept by id, so one opened from the bank map shows once the list loads.
+  const [chapterId, setChapterId] = useState<string | null>(initialChapterId);
+  const chapter: Chapter | null = bank.data?.chapters.find((c) => c.id === chapterId) ?? null;
+  const setChapter = (c: Chapter | null) => setChapterId(c?.id ?? null);
   const [difficulty, setDifficulty] = useState<BankFilters['difficulty']>();
   const [kind, setKind] = useState<BankFilters['kind']>();
   const [figure, setFigure] = useState(false);

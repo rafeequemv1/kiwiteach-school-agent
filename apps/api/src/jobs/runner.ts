@@ -130,6 +130,7 @@ export class JobRunner extends DurableObject<Bindings> {
     if (latest?.status !== 'running') return;
     const next: RunnerState = {
       ...state,
+      task: result.task ?? state.task,
       status: result.status,
       done: state.done + result.done,
       found: state.found + result.found,
