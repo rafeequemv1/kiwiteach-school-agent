@@ -86,6 +86,14 @@
     margin-bottom: 8mm;
   }
 
+  .made-print .made-slide .made-slide-figure {
+    float: right;
+    max-width: 45%;
+    max-height: 90mm;
+    margin: 0 0 4mm 6mm;
+    object-fit: contain;
+  }
+
   .made-print .made-slide li {
     font-size: 16pt;
     margin: 0 0 4mm 6mm;

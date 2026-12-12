@@ -8,7 +8,17 @@ export interface Slide {
   title: string;
   bullets: string[];
   notes: string;
+  /** A picture from a chapter (a same-origin /files/ path), from an "Image:" line. */
+  image?: string;
 }
+
+/** Only pictures the app serves itself (R2 under /files/) go on slides. */
+export const slideImage = (raw: string): string | undefined => {
+  const path = raw.trim().split(/\s+/)[0] ?? '';
+  return /^\/files\/[a-z0-9_-]+\/[^\s"'<>]+$/i.test(path) && !path.includes('..')
+    ? path
+    : undefined;
+};
 
 const MAX_SLIDES = 30;
 const MAX_BULLETS = 8;
@@ -19,19 +29,23 @@ export function parseSlides(source: string): Slide[] {
     let title = '';
     const bullets: string[] = [];
     let notes = '';
+    let image: string | undefined;
     for (const raw of chunk.split('\n')) {
       const line = raw.trim();
       if (!line) continue;
       const heading = /^#{1,3}\s+(.*)$/.exec(line);
       const bullet = /^[-*•]\s+(.*)$/.exec(line);
       const note = /^notes?:\s*(.*)$/i.exec(line);
+      const picture = /^(?:[-*]\s*)?image:\s*(.*)$/i.exec(line);
       if (heading && !title) title = heading[1] ?? '';
       else if (note) notes = note[1] ?? '';
+      else if (picture) image = slideImage(picture[1] ?? '') ?? image;
       else if (bullet && bullets.length < MAX_BULLETS) bullets.push(bullet[1] ?? '');
       else if (!title) title = line;
       else if (bullets.length < MAX_BULLETS) bullets.push(line);
     }
-    if (title || bullets.length > 0) slides.push({ title, bullets, notes });
+    if (title || bullets.length > 0)
+      slides.push({ title, bullets, notes, ...(image && { image }) });
     if (slides.length === MAX_SLIDES) break;
   }
   return slides;
@@ -128,6 +142,7 @@ export function serializeSlides(slides: Slide[]): string {
     .map((s) => {
       const one = (text: string) => text.replace(/\s*\n\s*/g, ' ').trim();
       const lines = [`# ${one(s.title) || 'Untitled'}`, ...s.bullets.map((b) => `- ${one(b)}`)];
+      if (s.image) lines.push(`Image: ${s.image}`);
       if (s.notes.trim()) lines.push(`Notes: ${one(s.notes)}`);
       return lines.join('\n');
     })

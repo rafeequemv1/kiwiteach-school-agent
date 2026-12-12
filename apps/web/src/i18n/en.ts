@@ -14,6 +14,7 @@ import { enClassTestWorkflow } from './en-class-test-workflow';
 import { enContent } from './en-content';
 import { enEmbeddings } from './en-embeddings';
 import { enExams } from './en-exams';
+import { enForge } from './en-forge';
 import { enKnowledge } from './en-knowledge';
 import { enMade } from './en-made';
 import { enMaterials } from './en-materials';
@@ -324,6 +325,7 @@ export const en = {
   ...enEmbeddings,
   ...enAiOutputs,
   ...enAgentFiles,
+  ...enForge,
 } as const;
 
 export type MessageKey = keyof typeof en;

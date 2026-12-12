@@ -2,6 +2,7 @@ import { constraintOf } from '@kiwiteach/db';
 import type { Context } from 'hono';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
+import { withSlideFigures } from '../forge/figures';
 import { inSchool } from '../lib/tenant';
 import { limit, tooMany } from '../middleware/rate-limit';
 import { stepEstimate } from './agent-loop';
@@ -133,6 +134,7 @@ export async function ask(
     );
 
     withFiles(turns, files, earlierFiles([...history].reverse(), files));
+    if (format === 'slides' && chapter) await withSlideFigures(turns, db, schoolId, chapter.id);
 
     const estimate = agent
       ? stepEstimate(model.id, turns, mcp?.specs.length ? [...TOOL_SPECS, ...mcp.specs] : true)

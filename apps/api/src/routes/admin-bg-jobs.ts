@@ -15,7 +15,7 @@ import { validate } from '../lib/validate';
 const OPERATOR = ['operator'] as const;
 
 function toJob(s: RunnerState | null): BgJob | null {
-  if (!s || s.task.kind === 'gen') return null;
+  if (!s || s.task.kind === 'gen' || s.task.kind === 'forge') return null;
   return {
     id: s.id,
     kind: s.task.kind,

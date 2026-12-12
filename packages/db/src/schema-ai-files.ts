@@ -3,7 +3,7 @@ import type { Generated } from 'kysely';
 /**
  * Files in the teacher AI chat, the questions it drafts from them, and the
  * school's own questions with the class tests that use them (migration
- * 0074). Times are Unix seconds.
+ * 0074; chapter drafts 0084). Times are Unix seconds.
  */
 
 export interface AiAttachmentsTable {
@@ -31,6 +31,15 @@ export interface AiQuestionDraftsTable {
   /** JSON array of DraftedQuestion. */
   questions: string;
   created_at: Generated<number>;
+  /** Migration 0084: drafts written from chapters' text, made in chunks. */
+  kind: Generated<'file' | 'chapters'>;
+  status: Generated<'generating' | 'ready' | 'failed'>;
+  /** JSON: what was asked (chapters, count, difficulty, kinds, focus). */
+  spec: string | null;
+  error: string | null;
+  attempts: Generated<number>;
+  lease_until: Generated<number>;
+  updated_at: Generated<number>;
 }
 
 export interface SchoolQuestionsTable {
@@ -46,9 +55,12 @@ export interface SchoolQuestionsTable {
   topic_tag: string | null;
   subject_name: string | null;
   chapter_name: string | null;
-  source: Generated<'manual' | 'ai_file'>;
+  source: Generated<'manual' | 'ai_file' | 'ai_chapter'>;
   attachment_id: string | null;
   created_at: Generated<number>;
+  /** Migration 0084: the chapter an ai_chapter question was written from. */
+  chapter_id: string | null;
+  stem_hash: string | null;
 }
 
 export interface ClassTestOwnQuestionsTable {
@@ -88,6 +100,13 @@ export const AI_FILES_COLUMNS = {
     'title',
     'questions',
     'created_at',
+    'kind',
+    'status',
+    'spec',
+    'error',
+    'attempts',
+    'lease_until',
+    'updated_at',
   ],
   school_questions: [
     'id',
@@ -104,6 +123,8 @@ export const AI_FILES_COLUMNS = {
     'source',
     'attachment_id',
     'created_at',
+    'chapter_id',
+    'stem_hash',
   ],
   class_test_own_questions: ['test_id', 'school_id', 'question_id', 'position'],
 } as const;

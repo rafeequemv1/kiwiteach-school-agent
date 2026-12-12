@@ -56,6 +56,12 @@ export const DraftedQuestion = z.object({
   correctIndex: z.number().int().nullable(),
   difficulty: z.string().max(10).nullable(),
   explanation: z.string().max(20_000).nullable().default(null),
+  /** Chapter drafts (ai-forge.ts): a bank question mixed into the draft, saved by reference. */
+  bankQuestionId: z.string().max(64).nullish(),
+  /** Chapter drafts: the chapter it was written from, its topic and the passage it rests on. */
+  chapterId: z.string().max(64).nullish(),
+  topic: z.string().max(200).nullish(),
+  passage: z.string().max(400).nullish(),
 });
 export type DraftedQuestion = z.infer<typeof DraftedQuestion>;
 
@@ -67,6 +73,11 @@ export const QuestionDraftResponse = z.object({
     fileName: z.string().nullable(),
     questions: z.array(DraftedQuestion),
     createdAt: z.number(),
+    /** Chapter drafts (ai-forge.ts) are written in chunks: status and how many were asked for. */
+    kind: z.enum(['file', 'chapters']).default('file'),
+    status: z.enum(['generating', 'ready', 'failed']).default('ready'),
+    target: z.number().int().nullable().default(null),
+    error: z.string().nullable().default(null),
   }),
 });
 

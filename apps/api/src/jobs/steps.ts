@@ -2,6 +2,7 @@ import type { EmbeddingSource, TenantDb } from '@kiwiteach/db';
 import { embedder } from '../ai/embed';
 import type { Bindings } from '../env';
 import { ApiError } from '../errors';
+import { type ForgeTask, runForgeStep } from '../forge/job';
 import { claimJob, releaseJob, runChunk } from '../knowledge/jobs';
 import { backfillBatch } from '../lib/embeddings';
 import { runQualityBatch } from '../lib/quality-run';
@@ -17,7 +18,8 @@ import { jobContext } from './context';
 export type Task =
   | { kind: 'gen'; jobId: string; userId: string }
   | { kind: 'embed'; source: EmbeddingSource; userId: string }
-  | { kind: 'quality'; chapterId: string; since?: number | undefined; userId: string };
+  | { kind: 'quality'; chapterId: string; since?: number | undefined; userId: string }
+  | ForgeTask;
 
 export interface StepResult {
   /** running: call again; paused: the platform's AI ceiling was reached. */
@@ -40,6 +42,8 @@ export async function runStep(
   task: Task,
   waitUntil: (p: Promise<unknown>) => void,
 ): Promise<StepResult> {
+  // A chapter draft runs as the teacher who asked for it, in their school (forge/job.ts).
+  if (task.kind === 'forge') return runForgeStep(env, task, waitUntil);
   const c = jobContext(env, task.userId, `job-${crypto.randomUUID()}`, waitUntil);
   return asPlatformUserId(env, task.userId, OPERATOR, async (db): Promise<StepResult> => {
     if (task.kind === 'gen') {

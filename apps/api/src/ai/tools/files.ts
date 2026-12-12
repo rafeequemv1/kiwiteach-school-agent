@@ -3,9 +3,9 @@ import { DraftedQuestion } from '@kiwiteach/shared';
 import * as z from 'zod';
 import { readConfig } from '../../config';
 import { ApiError } from '../../errors';
+import { draftInserts } from '../../forge/save';
 import { readQuestions } from '../../knowledge/generate';
 import { loadTest } from '../../lib/class-test';
-import { insertOwnQuestions, insertOwnTestQuestions } from '../../lib/own-questions';
 import { errorFields, log } from '../../log';
 import { defang, loadAttachments } from '../attachments';
 import { chatModel, costMicros, estimateTokens, type Usage } from '../model';
@@ -188,10 +188,10 @@ const SaveArgs = z.object({
   name: z.string().trim().min(1).max(200).optional(),
 });
 
-async function loadDraft(t: ToolEnv, draftId: string) {
+async function loadDraft(t: ToolEnv, draftId: string, pending = false) {
   const row = await t.db.query
     .selectFrom('ai_question_drafts')
-    .select(['id', 'title', 'questions', 'attachment_id'])
+    .select(['id', 'title', 'questions', 'attachment_id', 'kind', 'status', 'spec'])
     .where('user_id', '=', t.userId)
     .where('school_id', '=', t.schoolId)
     .where('id', '=', draftId)
@@ -202,7 +202,11 @@ async function loadDraft(t: ToolEnv, draftId: string) {
     .catch([])
     .parse(JSON.parse(row.questions))
     .filter((q) => q.text.trim() && q.options.length >= 2);
-  if (questions.length === 0) {
+  // A chapter draft still being written (forge/) may be proposed, not saved.
+  if (row.status === 'generating' && !pending) {
+    throw new ApiError(409, 'draft_generating', 'That draft is still being written.');
+  }
+  if (questions.length === 0 && row.status !== 'generating') {
     throw new ApiError(409, 'draft_empty', 'That draft has no usable questions.');
   }
   return { ...row, questions };
@@ -213,7 +217,7 @@ export const saveQuestionsAsTest = writeTool({
   kind: 'write',
   permission: 'tests.write',
   description:
-    "Saves a draft from draft_questions_from_file as the school's own questions and makes a class test of them. The teacher must approve it first; never claim it is saved.",
+    "Saves a draft from draft_questions_from_file or draft_questions_from_chapters as the school's own questions (bank questions in it by reference) and makes a class test of them. The teacher must approve it first; never claim it is saved.",
   parameters: {
     type: 'object',
     properties: {
@@ -224,12 +228,12 @@ export const saveQuestionsAsTest = writeTool({
   },
   args: SaveArgs,
   async propose(t, args) {
-    const draft = await loadDraft(t, args.draftId);
+    const draft = await loadDraft(t, args.draftId, true);
     const name = (args.name ?? draft.title).slice(0, 200);
     return {
       args: { draftId: args.draftId, name },
       card: blankCard(name, {
-        chapters: [{ name: draft.title, count: draft.questions.length }],
+        chapters: [{ name: draft.title, count: draftSize(draft) }],
         draftId: draft.id,
       }),
     };
@@ -237,26 +241,25 @@ export const saveQuestionsAsTest = writeTool({
   async execute(t, args) {
     const draft = await loadDraft(t, args.draftId);
     const name = (args.name ?? draft.title).slice(0, 200);
-    const { ids, inserts } = insertOwnQuestions(t.db, t.schoolId, t.userId, draft.questions, {
-      attachmentId: draft.attachment_id,
-    });
     const testId = crypto.randomUUID();
+    const { statements } = await draftInserts(t.db, t.schoolId, t.userId, testId, draft);
     await t.db.batch([
-      ...inserts,
       t.db.query.insertInto('class_tests').values({
         id: testId,
         school_id: t.schoolId,
         created_by: t.userId,
         name,
       }),
-      ...insertOwnTestQuestions(
-        t.db,
-        t.schoolId,
-        testId,
-        ids.map((questionId, position) => ({ questionId, position })),
-      ),
+      ...statements,
     ]);
     const test = await loadTest(t.db, t.schoolId, testId);
     return { kind: 'class_test', testId, name: test.name, questionCount: test.questionCount };
   },
 });
+
+/** Questions a draft will hold: for a chapter draft still being written, what was asked. */
+function draftSize(draft: { status: string; spec: string | null; questions: DraftedQuestion[] }) {
+  if (draft.status !== 'generating') return draft.questions.length;
+  const asked = Number((JSON.parse(draft.spec ?? '{}') as { count?: unknown }).count) || 0;
+  return draft.questions.filter((q) => q.bankQuestionId).length + asked;
+}
