@@ -1,4 +1,5 @@
 import { constraintOf } from '@kiwiteach/db';
+import { mcqAsk } from '@kiwiteach/shared';
 import type { Context } from 'hono';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
@@ -37,6 +38,7 @@ export async function ask(
     question,
     chapterId,
     skillId,
+    skillOnce,
     format,
     attachmentIds = [],
   }: {
@@ -44,6 +46,7 @@ export async function ask(
     attachmentIds?: string[] | undefined;
     chapterId?: string | null | undefined;
     skillId?: string | null | undefined;
+    skillOnce?: string | undefined;
     format?: Format | undefined;
   },
 ): Promise<Response> {
@@ -88,13 +91,23 @@ export async function ask(
       throw new ApiError(404, 'chapter_not_found', 'That chapter is not in your question bank.');
     }
     const skillRef = skillId !== undefined ? skillId : (chat?.skill_id ?? null);
-    const personal = await loadPersonal(db, userId, skillRef);
-    if (skillRef && !personal.skill) {
+    // A skill matched from the question applies to this answer only; the chat keeps its own.
+    const skillUsed = skillOnce ?? skillRef;
+    const personal = await loadPersonal(db, userId, skillUsed);
+    if (skillUsed && !personal.skill) {
       throw new ApiError(404, 'skill_not_found', 'That skill no longer exists.');
     }
     // An installed skill that asks for a drawn output answers in that format.
+    // The app already chose the format from the question's words (routeFormat);
+    // on a plain answer, MCQs or a paper of no named kind go to the agent
+    // unless the skill makes another kind.
+    const plain = format === 'answer' || !format;
+    const mcqAsked = plain ? mcqAsk(question) : null;
+    const own = plain && personal.skill ? skillKind(personal.skill) : null;
     const kind =
-      format === 'answer' || !format ? (personal.skill ? skillKind(personal.skill) : null) : null;
+      mcqAsked === 'strong' || (mcqAsked === 'weak' && (own === null || own === 'mcq'))
+        ? 'mcq'
+        : own;
     if (kind && kind !== 'mcq') format = kind;
     const files = await loadAttachments(db, userId, schoolId, attachmentIds);
     if (files.length !== new Set(attachmentIds).size) {

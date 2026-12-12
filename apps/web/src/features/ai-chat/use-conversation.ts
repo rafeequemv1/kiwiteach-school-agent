@@ -6,6 +6,8 @@ import {
   type ChartSpec,
   leadingFormat,
   type MessageMeta,
+  matchSkill,
+  routeFormat,
 } from '@kiwiteach/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -88,11 +90,14 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
     const files = attachments.names;
     const lead = leadingFormat(typed);
     const question = lead.rest;
+    // Words in the question win over the switched-on format; in Auto an
+    // installed skill the question names is used for this answer.
     const format: AnswerFormat =
-      lead.format ??
-      (skill.kind === 'format' ? skill.format : null) ??
-      (skill.kind === 'auto' ? askedFormat(question) : null) ??
-      'answer';
+      lead.format ?? routeFormat(question, skill.kind === 'format' ? skill.format : null);
+    const once =
+      skill.kind === 'auto' && !lead.format
+        ? matchSkill(question, skills.data?.skills ?? [])
+        : null;
     if (!saved) setStartedHere(true);
     setText('');
     setError(null);
@@ -127,6 +132,7 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
           question,
           chapterId: messages.length === 0 ? (chapter?.id ?? null) : undefined,
           skillId: skill.kind === 'skill' ? skill.id : null,
+          ...(once && { skillOnce: once.id }),
           format,
           ...(files.length > 0 && { attachmentIds: files.map((f) => f.id) }),
         },
