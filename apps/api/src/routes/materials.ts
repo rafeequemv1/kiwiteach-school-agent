@@ -68,7 +68,8 @@ export const materialRoutes = new Hono<AppEnv>()
         }
         return q.orderBy('m.created_at', 'desc').limit(200).execute();
       });
-      c.header('cache-control', 'private, max-age=60');
+      // No browser caching: a newly published material shows on the next look.
+      c.header('cache-control', 'private, no-cache');
       return c.json(routes.schoolMaterials.response.parse({ materials: rows.map(toMaterial) }));
     },
   )
