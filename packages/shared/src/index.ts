@@ -2,6 +2,8 @@ export * from './admin-labs';
 export * from './ai-agent';
 export * from './ai-chat';
 export * from './ai-formats';
+export * from './ai-mcp';
+export * from './ai-outputs';
 export * from './ai-skills';
 export * from './billing';
 export * from './blog';

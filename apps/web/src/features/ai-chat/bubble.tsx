@@ -1,4 +1,4 @@
-import type { ApprovalCard, MadeResult } from '@kiwiteach/shared';
+import type { ApprovalCard, ChartSpec, MadeResult } from '@kiwiteach/shared';
 import { memo } from 'react';
 import { t } from '../../i18n';
 import { ApprovalCards } from './agent/approval-card';
@@ -7,6 +7,7 @@ import { suggestionsFor } from './agent/suggestions';
 import { type ShownStep, StatusLine, ToolTrace } from './agent/tool-trace';
 import { type CardState, useAgent } from './agent/use-approvals';
 import { ChatMarkdown } from './chat-markdown';
+import { ChartBlock } from './made/chart-block';
 import type { Msg } from './messages';
 
 /** The answer being made: its live steps, cards and status line. */
@@ -14,6 +15,7 @@ export interface Live {
   steps: ShownStep[];
   cards: ApprovalCard[];
   status: string | null;
+  charts: ChartSpec[];
 }
 
 /** Memoised so a streaming answer re-renders only the live bubble, not every past one. */
@@ -39,6 +41,7 @@ export const Bubble = memo(function Bubble({
   const steps: ShownStep[] =
     live?.steps ?? (msg.meta?.steps ?? []).map((step) => ({ step, running: false }));
   const cards = live?.cards ?? msg.meta?.approvals ?? [];
+  const charts = live?.charts ?? msg.meta?.charts ?? [];
   return (
     <>
       <div className="mr-2 grid min-w-0 gap-1 rounded-2xl rounded-bl-md bg-kiwi-chat-assistant px-3.5 py-2.5 text-[12px] text-kiwi-text leading-relaxed sm:mr-3 sm:text-[13px]">
@@ -56,6 +59,9 @@ export const Bubble = memo(function Bubble({
         {!working && steps.some((s) => s.step.ok && s.step.name === 'exam_calendar') && (
           <CalendarCard />
         )}
+        {charts.map((chart, i) => (
+          <ChartBlock key={`${chart.title}-${i}`} chart={chart} />
+        ))}
         <ApprovalCards cards={cards} />
         {msg.stopped && <p className="text-kiwi-muted text-xs">{t('chat.stopped')}</p>}
       </div>

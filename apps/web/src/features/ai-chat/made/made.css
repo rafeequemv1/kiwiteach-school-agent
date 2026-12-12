@@ -69,3 +69,32 @@
     transition: none;
   }
 }
+
+/* A slide deck printed from the deck editor ("Save as PDF"): one slide a page. */
+@media print {
+  .made-print .made-slide {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    border-top: 6px solid #6366f1;
+    padding: 12mm 4mm;
+    font-family: Helvetica, Arial, sans-serif;
+  }
+
+  .made-print .made-slide h2 {
+    font-size: 26pt;
+    font-weight: 700;
+    margin-bottom: 8mm;
+  }
+
+  .made-print .made-slide li {
+    font-size: 16pt;
+    margin: 0 0 4mm 6mm;
+    list-style: disc;
+  }
+
+  .made-print .made-slide .made-notes {
+    margin-top: 10mm;
+    font-size: 10pt;
+    color: #52525b;
+  }
+}

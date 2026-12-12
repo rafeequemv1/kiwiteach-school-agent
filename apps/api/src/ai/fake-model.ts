@@ -13,7 +13,9 @@ import type { ToolCall, ToolSpec } from './tool-calls';
  * - `[[loop:name]]`: call that tool at every step (tests the step cap).
  * - Otherwise "schedule … test" lists tests and proposes putting the first
  *   on the calendar on 2030-01-07; "class test" asks for chapters and then a
- *   one-question test from the first one; "calendar" reads the calendar.
+ *   one-question test from the first one; "plot class averages (for the
+ *   last N tests)" reads class_averages then charts it; another "chart"
+ *   charts the first class's results over time; "calendar" reads the calendar.
  * - Drawn formats (slides, mind map, flash cards, lesson plan, descriptive
  *   paper) stream a fixed block after the echo (fake-blocks.ts).
  */
@@ -57,6 +59,26 @@ function scriptFor(question: string, system = ''): { script: Script; loop: boole
       loop: false,
     };
   }
+  if (/\b(chart|graph|plot)\b/i.test(question) && /class averages/i.test(question)) {
+    const last = /last (\d+)/i.exec(question)?.[1];
+    return {
+      script: [
+        { name: 'class_averages', args: last ? `{"lastTests":${last}}` : '{}' },
+        { name: 'make_chart', args: '{"dataset":"$dataset"}' },
+      ],
+      loop: false,
+    };
+  }
+  if (/\b(chart|graph|plot)\b/i.test(question)) {
+    return {
+      script: [
+        { name: 'list_classes', args: '{}' },
+        { name: 'exam_results_over_time', args: '{"classId":"$class"}' },
+        { name: 'make_chart', args: '{"dataset":"$dataset"}' },
+      ],
+      loop: false,
+    };
+  }
   if (/class test/i.test(question)) {
     return {
       script: [
@@ -84,7 +106,8 @@ function fill(args: string, latest: string): Record<string, unknown> {
   const text = args
     .replace(/\$chapter/g, ids('chapterId'))
     .replace(/\$test/g, ids('testId'))
-    .replace(/\$class/g, ids('classId'));
+    .replace(/\$class/g, ids('classId'))
+    .replace(/\$dataset/g, /"dataset":"(d\d+)"/.exec(latest)?.[1] ?? '');
   try {
     return JSON.parse(text) as Record<string, unknown>;
   } catch {

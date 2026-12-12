@@ -294,6 +294,10 @@ export const RULES: Readonly<Record<string, Rule>> = {
     keys: ['id'],
   },
   ai_tool_approvals: { user: ['user_id'], keys: ['key', 'chat_id', 'school_id', 'user_id'] },
+  // The AI chat's saved outputs and a teacher's MCP servers: private to the
+  // teacher, like their chats; routes also pin the school.
+  ai_saved_outputs: { user: ['user_id'], keys: ['id', 'user_id', 'school_id'] },
+  mcp_servers: { user: ['user_id'], keys: ['id', 'user_id', 'school_id'] },
   // KiwiTeach's own branding, AI models and prompt overrides (decision 0021):
   // the app reads them for everyone; only operators change them.
   platform_branding: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['id'] },

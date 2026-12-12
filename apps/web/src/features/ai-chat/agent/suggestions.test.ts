@@ -10,7 +10,7 @@ const step = (name: ToolStep['name'], ok = true): ToolStep => ({
   count: null,
   detail: null,
 });
-const meta = (...steps: ToolStep[]): MessageMeta => ({ steps, approvals: [] });
+const meta = (...steps: ToolStep[]): MessageMeta => ({ steps, approvals: [], charts: [] });
 
 describe('suggestion chips', () => {
   it('follow what the answer did', () => {

@@ -28,6 +28,13 @@ export const dayLabel = (day: string) => {
 
 /** One line describing the change, from the card's own fields. */
 export function describeCard(card: ApprovalCard): string {
+  if (card.tool === 'mcp_call') {
+    return t('mcp.approval', {
+      tool: card.mcp?.tool ?? card.name,
+      server: card.mcp?.server ?? '',
+      input: card.mcp?.input && card.mcp.input !== '{}' ? card.mcp.input : t('mcp.noInput'),
+    });
+  }
   if (card.tool === 'create_class_test') {
     const count = card.chapters.reduce((n, c) => n + c.count, 0);
     const chapters = card.chapters.map((c) => `${c.name} (${c.count})`).join(', ');
@@ -135,6 +142,21 @@ export function ApprovalCards({ cards }: { cards: ApprovalCard[] }) {
 export function MadeCard({ result }: { result: MadeResult }) {
   const agent = useAgent();
   const [, navigate] = usePath();
+  if (result.kind === 'mcp_result') {
+    return (
+      <div className="grid w-full max-w-md gap-1 rounded-xl border border-kiwi-border bg-kiwi-surface p-2.5">
+        <span className="font-semibold text-[12px] text-kiwi-text">
+          {t(result.isError ? 'mcp.resultError' : 'mcp.result', {
+            tool: result.tool,
+            server: result.server,
+          })}
+        </span>
+        <pre className="max-h-60 overflow-auto whitespace-pre-wrap break-words font-mono text-[11.5px] text-kiwi-text-2">
+          {result.text || t('mcp.emptyResult')}
+        </pre>
+      </div>
+    );
+  }
   return (
     <div className="flex w-full max-w-md flex-wrap items-center gap-3 rounded-xl border border-kiwi-border bg-kiwi-surface p-2.5">
       <img

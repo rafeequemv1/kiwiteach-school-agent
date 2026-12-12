@@ -3,6 +3,7 @@ import {
   ApiCallError,
   type ApprovalCard,
   askedFormat,
+  type ChartSpec,
   leadingFormat,
   type MessageMeta,
 } from '@kiwiteach/shared';
@@ -37,6 +38,7 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
   const [streaming, setStreaming] = useState<string | null>(null);
   // The answer being made: its tool steps, approval cards and what it is doing now.
   const [steps, setSteps] = useState<ShownStep[]>([]);
+  const [charts, setCharts] = useState<ChartSpec[]>([]);
   const [cards, setCards] = useState<ApprovalCard[]>([]);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -103,9 +105,11 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
     setStreaming('');
     setSteps([]);
     setCards([]);
+    setCharts([]);
     setStatus(t('agent.status.thinking'));
     let shown: ShownStep[] = [];
     let approvals: ApprovalCard[] = [];
+    let drawn: ChartSpec[] = [];
     const controller = new AbortController();
     abort.current = controller;
     let answer = '';
@@ -144,6 +148,9 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
           } else if (e.type === 'approval') {
             approvals = [...approvals, e.approval];
             setCards(approvals);
+          } else if (e.type === 'chart') {
+            drawn = [...drawn, e.chart];
+            setCharts(drawn);
           } else if (e.type === 'done') {
             stopped = e.stopped;
           } else {
@@ -165,8 +172,12 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
       }
     }
     const meta =
-      shown.length > 0 || approvals.length > 0
-        ? { steps: shown.map((s) => ({ ...s.step, ok: s.running ? false : s.step.ok })), approvals }
+      shown.length > 0 || approvals.length > 0 || drawn.length > 0
+        ? {
+            steps: shown.map((s) => ({ ...s.step, ok: s.running ? false : s.step.ok })),
+            approvals,
+            charts: drawn,
+          }
         : null;
     if (answer || meta) {
       setLocal((l) => [
@@ -179,7 +190,10 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
     setStatus(null);
     setSteps([]);
     setCards([]);
+    setCharts([]);
     abort.current = null;
+    // What the answer made (slides, a mind map, charts) is now in the Saved panel.
+    void client.invalidateQueries({ queryKey: ['ai-outputs', schoolId] });
     void client.invalidateQueries({ queryKey: ['chats', schoolId] });
     void client.invalidateQueries({ queryKey: ['chat', schoolId, chatId] });
   }
@@ -190,7 +204,7 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
     failed: saved && !startedHere && loaded.isError,
     messages,
     streaming,
-    live: { steps, cards, status },
+    live: { steps, cards, status, charts },
     approved: loaded.data?.approved,
     busy,
     error,

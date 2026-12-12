@@ -3,6 +3,7 @@ import { enAdminLabs } from './en-admin-labs';
 import { enAdminNav } from './en-admin-nav';
 import { enAgent } from './en-agent';
 import { enAgentTools } from './en-agent-tools';
+import { enAiOutputs } from './en-ai-outputs';
 import { enAiSkills } from './en-ai-skills';
 import { enBilling } from './en-billing';
 import { enBlog } from './en-blog';
@@ -318,6 +319,7 @@ export const en = {
   ...enKnowledge,
   ...enPeople,
   ...enEmbeddings,
+  ...enAiOutputs,
 } as const;
 
 export type MessageKey = keyof typeof en;

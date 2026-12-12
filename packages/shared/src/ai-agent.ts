@@ -1,4 +1,5 @@
 import * as z from 'zod';
+import { ChartSpec } from './ai-outputs';
 
 /**
  * The AI chat as an agent (decision 0015): the tools the model may call, the
@@ -18,12 +19,24 @@ export const READ_TOOLS = [
   'class_summary',
   'student_summary',
   'topic_accuracy',
+  /** Analytics: each returns a dataset make_chart can plot. */
+  'exam_results_over_time',
+  'class_averages',
+  'student_performance',
+  'subject_accuracy',
+  'score_distribution',
+  'question_bank_stats',
+  'exam_participation',
+  'ai_usage_stats',
+  'make_chart',
 ] as const;
 /** Tools that change something: they run only after the teacher approves a card. */
 export const WRITE_TOOLS = [
   'create_class_test',
   'publish_online_exam',
   'schedule_class_test',
+  /** A tool on one of the teacher's MCP servers (the model sees each by its own name). */
+  'mcp_call',
 ] as const;
 export const AgentToolName = z.enum([...READ_TOOLS, ...WRITE_TOOLS]);
 export type AgentToolName = z.infer<typeof AgentToolName>;
@@ -61,6 +74,10 @@ export const ApprovalCard = z.object({
   durationMinutes: z.number().nullable(),
   /** schedule_class_test: the day the test is written (YYYY-MM-DD). */
   scheduledOn: z.string().max(10).nullish(),
+  /** mcp_call: the server, the tool and its arguments as JSON (shortened). */
+  mcp: z
+    .object({ server: z.string().max(60), tool: z.string().max(64), input: z.string().max(1000) })
+    .nullish(),
   expiresAt: z.number(),
 });
 export type ApprovalCard = z.infer<typeof ApprovalCard>;
@@ -87,6 +104,14 @@ export const MadeResult = z.discriminatedUnion('kind', [
     name: z.string(),
     scheduledOn: z.string(),
   }),
+  /** What an approved MCP tool call sent back (text, shortened). */
+  z.object({
+    kind: z.literal('mcp_result'),
+    server: z.string(),
+    tool: z.string(),
+    text: z.string(),
+    isError: z.boolean(),
+  }),
 ]);
 export type MadeResult = z.infer<typeof MadeResult>;
 
@@ -94,6 +119,8 @@ export type MadeResult = z.infer<typeof MadeResult>;
 export const MessageMeta = z.object({
   steps: z.array(ToolStep).max(24).default([]),
   approvals: z.array(ApprovalCard).max(6).default([]),
+  /** Charts drawn by make_chart from the school's data. */
+  charts: z.array(ChartSpec).max(3).default([]),
 });
 export type MessageMeta = z.infer<typeof MessageMeta>;
 
@@ -108,6 +135,7 @@ export const AgentEvents = [
   /** A tool step began (running) or ended; the same id updates the row. */
   z.object({ type: z.literal('step'), step: ToolStep, running: z.boolean() }),
   z.object({ type: z.literal('approval'), approval: ApprovalCard }),
+  z.object({ type: z.literal('chart'), chart: ChartSpec }),
 ] as const;
 
 export const ApproveBody = z.strictObject({ token: z.string().min(1).max(4000) });
