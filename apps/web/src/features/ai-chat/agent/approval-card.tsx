@@ -2,32 +2,15 @@ import type { ApprovalCard, MadeResult } from '@kiwiteach/shared';
 import { t } from '../../../i18n';
 import { EXAMS_PATH } from '../../online-tests/paths';
 import { usePath } from '../../shell/route';
+import { ChangeCard } from './change-card';
+import { dayLabel, describeChange, when } from './change-text';
 import { skillIcon } from './skill-icon';
 import { type CardState, useAgent } from './use-approvals';
 
-const when = (seconds: number) =>
-  new Date(seconds * 1000).toLocaleString(undefined, {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    hour: 'numeric',
-    minute: '2-digit',
-  });
-
-/** "Fri 18 Dec" for a YYYY-MM-DD day. */
-export const dayLabel = (day: string) => {
-  const [y, m, d] = day.split('-').map(Number);
-  if (!y || !m || !d) return day;
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
-};
-
 /** One line describing the change, from the card's own fields. */
 export function describeCard(card: ApprovalCard): string {
+  const change = describeChange(card);
+  if (change) return change;
   if (card.tool === 'mcp_call') {
     return t('mcp.approval', {
       tool: card.mcp?.tool ?? card.name,
@@ -142,6 +125,7 @@ export function ApprovalCards({ cards }: { cards: ApprovalCard[] }) {
 export function MadeCard({ result }: { result: MadeResult }) {
   const agent = useAgent();
   const [, navigate] = usePath();
+  if (result.kind === 'change') return <ChangeCard result={result} />;
   if (result.kind === 'mcp_result') {
     return (
       <div className="grid w-full max-w-md gap-1 rounded-xl border border-kiwi-border bg-kiwi-surface p-2.5">

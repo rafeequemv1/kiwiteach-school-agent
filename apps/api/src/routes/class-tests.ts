@@ -20,6 +20,7 @@ import {
   testSummary,
 } from '../lib/class-test';
 import { checkClasses, checkFolder, checkQuestions, setClassRows } from '../lib/class-test-checks';
+import { deleteClassTest, updateClassTest } from '../lib/class-test-edit';
 import { candidates, choose, poolSize } from '../lib/class-test-pick';
 import { daysAgo, recordUsage } from '../lib/question-usage';
 import { inSchool } from '../lib/tenant';
@@ -32,7 +33,7 @@ import { validate } from '../lib/validate';
  * school's tests. Editing the questions is in class-test-questions.ts.
  */
 
-const now = () => Math.floor(Date.now() / 1000);
+const _now = () => Math.floor(Date.now() / 1000);
 
 export const classTestRoutes = new Hono<AppEnv>()
   .get(routes.classTests.path, validate('param', SchoolParams), async (c) => {
@@ -168,33 +169,10 @@ export const classTestRoutes = new Hono<AppEnv>()
     validate('json', UpdateTestBody),
     async (c) => {
       const { schoolId, testId } = c.req.valid('param');
-      const { name, status, scheduledOn, folderId, classIds } = c.req.valid('json');
-      const test = await inSchool(c, schoolId, 'tests.write', async (db) => {
-        const found = await db.query
-          .selectFrom('class_tests')
-          .select('id')
-          .where('school_id', '=', schoolId)
-          .where('id', '=', testId)
-          .executeTakeFirst();
-        if (!found) throw new ApiError(404, 'test_not_found', 'Test not found.');
-        if (folderId !== undefined) await checkFolder(db, schoolId, folderId);
-        const classes = classIds && (await checkClasses(db, schoolId, classIds));
-        await db.batch([
-          db.query
-            .updateTable('class_tests')
-            .set({
-              updated_at: now(),
-              ...(name !== undefined && { name }),
-              ...(status !== undefined && { status }),
-              ...(scheduledOn !== undefined && { scheduled_on: scheduledOn }),
-              ...(folderId !== undefined && { folder_id: folderId }),
-            })
-            .where('school_id', '=', schoolId)
-            .where('id', '=', testId),
-          ...(classes ? setClassRows(db, schoolId, testId, classes) : []),
-        ]);
-        return loadTest(db, schoolId, testId);
-      });
+      const body = c.req.valid('json');
+      const test = await inSchool(c, schoolId, 'tests.write', (db) =>
+        updateClassTest(db, schoolId, testId, body),
+      );
       return c.json(routes.renameTest.response.parse({ test, shortfalls: [] }));
     },
   )
@@ -272,15 +250,6 @@ export const classTestRoutes = new Hono<AppEnv>()
 
   .delete(routes.deleteTest.path, validate('param', TestParams), async (c) => {
     const { schoolId, testId } = c.req.valid('param');
-    await inSchool(c, schoolId, 'tests.write', async (db) => {
-      const done = await db.query
-        .deleteFrom('class_tests')
-        .where('school_id', '=', schoolId)
-        .where('id', '=', testId)
-        .executeTakeFirst();
-      if (Number(done.numDeletedRows) === 0) {
-        throw new ApiError(404, 'test_not_found', 'Test not found.');
-      }
-    });
+    await inSchool(c, schoolId, 'tests.write', (db) => deleteClassTest(db, schoolId, testId));
     return c.json({ ok: true as const });
   });

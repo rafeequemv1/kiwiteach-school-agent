@@ -1,13 +1,14 @@
 /**
- * Whether a question is about the school's own data, so the model is offered
- * tools. Tool steps are not streamed, so a plain teaching question ("explain
- * osmosis") keeps the streamed answer; a question that names the school's
- * things (tests, exams, classes, students, the bank) goes through the agent
- * loop, where the model still decides whether to call a tool. English and
- * common Hinglish words, like the old app's intent check.
+ * Whether a question is about the school's own data or asks to do something
+ * in the app, so the model is offered tools. Tool steps are not streamed, so
+ * a plain teaching question ("explain osmosis") keeps the streamed answer; a
+ * question that names the school's things (tests, exams, classes, students,
+ * results, the bank) or asks to make, change or show one goes through the
+ * agent loop, where the model still decides whether to call a tool. English
+ * and common Hinglish words, like the old app's intent check.
  */
 const SCHOOL_DATA =
-  /\b(question ?bank|bank|chapters?|class ?tests?|tests?|papers?|online ?exams?|exams?|calendar|schedul\w*|publish\w*|classes|sections?|students?|roll ?(no|number)s?|reports?|results?|scores?|marks|accuracy|weak(est)?|strong(est)?|toppers?|average|performance|charts?|graphs?|plot|plots|pie ?charts?|trends?|attendance|participation|distribution|analytics|statistics|stats|usage|revis\w+|how many|kitne|kitna|banao|bana ?do|dikhao|dikha ?do|batao|bata ?do|kaun|kab)\b/i;
+  /\b(question ?bank|bank|chapters?|class ?tests?|tests?|papers?|online ?exams?|exams?|calendar|schedul\w*|publish\w*|classes|sections?|students?|roll ?(no|number)s?|results?|scores?|marks|accuracy|weak(est)?|strong(est)?|toppers?|average|performance|attendance|participation|analytics|stats|statistics|how many|kitne|kitna|banao|bana ?do|dikhao|dikha ?do|batao|bata ?do|kaun|kab)\b/i;
 
 /** Asking for questions or a paper: the agent makes it from the school's question bank. */
 const QUESTION_SET =
@@ -15,10 +16,44 @@ const QUESTION_SET =
 
 /** "Show me hard questions from…", "how is Ravi doing", "do we have…": the school's own data. */
 const OWN_DATA =
-  /\b(show|find|search|list|pull|get)\b[^.?!]{0,30}\bquestions?\b|\bhow (is|are)\b[^.?!]{0,40}\bdoing\b|\b(do we have|our school|my school|hamare|hamari|mere)\b/i;
+  /\b(show|find|search|list|pull|get)\b[^.?!]{0,30}\bquestions?\b|\bhow (is|are)\b[^.?!]{0,40}\bdoing\b|\b(do we have|our school|my school|my class(es)?|my students|hamare|hamari|mere|meri)\b/i;
+
+/** Doing something in the app: make, change, remove, show, plot… */
+const VERBS =
+  'make|create|build|generate|prepare|set ?up|add|enrol\\w*|enroll\\w*|put|move|assign|schedule|reschedule|postpone|prepone|shift|cancel|publish|unpublish|release|hide|delete|remove|drop|rename|edit|change|update|modify|replace|swap|duplicate|copy|plot|chart|graph|draw|compare|list|show|display|find|get|open|view|check|report|flag|give me|send|share|conduct|take';
+/** The school's things a teacher acts on ("class 10" alone is a grade, not one of them). */
+const OBJECTS =
+  'tests?|exams?|papers?|quiz\\w*|worksheets?|class(es)?(?!\\s*\\d+\\b)|sections?|students?|roster|results?|marks|scores?|grades|ranks?|toppers?|chapters?|materials?|study materials?|questions?|question ?bank|calendar|timetable|schedule|averages?|performance|attendance|participation|progress|trends?|analytics|join ?codes?';
+/** Hinglish verbs that follow their object: "Optics ka paper banao", "test cancel kar do". */
+const HINDI_VERBS =
+  'banao|bana ?do|banaiye|banana|dikhao|dikha ?do|dikhaiye|batao|bata ?do|karo|kar ?do|kariye|hatao|hata ?do|badlo|badal ?do|daalo|daal ?do|jodo|jod ?do|bhejo|bhej ?do|rakho|rakh ?do|nikalo|nikal ?do';
+
+const ACTION_THEN_OBJECT = new RegExp(`\\b(${VERBS})\\b[^.?!]{0,60}?\\b(${OBJECTS})\\b`, 'i');
+const OBJECT_THEN_HINDI = new RegExp(`\\b(${OBJECTS})\\b[^.?!]{0,60}?\\b(${HINDI_VERBS})\\b`, 'i');
+/** A class by its name, like 9A or 10 B (capital section letter). */
+const CLASS_NAME = /\b(1[0-2]|[1-9])\s?-?[A-H]\b/;
+const ACTION_WORD = new RegExp(`\\b(${VERBS}|${HINDI_VERBS})\\b`, 'i');
+/** "Add Ravi to class 10 B", "Ravi ko 9A mein daalo". */
+const INTO_CLASS =
+  /\b(add|move|put|enrol\w*|enroll\w*|shift)\b[^.?!]{0,40}\b(to|in|into)\s+(class|section)\b|\bmein\b[^.?!]{0,20}\b(add|daalo|daal ?do|jodo|jod ?do)\b/i;
+
+/** "Plot it", "chart this": a chart of something the chat already read. */
+const CHART_IT = /\b(plot|chart|graph)\s+(it|this|that|these|them|those)\b/i;
+
+/** A teaching question: explain, define, why… */
+const TEACHING =
+  /^\s*(please\s+)?(explain|define|describe|derive|prove|solve|summari[sz]e|why|what (is|are|was|were|does|do)|how (does|do|is|are) (a|an|the)\b|differentiate|difference between|tell me about|teach)\b|\b(samjhao|samjha ?do|kya hai|kya hota|kyun)\b/i;
+/** Words that make even a teaching-shaped question about the school's own data. */
+const STRONG_DATA =
+  /\b(students?|class ?tests?|online ?exams?|my tests?|our tests?|results?|marks|scores?|toppers?|calendar|roll ?(no|number)s?|question ?bank|scheduled|my|our)\b|\b(the|this|that|last|next|latest|today's|tomorrow's|yesterday's) (class |online |unit )?(tests?|exams?|papers?)\b|\b(tests?|exams?|papers?) (called|named)\b/i;
 
 export function wantsTools(question: string): boolean {
-  return SCHOOL_DATA.test(question) || OWN_DATA.test(question) || QUESTION_SET.test(question);
+  if (QUESTION_SET.test(question) || OWN_DATA.test(question)) return true;
+  if (ACTION_THEN_OBJECT.test(question) || OBJECT_THEN_HINDI.test(question)) return true;
+  if (INTO_CLASS.test(question) || CHART_IT.test(question)) return true;
+  if (CLASS_NAME.test(question) && ACTION_WORD.test(question)) return true;
+  if (TEACHING.test(question) && !STRONG_DATA.test(question)) return false;
+  return SCHOOL_DATA.test(question);
 }
 
 /** A short reply ("biology, any 10") to a request that went to the agent stays with the agent. */

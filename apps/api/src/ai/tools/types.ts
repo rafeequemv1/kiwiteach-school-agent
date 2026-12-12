@@ -19,6 +19,8 @@ export interface ToolEnv {
   userId: string;
   /** Datasets the analytics tools returned in this answer, for make_chart. */
   datasets?: Map<string, Dataset>;
+  /** The request that approved a change, for audit lines a shared function writes. */
+  requestId?: string;
 }
 
 /** A read tool's answer: data for the model, and a count and subject for the step row. */
@@ -102,3 +104,17 @@ export function shortStem(text: string, max = 140): string {
 /** Per cent, rounded, or null when there is nothing to divide. */
 export const percent = (part: number, whole: number) =>
   whole > 0 ? Math.round((part / whole) * 100) : null;
+
+/** A card with nothing but its name; each write tool fills in what it changes. */
+export function blankCard(name: string, more: Partial<CardFields> = {}): CardFields {
+  return {
+    name: name.slice(0, 200),
+    chapters: [],
+    mix: null,
+    classes: [],
+    opensAt: null,
+    closesAt: null,
+    durationMinutes: null,
+    ...more,
+  };
+}

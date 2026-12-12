@@ -21,7 +21,13 @@ import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import type { AppEnv } from '../env';
 import { ApiError, errorResponse } from '../errors';
-import { checkPlace, fileResponse, MATERIAL_COLUMNS, toMaterial } from '../lib/materials';
+import {
+  checkPlace,
+  fileResponse,
+  MATERIAL_COLUMNS,
+  schoolMaterials,
+  toMaterial,
+} from '../lib/materials';
 import { asPlatform, inSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
 
@@ -44,30 +50,9 @@ export const materialRoutes = new Hono<AppEnv>()
     async (c) => {
       const { schoolId } = c.req.valid('param');
       const { kbId, chapterId } = c.req.valid('query');
-      const rows = await inSchool(c, schoolId, 'questions.read', async (db) => {
-        const bank = await db.query
-          .selectFrom('school_question_banks as a')
-          .select('a.kb_id')
-          .where('a.school_id', '=', schoolId)
-          .where('a.kb_id', '=', kbId)
-          .executeTakeFirst();
-        if (!bank) throw new ApiError(404, 'collection_not_found', 'Collection not found.');
-        let q = db.query
-          .selectFrom('school_question_banks as a')
-          .innerJoin('study_materials as m', 'm.kb_id', 'a.kb_id')
-          .leftJoin('chapters as ch', (j) =>
-            j.onRef('ch.id', '=', 'm.chapter_id').onRef('ch.kb_id', '=', 'a.kb_id'),
-          )
-          .select([...MATERIAL_COLUMNS, 'ch.name as chapter_name'])
-          .where('a.school_id', '=', schoolId)
-          .where('a.kb_id', '=', kbId);
-        if (chapterId) {
-          q = q.where((eb) =>
-            eb.or([eb('m.chapter_id', '=', chapterId), eb('m.chapter_id', 'is', null)]),
-          );
-        }
-        return q.orderBy('m.created_at', 'desc').limit(200).execute();
-      });
+      const rows = await inSchool(c, schoolId, 'questions.read', (db) =>
+        schoolMaterials(db, schoolId, kbId, chapterId),
+      );
       // No browser caching: a newly published material shows on the next look.
       c.header('cache-control', 'private, no-cache');
       return c.json(routes.schoolMaterials.response.parse({ materials: rows.map(toMaterial) }));

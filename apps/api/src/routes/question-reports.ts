@@ -1,4 +1,3 @@
-import { constraintOf } from '@kiwiteach/db';
 import {
   AdminReportParams,
   ReportParams,
@@ -8,10 +7,9 @@ import {
 } from '@kiwiteach/shared';
 import { Hono } from 'hono';
 import type { AppEnv } from '../env';
-import { ApiError } from '../errors';
 import { QUESTION_COLUMNS, toBankQuestion } from '../lib/bank-question';
 import { inChunks } from '../lib/chunks';
-import { bank } from '../lib/class-test';
+import { reportQuestion } from '../lib/question-reports';
 import { asPlatform, inSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
 
@@ -32,23 +30,9 @@ export const questionReportRoutes = new Hono<AppEnv>()
       const { schoolId } = c.req.valid('param');
       const { questionId, reason } = c.req.valid('json');
       const userId = c.var.user.id;
-      await inSchool(c, schoolId, 'questions.read', async (db) => {
-        const reachable = await bank(db, schoolId)
-          .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
-          .select('q.id')
-          .where('q.id', '=', questionId)
-          .executeTakeFirst();
-        if (!reachable) throw new ApiError(404, 'question_not_found', 'Question not found.');
-        try {
-          await db.query
-            .insertInto('question_flags')
-            .values({ school_id: schoolId, question_id: questionId, reason, flagged_by: userId })
-            .execute();
-        } catch (err) {
-          // Reported already by someone in this school: nothing more to do.
-          if (constraintOf(err)?.kind !== 'unique') throw err;
-        }
-      });
+      await inSchool(c, schoolId, 'questions.read', (db) =>
+        reportQuestion(db, schoolId, userId, questionId, reason),
+      );
       return c.json({ ok: true as const });
     },
   )

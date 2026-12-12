@@ -36,7 +36,21 @@ export interface AiToolApprovalsTable {
   chat_id: string;
   school_id: string;
   user_id: string;
-  tool: 'create_class_test' | 'publish_online_exam' | 'schedule_class_test' | 'mcp_call';
+  /** A write tool (WRITE_TOOLS in @kiwiteach/shared; the check is in migration 0070). */
+  tool:
+    | 'create_class_test'
+    | 'publish_online_exam'
+    | 'schedule_class_test'
+    | 'mcp_call'
+    | 'unschedule_class_test'
+    | 'edit_class_test'
+    | 'delete_class_test'
+    | 'reschedule_online_exam'
+    | 'cancel_online_exam'
+    | 'set_exam_results'
+    | 'create_class'
+    | 'add_students'
+    | 'report_question';
   result: string | null;
   created_at: Generated<number>;
 }
