@@ -2,6 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app';
+import { captureInstallPrompt } from './features/pwa/install';
+import { registerServiceWorker } from './features/pwa/register';
 import { applyTheme, initialTheme } from './features/shell/theme';
 import { shouldRetry } from './lib/api';
 // The old app's fonts, self-hosted (the app's CSP allows fonts from 'self' only).
@@ -20,6 +22,10 @@ const queryClient = new QueryClient({
     mutations: { retry: false },
   },
 });
+
+// Before React mounts, so the browser's install offer is not missed.
+captureInstallPrompt();
+registerServiceWorker();
 
 // Before the first paint, so a dark-theme user never sees a white flash.
 applyTheme(initialTheme());

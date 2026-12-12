@@ -1,0 +1,160 @@
+/* The printed question paper (print-paper.tsx). Screen: sheets on a grey desk. Print: the pages. */
+
+.paper-desk {
+  background: #e4e4e7;
+}
+
+.paper-sheet {
+  position: relative;
+  width: var(--sheet-w);
+  min-height: var(--sheet-h);
+  padding: var(--sheet-pad);
+  margin: 0 auto 16px;
+  background: #ffffff;
+  color: #000000;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+}
+
+.paper-sheet .katex {
+  font-size: 1.08em;
+}
+
+.paper-columns-2 {
+  column-count: 2;
+  column-gap: 7mm;
+  column-rule: 0.5pt solid #000000;
+}
+
+.paper-question,
+.paper-keep {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.paper-section-title {
+  column-span: all;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.paper-figure {
+  max-height: 55mm;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.paper-option-figure {
+  max-height: 28mm;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.paper-watermark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.paper-watermark-every-page {
+  display: none;
+}
+
+.paper-watermark img {
+  width: 58%;
+  max-width: 118mm;
+  opacity: 0.075;
+  filter: grayscale(1);
+}
+
+/* OMR sheet (paper-omr.tsx): placed in millimetres, black marks print as black. */
+.omr-mark,
+.omr-filled {
+  background: #000000;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.omr-bubble {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0.6pt solid #000000;
+  border-radius: 9999px;
+  color: #8a8a8a;
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 5pt;
+  line-height: 1;
+}
+
+.omr-filled {
+  color: #000000;
+}
+
+.omr-box {
+  border: 0.5pt solid #000000;
+  padding-top: 0.6mm;
+}
+
+.omr-digit {
+  border: 0.5pt solid #000000;
+  font-size: 8pt;
+  line-height: 5mm;
+  text-align: center;
+}
+
+.omr-number {
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 6.5pt;
+  font-weight: 600;
+  line-height: 3.6mm;
+  padding-right: 1mm;
+  text-align: right;
+}
+
+.paper-sheet.answer-key {
+  page: answer-key;
+}
+
+.paper-sheet.omr {
+  page: omr;
+}
+
+@media print {
+  .paper-desk {
+    background: #ffffff;
+  }
+
+  .paper-sheet {
+    width: auto;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .paper-sheet + .paper-sheet {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  /* One fixed watermark repeats on every printed page; the sheets' own are for the screen. */
+  .paper-sheet .paper-watermark {
+    display: none;
+  }
+
+  .paper-watermark.paper-watermark-every-page {
+    display: flex;
+    position: fixed;
+  }
+
+  .paper-sheet img {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

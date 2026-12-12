@@ -8,6 +8,7 @@ import { SELECT } from '../question-bank/chapter-picker';
 import { usePath } from '../shell/route';
 import { studentReportPath } from '../students/paths';
 import { averagePercent, classReportCsv, percent } from './csv';
+import { PaperTag } from './paper-tag';
 import { useClassReport } from './use-reports';
 
 function download(name: string, text: string) {
@@ -107,7 +108,10 @@ export function ClassReport({
               <th className="min-w-40 px-3 py-2 font-medium">{t('students.col.name')}</th>
               {exams.map((e) => (
                 <th key={e.id} className="min-w-28 px-3 py-2 text-right align-bottom font-medium">
-                  <span className="block font-semibold text-kiwi-text">{e.name}</span>
+                  <span className="block font-semibold text-kiwi-text">
+                    {e.name}
+                    {e.kind === 'paper' && <PaperTag />}
+                  </span>
                   <span className="block font-normal">
                     {shortDate(e.opensAt)} · /{e.maxScore}
                   </span>

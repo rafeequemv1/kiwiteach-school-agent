@@ -1,4 +1,11 @@
-import { type AnswerFormat, ApiCallError } from '@kiwiteach/shared';
+import {
+  type AnswerFormat,
+  ApiCallError,
+  type ApprovalCard,
+  askedFormat,
+  leadingFormat,
+  type MessageMeta,
+} from '@kiwiteach/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { errorMessage, t } from '../../i18n';
@@ -6,6 +13,7 @@ import { failureText } from '../review/errors';
 import { usePath } from '../shell/route';
 import { useSkills } from '../skills/use-skills';
 import type { AgentSkill } from './agent/composer-menu';
+import { type ShownStep, toolLabel } from './agent/tool-trace';
 import type { PickedChapter } from './composer';
 import { type LocalMsg, type Msg, nextPlace, visibleMessages } from './messages';
 import { chatPath } from './paths';
@@ -13,28 +21,8 @@ import { askChat, useChat } from './use-chats';
 
 export type { Msg };
 
-/** "@slides Atoms" or "@mindmap Atoms" typed in full: the format, and the question without it. */
-export function leadingFormat(question: string): { format: AnswerFormat | null; rest: string } {
-  const m = /^@(slides|mindmap)\b\s*/i.exec(question);
-  if (!m) return { format: null, rest: question };
-  return {
-    format: m[1]?.toLowerCase() as AnswerFormat,
-    rest: question.slice(m[0].length) || question,
-  };
-}
-
-/**
- * In Auto, what the teacher asked to be made: "make a PPT on cells" wants a
- * deck and "mind map of the cell" a map, without picking a skill first.
- */
-export function askedFormat(question: string): AnswerFormat | null {
-  const q = question.toLowerCase();
-  if (/\b(mind[\s-]?maps?|concept[\s-]?maps?)\b/.test(q)) return 'mindmap';
-  if (/\b(pptx?|power\s?points?|slides?|slide[\s-]?decks?|decks?|presentations?)\b/.test(q)) {
-    return 'slides';
-  }
-  return null;
-}
+// Intent detection lives in @kiwiteach/shared (ai-formats.ts), shared with the evals.
+export { askedFormat, leadingFormat };
 
 /** One chat's messages, the answer streaming in, and what the next question uses. */
 export function useConversation(schoolId: string, chatId: string, saved: boolean) {
@@ -47,6 +35,10 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
   // Sent here and not yet in the fetched history (all of a chat started here).
   const [local, setLocal] = useState<LocalMsg[]>([]);
   const [streaming, setStreaming] = useState<string | null>(null);
+  // The answer being made: its tool steps, approval cards and what it is doing now.
+  const [steps, setSteps] = useState<ShownStep[]>([]);
+  const [cards, setCards] = useState<ApprovalCard[]>([]);
+  const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [text, setText] = useState('');
   const [chapter, setChapter] = useState<PickedChapter | null>(null);
@@ -64,6 +56,7 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
         role: m.role,
         content: m.content,
         stopped: m.stopped,
+        meta: m.meta,
       })) ?? [],
     [fetched],
   );
@@ -82,8 +75,11 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
   const paperChapter: PickedChapter | null =
     chat?.chapterId && chat.chapterName ? { id: chat.chapterId, name: chat.chapterName } : chapter;
 
-  async function send(onAnswer?: (answer: string) => void) {
-    const typed = text.trim();
+  async function send(
+    onAnswer?: (answer: string, meta: MessageMeta | null) => void,
+    chip?: string,
+  ) {
+    const typed = (chip ?? text).trim();
     if (!typed || busy) return;
     const lead = leadingFormat(typed);
     const question = lead.rest;
@@ -105,6 +101,11 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
     };
     setLocal((l) => [...l, asked]);
     setStreaming('');
+    setSteps([]);
+    setCards([]);
+    setStatus(t('agent.status.thinking'));
+    let shown: ShownStep[] = [];
+    let approvals: ApprovalCard[] = [];
     const controller = new AbortController();
     abort.current = controller;
     let answer = '';
@@ -128,6 +129,21 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
           } else if (e.type === 'delta') {
             answer += e.text;
             setStreaming(answer);
+          } else if (e.type === 'status') {
+            setStatus(
+              e.stage === 'tool' && e.tool
+                ? t('agent.status.tool', { label: toolLabel(e.tool) })
+                : t(e.stage === 'writing' ? 'agent.status.writing' : 'agent.status.thinking'),
+            );
+          } else if (e.type === 'step') {
+            const next = { step: e.step, running: e.running };
+            shown = shown.some((s) => s.step.id === e.step.id)
+              ? shown.map((s) => (s.step.id === e.step.id ? next : s))
+              : [...shown, next];
+            setSteps(shown);
+          } else if (e.type === 'approval') {
+            approvals = [...approvals, e.approval];
+            setCards(approvals);
           } else if (e.type === 'done') {
             stopped = e.stopped;
           } else {
@@ -148,14 +164,21 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
         }
       }
     }
-    if (answer) {
+    const meta =
+      shown.length > 0 || approvals.length > 0
+        ? { steps: shown.map((s) => ({ ...s.step, ok: s.running ? false : s.step.ok })), approvals }
+        : null;
+    if (answer || meta) {
       setLocal((l) => [
         ...l,
-        { key: `a${Date.now()}`, role: 'assistant', content: answer, stopped, at: at + 1 },
+        { key: `a${Date.now()}`, role: 'assistant', content: answer, stopped, at: at + 1, meta },
       ]);
-      onAnswer?.(answer);
+      onAnswer?.(answer, meta);
     }
     setStreaming(null);
+    setStatus(null);
+    setSteps([]);
+    setCards([]);
     abort.current = null;
     void client.invalidateQueries({ queryKey: ['chats', schoolId] });
     void client.invalidateQueries({ queryKey: ['chat', schoolId, chatId] });
@@ -167,6 +190,8 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
     failed: saved && !startedHere && loaded.isError,
     messages,
     streaming,
+    live: { steps, cards, status },
+    approved: loaded.data?.approved,
     busy,
     error,
     text,

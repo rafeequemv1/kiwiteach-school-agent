@@ -41,6 +41,8 @@ export const ResolveReviewResponse = z.object({ mark: ReviewMark });
 export const AdminQuestionParams = z.object({ questionId: z.string().min(1).max(64) });
 export const AdminEditQuestionBody = QuestionCorrection.extend({
   difficulty: DifficultySchema.optional(),
+  /** The question's topic (content tools); '' clears it. */
+  topicTag: z.string().trim().max(200).optional(),
 });
 export const AdminQuestionResponse = z.object({ question: BankQuestion });
 

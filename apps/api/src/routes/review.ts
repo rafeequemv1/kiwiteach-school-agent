@@ -32,7 +32,9 @@ export const reviewRoutes = new Hono<AppEnv>()
           .execute(),
         db.query
           .selectFrom('chapters as c')
-          .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
+          .innerJoin('question_bank_neet as q', (j) =>
+            j.onRef('q.chapter_id', '=', 'c.id').on('q.retired_at', 'is', null),
+          )
           .leftJoin('question_review_marks as m', 'm.question_id', 'q.id')
           .select((eb) => [
             'c.id',
@@ -83,6 +85,7 @@ export const reviewRoutes = new Hono<AppEnv>()
         .selectFrom('question_bank_neet as q')
         .leftJoin('question_review_marks as m', 'm.question_id', 'q.id')
         .where('q.chapter_id', '=', chapterId)
+        .where('q.retired_at', 'is', null)
         .where('m.id', 'is', null);
       let page = open
         .select(QUESTION_COLUMNS)

@@ -1,4 +1,5 @@
 import * as z from 'zod';
+import { type BillingConfig, readBilling } from './billing/settings';
 import type { Bindings } from './env';
 import { ApiError } from './errors';
 
@@ -62,7 +63,10 @@ const Settings = z
       s.AI_PLATFORM_MONTHLY_LIMIT_MICROS ?? DEFAULT_AI_PLATFORM_MONTHLY_LIMIT_MICROS,
   }));
 
-export type AppConfig = z.output<typeof Settings>;
+export type AppConfig = z.output<typeof Settings> & {
+  /** Dodo Payments; null when not (fully) set up, which hides online payment. */
+  billing: BillingConfig | null;
+};
 
 export class ConfigError extends ApiError {
   constructor(readonly problems: string[]) {
@@ -84,6 +88,10 @@ export function readConfig(env: Bindings): AppConfig {
     // Setting names and problems only, never values.
     throw new ConfigError(parsed.error.issues.map((i) => `${i.path.join('.')} ${i.message}`));
   }
-  cache.set(env, parsed.data);
-  return parsed.data;
+  const config = {
+    ...parsed.data,
+    billing: readBilling(env, parsed.data.appEnv === 'production'),
+  };
+  cache.set(env, config);
+  return config;
 }

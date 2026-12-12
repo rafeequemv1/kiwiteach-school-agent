@@ -1,4 +1,4 @@
-import type { QuestionCorrection } from '@kiwiteach/shared';
+import { type QuestionCorrection, stemHash } from '@kiwiteach/shared';
 import type * as z from 'zod';
 import { ApiError } from '../errors';
 
@@ -19,7 +19,9 @@ export function questionUpdate(
     });
   }
   return {
-    ...(fix.questionText !== undefined ? { question_text: fix.questionText } : {}),
+    ...(fix.questionText !== undefined
+      ? { question_text: fix.questionText, stem_hash: stemHash(fix.questionText) }
+      : {}),
     ...(fix.options !== undefined ? { options: JSON.stringify(fix.options) } : {}),
     ...(fix.correctIndex !== undefined ? { correct_index: fix.correctIndex } : {}),
     ...(fix.explanation !== undefined ? { explanation: fix.explanation || null } : {}),

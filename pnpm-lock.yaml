@@ -72,6 +72,9 @@ importers:
       '@kiwiteach/questions':
         specifier: workspace:*
         version: link:../../packages/questions
+      '@kiwiteach/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
       class-variance-authority:
         specifier: 0.7.1
         version: 0.7.1

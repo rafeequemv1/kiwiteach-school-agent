@@ -1,6 +1,6 @@
 import * as z from 'zod';
 import type { RouteSpec } from './contract';
-import { BankQuestion, DifficultySchema } from './question-bank';
+import { BankQuestion, DifficultySchema, QuestionKindSchema } from './question-bank';
 
 /**
  * Teachers' reports on bank questions, and class tests: question papers a
@@ -34,17 +34,66 @@ export const AdminReportParams = z.object({ questionId: Id });
 
 // Class tests
 
-export const TestChapterPick = z.strictObject({
-  chapterId: Id,
-  count: z.number().int().min(1).max(100),
-  /** Only this difficulty; any when left out. */
-  difficulty: DifficultySchema.optional(),
-});
+export const TEST_STATUSES = ['draft', 'ready', 'scheduled', 'done'] as const;
+export const TestStatusSchema = z.enum(TEST_STATUSES);
+export type TestStatus = z.infer<typeof TestStatusSchema>;
 
-export const CreateTestBody = z.strictObject({
-  name: z.string().trim().min(1).max(200),
-  chapters: z.array(TestChapterPick).min(1).max(40),
-});
+/** The bank's question styles a paper can mix (QUESTION_KINDS without 'other'). */
+export const STYLE_KINDS = ['mcq', 'assertion', 'matching', 'statements'] as const;
+const Count = z.number().int().min(0).max(100);
+export const DifficultyMix = z.partialRecord(DifficultySchema, Count);
+export const StyleMix = z.partialRecord(QuestionKindSchema.exclude(['other']), Count);
+export type DifficultyMix = z.infer<typeof DifficultyMix>;
+export type StyleMix = z.infer<typeof StyleMix>;
+
+const sum = (mix: Record<string, number | undefined> | undefined) =>
+  Object.values(mix ?? {}).reduce<number>((a, b) => a + (b ?? 0), 0);
+
+export const TestChapterPick = z
+  .strictObject({
+    chapterId: Id,
+    count: z.number().int().min(1).max(100),
+    /** Only this difficulty; any when left out. */
+    difficulty: DifficultySchema.optional(),
+    /** Only questions with these topic tags; any topic when left out. */
+    topics: z.array(z.string().min(1).max(200)).max(50).optional(),
+    /** How many of each difficulty; the rest may be any. */
+    difficultyMix: DifficultyMix.optional(),
+    /** How many of each question style; the rest may be any. */
+    styleMix: StyleMix.optional(),
+    /** How many questions with a figure (the rest without one). */
+    figureCount: Count.optional(),
+  })
+  .refine((p) => sum(p.difficultyMix) <= p.count && sum(p.styleMix) <= p.count, {
+    message: 'A mix cannot ask for more questions than the chapter count.',
+    path: ['count'],
+  })
+  .refine((p) => (p.figureCount ?? 0) <= p.count, {
+    message: 'More figure questions than the chapter count.',
+    path: ['figureCount'],
+  });
+export type TestChapterPick = z.infer<typeof TestChapterPick>;
+
+/** YYYY-MM-DD, a calendar day. */
+export const DaySchema = z.iso.date();
+
+export const CreateTestBody = z
+  .strictObject({
+    name: z.string().trim().min(1).max(200),
+    chapters: z.array(TestChapterPick).max(120).default([]),
+    /** Questions picked by hand, placed first. */
+    questionIds: z.array(Id).max(300).default([]),
+    folderId: z.uuid().nullable().optional(),
+    status: TestStatusSchema.optional(),
+    scheduledOn: DaySchema.nullable().optional(),
+    classIds: z.array(z.uuid()).max(50).optional(),
+    /** The class it is for: that class's syllabus exclusions apply too. */
+    classId: z.uuid().optional(),
+  })
+  .refine((b) => b.chapters.length + b.questionIds.length > 0, {
+    message: 'Pick chapters or questions.',
+    path: ['chapters'],
+  });
 
 export const TestParams = z.object({ schoolId: z.uuid(), testId: z.uuid() });
 export const TestQuestionParams = TestParams.extend({ questionId: Id });
@@ -56,6 +105,10 @@ export const ClassTestSummary = z.object({
   createdBy: z.string().nullable(),
   createdAt: z.number(),
   updatedAt: z.number(),
+  folderId: z.string().nullable(),
+  status: TestStatusSchema,
+  scheduledOn: z.string().nullable(),
+  classIds: z.array(z.string()),
 });
 export const ClassTestsResponse = z.object({ tests: z.array(ClassTestSummary) });
 
@@ -67,7 +120,43 @@ export const ClassTestResponse = z.object({
   shortfalls: z.array(z.object({ chapterName: z.string(), wanted: z.number(), found: z.number() })),
 });
 
-export const RenameTestBody = z.strictObject({ name: z.string().trim().min(1).max(200) });
+/** Change a test's name, status, date, folder or classes; at least one. */
+export const UpdateTestBody = z
+  .strictObject({
+    name: z.string().trim().min(1).max(200).optional(),
+    status: TestStatusSchema.optional(),
+    scheduledOn: DaySchema.nullable().optional(),
+    folderId: z.uuid().nullable().optional(),
+    classIds: z.array(z.uuid()).max(50).optional(),
+  })
+  .refine((b) => Object.keys(b).length > 0, { message: 'Nothing to change.' });
+/** The old name of UpdateTestBody, when it only renamed. */
+export const RenameTestBody = UpdateTestBody;
+
+/** Replace options: the old paper's replace menu (same difficulty and style by default). */
+export const ReplaceQuery = z.object({
+  /** A difficulty, or "any"; the question's own when left out. */
+  difficulty: z.union([DifficultySchema, z.literal('any')]).optional(),
+  /** A style, or "any"; the question's own when left out. */
+  kind: z.union([QuestionKindSchema.exclude(['other']), z.literal('any')]).optional(),
+  /** Only questions with the same topic tag. */
+  sameTopic: z.stringbool().optional(),
+});
+
+/** The test's questions, in order: reorder, add picked questions, undo and redo. */
+export const SetTestQuestionsBody = z.strictObject({
+  questionIds: z
+    .array(Id)
+    .max(300)
+    .refine((ids) => new Set(ids).size === ids.length, {
+      message: 'A question can be in a test once.',
+    }),
+});
+
+export const MoveTestsBody = z.strictObject({
+  testIds: z.array(z.uuid()).min(1).max(200),
+  folderId: z.uuid().nullable(),
+});
 
 export const classTestRoutes = {
   reportQuestion: {
@@ -110,7 +199,24 @@ export const classTestRoutes = {
   renameTest: {
     method: 'PATCH',
     path: '/api/schools/:schoolId/tests/:testId',
-    body: RenameTestBody,
+    body: UpdateTestBody,
+    response: ClassTestResponse,
+  },
+  duplicateTest: {
+    method: 'POST',
+    path: '/api/schools/:schoolId/tests/:testId/duplicate',
+    response: ClassTestResponse,
+  },
+  moveTests: {
+    method: 'POST',
+    path: '/api/schools/:schoolId/tests-move',
+    body: MoveTestsBody,
+    response: Ok,
+  },
+  setTestQuestions: {
+    method: 'POST',
+    path: '/api/schools/:schoolId/tests/:testId/questions',
+    body: SetTestQuestionsBody,
     response: ClassTestResponse,
   },
   deleteTest: {
@@ -121,6 +227,7 @@ export const classTestRoutes = {
   replaceTestQuestion: {
     method: 'POST',
     path: '/api/schools/:schoolId/tests/:testId/questions/:questionId/replace',
+    query: ReplaceQuery,
     response: ClassTestResponse,
   },
   removeTestQuestion: {

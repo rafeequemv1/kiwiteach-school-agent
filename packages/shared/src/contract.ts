@@ -1,10 +1,19 @@
 import * as z from 'zod';
 import { aiChatRoutes } from './ai-chat';
 import { aiSkillRoutes } from './ai-skills';
+import { billingRoutes } from './billing';
+import { classTestWorkflowRoutes } from './class-test-workflow';
 import { classTestRoutes } from './class-tests';
+import { contentAdminRoutes } from './content-admin';
+import { contentToolRoutes } from './content-tools';
+import { demoRoutes } from './demo';
 import { mockTestRoutes } from './mock-tests';
 import { onlineExamRoutes } from './online-exams';
+import { paperPrintRoutes } from './paper-print';
+import { paperResultRoutes } from './paper-results';
+import { practiceRoutes } from './practice';
 import { BankChaptersResponse, BankQuestionsQuery, BankQuestionsResponse } from './question-bank';
+import { reportExtraRoutes } from './report-extras';
 import {
   EditReviewBody,
   MyReviewsQuery,
@@ -32,6 +41,7 @@ import { ROLES } from './roles';
 import { settingsRoutes } from './settings';
 import { settingsExtraRoutes } from './settings-extras';
 import { studentRoutes } from './students';
+import { syllabusRoutes } from './syllabus';
 
 /**
  * The API contract. Each route is declared once here; the Worker validates
@@ -78,6 +88,8 @@ export const MeUser = z.object({
   email: z.string(),
   displayName: z.string().nullable(),
   accountType: AccountType.nullable(),
+  /** Set for a demo account: when it and its sample school are deleted. */
+  demoExpiresAt: z.number().int().nullable().optional(),
 });
 
 export const AccountTypeBody = z.strictObject({ accountType: AccountType });
@@ -316,6 +328,7 @@ export const routes = {
     response: PayoutResponse,
   },
   ...classTestRoutes,
+  ...classTestWorkflowRoutes,
   ...onlineExamRoutes,
   ...studentRoutes,
   ...aiChatRoutes,
@@ -323,6 +336,15 @@ export const routes = {
   ...settingsRoutes,
   ...mockTestRoutes,
   ...settingsExtraRoutes,
+  ...paperPrintRoutes,
+  ...paperResultRoutes,
+  ...billingRoutes,
+  ...contentToolRoutes,
+  ...contentAdminRoutes,
+  ...demoRoutes,
+  ...practiceRoutes,
+  ...syllabusRoutes,
+  ...reportExtraRoutes,
 } as const satisfies Record<string, RouteSpec>;
 
 export type Routes = typeof routes;

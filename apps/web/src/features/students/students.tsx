@@ -4,6 +4,7 @@ import { t } from '../../i18n';
 import { Button } from '../../ui';
 import { PAGE, PageHeader, Panel } from '../../workspace';
 import { usePath } from '../shell/route';
+import { Syllabus } from '../syllabus/syllabus';
 import { ClassHeader } from './class-header';
 import { Filters } from './filters';
 import { HeaderActions, type View } from './header-actions';
@@ -39,6 +40,12 @@ export function Students({ me }: { me: Me }) {
       </div>
     );
   }
+  // /app/students/<school>/syllabus: chapters and topics left out of question selection.
+  if (classSeg === 'syllabus') {
+    return (
+      <Syllabus schoolId={school.id} onBack={() => navigate(`${STUDENTS_PATH}/${school.id}`)} />
+    );
+  }
   return (
     <SchoolStudents
       key={school.id}
@@ -47,6 +54,7 @@ export function Students({ me }: { me: Me }) {
       classId={classSeg ?? null}
       onSchool={(id) => navigate(`${STUDENTS_PATH}/${id}`)}
       onClass={(id) => navigate(`${STUDENTS_PATH}/${school.id}${id ? `/${id}` : ''}`)}
+      onSyllabus={() => navigate(`${STUDENTS_PATH}/${school.id}/syllabus`)}
     />
   );
 }
@@ -57,12 +65,14 @@ function SchoolStudents({
   classId,
   onSchool,
   onClass,
+  onSyllabus,
 }: {
   schools: { id: string; name: string }[];
   schoolId: string;
   classId: string | null;
   onSchool: (schoolId: string) => void;
   onClass: (classId: string | null) => void;
+  onSyllabus: () => void;
 }) {
   const classes = useClasses(schoolId);
   const [view, setView] = useState<View>('list');
@@ -86,6 +96,7 @@ function SchoolStudents({
             disabled={!classes.data}
             onImport={() => setDialog({ kind: 'import' })}
             onAdd={() => setDialog({ kind: 'add' })}
+            onSyllabus={onSyllabus}
           />
         }
       />

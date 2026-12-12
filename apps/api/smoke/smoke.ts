@@ -15,10 +15,20 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { startWorker, wrangler } from '../spike/worker';
+import { aiAgentChecks } from './ai-agent';
 import { aiChatChecks } from './ai-chat';
+import { aiSkillChecks } from './ai-skills';
+import { billingChecks, billingVars } from './billing';
+import { classTestWorkflowChecks } from './class-test-workflow';
+import { contentToolChecks } from './content-tools';
 import { mockTestChecks } from './mock-tests';
+import { omrChecks } from './omr';
 import { onlineExamChecks } from './online-exam';
+import { paperPrintChecks } from './paper-print';
+import { PRACTICE_CHAPTER, practiceChecks, syllabusReportChecks } from './practice';
+import { pwaDemoChecks } from './pwa-demo';
 import { settingsChecks } from './settings';
+import { waitForCode } from './sign-in-code';
 import { classChecks, reportChecks } from './students';
 
 const NOW = '2026-01-01T00:00:00Z';
@@ -89,6 +99,20 @@ INSERT INTO question_bank_neet (id, chapter_id, question_text, options, correct_
     'Match List I with List II.', '["A-1, B-2","A-2, B-1","A-1, B-1","A-2, B-2"]', 0, 'Hard', 'match',
     NULL, ${q(JSON.stringify(['$\\ce{NaCl}$', '$\\ce{CO2}$']))}, '["Ionic","Covalent"]',
     '2026-01-01T00:00:02Z', 'smoke', '{}', 'none', 0.5, 'regular', 0, 1, '{}', 'auto', '[]');
+INSERT INTO chapters (id, subject_id, class_id, kb_id, name, class_name, subject_name, chapter_number, created_at)
+  VALUES ('00000000-0000-4000-8000-000000000302', 's2', 'c', '00000000-0000-4000-8000-000000000300',
+    ${q(PRACTICE_CHAPTER)}, 'Class 11', 'Physics', 2, ${q(NOW)});
+INSERT INTO question_bank_neet (id, chapter_id, question_text, options, correct_index, difficulty,
+  question_type, explanation, topic_tag, created_at, source, option_image_urls, visual_type,
+  sample_key, student_batch, figure_high_density, concept_index, stem_image_urls, figure_layout, tags)
+  VALUES ${[0, 1, 2]
+    .map(
+      (i) => `('00000000-0000-4000-8000-00000000032${i}', '00000000-0000-4000-8000-000000000302',
+    ${q(`Practice question ${i + 1}`)}, '["one","two","three","four"]', ${i % 4}, 'Easy', 'mcq',
+    'Because.', 'Motion', '2026-01-01T00:00:0${i + 3}Z', 'smoke', '{}', 'none', 0.5, 'regular', 0, 1,
+    '{}', 'auto', '[]')`,
+    )
+    .join(',\n')};
 `;
   const file = join(dir, 'seed.sql');
   writeFileSync(file, sql);
@@ -123,7 +147,7 @@ async function main() {
   const dir = mkdtempSync(join(tmpdir(), 'kiwiteach-smoke-'));
   const worker = await (async () => {
     seed(dir);
-    return startWorker(dir);
+    return startWorker(dir, billingVars);
   })();
   const browser = await chromium.launch();
   const problems: string[] = [];
@@ -333,11 +357,21 @@ async function main() {
       signIn,
     };
     const { studentContext, classUrl } = await classChecks(smoke);
+    await practiceChecks(smoke, studentContext);
     await onlineExamChecks(smoke, studentContext);
     await reportChecks(smoke, classUrl);
+    await syllabusReportChecks(smoke, classUrl);
     await aiChatChecks(smoke);
+    await aiAgentChecks(smoke);
+    await aiSkillChecks(smoke);
     await settingsChecks(smoke);
+    await billingChecks(smoke);
     await mockTestChecks(smoke);
+    await paperPrintChecks(smoke);
+    await omrChecks(smoke);
+    await contentToolChecks(smoke);
+    await classTestWorkflowChecks(smoke);
+    await pwaDemoChecks(smoke);
     // SMOKE_HOLD=<file>: keep the app running with this data and save the
     // signed-in session there, for screenshots and manual checks.
     const hold = process.env.SMOKE_HOLD;
@@ -357,17 +391,6 @@ async function main() {
     process.exit(1);
   }
   console.log('\nsmoke test passed');
-}
-
-/** The first sign-in code logged after `seen` earlier ones. */
-async function waitForCode(logs: () => string, seen = 0): Promise<string> {
-  for (let i = 0; i < 40; i++) {
-    const codes = [...logs().matchAll(/(\d{6}) is your KiwiTeach sign-in code/g)];
-    const next = codes[seen]?.[1];
-    if (next) return next;
-    await new Promise((r) => setTimeout(r, 250));
-  }
-  throw new Error('no sign-in code in the Worker logs');
 }
 
 main().catch((e) => {

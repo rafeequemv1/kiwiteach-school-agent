@@ -1,11 +1,17 @@
 import { useState } from 'react';
 import { t } from '../../../i18n';
-import { MindMap } from '../made/mind-map';
+import { CalendarPane } from '../made/calendar-pane';
+import { MADE_ICON, MadeView } from '../made/made-card';
+import { MADE_KINDS, type MadeKind } from '../made/made-kinds';
+import { PaneTest } from '../made/pane-test';
 import { PaperPanel } from '../made/paper-panel';
-import { SlideDeck } from '../made/slide-deck';
 import { GLYPHS, Glyph } from './glyphs';
+import { skillIcon } from './skill-icon';
 
-export type PaneTab = 'paper' | 'slides' | 'mindmap';
+export { skillIcon };
+
+/** The panel's tabs: Paper, each kind of made block, and the calendar. */
+export type PaneTab = 'paper' | MadeKind | 'calendar';
 
 const STORE = 'kt.agent.rightPane';
 const read = () => {
@@ -39,60 +45,53 @@ export function usePane() {
   };
 }
 
-const TABS: {
-  id: PaneTab;
-  icon: string;
-  label: 'agent.tab.paper' | 'agent.tab.slides' | 'agent.tab.mindmap';
-  hint: 'agent.tab.paperHint' | 'agent.tab.slidesHint' | 'agent.tab.mindmapHint';
-}[] = [
-  { id: 'paper', icon: 'paper', label: 'agent.tab.paper', hint: 'agent.tab.paperHint' },
-  {
-    id: 'slides',
-    icon: 'presentation',
-    label: 'agent.tab.slides',
-    hint: 'agent.tab.slidesHint',
-  },
-  { id: 'mindmap', icon: 'mindmap', label: 'agent.tab.mindmap', hint: 'agent.tab.mindmapHint' },
+const TABS: { id: PaneTab; icon: string }[] = [
+  { id: 'paper', icon: 'paper' },
+  ...MADE_KINDS.map((id) => ({ id, icon: MADE_ICON[id] })),
+  { id: 'calendar', icon: 'calendar' },
 ];
 
-export const skillIcon = (name: string) => `${import.meta.env.BASE_URL}skill-icons/${name}.svg`;
-
-/** The panel beside the chat: Paper, Slides and Mindmap tabs, as in the old app. */
+/** The panel beside the chat: Paper, the made blocks and the calendar, as in the old app. */
 export function RightPane({
   tab,
   onTab,
   schoolId,
-  slides,
-  mindmap,
+  made,
   paperChapter,
+  paperTest = null,
+  onCloseTest,
 }: {
   tab: PaneTab;
   onTab: (tab: PaneTab) => void;
   schoolId: string;
-  /** The deck and map to show: the one opened, else the chat's latest. */
-  slides: string | null;
-  mindmap: string | null;
+  /** The block of each kind to show: the one opened, else the chat's latest. */
+  made: Record<MadeKind, string | null>;
   paperChapter: { id: string; name: string } | null;
+  /** A test the assistant made, shown in the Paper tab. */
+  paperTest?: string | null;
+  onCloseTest?: () => void;
 }) {
-  const has = { paper: Boolean(paperChapter), slides: Boolean(slides), mindmap: Boolean(mindmap) };
+  const has = (id: PaneTab) =>
+    id === 'paper' ? Boolean(paperChapter || paperTest) : id === 'calendar' || Boolean(made[id]);
+  const shown = tab !== 'paper' && tab !== 'calendar' ? made[tab] : null;
   return (
     <section
-      aria-label={t(TABS.find((x) => x.id === tab)?.label ?? 'agent.tab.paper')}
+      aria-label={t(`agent.tab.${tab}`)}
       className="flex h-full min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden bg-kiwi-bg"
     >
       <div className="relative z-20 flex shrink-0 items-start gap-1 overflow-visible border-kiwi-border border-b px-2 py-1.5 pr-14 sm:px-3 sm:pr-14">
         <div className="flex flex-wrap items-end gap-x-0.5 gap-y-1">
           {TABS.map((x) => {
             const active = x.id === tab;
-            const label = t(x.label);
+            const label = t(`agent.tab.${x.id}`);
             return (
               <button
                 key={x.id}
                 type="button"
                 onClick={() => onTab(x.id)}
                 aria-pressed={active}
-                aria-label={has[x.id] ? label : t('agent.tab.emptyLabel', { label })}
-                className={`group relative inline-flex w-[2.65rem] flex-col items-center gap-0.5 rounded-lg px-0.5 py-1 transition ${active ? 'bg-slate-100/95 shadow-sm ring-1 ring-slate-300/80 dark:bg-white/10 dark:ring-white/15' : has[x.id] ? 'hover:bg-slate-50 dark:hover:bg-white/5' : 'opacity-55 hover:bg-slate-50 hover:opacity-90 dark:hover:bg-white/5'}`}
+                aria-label={has(x.id) ? label : t('agent.tab.emptyLabel', { label })}
+                className={`group relative inline-flex w-[2.65rem] flex-col items-center gap-0.5 rounded-lg px-0.5 py-1 transition ${active ? 'bg-slate-100/95 shadow-sm ring-1 ring-slate-300/80 dark:bg-white/10 dark:ring-white/15' : has(x.id) ? 'hover:bg-slate-50 dark:hover:bg-white/5' : 'opacity-55 hover:bg-slate-50 hover:opacity-90 dark:hover:bg-white/5'}`}
               >
                 <span
                   className={`flex size-6 items-center justify-center overflow-hidden rounded-[7px] ring-1 transition ${active ? 'shadow-sm ring-slate-300' : 'ring-slate-200/70 group-hover:ring-slate-300'}`}
@@ -112,7 +111,9 @@ export function RightPane({
                     {label}
                   </span>
                   <span className="mt-0.5 block font-medium text-[10px] text-slate-300 leading-snug">
-                    {has[x.id] ? t(x.hint) : t('agent.tab.none', { label: label.toLowerCase() })}
+                    {has(x.id)
+                      ? t(`agent.tab.${x.id}Hint`)
+                      : t('agent.tab.none', { label: label.toLowerCase() })}
                   </span>
                   <span
                     aria-hidden="true"
@@ -124,13 +125,17 @@ export function RightPane({
           })}
         </div>
       </div>
-      {tab === 'slides' && slides ? (
+      {shown && tab !== 'paper' && tab !== 'calendar' ? (
         <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
-          <SlideDeck source={slides} />
+          <MadeView key={shown} kind={tab} source={shown} />
         </div>
-      ) : tab === 'mindmap' && mindmap ? (
+      ) : tab === 'calendar' ? (
         <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
-          <MindMap source={mindmap} />
+          <CalendarPane schoolId={schoolId} />
+        </div>
+      ) : tab === 'paper' && paperTest ? (
+        <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
+          <PaneTest schoolId={schoolId} testId={paperTest} onClose={() => onCloseTest?.()} />
         </div>
       ) : tab === 'paper' && paperChapter ? (
         <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
@@ -138,13 +143,7 @@ export function RightPane({
         </div>
       ) : (
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1 px-6 text-center text-[12px] text-kiwi-muted sm:text-[13px]">
-          <p>
-            {tab === 'slides'
-              ? t('agent.emptySlides')
-              : tab === 'mindmap'
-                ? t('agent.emptyMindmap')
-                : t('agent.emptyPaper')}
-          </p>
+          <p>{t(`agent.empty.${tab}`)}</p>
           {tab === 'paper' && <p className="text-kiwi-faint">{t('made.paperNeedsChapter')}</p>}
         </div>
       )}

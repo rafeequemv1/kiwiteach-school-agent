@@ -1,4 +1,7 @@
 import type { Generated } from 'kysely';
+import { BILLING_COLUMNS, type BillingDB } from './schema-billing';
+import { DEMO_STARTS_COLUMNS, type DemoStartsTable, USERS_COLUMNS } from './schema-demo';
+import { PAPER_PRINT_COLUMNS, type PaperPrintDB } from './schema-paper-print';
 import {
   type ChaptersTable,
   CLASS_TEST_COLUMNS,
@@ -30,6 +33,7 @@ export interface UsersTable {
   account_type: AccountType | null;
   created_at: Generated<number>;
   updated_at: Generated<number>;
+  demo_expires_at: Generated<number | null>; // demo accounts only (0036): deletion time
 }
 
 export type AccountType = 'student' | 'teacher';
@@ -205,7 +209,7 @@ export interface MockTestReportsTable {
 }
 
 /** Tables the API reaches through the tenant guard. */
-export interface DB extends ClassTestDB {
+export interface DB extends ClassTestDB, PaperPrintDB, BillingDB {
   users: UsersTable;
   schools: SchoolsTable;
   memberships: MembershipsTable;
@@ -237,6 +241,7 @@ export interface AuthDB {
   user_identities: UserIdentitiesTable;
   email_codes: EmailCodesTable;
   sessions: SessionsTable;
+  demo_starts: DemoStartsTable;
 }
 
 export type AllTables = Omit<DB, (typeof VIEWS)[number]> & AuthDB;
@@ -245,10 +250,11 @@ type Columns<T> = Extract<keyof T, string>;
 
 /** Every column of every table, checked both ways against the interfaces above. */
 export const TABLE_COLUMNS = {
-  users: ['id', 'email', 'display_name', 'account_type', 'created_at', 'updated_at'],
+  users: USERS_COLUMNS,
   user_identities: ['provider', 'subject', 'user_id', 'created_at'],
   email_codes: ['email', 'code_hash', 'attempts', 'expires_at', 'created_at', 'send_day', 'sends'],
   sessions: ['token_hash', 'user_id', 'created_at', 'refreshed_at', 'expires_at'],
+  demo_starts: DEMO_STARTS_COLUMNS,
   schools: SCHOOL_COLUMNS,
   memberships: ['school_id', 'user_id', 'role', 'status', 'created_at'],
   audit_log: [
@@ -369,6 +375,8 @@ export const TABLE_COLUMNS = {
   ...QUESTION_BANK_COLUMNS,
   ...REVIEW_COLUMNS,
   ...CLASS_TEST_COLUMNS,
+  ...PAPER_PRINT_COLUMNS,
+  ...BILLING_COLUMNS,
 } as const satisfies { [T in keyof AllTables]: readonly Columns<AllTables[T]>[] };
 
 type Listed = typeof TABLE_COLUMNS;

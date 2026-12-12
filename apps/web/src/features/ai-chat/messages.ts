@@ -1,8 +1,12 @@
+import type { MessageMeta } from '@kiwiteach/shared';
+
 export interface Msg {
   key: string;
   role: 'user' | 'assistant';
   content: string;
   stopped: boolean;
+  /** An agent answer's tool steps and approval cards. */
+  meta?: MessageMeta | null;
 }
 
 /** A message shown before the server has it, with the place it will take in the saved chat. */

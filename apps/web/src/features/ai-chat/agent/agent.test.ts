@@ -48,7 +48,8 @@ describe('the AI chat screen', () => {
     ]);
     expect(made.slides).toBe('# Two\n');
     expect(made.mindmap).toBe('- Atoms\n');
-    expect(latestMade(['no fences'])).toEqual({ slides: null, mindmap: null });
+    expect(Object.values(latestMade(['no fences'])).every((v) => v === null)).toBe(true);
+    expect(latestMade(['```flashcards\nQ: a\nA: b\n```']).flashcards).toBe('Q: a\nA: b\n');
   });
 
   it('opens the @ and / menus only for a word being typed', () => {

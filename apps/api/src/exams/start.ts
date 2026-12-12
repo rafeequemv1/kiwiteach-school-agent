@@ -1,11 +1,13 @@
+import type { TenantDb } from '@kiwiteach/db';
 import type { PaperQuestion } from '@kiwiteach/shared';
 import type { Context } from 'hono';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { asUser, inSchool } from '../lib/tenant';
 import type { AttemptView } from './attempt';
-import { attemptObject, type ExamRow } from './exam-info';
+import { type AttemptRow, attemptObject, type ExamRow, now } from './exam-info';
 import { shuffled } from './grade';
+import { getPaper } from './paper-store';
 
 /** Who may start an exam, and starting its attempt object. */
 
@@ -69,11 +71,14 @@ export function beginAttempt(
   paper: PaperQuestion[],
   startedAt: number,
   deadline: number,
+  attemptNo = 1,
 ): Promise<AttemptView> {
   const userId = c.var.user.id;
   const ids = paper.map((q) => q.id);
   const user = c.var.user;
-  return attemptObject(c.env, exam.id, userId).begin({
+  return attemptObject(c.env, exam.id, userId, attemptNo).begin({
+    attemptNo,
+    violationLimit: exam.violation_limit,
     examId: exam.id,
     userId,
     schoolId: exam.school_id,
@@ -84,4 +89,57 @@ export function beginAttempt(
     optionCounts: Object.fromEntries(paper.map((q) => [q.id, q.options.length])),
     marking: { correct: exam.marks_correct, wrong: exam.marks_wrong },
   });
+}
+
+/**
+ * Starts try `attemptNo` (1, or a retake): the window must be open. The
+ * object first, then D1: if this request fails between the two, the retry
+ * finds the object started (begin() is idempotent, keeping the first
+ * deadline) and records that. D1 never holds an attempt with no object.
+ */
+export async function startAttempt(c: Ctx, db: TenantDb, exam: ExamRow, attemptNo: number) {
+  const user = c.var.user;
+  const t = now();
+  if (t < exam.opens_at) throw new ApiError(409, 'exam_not_open', 'This exam has not opened yet.');
+  if (t >= exam.closes_at) throw new ApiError(409, 'exam_closed', 'This exam has closed.');
+  const paper = await getPaper(c.env, exam.id);
+  if (!paper) throw new ApiError(404, 'exam_not_found', 'This exam was deleted.');
+  const deadline = Math.min(t + exam.duration_minutes * 60, exam.closes_at);
+  const view = await beginAttempt(c, exam, paper, t, deadline, attemptNo);
+  const row: AttemptRow = {
+    exam_id: exam.id,
+    user_id: user.id,
+    attempt_no: attemptNo,
+    school_id: exam.school_id,
+    student_name: (user.displayName ?? user.email).slice(0, 200),
+    status: 'in_progress',
+    started_at: view.startedAt,
+    deadline: view.deadline,
+    submitted_at: null,
+    submitted_by: null,
+    score: null,
+    correct_count: null,
+    wrong_count: null,
+    unattempted_count: null,
+    answers: null,
+    breakdown: null,
+    fullscreen_exits: null,
+    tab_switches: null,
+    clipboard_events: null,
+  };
+  await db.query
+    .insertInto('exam_attempts')
+    .values({
+      exam_id: row.exam_id,
+      user_id: row.user_id,
+      attempt_no: attemptNo,
+      school_id: row.school_id,
+      student_name: row.student_name,
+      status: row.status,
+      started_at: row.started_at,
+      deadline: row.deadline,
+    })
+    .onConflict((oc) => oc.doNothing())
+    .execute();
+  return { row, view, paper };
 }

@@ -12,6 +12,9 @@ export interface AiChatsTable {
   skill_id: Generated<string | null>;
   created_at: Generated<number>;
   updated_at: Generated<number>;
+  /** Rolling summary of the older messages (migration 0016). */
+  summary: Generated<string | null>;
+  summary_upto: Generated<number | null>;
 }
 
 export interface AiMessagesTable {
@@ -22,6 +25,19 @@ export interface AiMessagesTable {
   content: string;
   model: string | null;
   stopped: Generated<number>;
+  created_at: Generated<number>;
+  /** Tool steps and approval cards, JSON (migration 0016). */
+  meta: Generated<string | null>;
+}
+
+/** Approved agent actions, one per chat turn and arguments (migration 0016). */
+export interface AiToolApprovalsTable {
+  key: string;
+  chat_id: string;
+  school_id: string;
+  user_id: string;
+  tool: 'create_class_test' | 'publish_online_exam' | 'schedule_class_test';
+  result: string | null;
   created_at: Generated<number>;
 }
 
@@ -55,6 +71,7 @@ export interface AiChatDB {
   ai_skills: AiSkillsTable;
   ai_memories: AiMemoriesTable;
   ai_platform_spend: AiPlatformSpendTable;
+  ai_tool_approvals: AiToolApprovalsTable;
 }
 
 export const AI_CHAT_COLUMNS = {
@@ -68,9 +85,22 @@ export const AI_CHAT_COLUMNS = {
     'skill_id',
     'created_at',
     'updated_at',
+    'summary',
+    'summary_upto',
   ],
-  ai_messages: ['id', 'chat_id', 'user_id', 'role', 'content', 'model', 'stopped', 'created_at'],
+  ai_messages: [
+    'id',
+    'chat_id',
+    'user_id',
+    'role',
+    'content',
+    'model',
+    'stopped',
+    'created_at',
+    'meta',
+  ],
   ai_skills: ['id', 'user_id', 'name', 'instructions', 'created_at', 'updated_at'],
   ai_memories: ['id', 'user_id', 'content', 'created_at'],
   ai_platform_spend: ['month', 'spent_micros', 'reserved_micros', 'hold'],
+  ai_tool_approvals: ['key', 'chat_id', 'school_id', 'user_id', 'tool', 'result', 'created_at'],
 } as const;

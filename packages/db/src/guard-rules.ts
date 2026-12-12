@@ -78,8 +78,15 @@ export const RULES: Readonly<Record<string, Rule>> = {
   // A teacher reads their own usage across schools (the daily question limit).
   ai_usage: { ...SCHOOL_OWNED, user: ['user_id'] },
   // Every school's AI reservations also book against this month's total.
-  ai_platform_spend: { counter: true, platformRead: ['operator'], keys: ['month'] },
-  pyq_questions_neet: PUBLIC_CONTENT,
+  // Operators' own AI tools (content tools' suggestions) book against it directly.
+  ai_platform_spend: {
+    counter: true,
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
+    keys: ['month'],
+  },
+  // Operators add and correct past-year questions (content tools).
+  pyq_questions_neet: { ...PUBLIC_CONTENT, platformWrite: ['operator'] },
   b2c_mock_databases: PUBLIC_CONTENT,
   // Operators publish, hide and price mock tests.
   b2c_mock_tests: { ...PUBLIC_CONTENT, platformWrite: ['operator'] },
@@ -100,7 +107,17 @@ export const RULES: Readonly<Record<string, Rule>> = {
   // View: the grants plus the catalog collections every school may use.
   school_question_banks: { school: ['school_id'], readOnly: true, keys: ['school_id', 'kb_id'] },
   knowledge_bases: licensed('id', 'school_question_banks', 'kb_id'),
-  chapters: licensed('kb_id', 'school_question_banks', 'kb_id'),
+  // Operators keep the syllabus: add, rename and reorder chapters (content tools).
+  chapters: {
+    ...licensed('kb_id', 'school_question_banks', 'kb_id'),
+    platformWrite: ['operator'],
+    keys: ['id', 'kb_id'],
+  },
+  chapter_topics: {
+    ...licensed('chapter_id', 'chapters', 'id'),
+    platformWrite: ['operator'],
+    keys: ['id', 'chapter_id'],
+  },
   // Reviewers correct the questions they reviewed (the route checks which).
   question_bank_neet: {
     ...licensed('chapter_id', 'chapters', 'id'),
@@ -139,6 +156,16 @@ export const RULES: Readonly<Record<string, Rule>> = {
   },
   class_tests: { school: ['school_id'], keys: ['id', 'school_id', 'created_by'] },
   class_test_questions: { school: ['school_id'], keys: ['test_id', 'school_id'] },
+  school_paper_settings: SCHOOL_OWNED,
+  class_test_layouts: { school: ['school_id'], keys: ['test_id', 'school_id'] },
+  class_test_variants: { school: ['school_id'], keys: ['test_id', 'school_id'] },
+  // OMR results of printed tests (decision 0020).
+  paper_result_settings: { school: ['school_id'], keys: ['test_id', 'school_id'] },
+  paper_results: { school: ['school_id'], keys: ['id', 'test_id', 'school_id'] },
+  class_test_folders: { school: ['school_id'], keys: ['id', 'school_id', 'created_by'] },
+  class_test_classes: { school: ['school_id'], keys: ['test_id', 'class_id', 'school_id'] },
+  // Exam blueprints: KiwiTeach's, read by every school's teachers.
+  exam_blueprints: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['id'] },
   // Teachers manage their school's exams; a student reads one by its code, or
   // through their own attempt.
   online_exams: {
@@ -155,7 +182,7 @@ export const RULES: Readonly<Record<string, Rule>> = {
   exam_attempts: {
     user: ['user_id'],
     via: [{ column: 'exam_id', through: 'online_exams', throughColumn: 'id' }],
-    keys: ['exam_id', 'user_id', 'school_id'],
+    keys: ['exam_id', 'user_id', 'attempt_no', 'school_id'],
   },
   // Staff manage classes; anyone with a class's code may read that class (to
   // join it), and students read the classes they are on the roster of.
@@ -175,9 +202,48 @@ export const RULES: Readonly<Record<string, Rule>> = {
   },
   // A school's invitations; the invited person reads theirs by their verified email.
   school_invites: { school: ['school_id'], secret: ['email'], keys: ['school_id', 'email'] },
+  // A student's practice sets; staff of the school read them for reports.
+  practice_sessions: {
+    school: ['school_id'],
+    user: ['user_id'],
+    keys: ['id', 'school_id', 'user_id'],
+  },
+  // Chapters and topics a school leaves out of question selection.
+  syllabus_exclusions: { ...SCHOOL_OWNED, keys: ['id', 'school_id'] },
+  // Teachers' notes for parents on a student's report card.
+  report_notes: { ...SCHOOL_OWNED, keys: ['school_id', 'student_id'] },
   // AI chats are private to the teacher who started them, even within a school.
   ai_chats: { user: ['user_id'], keys: ['id', 'user_id', 'school_id'] },
   ai_messages: { user: ['user_id'], keys: ['id', 'chat_id', 'user_id'] },
   ai_skills: { user: ['user_id'], keys: ['id', 'user_id'] },
   ai_memories: { user: ['user_id'], keys: ['id', 'user_id'] },
+  // Paid plans (decision 0017). Written only by the payment webhook (after its
+  // signature check, in the school's scope) and by operators; a school's
+  // routes only read them. A webhook finds the school of an event by its
+  // provider ids, which are unguessable.
+  school_plans: { ...SCHOOL_OWNED, platformRead: ['operator'], platformWrite: ['operator'] },
+  subscriptions: {
+    ...SCHOOL_OWNED,
+    secret: ['id'],
+    platformRead: ['operator'],
+    keys: ['id', 'school_id'],
+  },
+  payments: {
+    ...SCHOOL_OWNED,
+    secret: ['id'],
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
+    keys: ['id', 'school_id'],
+  },
+  billing_events: { ...SCHOOL_OWNED, keys: ['id', 'school_id'] },
+  billing_checkouts: { ...SCHOOL_OWNED, secret: ['id'], keys: ['id', 'school_id'] },
+  // Banks included in each plan: operators choose them; schools reach them
+  // only through school_question_banks.
+  plan_question_banks: {
+    readOnly: true,
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
+    keys: [],
+  },
+  ai_tool_approvals: { user: ['user_id'], keys: ['key', 'chat_id', 'school_id', 'user_id'] },
 };

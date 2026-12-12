@@ -1,6 +1,7 @@
 import { Fragment, memo, type ReactNode, useMemo } from 'react';
 import { MathText } from '../question-bank/math';
 import { Made } from './made/made-card';
+import { madeKindOf } from './made/made-kinds';
 import { type Block, type Inline, parseBlocks, parseInline } from './markdown';
 
 /** A chat answer: Markdown as React elements, maths through KaTeX, [Cn] as citation chips. */
@@ -57,14 +58,15 @@ function renderBlock(b: Block): ReactNode {
         <ul className="grid list-disc gap-1 pl-6">{items}</ul>
       );
     }
-    case 'code':
-      if (b.lang === 'slides' || b.lang === 'mindmap')
-        return <Made kind={b.lang} source={b.text} />;
+    case 'code': {
+      const made = madeKindOf(b.lang);
+      if (made) return <Made kind={made} source={b.text} />;
       return (
         <pre className="overflow-x-auto rounded-lg bg-kiwi-hover p-3 font-mono text-[13px] leading-snug">
           {b.text}
         </pre>
       );
+    }
     case 'math':
       return (
         <div className="overflow-x-auto py-1 text-center">
