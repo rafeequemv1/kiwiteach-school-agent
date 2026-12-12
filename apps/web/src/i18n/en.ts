@@ -1,4 +1,5 @@
 import { enAdminNav } from './en-admin-nav';
+import { enAdminUi } from './en-admin-ui';
 import { enAgent } from './en-agent';
 import { enAgentActions } from './en-agent-actions';
 import { enAgentChatMore } from './en-agent-chat-more';
@@ -331,6 +332,7 @@ export const en = {
   ...enPlatformTools,
   ...enAgentFiles,
   ...enForge,
+  ...enAdminUi,
   ...enExtras,
 } as const;
 

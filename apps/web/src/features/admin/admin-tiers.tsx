@@ -1,9 +1,19 @@
 import type { PlanFlags, ResponseOf, routes } from '@kiwiteach/shared';
+import { Plus, RefreshCw } from 'lucide-react';
 import { type FormEvent, type ReactNode, useState } from 'react';
 import { t } from '../../i18n';
-import { Button, Field, QuietButton } from '../../ui';
+import { Field } from '../../ui';
 import { failureText } from '../review/errors';
-import { Card } from '../settings/card';
+import {
+  AdminLoading,
+  AdminToolbar,
+  Chip,
+  LABEL,
+  PANEL,
+  PRIMARY,
+  SECONDARY,
+  ToolbarTitle,
+} from './admin-kit';
 import { useCreateTier, useDeleteTier, usePlanTiers, useUpdateTier } from './use-people';
 
 type Tier = ResponseOf<typeof routes.adminPlanTiers>['tiers'][number];
@@ -90,92 +100,162 @@ function bodyOf(d: Draft) {
   };
 }
 
-/** Admin > Subscriptions: the tiers schools can be on, with Dodo product ids. */
+/** Admin > Subscriptions, as the old tiers panel: the tier list on the left, the editor on the right. */
 export function PlanTiers() {
   const tiers = usePlanTiers();
-  const [adding, setAdding] = useState(false);
+  const [chosen, setChosen] = useState<string | 'new' | null>(null);
   const list = tiers.data?.tiers ?? [];
+  const tier = chosen === 'new' ? null : (list.find((x) => x.key === chosen) ?? list[0] ?? null);
   return (
-    <Card title={t('tiers.title')}>
-      <p className="text-kiwi-muted text-xs">{t('tiers.hint')}</p>
+    <div className="grid min-w-0 gap-4">
+      <AdminToolbar
+        actions={
+          <button
+            type="button"
+            className={SECONDARY}
+            disabled={tiers.isFetching}
+            onClick={() => void tiers.refetch()}
+          >
+            <RefreshCw aria-hidden="true" className="size-3.5" />
+            {t('adminUi.refresh')}
+          </button>
+        }
+      >
+        <ToolbarTitle title={t('tiers.title')} hint={t('tiers.hint')} />
+      </AdminToolbar>
       {tiers.error && (
         <p role="alert" className="text-kiwi-danger text-sm">
           {failureText(tiers.error)}
         </p>
       )}
-      <ul className="grid gap-2">
-        {list.map((tier) => (
-          <TierRow key={`${tier.key}${JSON.stringify(tier)}`} tier={tier} />
-        ))}
-      </ul>
-      {adding ? (
-        <NewTier next={list.length} onDone={() => setAdding(false)} />
-      ) : (
-        <Button className="justify-self-start" onClick={() => setAdding(true)}>
-          {t('tiers.add')}
-        </Button>
+      {tiers.isPending && <AdminLoading>{t('adminUi.tiers.loading')}</AdminLoading>}
+      {tiers.data && (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
+          <div className={`${PANEL} grid content-start gap-2 p-3`}>
+            <div className="flex items-center justify-between gap-2">
+              <span className={LABEL}>{t('adminUi.tiers.list')}</span>
+              <button
+                type="button"
+                className={`${PRIMARY} h-8`}
+                aria-pressed={chosen === 'new'}
+                onClick={() => setChosen('new')}
+              >
+                <Plus aria-hidden="true" className="size-3.5" />
+                {t('tiers.add')}
+              </button>
+            </div>
+            {list.map((x) => (
+              <TierItem
+                key={x.key}
+                tier={x}
+                active={chosen !== 'new' && tier?.key === x.key}
+                onSelect={() => setChosen(x.key)}
+              />
+            ))}
+          </div>
+          <div className={`${PANEL} p-4`}>
+            <div className="mb-3">
+              <div className={LABEL}>
+                {t(chosen === 'new' ? 'adminUi.tiers.new' : 'adminUi.tiers.edit')}
+              </div>
+              <div className="mt-1 font-semibold text-kiwi-text text-xs">
+                {chosen === 'new' ? '—' : (tier?.key ?? t('adminUi.tiers.none'))}
+              </div>
+            </div>
+            {chosen === 'new' ? (
+              <NewTier next={list.length} onDone={() => setChosen(null)} />
+            ) : (
+              tier && <TierEditor key={`${tier.key}${JSON.stringify(tier)}`} tier={tier} />
+            )}
+          </div>
+        </div>
       )}
-    </Card>
+    </div>
   );
 }
 
-function TierRow({ tier }: { tier: Tier }) {
-  const [open, setOpen] = useState(false);
+function TierItem({
+  tier,
+  active,
+  onSelect,
+}: {
+  tier: Tier;
+  active: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-current={active || undefined}
+      onClick={onSelect}
+      className={`w-full rounded-md border px-3 py-2 text-left transition-colors ${
+        active
+          ? 'border-indigo-200 bg-indigo-50 dark:border-indigo-400/40 dark:bg-indigo-400/10'
+          : 'border-kiwi-border bg-kiwi-surface hover:bg-kiwi-hover'
+      }`}
+    >
+      <span className="flex items-center justify-between gap-2">
+        <span className="grid min-w-0">
+          <span className="truncate font-semibold text-kiwi-text text-xs">{tier.title}</span>
+          <span className="truncate font-medium text-[10px] text-kiwi-muted">
+            {tier.key} · {t('tiers.row', { schools: tier.schools })}
+          </span>
+        </span>
+        <span className="shrink-0 rounded-md bg-kiwi-surface-muted px-2 py-1 font-bold text-[9px] text-kiwi-muted uppercase tracking-wider">
+          {tier.sortOrder}
+        </span>
+      </span>
+      <span className="mt-2 flex flex-wrap gap-1.5">
+        {!tier.active && <Chip tone="amber">{t('tiers.retired')}</Chip>}
+        {FLAGS.filter((f) => tier.flags[f]).map((f) => (
+          <Chip key={f} tone="violet">
+            {t(`tiers.flag.${f}`)}
+          </Chip>
+        ))}
+      </span>
+    </button>
+  );
+}
+
+function TierEditor({ tier }: { tier: Tier }) {
   const update = useUpdateTier(tier.key);
   const remove = useDeleteTier(tier.key);
   return (
-    <li className="rounded-lg border border-kiwi-border">
+    <TierForm
+      draft={draftOf(tier, 0)}
+      pending={update.isPending}
+      error={update.error ?? remove.error}
+      onSave={(d) => update.mutate(bodyOf(d))}
+    >
       <button
         type="button"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-        className="flex w-full flex-wrap items-center justify-between gap-2 p-3 text-left text-sm"
+        className="inline-flex h-9 items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-4 font-semibold text-[11px] text-rose-700 uppercase tracking-widest hover:bg-rose-100 disabled:opacity-50 dark:border-rose-400/30 dark:bg-rose-400/10 dark:text-rose-300"
+        disabled={remove.isPending || tier.schools > 0}
+        title={tier.schools > 0 ? t('tiers.inUse') : undefined}
+        onClick={() => {
+          if (window.confirm(t('tiers.deleteConfirm', { title: tier.title }))) remove.mutate();
+        }}
       >
-        <span className="font-medium">
-          {tier.title} <code className="text-kiwi-muted text-xs">{tier.key}</code>
-        </span>
-        <span className="text-kiwi-muted text-xs">
-          {t('tiers.row', { schools: tier.schools })}
-          {!tier.active && ` · ${t('tiers.retired')}`}
-        </span>
+        {t('tiers.delete')}
       </button>
-      {open && (
-        <TierForm
-          draft={draftOf(tier, 0)}
-          pending={update.isPending}
-          error={update.error ?? remove.error}
-          onSave={(d) => update.mutate(bodyOf(d))}
-        >
-          <QuietButton
-            className="text-kiwi-danger"
-            disabled={remove.isPending || tier.schools > 0}
-            title={tier.schools > 0 ? t('tiers.inUse') : undefined}
-            onClick={() => {
-              if (window.confirm(t('tiers.deleteConfirm', { title: tier.title }))) remove.mutate();
-            }}
-          >
-            {t('tiers.delete')}
-          </QuietButton>
-        </TierForm>
-      )}
-    </li>
+    </TierForm>
   );
 }
 
 function NewTier({ next, onDone }: { next: number; onDone: () => void }) {
   const create = useCreateTier();
   return (
-    <div className="rounded-lg border border-kiwi-border">
-      <TierForm
-        draft={draftOf(null, next)}
-        isNew
-        pending={create.isPending}
-        error={create.error}
-        onSave={(d) => create.mutate({ key: d.key.trim(), ...bodyOf(d) }, { onSuccess: onDone })}
-      >
-        <QuietButton onClick={onDone}>{t('common.cancel')}</QuietButton>
-      </TierForm>
-    </div>
+    <TierForm
+      draft={draftOf(null, next)}
+      isNew
+      pending={create.isPending}
+      error={create.error}
+      onSave={(d) => create.mutate({ key: d.key.trim(), ...bodyOf(d) }, { onSuccess: onDone })}
+    >
+      <button type="button" className={SECONDARY} onClick={onDone}>
+        {t('common.cancel')}
+      </button>
+    </TierForm>
   );
 }
 
@@ -210,7 +290,7 @@ function TierForm({
     onSave(d);
   };
   return (
-    <form onSubmit={submit} className="grid gap-3 border-kiwi-border border-t p-3 text-sm">
+    <form onSubmit={submit} className="grid gap-3 text-sm">
       <div className="grid gap-2 sm:grid-cols-3">
         {isNew && text('key', t('tiers.key'), { pattern: '[a-z0-9_]{2,40}', required: true })}
         {text('title', t('tiers.name'), { maxLength: 60, required: true })}
@@ -247,39 +327,32 @@ function TierForm({
           className="rounded-lg border border-kiwi-border-strong bg-kiwi-surface px-3 py-2 font-normal"
         />
       </label>
-      <div className="flex flex-wrap gap-x-4 gap-y-1">
+      <div className={LABEL}>{t('adminUi.tiers.features')}</div>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {FLAGS.map((flag) => (
-          <label key={flag} className="flex items-center gap-1.5">
-            <input
-              type="checkbox"
-              checked={d.flags[flag]}
-              onChange={(e) => set('flags', { ...d.flags, [flag]: e.target.checked })}
-            />
-            {t(`tiers.flag.${flag}`)}
-          </label>
+          <FeatureBox
+            key={flag}
+            label={t(`tiers.flag.${flag}`)}
+            checked={d.flags[flag]}
+            onChange={(on) => set('flags', { ...d.flags, [flag]: on })}
+          />
         ))}
-        <label className="flex items-center gap-1.5">
-          <input
-            type="checkbox"
-            checked={d.highlight}
-            onChange={(e) => set('highlight', e.target.checked)}
-          />
-          {t('tiers.highlight')}
-        </label>
-        <label className="flex items-center gap-1.5">
-          <input
-            type="checkbox"
-            checked={d.active}
-            onChange={(e) => set('active', e.target.checked)}
-          />
-          {t('tiers.active')}
-        </label>
+        <FeatureBox
+          label={t('tiers.highlight')}
+          checked={d.highlight}
+          onChange={(on) => set('highlight', on)}
+        />
+        <FeatureBox
+          label={t('tiers.active')}
+          checked={d.active}
+          onChange={(on) => set('active', on)}
+        />
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <Button type="submit" disabled={pending}>
-          {t(isNew ? 'tiers.create' : 'tiers.save')}
-        </Button>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
         {children}
+        <button type="submit" className={PRIMARY} disabled={pending}>
+          {t(isNew ? 'tiers.create' : 'tiers.save')}
+        </button>
       </div>
       {error ? (
         <p role="alert" className="text-kiwi-danger">
@@ -287,5 +360,22 @@ function TierForm({
         </p>
       ) : null}
     </form>
+  );
+}
+
+function FeatureBox({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  return (
+    <label className="flex cursor-pointer items-center justify-between gap-3 rounded-md border border-kiwi-border bg-kiwi-surface px-3 py-2">
+      <span className="min-w-0 font-semibold text-kiwi-text text-xs">{label}</span>
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+    </label>
   );
 }

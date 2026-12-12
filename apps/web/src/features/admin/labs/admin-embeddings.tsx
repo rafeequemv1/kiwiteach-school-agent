@@ -17,15 +17,98 @@ import { useBackfill, useEmbeddingMap, useEmbeddingStats, useNearDuplicates } fr
  */
 export function AdminEmbeddings() {
   const [similarTo, setSimilarTo] = useState<{ id: string; source: EmbeddingSource } | null>(null);
+  const [track, setTrack] = useState<Track>('overview');
+  const stats = useEmbeddingStats();
   return (
     <div className="grid min-w-0 gap-4">
-      <Coverage />
-      <NearDuplicates onSimilar={(id) => setSimilarTo({ id, source: 'bank' })} />
-      <SimilarPanel key={similarTo?.id ?? ''} initial={similarTo} />
-      <MapCard />
+      <div
+        role="tablist"
+        aria-label={t('adminUi.emb.tracks')}
+        className="-mx-4 -mt-4 flex flex-wrap items-center gap-1 border-kiwi-border border-b bg-kiwi-surface-muted px-3 py-2 md:-mx-5 md:-mt-5"
+      >
+        {TRACKS.map((k) => (
+          <button
+            key={k}
+            type="button"
+            role="tab"
+            aria-selected={track === k}
+            onClick={() => setTrack(k)}
+            className="rounded-md px-3 py-1.5 font-bold text-[10px] text-kiwi-muted uppercase tracking-wider transition-colors hover:bg-kiwi-hover aria-selected:bg-kiwi-active aria-selected:text-kiwi-text aria-selected:shadow-sm"
+          >
+            {t(`adminUi.emb.track.${k}`)}
+          </button>
+        ))}
+        <button
+          type="button"
+          disabled={stats.isFetching}
+          onClick={() => void stats.refetch()}
+          className="ml-auto rounded-md px-3 py-1.5 font-bold text-[10px] text-kiwi-muted uppercase tracking-wider hover:bg-kiwi-hover disabled:opacity-50"
+        >
+          {t('adminUi.refresh')}
+        </button>
+      </div>
+      {track === 'overview' && (
+        <>
+          <div>
+            <h2 className="font-black text-sm uppercase tracking-[0.14em]">
+              {t('admin.tab.embeddings')}
+            </h2>
+            <p className="mt-1 max-w-3xl text-kiwi-muted text-xs leading-relaxed">
+              {t('adminUi.emb.intro')}
+            </p>
+          </div>
+          <Coverage />
+          {(['dupes', 'similar', 'plot'] as const).map((k) => (
+            <section
+              key={k}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-kiwi-border bg-kiwi-surface p-4"
+            >
+              <div>
+                <p className={`font-black text-[10px] uppercase tracking-[0.18em] ${ACCENT[k]}`}>
+                  {t(`adminUi.emb.kicker.${k}`)}
+                </p>
+                <h3 className="mt-1 font-black text-base">{t(TITLE[k])}</h3>
+                <p className="mt-1 text-kiwi-muted text-xs leading-relaxed">
+                  {t(`adminUi.emb.about.${k}`)}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setTrack(k)}
+                className="shrink-0 rounded-md bg-zinc-900 px-3 py-2 font-black text-[10px] text-white uppercase tracking-wider hover:bg-zinc-800 dark:bg-white dark:text-zinc-900"
+              >
+                {t('adminUi.emb.open')}
+              </button>
+            </section>
+          ))}
+        </>
+      )}
+      {track === 'dupes' && (
+        <NearDuplicates
+          onSimilar={(id) => {
+            setSimilarTo({ id, source: 'bank' });
+            setTrack('similar');
+          }}
+        />
+      )}
+      {track === 'similar' && <SimilarPanel key={similarTo?.id ?? ''} initial={similarTo} />}
+      {track === 'plot' && <MapCard />}
     </div>
   );
 }
+
+const TRACKS = ['overview', 'dupes', 'similar', 'plot'] as const;
+type Track = (typeof TRACKS)[number];
+const ACCENT = {
+  dupes: 'text-amber-700 dark:text-amber-400',
+  similar: 'text-sky-700 dark:text-sky-400',
+  plot: 'text-violet-700 dark:text-violet-400',
+} as const;
+const TITLE = {
+  dupes: 'labs.dupes.title',
+  similar: 'labs.similar.title',
+  plot: 'labs.map.title',
+} as const;
 
 function Coverage() {
   const stats = useEmbeddingStats();

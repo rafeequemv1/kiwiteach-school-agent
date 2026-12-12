@@ -3,8 +3,8 @@ import { type FormEvent, useState } from 'react';
 import { t } from '../../i18n';
 import { Button, Field } from '../../ui';
 import { failureText } from '../review/errors';
-import { Card } from '../settings/card';
 import { day, rupees } from '../settings/use-billing';
+import { AdminSection, Chip, LABEL, ROW_SELECT, SECONDARY, TD, TH, THEAD } from './admin-kit';
 import { PlanTiers } from './admin-tiers';
 import { useCollections } from './use-admin';
 import {
@@ -23,7 +23,7 @@ type Payment = ResponseOf<typeof routes.adminBilling>['payments'][number];
 const money = (minor: number, currency: string) =>
   currency === 'INR' ? `₹${rupees(minor)}` : `${minor / 100} ${currency}`;
 
-/** Recent subscriptions and payments, refund notes, and the banks each plan includes. */
+/** Admin → Subscriptions: the tiers (old two-pane panel), then subscriptions, payments and plan banks. */
 export function AdminBilling() {
   const billing = useAdminBilling();
   return (
@@ -34,33 +34,67 @@ export function AdminBilling() {
           {failureText(billing.error)}
         </p>
       )}
-      <Card title={t('admin.subscriptions')}>
-        {billing.data?.subscriptions.length === 0 && (
-          <p className="text-kiwi-muted text-sm">{t('admin.noSubscriptions')}</p>
+      <AdminSection title={t('admin.subscriptions')} flush>
+        {billing.data?.subscriptions.length === 0 ? (
+          <p className="px-4 pb-4 text-kiwi-muted text-sm">{t('admin.noSubscriptions')}</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[640px] text-left text-sm">
+              <thead className={THEAD}>
+                <tr>
+                  <th className={TH}>{t('adminUi.billing.school')}</th>
+                  <th className={TH}>{t('admin.plan')}</th>
+                  <th className={TH}>{t('adminUi.billing.interval')}</th>
+                  <th className={TH}>{t('admin.status')}</th>
+                  <th className={TH}>{t('adminUi.billing.renews')}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-kiwi-border">
+                {billing.data?.subscriptions.map((s) => (
+                  <tr key={s.id} className="hover:bg-kiwi-hover">
+                    <td className={`${TD} font-semibold`}>{s.schoolName}</td>
+                    <td className={TD}>
+                      <Chip tone="violet">{s.plan}</Chip>
+                    </td>
+                    <td className={`${TD} text-[12px] text-kiwi-muted`}>{s.interval}</td>
+                    <td className={TD}>
+                      <Chip tone={s.status === 'active' ? 'emerald' : 'amber'}>{s.status}</Chip>
+                    </td>
+                    <td className={`${TD} font-mono text-[12px]`}>
+                      {s.renewsAt !== null ? day(s.renewsAt) : '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
-        <ul className="grid divide-y divide-kiwi-border text-sm">
-          {billing.data?.subscriptions.map((s) => (
-            <li key={s.id} className="flex flex-wrap justify-between gap-2 py-2">
-              <span className="min-w-0 truncate font-medium">{s.schoolName}</span>
-              <span className="text-kiwi-muted">
-                {s.plan} · {s.interval} · {s.status}
-                {s.renewsAt !== null && ` · ${day(s.renewsAt)}`}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </Card>
-      <Card title={t('admin.paymentsList')}>
-        <p className="text-kiwi-muted text-xs">{t('admin.refundHint')}</p>
-        {billing.data?.payments.length === 0 && (
-          <p className="text-kiwi-muted text-sm">{t('admin.noPaymentsList')}</p>
+      </AdminSection>
+      <AdminSection title={t('admin.paymentsList')} flush>
+        <p className="px-4 text-[11px] text-kiwi-muted">{t('admin.refundHint')}</p>
+        {billing.data?.payments.length === 0 ? (
+          <p className="px-4 pb-4 text-kiwi-muted text-sm">{t('admin.noPaymentsList')}</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[760px] text-left text-sm">
+              <thead className={THEAD}>
+                <tr>
+                  <th className={TH}>{t('adminUi.billing.school')}</th>
+                  <th className={TH}>{t('adminUi.billing.date')}</th>
+                  <th className={`${TH} text-right`}>{t('adminUi.billing.amount')}</th>
+                  <th className={TH}>{t('admin.status')}</th>
+                  <th className={TH}>{t('admin.refundNote')}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-kiwi-border">
+                {billing.data?.payments.map((p) => (
+                  <PaymentRow key={`${p.id}${p.refundNote ?? ''}`} payment={p} />
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
-        <ul className="grid divide-y divide-kiwi-border text-sm">
-          {billing.data?.payments.map((p) => (
-            <PaymentRow key={`${p.id}${p.refundNote ?? ''}`} payment={p} />
-          ))}
-        </ul>
-      </Card>
+      </AdminSection>
       <PlanBanks />
     </div>
   );
@@ -74,36 +108,40 @@ function PaymentRow({ payment }: { payment: Payment }) {
     if (note.trim().length >= 3) save.mutate(note.trim());
   };
   return (
-    <li className="grid gap-2 py-2">
-      <div className="flex flex-wrap justify-between gap-2">
-        <span className="min-w-0 truncate font-medium">{payment.schoolName}</span>
-        <span className="text-kiwi-muted tabular-nums">
-          {day(payment.createdAt)} · {money(payment.amountMinor, payment.currency)} ·{' '}
-          {payment.status}
-        </span>
-      </div>
-      <form onSubmit={submit} className="flex flex-wrap items-end gap-2">
-        <div className="min-w-0 flex-1 basis-56">
-          <Field
-            label={t('admin.refundNote')}
+    <tr className="hover:bg-kiwi-hover">
+      <td className={`${TD} font-semibold`}>{payment.schoolName}</td>
+      <td className={`${TD} font-mono text-[12px]`}>{day(payment.createdAt)}</td>
+      <td className={`${TD} text-right font-mono tabular-nums`}>
+        {money(payment.amountMinor, payment.currency)}
+      </td>
+      <td className={TD}>
+        <Chip tone={payment.status === 'succeeded' ? 'emerald' : 'amber'}>{payment.status}</Chip>
+      </td>
+      <td className={TD}>
+        <form onSubmit={submit} className="flex items-center gap-2">
+          <input
+            aria-label={t('admin.refundNote')}
+            placeholder={t('admin.refundNote')}
+            className={`${ROW_SELECT} h-8 min-w-40 flex-1 px-2.5`}
             value={note}
             maxLength={500}
             onChange={(e) => setNote(e.target.value)}
           />
-        </div>
-        <Button
-          type="submit"
-          disabled={save.isPending || note.trim() === (payment.refundNote ?? '')}
-        >
-          {t('admin.saveNote')}
-        </Button>
+          <button
+            type="submit"
+            className={`${SECONDARY} h-8`}
+            disabled={save.isPending || note.trim() === (payment.refundNote ?? '')}
+          >
+            {t('admin.saveNote')}
+          </button>
+        </form>
         {save.error && (
-          <span role="alert" className="text-kiwi-danger text-sm">
+          <span role="alert" className="text-kiwi-danger text-xs">
             {failureText(save.error)}
           </span>
         )}
-      </form>
-    </li>
+      </td>
+    </tr>
   );
 }
 
@@ -111,8 +149,8 @@ function PlanBanks() {
   const banks = usePlanBanks();
   const tiers = usePlanTiers();
   return (
-    <Card title={t('admin.planBanks')}>
-      <p className="text-kiwi-muted text-xs">{t('admin.planBanksHint')}</p>
+    <AdminSection title={t('admin.planBanks')}>
+      <p className="text-[11px] text-kiwi-muted">{t('admin.planBanksHint')}</p>
       {banks.data &&
         tiers.data?.tiers.map((plan) => (
           <PlanBankSet
@@ -121,7 +159,7 @@ function PlanBanks() {
             kbIds={banks.data.plans.find((p) => p.plan === plan.key)?.kbIds ?? []}
           />
         ))}
-    </Card>
+    </AdminSection>
   );
 }
 
@@ -131,8 +169,8 @@ function PlanBankSet({ plan, kbIds }: { plan: Tier; kbIds: string[] }) {
   const save = useSetPlanBanks(plan.key);
   const changed = chosen.size !== kbIds.length || kbIds.some((id) => !chosen.has(id));
   return (
-    <fieldset className="grid min-w-0 gap-2 rounded-lg border border-kiwi-border p-3">
-      <legend className="px-1 font-medium text-sm">{plan.title}</legend>
+    <fieldset className="grid min-w-0 gap-2 rounded-md border border-kiwi-border bg-kiwi-surface-muted/50 p-3">
+      <legend className={`${LABEL} px-1`}>{plan.title}</legend>
       <div className="grid gap-1 sm:grid-cols-2">
         {collections.data?.collections
           .filter((c) => !c.catalog)

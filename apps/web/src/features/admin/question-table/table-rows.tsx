@@ -3,7 +3,8 @@ import { t } from '../../../i18n';
 import { QuietButton } from '../../../ui';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
-const CELL = 'border-kiwi-border border-b px-2 py-2 align-top';
+// The old QDB table: a cell grid, small type, an uppercase header.
+const CELL = 'border border-kiwi-border-strong px-2 py-1.5 align-top';
 const MISSING = <span className="text-rose-600">—</span>;
 
 const hasFigure = (r: QuestionTableRow) =>
@@ -37,11 +38,9 @@ export function TableRows({
     );
   }
   return (
-    <div
-      className={`overflow-x-auto rounded-xl border border-kiwi-border ${loading ? 'opacity-60' : ''}`}
-    >
-      <table className="w-full min-w-[56rem] border-collapse text-left text-xs">
-        <thead className="bg-kiwi-surface-muted text-kiwi-muted">
+    <div className={`overflow-x-auto bg-kiwi-surface ${loading ? 'opacity-60' : ''}`}>
+      <table className="w-full min-w-[56rem] border-collapse text-left text-[11px]">
+        <thead className="sticky top-0 z-10 bg-kiwi-surface-muted font-semibold text-[10px] text-kiwi-muted uppercase tracking-widest">
           <tr>
             <th className={CELL}>#</th>
             <th className={CELL}>{t('qtable.col.question')}</th>
