@@ -67,3 +67,71 @@ export const DRAWN_FORMATS = [
   'lessonplan',
   'descriptive',
 ] as const satisfies readonly Format[];
+
+/**
+ * Asking for an MCQ paper, quiz or test: the agent makes a class test, so it
+ * goes to the tools whatever skill or format the chat has switched on.
+ */
+const MCQ_STRONG =
+  /\b(mcqs?|multiple[\s-]choice|objective|quiz\w*|neet|jee|mock[\s-]tests?|online[\s-](tests?|exams?))\b/;
+/** A paper or test without saying which kind: MCQs, unless a skill says otherwise. */
+const MCQ_WEAK =
+  /\b(sample[\s-](test|question[\s-])?papers?|question[\s-]papers?|test[\s-]papers?|class[\s-]tests?)\b/;
+
+/** "strong": MCQs named; "weak": a paper or test of no named kind; null: neither (or another format named). */
+export function mcqAsk(question: string): 'strong' | 'weak' | null {
+  const q = question.toLowerCase();
+  if (askedFormat(q) !== null) return null;
+  if (MCQ_STRONG.test(q)) return 'strong';
+  return MCQ_WEAK.test(q) ? 'weak' : null;
+}
+
+export function asksForMcq(question: string): boolean {
+  return mcqAsk(question) !== null;
+}
+
+/** What one question uses: words naming a format, or MCQs, win over the format switched on. */
+export function routeFormat(question: string, pinned: Format | null): Format {
+  return (
+    askedFormat(question) ?? (mcqAsk(question) === 'strong' ? 'answer' : null) ?? pinned ?? 'answer'
+  );
+}
+
+const STOP = new Set([
+  'the',
+  'and',
+  'for',
+  'with',
+  'make',
+  'my',
+  'a',
+  'an',
+  'of',
+  'to',
+  'in',
+  'on',
+]);
+const wordsOf = (s: string) =>
+  s
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length >= 3 && !STOP.has(w));
+
+/**
+ * The teacher's installed skill a question names, as the old app's skill
+ * routing did: every word of the skill's name is in the question ("make a
+ * CBSE question paper on light" → "CBSE question paper"). The longest name wins.
+ */
+export function matchSkill<T extends { id: string; name: string }>(
+  question: string,
+  skills: readonly T[],
+): T | null {
+  const said = new Set(wordsOf(question).map((w) => w.replace(/s$/, '')));
+  let best: { skill: T; size: number } | null = null;
+  for (const skill of skills) {
+    const name = wordsOf(skill.name).map((w) => w.replace(/s$/, ''));
+    if (name.length === 0 || !name.every((w) => said.has(w))) continue;
+    if (!best || name.length > best.size) best = { skill, size: name.length };
+  }
+  return best?.skill ?? null;
+}

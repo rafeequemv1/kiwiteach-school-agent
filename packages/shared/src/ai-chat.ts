@@ -60,6 +60,8 @@ export const AskBody = z.strictObject({
   chapterId: z.string().min(1).max(64).nullable().optional(),
   /** Use this skill from now on in the chat; null switches the skill off. */
   skillId: z.uuid().nullable().optional(),
+  /** A skill the app matched from the question's words: used for this answer only. */
+  skillOnce: z.uuid().optional(),
   /**
    * What to make: an ordinary answer, or a block the app draws (slides, a mind
    * map, flash cards, a lesson plan, a descriptive paper), or the calendar
