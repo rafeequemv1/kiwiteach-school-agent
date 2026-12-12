@@ -1,4 +1,4 @@
-import { KB_FILE_UPLOAD_PATH, PLATFORM_LOGO_PATH } from '@kiwiteach/shared';
+import { KB_FILE_UPLOAD_PATH, MCP_ENDPOINT_PATH, PLATFORM_LOGO_PATH } from '@kiwiteach/shared';
 import { type Context, Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { except } from 'hono/combine';
@@ -20,10 +20,12 @@ import { canonicalHost } from './middleware/canonical-host';
 import { requestContext } from './middleware/context';
 import { rateLimitByIp, rateLimitByUser } from './middleware/rate-limit';
 import { sameOrigin } from './middleware/same-origin';
+import { accessTokenRoutes } from './routes/access-tokens';
 import { adminRoutes } from './routes/admin';
 import { adminBgJobRoutes } from './routes/admin-bg-jobs';
 import { adminBillingRoutes } from './routes/admin-billing';
 import { adminBusinessRoutes } from './routes/admin-business';
+import { adminBusinessOwnerRoutes } from './routes/admin-business-owners';
 import { adminEmbeddingRoutes } from './routes/admin-embeddings';
 import { adminExtraRoutes } from './routes/admin-extras';
 import { adminLabRoutes } from './routes/admin-labs';
@@ -40,9 +42,11 @@ import { aiSkillRoutes } from './routes/ai-skills';
 import { billingRoutes, SIGNED_WEBHOOKS } from './routes/billing';
 import { billingManageRoutes } from './routes/billing-manage';
 import { blogAdminRoutes } from './routes/blog-admin';
+import { blogAiRoutes } from './routes/blog-ai';
 import { blogImageRoutes } from './routes/blog-images';
 import { blogPublicRoutes } from './routes/blog-public';
 import { blueprintRoutes } from './routes/blueprints';
+import { businessOwnerRoutes } from './routes/business-owner';
 import { classTestFolderRoutes } from './routes/class-test-folders';
 import { classTestQuestionRoutes } from './routes/class-test-questions';
 import { classTestRoutes } from './routes/class-tests';
@@ -56,6 +60,7 @@ import { contentToolRoutes } from './routes/content-tools';
 import { inviteRoutes } from './routes/invites';
 import { materialRoutes } from './routes/materials';
 import { mcpRoutes } from './routes/mcp';
+import { mcpEndpointRoutes } from './routes/mcp-endpoint';
 import { meRoutes } from './routes/me';
 import { mockTestRoutes } from './routes/mock-tests';
 import { onlineExamRoutes } from './routes/online-exams';
@@ -83,14 +88,18 @@ import { staticRoutes } from './routes/static';
 import { studentRoutes } from './routes/students';
 import { syllabusRoutes } from './routes/syllabus';
 
-/** Routes anyone may call. Every other /api route needs a session: deny by default. */
-const PUBLIC_ROUTES = ['/api/health', '/api/auth/*', '/api/public/*'];
+/**
+ * Routes anyone may call. Every other /api route needs a session: deny by
+ * default. The MCP endpoint checks its own Bearer access token instead
+ * (routes/mcp-endpoint.ts).
+ */
+const PUBLIC_ROUTES = ['/api/health', '/api/auth/*', '/api/public/*', MCP_ENDPOINT_PATH];
 const MAX_BODY_BYTES = 64 * 1024;
 
 export const app = new Hono<AppEnv>();
 app.use('*', canonicalHost);
 
-/** Uploads that take a larger body and set their own limit (school-extras.ts, admin-platform.ts, materials.ts, blog-admin.ts, knowledge/routes-bases.ts). */
+/** Uploads that take a larger body and set their own limit (school-extras.ts, admin-platform.ts, materials.ts, blog-admin.ts and blog-ai.ts, knowledge/routes-bases.ts). */
 const hasOwnBodyLimit = (c: Context<AppEnv>) =>
   (c.req.method === 'PUT' &&
     (/^\/api\/schools\/[^/]+\/logo$/.test(c.req.path) || c.req.path === PLATFORM_LOGO_PATH)) ||
@@ -143,6 +152,7 @@ app.route('/', adminBillingRoutes);
 app.route('/', adminPeopleRoutes);
 app.route('/', adminRoleRoutes);
 app.route('/', adminBusinessRoutes);
+app.route('/', adminBusinessOwnerRoutes);
 app.route('/', adminPlanTierRoutes);
 app.route('/', siteDataRoutes);
 app.route('/', mockTestRoutes);
@@ -154,6 +164,9 @@ app.route('/', aiOutputRoutes);
 app.route('/', aiFileRoutes);
 app.route('/', forgeRoutes);
 app.route('/', mcpRoutes);
+app.route('/', mcpEndpointRoutes);
+app.route('/', accessTokenRoutes);
+app.route('/', businessOwnerRoutes);
 app.route('/', questionBankRoutes);
 app.route('/', ownQuestionRoutes);
 app.route('/', questionTableRoutes);
@@ -189,6 +202,7 @@ app.route('/', reportRoutes);
 app.route('/', contentRoutes);
 app.route('/', blogImageRoutes);
 app.route('/', blogAdminRoutes);
+app.route('/', blogAiRoutes);
 app.route('/', blogPublicRoutes);
 app.route('/', staticRoutes);
 

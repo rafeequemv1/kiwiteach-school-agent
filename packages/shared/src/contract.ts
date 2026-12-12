@@ -1,4 +1,5 @@
 import * as z from 'zod';
+import { accessTokenRoutes } from './access-tokens';
 import { adminLabRoutes } from './admin-labs';
 import { aiChatRoutes } from './ai-chat';
 import { aiFileRoutes } from './ai-files';
@@ -10,6 +11,8 @@ import { bgJobRoutes } from './bg-jobs';
 import { billingRoutes } from './billing';
 import { billingManageRoutes } from './billing-manage';
 import { blogRoutes } from './blog';
+import { blogAiRoutes } from './blog-ai';
+import { businessOwnerRoutes } from './business-owner';
 import { classTestWorkflowRoutes } from './class-test-workflow';
 import { classTestRoutes } from './class-tests';
 import { contentAdminRoutes } from './content-admin';
@@ -390,6 +393,9 @@ export const routes = {
   ...qualityRoutes,
   ...adminLabRoutes,
   ...signupAttributionRoutes,
+  ...accessTokenRoutes,
+  ...businessOwnerRoutes,
+  ...blogAiRoutes,
   ...bgJobRoutes,
   ...aiFileRoutes,
   ...ownQuestionRoutes,

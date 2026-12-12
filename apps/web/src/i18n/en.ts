@@ -25,6 +25,7 @@ import { enOmr } from './en-omr';
 import { enPaper } from './en-paper';
 import { enPeople } from './en-people';
 import { enPlatform } from './en-platform';
+import { enPlatformTools } from './en-platform-tools';
 import { enPractice } from './en-practice';
 import { enPracticeMore } from './en-practice-more';
 import { enPwaDemo } from './en-pwa-demo';
@@ -330,6 +331,7 @@ export const en = {
   ...enEmbeddings,
   ...enAiOutputs,
   ...enExamManage,
+  ...enPlatformTools,
   ...enAgentFiles,
   ...enForge,
 } as const;

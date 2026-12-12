@@ -43,7 +43,7 @@ export const enAiOutputs = {
   'deck.delete': 'Delete slide',
   'deck.addAfter': 'Add a slide after this',
   'mcp.subtitle':
-    'Connect a remote MCP server so the assistant can use its tools. Every call needs your approval.',
+    'Outside MCP servers the KiwiTeach AI chat may call. Every call needs your approval. To use KiwiTeach from Claude or Cursor instead, see Connect Claude / Cursor.',
   'mcp.school': 'School',
   'mcp.noSchool': 'Join a school as staff to connect MCP servers.',
   'mcp.none': 'No servers connected yet.',

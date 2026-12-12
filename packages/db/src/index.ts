@@ -11,6 +11,7 @@ export { checkTenantQuery, type PlatformRole, TenantGuardError, type TenantScope
 export { RULES } from './guard-rules';
 export type * from './schema';
 export { TABLE_COLUMNS, UNREACHABLE_TABLES, VIEWS } from './schema';
+export type * from './schema-access';
 export type * from './schema-ai-chat';
 export type * from './schema-ai-outputs';
 export type * from './schema-billing';
