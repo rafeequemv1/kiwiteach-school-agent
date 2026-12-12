@@ -116,8 +116,8 @@ function workersAi(ai: Ai, id: string): ChatModel {
       if (!(body instanceof ReadableStream)) {
         // Some models answer in one piece even when asked to stream.
         const whole = body as WorkersAiChunk | null;
-        const text = whole?.response ?? whole?.choices?.[0]?.delta?.content;
-        if (typeof text !== 'string') throw new Error('Workers AI sent no answer');
+        const text = tokenText(whole?.response ?? whole?.choices?.[0]?.delta?.content);
+        if (text === null) throw new Error('Workers AI sent no answer');
         yield text;
         return whole?.usage
           ? {
@@ -135,7 +135,7 @@ function workersAi(ai: Ai, id: string): ChatModel {
         } catch {
           continue;
         }
-        const text = chunk.response ?? chunk.choices?.[0]?.delta?.content ?? '';
+        const text = tokenText(chunk.response ?? chunk.choices?.[0]?.delta?.content);
         if (text) yield text;
         if (chunk.usage) {
           usage = {
@@ -149,9 +149,19 @@ function workersAi(ai: Ai, id: string): ChatModel {
   };
 }
 
+/**
+ * A streamed piece of the answer as text. Workers AI sends a piece that is
+ * only digits ("10", the "2" of CO2) as a JSON number, which must not be dropped.
+ */
+export function tokenText(value: unknown): string | null {
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+  return null;
+}
+
 interface WorkersAiChunk {
-  response?: string;
-  choices?: { delta?: { content?: string } }[];
+  response?: string | number;
+  choices?: { delta?: { content?: string | number } }[];
   usage?: { prompt_tokens?: number; completion_tokens?: number };
 }
 

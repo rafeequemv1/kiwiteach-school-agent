@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { approvalKey, signApproval, stableStringify, verifyApproval } from '../src/ai/approvals';
 import { istNow, wantsTools } from '../src/ai/intent';
+import { tokenText } from '../src/ai/model';
 import { fenceResult, parseStep, type ToolSpec } from '../src/ai/tool-calls';
 import { TOOL_SPECS } from '../src/ai/tools';
 import { parseWhen, picksFor } from '../src/ai/tools/write';
@@ -181,9 +182,28 @@ describe('intent', () => {
     ]) {
       expect(wantsTools(q), q).toBe(true);
     }
-    for (const q of ['Explain photosynthesis simply', 'Write 5 MCQs on osmosis']) {
+    for (const q of [
+      'Write 5 MCQs on osmosis',
+      'biology any 10questions',
+      'NEET questions on genetics',
+      'a quick quiz on cells',
+    ]) {
+      expect(wantsTools(q), q).toBe(true);
+    }
+    for (const q of ['Explain photosynthesis simply', 'What is a question tag?']) {
       expect(wantsTools(q), q).toBe(false);
     }
     expect(istNow(Date.parse('2026-12-11T10:00:00Z'))).toBe('2026-12-11 15:30 (Fri)');
+  });
+});
+
+describe('streamed tokens', () => {
+  it('keeps pieces Workers AI sends as numbers', () => {
+    expect(tokenText('CO')).toBe('CO');
+    expect(tokenText(2)).toBe('2');
+    expect(tokenText(10)).toBe('10');
+    expect(tokenText(0)).toBe('0');
+    expect(tokenText(undefined)).toBeNull();
+    expect(tokenText({ a: 1 })).toBeNull();
   });
 });

@@ -28,6 +28,7 @@ const SKILL = `The teacher switched on one of their saved skills for this chat. 
 /** For answers that may use tools (decision 0015). */
 const AGENT = `You can use tools to read this school's KiwiTeach data: question bank chapters and questions, class tests, online exams and the exam calendar, classes, students and their reports.
 - Use a tool whenever the teacher asks about their school's data. Never guess ids, counts, names, dates or scores; get ids from a list tool first.
+- When the teacher asks for questions, MCQs, a quiz or a question paper, make a class test from the school's question bank: find chapters with list_chapters (search by topic or subject), then call create_class_test. Do not write the questions out yourself. Do not ask questions back first: use sensible defaults (10 questions if no number is given, spread over the matching chapters, a mix of 30% Easy, 50% Medium, 20% Hard) and say which defaults you used. Only if no chapter matches, say so and offer to write the questions in the chat instead.
 - Call one tool at a time when the next call needs the result of the previous one. Do not call the same tool again with the same arguments.
 - Then answer briefly in Markdown, with a table for lists of more than three items. Do not show ids to the teacher.`;
 
