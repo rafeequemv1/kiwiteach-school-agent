@@ -11,6 +11,7 @@ import type { AppEnv } from './env';
 import { ApiError, errorResponse } from './errors';
 import { databaseUnavailable } from './lib/d1';
 import { errorFields, log } from './log';
+import { canonicalHost } from './middleware/canonical-host';
 import { requestContext } from './middleware/context';
 import { rateLimitByIp, rateLimitByUser } from './middleware/rate-limit';
 import { sameOrigin } from './middleware/same-origin';
@@ -65,6 +66,7 @@ const PUBLIC_ROUTES = ['/api/health', '/api/auth/*', '/api/public/*'];
 const MAX_BODY_BYTES = 64 * 1024;
 
 export const app = new Hono<AppEnv>();
+app.use('*', canonicalHost);
 
 /** Uploads that take a larger body and set their own limit (school-extras.ts, admin-platform.ts, materials.ts, blog-admin.ts). */
 const hasOwnBodyLimit = (c: Context<AppEnv>) =>
