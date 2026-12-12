@@ -52,6 +52,13 @@ describe('tools offered by permission', () => {
     expect(names([])).toEqual([]);
   });
 
+  it('applies to the file tools as to every other', () => {
+    const chatOnly = names(['ai.use']);
+    expect(chatOnly).toContain('draft_questions_from_file');
+    expect(chatOnly).not.toContain('save_questions_as_test');
+    expect(names(['ai.use', 'tests.write'])).toContain('save_questions_as_test');
+  });
+
   it('adds a tool a grant allows', () => {
     expect(names(['members.manage'], 'teacher')).toContain('cancel_online_exam');
   });
@@ -69,7 +76,7 @@ describe('a student with a custom chat role', () => {
       .split('\n')
       .filter(Boolean)
       .map((l) => JSON.parse(l) as ChatEvent);
-    const steps = events.flatMap((e) => (e.type === 'step' && !e.running ? [e.step] : []));
+    const steps = events.flatMap((e) => (e.type === 'step_done' ? [e.step] : []));
     // The fake model only calls tools it is offered: list_chapters never is.
     expect(steps.map((s) => s.name)).toEqual(['list_class_tests']);
     expect(steps[0]?.ok).toBe(true);

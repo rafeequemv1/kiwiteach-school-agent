@@ -44,6 +44,11 @@ export const classTestQuestionRoutes = new Hono<AppEnv>()
           .where('school_id', '=', schoolId)
           .where('test_id', '=', testId)
           .where('question_id', '=', questionId),
+        db.query
+          .deleteFrom('class_test_own_questions')
+          .where('school_id', '=', schoolId)
+          .where('test_id', '=', testId)
+          .where('question_id', '=', questionId),
         touch(db, schoolId, testId),
       ]);
       return loadTest(db, schoolId, testId);

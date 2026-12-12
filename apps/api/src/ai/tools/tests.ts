@@ -2,6 +2,7 @@ import * as z from 'zod';
 import { examsWithCounts, withNames } from '../../exams/create-exam';
 import { now } from '../../exams/exam-info';
 import { loadTest } from '../../lib/class-test';
+import { ownCounts } from '../../lib/own-questions';
 import { ist, istDay, readTool, shortStem } from './types';
 
 /** Class tests and online exams: listing them, one test's contents, and the exam calendar. */
@@ -41,6 +42,11 @@ export const listClassTests = readTool({
       .orderBy('t.updated_at', 'desc')
       .limit(MAX_TESTS + 1)
       .execute();
+    const own = await ownCounts(
+      db,
+      schoolId,
+      rows.map((r) => r.id),
+    );
     return {
       count: Math.min(rows.length, MAX_TESTS),
       detail: query ?? null,
@@ -48,7 +54,7 @@ export const listClassTests = readTool({
         tests: rows.slice(0, MAX_TESTS).map((r) => ({
           testId: r.id,
           name: r.name,
-          questions: Number(r.questions ?? 0),
+          questions: Number(r.questions ?? 0) + (own.get(r.id) ?? 0),
           updated: ist(r.updated_at),
         })),
         more: rows.length > MAX_TESTS,

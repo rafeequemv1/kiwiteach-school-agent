@@ -101,7 +101,7 @@ describe('charts in answers', () => {
 
   it('refuses bad chart arguments without failing the answer', async () => {
     const r = await ask('Plot it [[tool:make_chart {"metric":"exam_averages"}]]');
-    const step = r.events.find((e) => e.type === 'step' && !e.running);
+    const step = r.events.find((e) => e.type === 'step_done');
     expect(step).toMatchObject({ step: { name: 'make_chart', ok: false } });
     expect(r.events.some((e) => e.type === 'chart')).toBe(false);
     expect(r.events.at(-1)?.type).toBe('done');
