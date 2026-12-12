@@ -8,7 +8,7 @@
  * and common Hinglish words, like the old app's intent check.
  */
 const SCHOOL_DATA =
-  /\b(question ?bank|bank|chapters?|class ?tests?|tests?|papers?|online ?exams?|exams?|calendar|schedul\w*|publish\w*|classes|sections?|students?|roll ?(no|number)s?|results?|scores?|marks|accuracy|weak(est)?|strong(est)?|toppers?|average|performance|attendance|participation|analytics|stats|statistics|how many|kitne|kitna|banao|bana ?do|dikhao|dikha ?do|batao|bata ?do|kaun|kab)\b/i;
+  /\b(question ?bank|bank|chapters?|class ?tests?|tests?|papers?|online ?exams?|exams?|calendar|schedul\w*|publish\w*|classes|sections?|students?|roll ?(no|number)s?|results?|scores?|marks|accuracy|weak(est)?|strong(est)?|toppers?|average|performance|attendance|participation|analytics|stats|statistics|folders?|omr|remember|how many|kitne|kitna|banao|bana ?do|dikhao|dikha ?do|batao|bata ?do|kaun|kab)\b/i;
 
 /** Asking for questions or a paper: the agent makes it from the school's question bank. */
 const QUESTION_SET =

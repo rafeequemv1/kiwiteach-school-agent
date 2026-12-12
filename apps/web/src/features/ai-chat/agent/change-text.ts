@@ -1,5 +1,6 @@
 import type { ApprovalCard } from '@kiwiteach/shared';
 import { t } from '../../../i18n';
+import { describeMore } from './change-more';
 
 /** "Fri 18 Dec 2026" for a YYYY-MM-DD day. */
 export const dayLabel = (day: string) => {
@@ -28,6 +29,8 @@ const reasonText = (reason: string | null | undefined) =>
 
 /** The card line for the tools added after the first four (edit, cancel, roster, reports). */
 export function describeChange(card: ApprovalCard): string | null {
+  const more = describeMore(card);
+  if (more) return more;
   const ch = card.change ?? {};
   const name = card.name;
   switch (card.tool) {

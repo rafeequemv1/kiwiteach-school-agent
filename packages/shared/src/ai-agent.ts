@@ -37,6 +37,11 @@ export const READ_TOOLS = [
   'list_study_materials',
   /** Multiple-choice questions written from a file attached in the chat, kept as a draft. */
   'draft_questions_from_file',
+  /** Class test folders; a printed test's OMR results; tests by topic; chapter passages to cite. */
+  'list_test_folders',
+  'paper_results',
+  'exams_by_topic',
+  'cite_chapter',
 ] as const;
 /** Tools that change something: they run only after the teacher approves a card. */
 export const WRITE_TOOLS = [
@@ -61,6 +66,15 @@ export const WRITE_TOOLS = [
   'mcp_call',
   /** Saving drafted questions as the school's own questions and a class test. */
   'save_questions_as_test',
+  /** Class test folders, copies, status, classes and question order. */
+  'create_test_folder',
+  'move_tests_to_folder',
+  'duplicate_class_test',
+  'set_test_status',
+  'assign_test_classes',
+  'reorder_test_questions',
+  /** Saving a note to the teacher's AI memory ("remember this"). */
+  'remember_note',
 ] as const;
 export const AgentToolName = z.enum([...READ_TOOLS, ...WRITE_TOOLS]);
 export type AgentToolName = z.infer<typeof AgentToolName>;
@@ -76,6 +90,8 @@ export const ToolStep = z.object({
   count: z.number().int().nullable(),
   /** What it looked at: a chapter, class or test name. */
   detail: z.string().max(120).nullable(),
+  /** Why a failed step failed: an error code, shown as a short reason. */
+  error: z.string().max(60).nullish(),
 });
 export type ToolStep = z.infer<typeof ToolStep>;
 
@@ -129,6 +145,16 @@ export const ApprovalCard = z.object({
       question: z.string().max(160).nullish(),
       /** reschedule_online_exam / cancel_online_exam: students who already started. */
       started: z.number().int().nullish(),
+      /** create_test_folder / move_tests_to_folder / duplicate_class_test: the folder (null: the top). */
+      folder: z.string().max(200).nullish(),
+      /** move_tests_to_folder: the tests moved. */
+      tests: z.array(z.string().max(200)).max(50).nullish(),
+      /** set_test_status: the new status. */
+      status: z.string().max(20).nullish(),
+      /** reorder_test_questions: the new order, as the old question numbers. */
+      order: z.array(z.number().int()).max(300).nullish(),
+      /** remember_note: the note saved to the teacher's AI memory. */
+      note: z.string().max(300).nullish(),
     })
     .nullish(),
   /** save_questions_as_test: the draft to save; the Paper panel shows its questions. */

@@ -11,12 +11,17 @@ import type { RouteSpec } from './contract';
 
 export const AI_ATTACHMENT_MAX_BYTES = 15 * 1024 * 1024;
 export const DOCX_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+/** Old binary Word files (.doc). */
+export const DOC_TYPE = 'application/msword';
+export const CSV_TYPE = 'text/csv';
 export const AI_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
 export const AI_ATTACHMENT_TYPES = [
   'application/pdf',
   'text/plain',
   'text/markdown',
+  CSV_TYPE,
   DOCX_TYPE,
+  DOC_TYPE,
   ...AI_IMAGE_TYPES,
 ] as const;
 export type AiAttachmentType = (typeof AI_ATTACHMENT_TYPES)[number];
