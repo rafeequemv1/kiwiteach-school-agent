@@ -107,3 +107,29 @@ export function istNow(at = Date.now()): string {
   const p = (type: Intl.DateTimeFormatPartTypes) => parts.find((x) => x.type === type)?.value;
   return `${p('year')}-${p('month')}-${p('day')} ${p('hour')}:${p('minute')} (${p('weekday')})`;
 }
+
+/** What a teacher's own skill makes, read from its name (and, failing that, its instructions). */
+export type SkillKind = 'lessonplan' | 'flashcards' | 'slides' | 'mindmap' | 'descriptive' | 'mcq';
+const SKILL_KINDS: [RegExp, SkillKind][] = [
+  [/\blesson ?plans?\b/i, 'lessonplan'],
+  [/\bflash ?cards?\b/i, 'flashcards'],
+  [/\b(slides?|slide ?deck|presentations?|ppt)\b/i, 'slides'],
+  [/\bmind ?maps?\b/i, 'mindmap'],
+  [/\b(mcqs?|multiple[- ]choice|objective|quiz\w*|neet|jee)\b/i, 'mcq'],
+  [
+    /\b(question ?papers?|test ?papers?|sample ?papers?|worksheets?|descriptive|subjective|written|board pattern|short answer|long answer)\b/i,
+    'descriptive',
+  ],
+];
+
+/**
+ * An installed skill that asks for one of the app's drawn outputs (a lesson
+ * plan, a paper, slides…) answers in that format, so it opens in the side
+ * panel; an MCQ skill makes a class test through the agent.
+ */
+export function skillKind(skill: { name: string; instructions: string }): SkillKind | null {
+  for (const text of [skill.name, skill.instructions]) {
+    for (const [re, kind] of SKILL_KINDS) if (re.test(text)) return kind;
+  }
+  return null;
+}

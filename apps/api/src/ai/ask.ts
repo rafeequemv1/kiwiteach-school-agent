@@ -13,7 +13,7 @@ import { reserveSpend, settleSpend } from './budget';
 import { contextPrompt, loadChatContext } from './chat-context';
 import { loadChapter, loadChat, loadPersonal, readMeta, toSummary } from './chat-db';
 import { pickPassages } from './grounding';
-import { istNow, usesTools } from './intent';
+import { istNow, skillKind, usesTools } from './intent';
 import { chatModel, costMicros, estimateTokens } from './model';
 import { modelFor } from './model-choice';
 import { buildTurns, type Format, HISTORY_TURNS, PROMPT_VERSION, titleFrom } from './prompt';
@@ -92,6 +92,10 @@ export async function ask(
     if (skillRef && !personal.skill) {
       throw new ApiError(404, 'skill_not_found', 'That skill no longer exists.');
     }
+    // An installed skill that asks for a drawn output answers in that format.
+    const kind =
+      format === 'answer' || !format ? (personal.skill ? skillKind(personal.skill) : null) : null;
+    if (kind && kind !== 'mcq') format = kind;
     const files = await loadAttachments(db, userId, schoolId, attachmentIds);
     if (files.length !== new Set(attachmentIds).size) {
       throw new ApiError(404, 'file_not_found', 'That file no longer exists.');
@@ -116,10 +120,12 @@ export async function ask(
           (readMeta(lastAnswer?.meta ?? null)?.approvals ?? []).map((a) => a.key),
         )
       : { recent: null, mcp: [] };
-    const agent = usesTools(question, format, previous?.content, mcp?.words, {
-      afterAgent: lastAnswer?.meta != null,
-      recent: context.recent !== null || context.mcp.length > 0,
-    });
+    const agent =
+      kind === 'mcq' ||
+      usesTools(question, format, previous?.content, mcp?.words, {
+        afterAgent: lastAnswer?.meta != null,
+        recent: context.recent !== null || context.mcp.length > 0,
+      });
     if (agent) model = agentModel;
     const kept = chat
       ? await db.query
