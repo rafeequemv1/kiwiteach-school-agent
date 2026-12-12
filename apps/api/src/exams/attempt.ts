@@ -11,6 +11,7 @@ import type { Bindings } from '../env';
 import { asUserId } from '../lib/tenant';
 import { errorFields, log } from '../log';
 import { bySubject, cleanAnswers, grade, type Marking } from './grade';
+import { type OptionOrders, toPublished } from './option-order';
 import { getKey } from './paper-store';
 
 /**
@@ -48,6 +49,8 @@ export interface AttemptStart {
   attemptNo?: number;
   /** Hand in after this many integrity events; missing or null never does. */
   violationLimit?: number | null;
+  /** Each question's option order for this student (option-order.ts); missing: as published. */
+  optionOrders?: OptionOrders;
 }
 
 type By = 'student' | 'time' | 'integrity';
@@ -65,8 +68,10 @@ export interface AttemptView {
   startedAt: number;
   deadline: number;
   order: string[];
+  /** Answers in the published option order. */
   answers: Answers;
   final: AttemptFinal | null;
+  optionOrders?: OptionOrders;
 }
 
 export type SaveResult =
@@ -93,6 +98,7 @@ export class ExamAttempt extends DurableObject<Bindings> {
       order: meta.order,
       answers: answers ?? {},
       final: final ?? null,
+      ...(meta.optionOrders && { optionOrders: meta.optionOrders }),
     };
   }
 
@@ -110,7 +116,8 @@ export class ExamAttempt extends DurableObject<Bindings> {
   }
 
   /**
-   * Replaces the saved answers (the browser sends all of them each time) and
+   * Replaces the saved answers (the browser sends all of them each time, as
+   * the indexes the student saw; they are kept in the published order) and
    * raises the integrity counters it sends; they never go down. Reaching the
    * exam's violation limit hands the attempt in.
    */
@@ -122,7 +129,10 @@ export class ExamAttempt extends DurableObject<Bindings> {
     if (t > meta.deadline + SAVE_GRACE_SECONDS) return { ok: false, code: 'time_up' };
     const counted = integrity ? raised(await this.events(), integrity) : null;
     await this.store.put({
-      answers: cleanAnswers(answers, meta.optionCounts),
+      answers: cleanAnswers(
+        meta.optionOrders ? toPublished(answers, meta.optionOrders) : answers,
+        meta.optionCounts,
+      ),
       ...(counted ? { integrity: counted } : {}),
     });
     const limit = meta.violationLimit;

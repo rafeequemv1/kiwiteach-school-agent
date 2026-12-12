@@ -2,11 +2,13 @@ import { constraintOf, type TenantDb } from '@kiwiteach/db';
 import { type CreateExamBody, type ExamSummary, MAX_EXAM_QUESTIONS } from '@kiwiteach/shared';
 import { sql } from 'kysely';
 import type * as z from 'zod';
+import { requireFeature } from '../billing/limits';
 import type { Bindings } from '../env';
 import { ApiError } from '../errors';
 import { inChunks } from '../lib/chunks';
 import { creatorNames, loadTest } from '../lib/class-test';
 import { recordUsage } from '../lib/question-usage';
+import { requireFolder } from './exam-folders';
 import { EXAM_COLUMNS, type ExamRow, newExamCode, now } from './exam-info';
 import { deletePaper, putPaper, splitPaper } from './paper-store';
 
@@ -44,6 +46,8 @@ function summary(
     maxAttempts: e.max_attempts,
     requireFullscreen: e.require_fullscreen === 1,
     violationLimit: e.violation_limit,
+    shuffleOptions: e.shuffle_options === 1,
+    folderId: e.folder_id,
   };
 }
 
@@ -108,6 +112,7 @@ export async function createExam(
       details: { closesAt: ['The exam must close in the future.'] },
     });
   }
+  await requireFeature(db, schoolId, 'onlineExams');
   const test = await loadTest(db, schoolId, body.testId);
   // Only questions with a right answer can be graded.
   const gradable = test.questions.filter(
@@ -123,6 +128,8 @@ export async function createExam(
       `An online exam can have at most ${MAX_EXAM_QUESTIONS} questions.`,
     );
   }
+  const folderId = body.folderId ?? null;
+  if (folderId) await requireFolder(db, schoolId, folderId);
   const classIds = [...new Set(body.classIds)];
   if (classIds.length > 0) {
     const found = await db.query
@@ -167,6 +174,8 @@ export async function createExam(
           max_attempts: body.maxAttempts,
           require_fullscreen: body.requireFullscreen ? 1 : 0,
           violation_limit: body.violationLimit,
+          shuffle_options: body.shuffleOptions ? 1 : 0,
+          folder_id: folderId,
         })
         .execute();
       if (classIds.length > 0) {

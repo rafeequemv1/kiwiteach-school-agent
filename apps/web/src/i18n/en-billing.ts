@@ -19,7 +19,7 @@ export const enBilling = {
   'billing.ai': 'AI allowance',
   'billing.of': '{used} of {limit}',
   'billing.over':
-    'You are over your plan’s limit for {what}. Everything keeps working for now; upgrade or remove people to stay within it.',
+    'Your plan’s seats for {what} are full: nobody more can be added until you upgrade or make room. Everyone already here keeps working.',
   'billing.overStaff': 'staff',
   'billing.overStudents': 'students',
   'billing.plans': 'Plans',

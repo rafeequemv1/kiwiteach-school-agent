@@ -29,8 +29,17 @@ allowance (renewals do not reset an operator's later adjustment). Banks come
 with the plan through the view: `school_question_banks` now also includes
 `plan_question_banks` for the school's plan, so an upgrade grants and a
 downgrade takes away at once, without touching per-school grants (0005).
-Seat limits are soft: Settings warns owners and admins (Plan & billing, and
-Team) when over, nothing is blocked. Feature flags are shown, not enforced.
+Seat limits are enforced (December 2026, `apps/api/src/billing/limits.ts`):
+adding staff (invitations, which hold a seat while open, accepting one, the
+staff code, promoting a student, restoring a suspended teacher) answers 409
+`staff_seats_full`, and adding roster students (one, an import, the AI
+chat's add_students, a class code) past the plan answers 409
+`student_seats_full`, with an Upgrade link in the app. Nobody already in a
+school is removed after a downgrade. Feature flags are enforced too:
+`onlineExams` (publishing or copying an online exam), `reports` (class
+reports) and `studentProfiles` (a student's report) answer 403
+`plan_feature`; `prioritySupport` has nothing in the app to gate. Demo
+schools are put on Pro so the demo shows everything.
 
 **Checkout.** Settings > Plan & billing (owners and admins, permission
 `billing.manage`) shows the plan, usage against its limits, the plans and
@@ -101,9 +110,17 @@ the app down: payment is simply off (Upgrade hidden, the webhook answers
    `https://live.dodopayments.com` in wrangler.jsonc, add a live webhook and
    API key, and replace both secrets with the live ones.
 
+**Changing and cancelling in the app.** A school paying through Dodo can
+cancel at the end of the paid period, undo that, or switch plan from Plan &
+billing (`POST /api/schools/:id/billing/subscription`): Dodo's
+`PATCH /subscriptions/{id}` (`cancel_at_next_billing_date`) and
+`POST /subscriptions/{id}/change-plan` (prorated now). Cancel and resume
+are mirrored at once; a plan change waits for the webhook, as a purchase
+does. These two calls follow Dodo's API reference and are tested against a
+fake; check them in Dodo's test mode before going live.
+
 ## Not yet
 
-Changing plan or cancelling from the app (Dodo's customer portal and the
-receipt link do it), one-time payments without a subscription, enforcing
-feature flags and seat limits, invoices in the app, and editing plans
-without a deploy.
+One-time payments without a subscription, invoices in the app, and
+Dodo's hosted customer portal (card changes still go through the receipt
+link).

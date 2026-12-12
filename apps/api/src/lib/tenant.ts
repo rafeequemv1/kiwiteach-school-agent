@@ -1,6 +1,7 @@
 import { createDb, type TenantDb } from '@kiwiteach/db';
 import {
   can,
+  effectivePermissions,
   isPermission,
   type Permission,
   type PlatformRole,
@@ -95,6 +96,11 @@ export async function allowed(
 ): Promise<boolean> {
   if (can(role, permission)) return true;
   return (await customGrantsOf(c, c.var.user.id)).has(permission);
+}
+
+/** Everything the signed-in user, holding `role` in a school, may do there (the same rule as allowed()). */
+export async function permissionsOf(c: Context<AppEnv>, role: unknown): Promise<Set<Permission>> {
+  return new Set(effectivePermissions(role, await customGrantsOf(c, c.var.user.id)));
 }
 
 /** Forgets cached grants after an operator changes roles (other isolates expire in TTL_MS). */

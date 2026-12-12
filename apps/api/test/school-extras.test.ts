@@ -5,10 +5,25 @@ import type {
   AuditResponse,
   MyInvitesResponse,
 } from '@kiwiteach/shared';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import type * as z from 'zod';
 import type { Bindings } from '../src/env';
-import { buildRequest, call, callAs, callWith, type ErrorJson, seed, sessionFor } from './support';
+import {
+  buildRequest,
+  call,
+  callAs,
+  callWith,
+  type ErrorJson,
+  onPlan,
+  seed,
+  sessionFor,
+} from './support';
+
+// Seats and features beyond the default plan (billing/limits.ts).
+beforeAll(async () => {
+  await onPlan(seed.schoolA);
+  await onPlan(seed.schoolB);
+});
 
 /** Uploads raw bytes (the test helper sends JSON bodies). */
 async function upload(path: string, type: string, bytes: Uint8Array, session: string) {

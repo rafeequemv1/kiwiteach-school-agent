@@ -28,7 +28,7 @@ import {
   Students,
 } from './lazy-sections';
 import { pathForSection, sectionFromPath, usePath } from './route';
-import { canOpen, homeSection, SECTIONS, type SectionId } from './sections';
+import { canOpen, homeSection, permissionsIn, SECTIONS, type SectionId } from './sections';
 import { Sidebar } from './sidebar';
 import { useBrandColors, usePlatformBranding } from './use-platform-branding';
 
@@ -59,8 +59,11 @@ export function AppShell({ me }: { me: Me }) {
   const operator = me.platformRoles.includes('operator');
   const [path, navigate] = usePath();
   const requested = sectionFromPath(path);
+  const perms = permissionsIn(me.schools);
   const active =
-    requested && canOpen(requested, accountType, operator) ? requested : homeSection(accountType);
+    requested && canOpen(requested, accountType, operator, perms)
+      ? requested
+      : homeSection(accountType);
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const [drawerOpen, setDrawerOpen] = useState(false);
 

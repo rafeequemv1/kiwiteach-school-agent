@@ -1,5 +1,6 @@
 import { constraintOf, type SchoolStudentsTable, type TenantDb } from '@kiwiteach/db';
 import type { Insertable } from 'kysely';
+import { requireStudentSeats } from '../billing/limits';
 import { ApiError } from '../errors';
 import { newExamCode } from '../exams/exam-info';
 import { chunk } from './chunks';
@@ -104,6 +105,7 @@ export async function importStudents(
       phone: s.phone ?? null,
     });
   }
+  await requireStudentSeats(db, schoolId, rows.length);
   const inserts = Array.from({ length: Math.ceil(rows.length / ROWS_PER_INSERT) }, (_, i) =>
     db.query
       .insertInto('school_students')

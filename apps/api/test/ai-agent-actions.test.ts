@@ -327,8 +327,9 @@ describe('agent action tools', () => {
   it('cancels an exam only for school admins, after approval', async () => {
     const extra = id();
     await examRow(extra, school, 'Cancel me', now() + 86_400).run();
+    // A teacher may not cancel, so the tool is never offered to them.
     const asTeacher = await ask([['cancel_online_exam', { examId: extra }]]);
-    expect(asTeacher.steps[0]).toMatchObject({ name: 'cancel_online_exam', ok: false });
+    expect(asTeacher.steps.some((s) => s.name === 'cancel_online_exam' && s.ok)).toBe(false);
     expect(asTeacher.card).toBeUndefined();
     const r = await proposeOnly(['cancel_online_exam', { examId: extra }], seed.users.aOwner);
     expect(r.card).toMatchObject({ tool: 'cancel_online_exam', name: 'Cancel me' });

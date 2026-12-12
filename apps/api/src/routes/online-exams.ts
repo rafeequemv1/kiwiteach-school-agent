@@ -1,8 +1,18 @@
-import { CreateExamBody, ExamParams, routes, SchoolParams } from '@kiwiteach/shared';
+import {
+  CreateExamBody,
+  DuplicateExamBody,
+  ExamParams,
+  MoveExamBody,
+  routes,
+  SchoolParams,
+  UpdateExamWindowBody,
+} from '@kiwiteach/shared';
 import { Hono } from 'hono';
 import type { AppEnv } from '../env';
-import { createExam, examsWithCounts, withNames } from '../exams/create-exam';
-import { deleteExam, examResults } from '../exams/manage';
+import { createExam, examsWithCounts, loadExam, withNames } from '../exams/create-exam';
+import { duplicateExam, moveExam } from '../exams/exam-folders';
+import { now } from '../exams/exam-info';
+import { deleteExam, examResults, rescheduleExam } from '../exams/manage';
 import { inSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
 
@@ -46,6 +56,62 @@ export const onlineExamRoutes = new Hono<AppEnv>()
     );
     return c.json(routes.examResults.response.parse(result));
   })
+
+  /**
+   * A new window or duration, as the AI chat's reschedule tool does: only
+   * before the exam opens and before anyone started it.
+   */
+  .patch(
+    routes.updateExamWindow.path,
+    validate('param', ExamParams),
+    validate('json', UpdateExamWindowBody),
+    async (c) => {
+      const { schoolId, examId } = c.req.valid('param');
+      const { opensAt, closesAt, durationMinutes } = c.req.valid('json');
+      const exam = await inSchool(c, schoolId, 'tests.write', async (db) => {
+        await rescheduleExam(
+          db,
+          schoolId,
+          examId,
+          Math.max(opensAt, now()),
+          closesAt,
+          durationMinutes,
+        );
+        return loadExam(db, schoolId, examId);
+      });
+      return c.json(routes.updateExamWindow.response.parse({ exam }));
+    },
+  )
+
+  .patch(
+    routes.moveExam.path,
+    validate('param', ExamParams),
+    validate('json', MoveExamBody),
+    async (c) => {
+      const { schoolId, examId } = c.req.valid('param');
+      const { folderId } = c.req.valid('json');
+      const exam = await inSchool(c, schoolId, 'tests.write', async (db) => {
+        await moveExam(db, schoolId, examId, folderId);
+        return loadExam(db, schoolId, examId);
+      });
+      return c.json(routes.moveExam.response.parse({ exam }));
+    },
+  )
+
+  .post(
+    routes.duplicateExam.path,
+    validate('param', ExamParams),
+    validate('json', DuplicateExamBody),
+    async (c) => {
+      const { schoolId, examId } = c.req.valid('param');
+      const body = c.req.valid('json');
+      const exam = await inSchool(c, schoolId, 'tests.write', async (db) => {
+        const id = await duplicateExam(c.env, db, schoolId, c.var.user.id, examId, body);
+        return loadExam(db, schoolId, id);
+      });
+      return c.json(routes.duplicateExam.response.parse({ exam, skipped: 0 }), 201);
+    },
+  )
 
   .delete(routes.deleteExam.path, validate('param', ExamParams), async (c) => {
     const { schoolId, examId } = c.req.valid('param');

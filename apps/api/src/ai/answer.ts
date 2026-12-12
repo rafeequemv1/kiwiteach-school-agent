@@ -8,6 +8,7 @@ import { settleSpend } from './budget';
 import { type ChatModel, costMicros, estimateTokens, type Turn, type Usage } from './model';
 import { keepOutputs } from './outputs';
 import { maybeSummarise } from './summary';
+import type { ToolSpec } from './tool-calls';
 import type { McpOffer } from './tools/mcp-call';
 
 /** Longest answer kept, in characters. */
@@ -26,6 +27,8 @@ export interface Prepared {
   agent: boolean;
   /** The teacher's enabled MCP tools, offered in the agent loop. */
   mcp?: McpOffer;
+  /** The tools this teacher's permissions allow (toolSpecsFor). */
+  specs?: ToolSpec[];
   /** Recorded with the usage: the prompt version and any live overrides. */
   promptVersion: string;
   /** The model for the chat's rolling summary ('assist' in Admin). */
@@ -134,6 +137,7 @@ export async function answer(
         chatId: ids.chatId,
         turnId: ids.requestId,
         ...(prepared.mcp && { mcp: prepared.mcp }),
+        ...(prepared.specs && { specs: prepared.specs }),
       },
       { send, gone, deadline },
     );

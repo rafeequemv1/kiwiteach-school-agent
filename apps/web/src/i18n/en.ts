@@ -12,6 +12,7 @@ import { enChat } from './en-chat';
 import { enClassTestWorkflow } from './en-class-test-workflow';
 import { enContent } from './en-content';
 import { enEmbeddings } from './en-embeddings';
+import { enExamManage } from './en-exam-manage';
 import { enExams } from './en-exams';
 import { enKnowledge } from './en-knowledge';
 import { enMade } from './en-made';
@@ -322,6 +323,7 @@ export const en = {
   ...enPeople,
   ...enEmbeddings,
   ...enAiOutputs,
+  ...enExamManage,
 } as const;
 
 export type MessageKey = keyof typeof en;

@@ -7,6 +7,7 @@ import {
   StudentsQuery,
 } from '@kiwiteach/shared';
 import { Hono } from 'hono';
+import { requireStudentSeats } from '../billing/limits';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { checkClass, loadStudent, STUDENT_COLUMNS, toRosterStudent } from '../lib/roster';
@@ -71,6 +72,7 @@ export const studentRoutes = new Hono<AppEnv>()
       const body = c.req.valid('json');
       const student = await inSchool(c, schoolId, 'students.manage', async (db) => {
         await checkClass(db, schoolId, body.classId);
+        await requireStudentSeats(db, schoolId, 1);
         const id = crypto.randomUUID();
         await writeStudent(() =>
           db.query

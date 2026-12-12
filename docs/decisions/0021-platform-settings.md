@@ -84,6 +84,15 @@ change and again inside the delete so two operators cannot remove each other
 at once. Admin → Permissions shows the school roles' permissions from
 `packages/shared/src/roles.ts`, read-only.
 
+**Custom role grants everywhere** (December 2026). The rule in
+`effectivePermissions` (packages/shared/src/roles.ts: the school role's
+permissions plus the custom role's grants) is used by the tenant check, the
+AI chat (the model is offered only tools whose permission the teacher
+holds, `toolSpecsFor`, and anything else is refused unrun) and the app:
+`GET /api/me` returns each school's permissions, and the sidebar and the
+section pickers show a section when a school allows its permission.
+Custom roles only add; there are no denials.
+
 ## Not ported
 
 - **The old colour tokens, fonts and button styles.** The new app's theme is

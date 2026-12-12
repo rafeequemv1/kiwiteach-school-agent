@@ -1,11 +1,12 @@
 import { type ExamSummary, examRunning, formatExamCode } from '@kiwiteach/shared';
-import { ArrowLeft, Copy, Trash2 } from 'lucide-react';
+import { ArrowLeft, CalendarClock, Copy, CopyPlus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { t } from '../../i18n';
 import { Button, CenteredMessage, QuietButton } from '../../ui';
 import { examLink } from '../online-tests/paths';
 import { when } from '../online-tests/when';
 import { failureText } from '../review/errors';
+import { DuplicateExamDialog, EditWindowDialog, windowEditable } from './exam-dialogs';
 import { examState, STATE_TONE } from './exam-state';
 import { NotStarted } from './not-started';
 import { StudentTable } from './student-table';
@@ -51,14 +52,18 @@ export function ExamResults({
   examId,
   isAdmin,
   onBack,
+  onOpen,
 }: {
   schoolId: string;
   examId: string;
   /** Only school admins may delete an online test (and its results). */
   isAdmin: boolean;
   onBack: () => void;
+  /** Open another exam (the copy just made). */
+  onOpen?: (examId: string) => void;
 }) {
   const results = useExamResults(schoolId, examId);
+  const [dialog, setDialog] = useState<'window' | 'copy' | null>(null);
   const remove = useDeleteExam(schoolId);
   const back = (
     <QuietButton onClick={onBack} className="inline-flex items-center gap-1 justify-self-start">
@@ -113,6 +118,33 @@ export function ExamResults({
           {t(`exams.state.${state}`)}
         </span>
       </header>
+
+      <div className="flex flex-wrap gap-2">
+        {windowEditable(exam) && (
+          <QuietButton
+            onClick={() => setDialog('window')}
+            className="inline-flex items-center gap-1"
+          >
+            <CalendarClock aria-hidden="true" className="size-4" />
+            {t('exams.editWindow')}
+          </QuietButton>
+        )}
+        <QuietButton onClick={() => setDialog('copy')} className="inline-flex items-center gap-1">
+          <CopyPlus aria-hidden="true" className="size-4" />
+          {t('exams.duplicate')}
+        </QuietButton>
+      </div>
+      {dialog === 'window' && (
+        <EditWindowDialog schoolId={schoolId} exam={exam} onClose={() => setDialog(null)} />
+      )}
+      {dialog === 'copy' && (
+        <DuplicateExamDialog
+          schoolId={schoolId}
+          exam={exam}
+          onClose={() => setDialog(null)}
+          onDone={onOpen}
+        />
+      )}
 
       {state !== 'closed' && <Share exam={exam} />}
 

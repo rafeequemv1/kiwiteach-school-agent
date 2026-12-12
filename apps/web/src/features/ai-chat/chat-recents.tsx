@@ -17,7 +17,7 @@ const hello = (hour = new Date().getHours()): MessageKey =>
 /** The sidebar's Chats list: the teacher's chats in the school they are chatting in. */
 export function ChatRecents({ me, onOpened }: { me: Me; onOpened: () => void }) {
   const [path, navigate] = usePath();
-  const schools = staffSchools(me);
+  const schools = staffSchools(me, 'ai.use');
   const target = path.startsWith(CHAT_PATH) ? chatTarget(path) : {};
   const schoolId = schools.find((s) => s.id === target.schoolId)?.id ?? schools[0]?.id ?? null;
   const chats = useChats(schoolId);

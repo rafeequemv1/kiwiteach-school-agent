@@ -37,6 +37,8 @@ export const EXAM_COLUMNS = [
   'e.max_attempts',
   'e.require_fullscreen',
   'e.violation_limit',
+  'e.shuffle_options',
+  'e.folder_id',
 ] as const;
 
 export const now = () => Math.floor(Date.now() / 1000);
