@@ -1,12 +1,20 @@
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
 import { useId } from 'react';
-import { t } from './i18n';
+import { platformLogoUrl, usePlatformBranding } from './features/shell/use-platform-branding';
 
+/** KiwiTeach's logo and name, from Admin → Branding when set. */
 export function Logo() {
+  const platform = usePlatformBranding();
   return (
     <div className="flex items-center gap-2 font-semibold text-lg">
-      <img src="/favicon.svg" alt="" width={28} height={28} />
-      <span>{t('app.name')}</span>
+      <img
+        src={platform.logoVersion ? platformLogoUrl(platform.logoVersion) : '/favicon.svg'}
+        alt=""
+        width={28}
+        height={28}
+        className="object-contain"
+      />
+      <span>{platform.name}</span>
     </div>
   );
 }

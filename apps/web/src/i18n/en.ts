@@ -10,6 +10,7 @@ import { enMade } from './en-made';
 import { enMock } from './en-mock';
 import { enOmr } from './en-omr';
 import { enPaper } from './en-paper';
+import { enPlatform } from './en-platform';
 import { enPractice } from './en-practice';
 import { enPracticeMore } from './en-practice-more';
 import { enPwaDemo } from './en-pwa-demo';
@@ -284,6 +285,7 @@ export const en = {
   ...enWsSettings,
   ...enWsStudents,
   ...enWsTests,
+  ...enPlatform,
   ...enPractice,
   ...enPracticeMore,
   ...enWsOverview,

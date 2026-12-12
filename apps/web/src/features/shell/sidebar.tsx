@@ -6,6 +6,7 @@ import { logoUrl } from '../settings/use-settings-extras';
 import { AccountMenu } from './account-menu';
 import { SectionIcon } from './icons';
 import { SECTIONS, type SectionId, workspaceNav } from './sections';
+import { platformLogoUrl, usePlatformBranding } from './use-platform-branding';
 
 type Me = ResponseOf<typeof routes.me>;
 
@@ -41,7 +42,8 @@ export function Sidebar({
   const narrow = collapsed && !drawer;
   const canAdmin = me.platformRoles.includes('operator');
   const workspace = me.schools[0];
-  const workspaceName = workspace?.name ?? t('app.name');
+  const platform = usePlatformBranding();
+  const workspaceName = workspace?.name ?? platform.name;
 
   return (
     <nav
@@ -61,6 +63,12 @@ export function Sidebar({
           {workspace?.logoVersion ? (
             <img
               src={logoUrl(workspace.id, workspace.logoVersion)}
+              alt=""
+              className="size-8 shrink-0 rounded-[10px] bg-white object-contain shadow-sm"
+            />
+          ) : !workspace && platform.logoVersion ? (
+            <img
+              src={platformLogoUrl(platform.logoVersion)}
               alt=""
               className="size-8 shrink-0 rounded-[10px] bg-white object-contain shadow-sm"
             />
