@@ -1,4 +1,4 @@
-import type { AccountType } from '@kiwiteach/shared';
+import type { AccountType, Permission } from '@kiwiteach/shared';
 import type { MessageKey } from '../../i18n';
 
 /**
@@ -121,10 +121,56 @@ export const SECTIONS: Record<SectionId, Section> = {
   },
 };
 
-/** The sidebar's Workspace list, in the old order. AI chat is the home, opened by "New chat". */
-export function workspaceNav(accountType: AccountType): SectionId[] {
-  if (accountType === 'student') return ['online-tests', 'mock-tests'];
-  return ['overview', 'paper-tests', 'online-exams', 'students', 'reports', 'skills'];
+/** The school permission a workspace section needs (the API refuses its routes without it). */
+const NEEDS: Partial<Record<SectionId, Permission>> = {
+  'ai-chat': 'ai.use',
+  'paper-tests': 'tests.write',
+  'online-exams': 'tests.write',
+  students: 'students.manage',
+  reports: 'members.read',
+  skills: 'ai.use',
+};
+
+const STAFF_NAV: SectionId[] = [
+  'overview',
+  'paper-tests',
+  'online-exams',
+  'students',
+  'reports',
+  'skills',
+];
+
+/**
+ * Everything this person may do in any of their schools: each school's
+ * effective permissions from GET /api/me (school role plus custom role
+ * grants). Null without a school, when the account type alone decides.
+ */
+export function permissionsIn(
+  schools: readonly { permissions?: readonly Permission[] }[],
+): ReadonlySet<Permission> | null {
+  if (schools.length === 0) return null;
+  return new Set(schools.flatMap((s) => s.permissions ?? []));
+}
+
+const holds = (id: SectionId, perms: ReadonlySet<Permission>) => {
+  const needed = NEEDS[id];
+  return needed === undefined || perms.has(needed);
+};
+
+/**
+ * The sidebar's Workspace list, in the old order. AI chat is the home, opened
+ * by "New chat". With `perms`, staff sections show only when a school lets
+ * the person do their job, and a student given extra grants sees those too.
+ */
+export function workspaceNav(
+  accountType: AccountType,
+  perms: ReadonlySet<Permission> | null = null,
+): SectionId[] {
+  if (accountType === 'student') {
+    const extra = perms ? STAFF_NAV.filter((id) => NEEDS[id] && holds(id, perms)) : [];
+    return ['online-tests', 'mock-tests', ...extra];
+  }
+  return perms ? STAFF_NAV.filter((id) => holds(id, perms)) : STAFF_NAV;
 }
 
 export function homeSection(accountType: AccountType): SectionId {
@@ -132,13 +178,21 @@ export function homeSection(accountType: AccountType): SectionId {
 }
 
 /** Sections this person may open; others send them to their home section. */
-export function canOpen(id: SectionId, accountType: AccountType, operator: boolean): boolean {
+export function canOpen(
+  id: SectionId,
+  accountType: AccountType,
+  operator: boolean,
+  perms: ReadonlySet<Permission> | null = null,
+): boolean {
   if (id === 'settings') return true;
   // The platform admin pages are for KiwiTeach operators; schools manage themselves in Settings.
   if (id === 'admin') return operator;
-  if (accountType === 'student') return id === 'online-tests' || id === 'mock-tests';
+  if (accountType === 'student') {
+    if (id === 'online-tests' || id === 'mock-tests') return true;
+    return perms !== null && NEEDS[id] !== undefined && holds(id, perms);
+  }
   if (id === 'online-tests' || id === 'mock-tests') return false;
-  return true;
+  return perms === null || holds(id, perms);
 }
 
 export function isSectionId(value: string): value is SectionId {

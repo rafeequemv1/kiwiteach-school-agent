@@ -1,17 +1,17 @@
 import * as z from 'zod';
 import { adminLabRoutes } from './admin-labs';
 import { aiChatRoutes } from './ai-chat';
-import { aiFileRoutes } from './ai-files';
 import { mcpRoutes } from './ai-mcp';
 import { aiOutputRoutes } from './ai-outputs';
 import { aiSkillRoutes } from './ai-skills';
-import { bgJobRoutes } from './bg-jobs';
 import { billingRoutes } from './billing';
+import { billingManageRoutes } from './billing-manage';
 import { blogRoutes } from './blog';
 import { classTestWorkflowRoutes } from './class-test-workflow';
 import { classTestRoutes } from './class-tests';
 import { contentAdminRoutes } from './content-admin';
 import { contentToolRoutes } from './content-tools';
+import { laterRoutes } from './contract-later';
 import { demoRoutes } from './demo';
 import { embeddingRoutes } from './embeddings';
 import { knowledgeRoutes } from './knowledge';
@@ -19,6 +19,7 @@ import { knowledgeGenRoutes } from './knowledge-gen';
 import { kbPromptRoutes } from './knowledge-prompts';
 import { materialRoutes } from './materials';
 import { mockTestRoutes } from './mock-tests';
+import { onlineExamManageRoutes } from './online-exam-manage';
 import { onlineExamRoutes } from './online-exams';
 import { paperPrintRoutes } from './paper-print';
 import { paperResultRoutes } from './paper-results';
@@ -53,7 +54,7 @@ import {
   ResolveReviewBody,
   ResolveReviewResponse,
 } from './review-admin';
-import { ROLES } from './roles';
+import { PERMISSION_KEYS, type Permission, ROLES } from './roles';
 import { settingsRoutes } from './settings';
 import { settingsExtraRoutes } from './settings-extras';
 import { studentRoutes } from './students';
@@ -93,6 +94,11 @@ export const SchoolSummary = z.object({
   brandColor: z.string().nullable().default(null),
   /** Changes when the logo changes (for caching); null without a logo. */
   logoVersion: z.string().nullable().default(null),
+  /**
+   * What this person may do here: their role's permissions plus any custom
+   * role grants (effectivePermissions). Filled by GET /api/me.
+   */
+  permissions: z.array(z.enum(PERMISSION_KEYS as [Permission, ...Permission[]])).default([]),
 });
 
 /** Student or teacher: the old sign-up asked, and the app asks once if not. */
@@ -346,6 +352,7 @@ export const routes = {
   ...classTestRoutes,
   ...classTestWorkflowRoutes,
   ...onlineExamRoutes,
+  ...onlineExamManageRoutes,
   ...studentRoutes,
   ...aiChatRoutes,
   ...aiSkillRoutes,
@@ -357,6 +364,7 @@ export const routes = {
   ...paperPrintRoutes,
   ...paperResultRoutes,
   ...billingRoutes,
+  ...billingManageRoutes,
   ...contentToolRoutes,
   ...contentAdminRoutes,
   ...demoRoutes,
@@ -375,8 +383,7 @@ export const routes = {
   ...embeddingRoutes,
   ...qualityRoutes,
   ...adminLabRoutes,
-  ...bgJobRoutes,
-  ...aiFileRoutes,
+  ...laterRoutes,
 } as const satisfies Record<string, RouteSpec>;
 
 export type Routes = typeof routes;

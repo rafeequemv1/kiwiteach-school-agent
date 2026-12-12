@@ -4,6 +4,7 @@ import { t } from '../../i18n';
 import { Button, Field, QuietButton } from '../../ui';
 import { failureText } from '../review/errors';
 import { Card } from '../settings/card';
+import { BusinessOwners } from './admin-business-owners';
 import {
   useBusinesses,
   useCreateBusiness,
@@ -91,6 +92,7 @@ function BusinessRow({ business }: { business: Business }) {
           {failureText(rename.error ?? remove.error)}
         </span>
       )}
+      <BusinessOwners businessId={business.id} />
     </li>
   );
 }

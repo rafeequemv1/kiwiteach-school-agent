@@ -1,27 +1,32 @@
+import type { TenantDb } from '@kiwiteach/db';
 import { DIFFICULTIES, QUESTION_KINDS } from '@kiwiteach/shared';
 import { sql } from 'kysely';
 import * as z from 'zod';
 import { bank } from '../../lib/class-test';
+import { classFilter, likeText as like, parseQuery, subjectFilter, wordFilter } from './bank-match';
 import { readTool, shortStem } from './types';
 
 /** Question bank tools: the chapters a school may use, and searching their questions. */
 
 const MAX_CHAPTERS = 60;
 const MAX_QUESTIONS = 10;
-const like = (text: string) => `%${text.replace(/[%_]/g, ' ').trim()}%`;
 
 export const listChapters = readTool({
   name: 'list_chapters',
   kind: 'read',
   permission: 'questions.read',
   description:
-    "Lists chapters in the school's question bank with how many questions each has. Use it to find a chapter id before searching questions or making a test. Filter by words in the chapter name, the subject or the class.",
+    "Lists chapters in the school's question bank with how many questions each has. Use it to find a chapter id before searching questions or making a test. Filter by words in the chapter name, the subject or the class; with no filters it lists every chapter. If nothing matches it returns the school's classes and subjects to choose from.",
   parameters: {
     type: 'object',
     properties: {
-      query: { type: 'string', description: 'Words in the chapter name, e.g. "optics"' },
-      subject: { type: 'string', description: 'e.g. "Physics"' },
-      className: { type: 'string', description: 'e.g. "Class 11"' },
+      query: {
+        type: 'string',
+        description:
+          'Words in the chapter name, subject or class, e.g. "optics" or "plus 1 physics"',
+      },
+      subject: { type: 'string', description: 'e.g. "Physics", "Chemistry", "Botany", "Zoology"' },
+      className: { type: 'string', description: 'e.g. "Plus 1" (class 11) or "Plus 2" (class 12)' },
     },
   },
   args: z.object({
@@ -29,11 +34,14 @@ export const listChapters = readTool({
     subject: z.string().max(60).optional(),
     className: z.string().max(40).optional(),
   }),
-  async run({ db, schoolId }, { query, subject, className }) {
+  async run({ db, schoolId }, args) {
+    const asked = parseQuery(args.query ?? '');
+    const subject = args.subject?.trim() || asked.subject?.phrase;
+    const className = args.className?.trim() || asked.klass?.phrase;
     let q = bank(db, schoolId).leftJoin('question_bank_neet as q', 'q.chapter_id', 'c.id');
-    if (query?.trim()) q = q.where('c.name', 'like', like(query));
-    if (subject?.trim()) q = q.where('c.subject_name', 'like', like(subject));
-    if (className?.trim()) q = q.where('c.class_name', 'like', like(className));
+    if (subject) q = q.where(subjectFilter(subject));
+    if (className) q = q.where(classFilter(className));
+    for (const word of asked.words) q = q.where(wordFilter(word));
     const rows = await q
       .select((eb) => [
         'c.id',
@@ -48,9 +56,17 @@ export const listChapters = readTool({
       .orderBy(sql`coalesce(c.chapter_number, 9999)`)
       .limit(MAX_CHAPTERS + 1)
       .execute();
+    const used = [
+      subject && `subject ${subject}`,
+      className && `class ${className}`,
+      asked.words.length > 0 && `"${asked.words.join(' ')}"`,
+    ].filter(Boolean);
+    const detail = used.join(' · ') || 'all chapters';
+    if (rows.length === 0)
+      return { count: 0, detail, data: await nothingFound(db, schoolId, used) };
     return {
       count: Math.min(rows.length, MAX_CHAPTERS),
-      detail: query ?? subject ?? className ?? null,
+      detail,
       data: {
         chapters: rows.slice(0, MAX_CHAPTERS).map((r) => ({
           chapterId: r.id,
@@ -64,6 +80,38 @@ export const listChapters = readTool({
     };
   },
 });
+
+/**
+ * No chapter matched: what the school does have, so the model can retry with
+ * the bank's own names or ask the teacher, or, with no bank at all, say so.
+ */
+export async function nothingFound(db: TenantDb, schoolId: string, used: unknown[]) {
+  const rows = await bank(db, schoolId)
+    .select((eb) => ['c.class_name', 'c.subject_name', eb.fn.countAll<number>().as('n')])
+    .groupBy(['c.class_name', 'c.subject_name'])
+    .orderBy('c.class_name')
+    .orderBy('c.subject_name')
+    .limit(80)
+    .execute();
+  if (rows.length === 0) {
+    return {
+      chapters: [],
+      error: 'no_question_bank',
+      message:
+        "This school has no question bank yet, so there are no chapters or questions to use. Tell the teacher plainly that a KiwiTeach admin must add a question bank to the school's plan or grant one to the school. Do not make up chapters, ids or questions.",
+    };
+  }
+  const uniq = (xs: (string | null)[]) => [...new Set(xs.filter((x): x is string => !!x))];
+  return {
+    chapters: [],
+    note: `No chapter matched ${used.join(', ') || 'that'}. Retry list_chapters with a class and subject from "available" (their names are exactly as listed: e.g. class 11 is "Plus 1", class 12 is "Plus 2", Biology is Botany and Zoology), or ask the teacher which one they mean. Never make up chapter ids.`,
+    available: {
+      classes: uniq(rows.map((r) => r.class_name)),
+      subjects: uniq(rows.map((r) => r.subject_name)),
+      chapters: rows.reduce((n, r) => n + Number(r.n), 0),
+    },
+  };
+}
 
 export const searchQuestions = readTool({
   name: 'search_questions',

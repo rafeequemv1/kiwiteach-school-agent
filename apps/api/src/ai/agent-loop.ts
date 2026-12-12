@@ -1,12 +1,21 @@
 import { reserveAiSpend, type TenantDb } from '@kiwiteach/db';
-import type { ApprovalCard, ChartSpec, ChatEvent, ToolStep } from '@kiwiteach/shared';
+import {
+  type ApprovalCard,
+  type ChartSpec,
+  type ChatEvent,
+  type ToolStep,
+  WRITE_TOOLS,
+} from '@kiwiteach/shared';
 import { errorFields, log } from '../log';
 import { settleSpend } from './budget';
 import { type ChatModel, costMicros, estimateTokens, type Turn, type Usage } from './model';
 import { isLate, runStreamedStep } from './step-stream';
 import { fenceResult, type StepResult, type ToolSpec } from './tool-calls';
 import { type CallContext, runToolCall, TOOL_SPECS } from './tools';
+import { callKey, REPEAT_REFUSED } from './tools/failure';
 import { stepHint } from './tools/hints';
+
+const WRITE_NAMES = new Set<string>(WRITE_TOOLS);
 
 /**
  * The agent loop (decision 0015): the model either answers or calls tools; read
@@ -96,9 +105,15 @@ export async function runAgentLoop(
     streamed: '',
     refused: null,
   };
-  const specs = call.mcp?.specs.length ? [...TOOL_SPECS, ...call.mcp.specs] : TOOL_SPECS;
+  const own = call.specs ?? TOOL_SPECS;
+  const specs = call.mcp?.specs.length ? [...own, ...call.mcp.specs] : own;
+  /** Calls that failed in this answer, and failed write calls per tool. */
+  const failedCalls = new Set<string>();
+  const writeFailures = new Map<string, number>();
+  /** Set once the model repeats a failed call: the next step must answer. */
+  let mustAnswer = false;
   for (let n = 1; n <= MAX_STEPS; n++) {
-    const tools = n < MAX_STEPS;
+    const tools = n < MAX_STEPS && !mustAnswer;
     let estimate = budget.firstEstimate;
     let month = budget.month;
     if (n > 1) {
@@ -191,6 +206,13 @@ export async function runAgentLoop(
       const id = `s${out.steps.length + 1}`;
       // parseStep keeps only calls to tools that exist; an MCP tool shows as mcp_call.
       const name = (call.mcp?.byName.has(c.name) ? 'mcp_call' : c.name) as ToolStep['name'];
+      const key = callKey(c.name, c.arguments);
+      if (failedCalls.has(key)) {
+        // The same call failed already: do not run it again; the model must answer.
+        mustAnswer = true;
+        work.push({ role: 'tool', toolCallId: c.id, content: fenceResult(c.name, REPEAT_REFUSED) });
+        continue;
+      }
       await io.send({
         type: 'step',
         running: true,
@@ -209,6 +231,15 @@ export async function runAgentLoop(
       if (result.chart && out.charts.length < MAX_CHARTS) {
         out.charts.push(result.chart);
         await io.send({ type: 'chart', chart: result.chart });
+      }
+      if (!shown.ok) {
+        failedCalls.add(key);
+        if (WRITE_NAMES.has(name)) {
+          const times = (writeFailures.get(name) ?? 0) + 1;
+          writeFailures.set(name, times);
+          // A write that keeps failing with new guesses: stop and tell the teacher.
+          if (times >= 3) mustAnswer = true;
+        }
       }
       work.push({ role: 'tool', toolCallId: c.id, content: fenceResult(c.name, result.result) });
     }

@@ -3,7 +3,9 @@ import { useEffect, useState } from 'react';
 import { t } from '../../i18n';
 import { failureText } from '../review/errors';
 import { BillingPlans, priceText } from './billing-plans';
+import { SubscriptionCard } from './billing-subscription';
 import { Card, SectionHead } from './box';
+import { BILLING_PATH } from './upgrade-link';
 import { day, rupees, useBilling } from './use-billing';
 import { dollars } from './use-settings';
 
@@ -79,6 +81,7 @@ function SchoolBilling({ schoolId }: { schoolId: string }) {
       )}
       <CurrentPlan billing={data} />
       <Usage billing={data} />
+      <SubscriptionCard schoolId={schoolId} billing={data} />
       <BillingPlans schoolId={schoolId} billing={data} />
       <Payments billing={data} />
     </>
@@ -142,8 +145,8 @@ function Meter({
 function overLimits(billing: Billing): string[] {
   const { limits } = planIn(billing.plans, billing.plan.key);
   return [
-    billing.usage.staff > limits.staffSeats ? t('billing.overStaff') : '',
-    billing.usage.students > limits.studentSeats ? t('billing.overStudents') : '',
+    billing.usage.staff >= limits.staffSeats ? t('billing.overStaff') : '',
+    billing.usage.students >= limits.studentSeats ? t('billing.overStudents') : '',
   ].filter(Boolean);
 }
 
@@ -154,7 +157,10 @@ function OverWarning({ over }: { over: string[] }) {
       role="alert"
       className="rounded-lg border border-kiwi-danger px-3 py-2 text-kiwi-danger text-sm"
     >
-      {t('billing.over', { what: over.join(', ') })}
+      {t('billing.over', { what: over.join(', ') })}{' '}
+      <a href={BILLING_PATH} className="font-medium underline underline-offset-2">
+        {t('billing.upgradeLink')}
+      </a>
     </p>
   );
 }
@@ -165,7 +171,7 @@ export function SeatWarning({ schoolId }: { schoolId: string }) {
   return billing.data ? <OverWarning over={overLimits(billing.data)} /> : null;
 }
 
-/** Usage against the plan's limits. Seats are soft limits: admins are warned, nothing stops. */
+/** Usage against the plan's limits. Full seats stop new people being added (billing/limits.ts). */
 export function Usage({ billing }: { billing: Billing }) {
   const { limits } = planIn(billing.plans, billing.plan.key);
   const { staff, students, aiSpentMicros, aiLimitMicros } = billing.usage;

@@ -2,6 +2,7 @@ import type { SubjectTally } from '@kiwiteach/shared';
 import * as z from 'zod';
 import { bank } from '../../lib/class-test';
 import { loadClass } from '../../lib/roster';
+import { subjectFilter } from './bank-match';
 import { accuracy } from './people';
 import { outcome } from './stats';
 import { bestScores, MAX_ROWS, recentExams, short } from './stats-util';
@@ -93,8 +94,7 @@ export const questionBankStats = readTool({
     }
     let q = bank(db, schoolId).innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id');
     if (chapterId) q = q.where('c.id', '=', chapterId);
-    if (subject?.trim())
-      q = q.where('c.subject_name', 'like', `%${subject.replace(/[%_]/g, ' ').trim()}%`);
+    if (subject?.trim()) q = q.where(subjectFilter(subject));
     const column =
       by === 'chapter' ? 'c.name' : by === 'difficulty' ? 'q.difficulty' : 'q.question_type';
     const rows = await q

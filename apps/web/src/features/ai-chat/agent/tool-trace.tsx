@@ -1,6 +1,6 @@
 import type { ChatEvent, StepHint, ToolStep } from '@kiwiteach/shared';
 import { useState } from 'react';
-import { type MessageKey, t } from '../../../i18n';
+import { errorMessage, type MessageKey, t } from '../../../i18n';
 import { en } from '../../../i18n/en';
 import { GLYPHS, Glyph } from './glyphs';
 
@@ -20,6 +20,13 @@ const Spinner = ({ className = '' }: { className?: string }) => (
 );
 
 export const toolLabel = (name: ToolStep['name']) => t(`agentTool.${name}`);
+
+/** Why a step failed, in a few words: a step reason, an API error message, or a plain "failed". */
+export function stepReason(code: string | null | undefined): string {
+  const key = `agent.stepError.${code ?? ''}`;
+  if (code && key in en) return en[key as MessageKey];
+  return (code && errorMessage(code)) || t('agent.step.failed');
+}
 
 /** A step's label: with a count while it runs, when the tool has one ("Picking 10 questions"). */
 export function stepLabel({ step, running, hint }: ShownStep): string {
@@ -97,9 +104,11 @@ export function ToolTrace({ steps, working }: { steps: ShownStep[]; working: boo
         <ol className="relative mt-0.5 ml-[5px] flex flex-col gap-0.5 border-kiwi-border border-l py-0.5 pl-3">
           {steps.map((shown, i) => {
             const { step, running } = shown;
+            const failed = !running && !step.ok;
             const secondary = [
               running ? (shown.hint?.detail ?? null) : step.detail,
-              step.count !== null ? t('agent.step.found', { count: step.count }) : null,
+              step.count !== null && !failed ? t('agent.step.found', { count: step.count }) : null,
+              failed ? stepReason(step.error) : null,
             ]
               .filter(Boolean)
               .join(' · ');
@@ -115,7 +124,12 @@ export function ToolTrace({ steps, working }: { steps: ShownStep[]; working: boo
                   {stepLabel(shown)}
                 </span>
                 {secondary && (
-                  <span className="min-w-0 truncate text-[11px] text-kiwi-muted">{secondary}</span>
+                  <span
+                    title={secondary}
+                    className={`min-w-0 truncate text-[11px] ${failed ? 'text-kiwi-danger' : 'text-kiwi-muted'}`}
+                  >
+                    {secondary}
+                  </span>
                 )}
                 {running ? (
                   <Spinner className="ml-auto" />

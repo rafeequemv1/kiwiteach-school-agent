@@ -38,9 +38,12 @@ export async function pwaDemoChecks(ctx: SmokeContext) {
     }
     if (!got.sw.type.includes('javascript')) throw new Error(`sw type: ${got.sw.type}`);
     if (!got.sw.body.includes('kt-app-')) throw new Error('sw.js is not the app worker');
-    for (const directive of ["worker-src 'self'", "manifest-src 'self'", "script-src 'self';"]) {
+    for (const directive of ["worker-src 'self'", "manifest-src 'self'", "script-src 'self'"]) {
       if (!got.page.csp.includes(directive)) throw new Error(`app CSP lacks ${directive}`);
     }
+    // Analytics are allowed by host; inline scripts and eval stay forbidden in the app.
+    const scripts = got.page.csp.split(';').find((d) => d.trim().startsWith('script-src')) ?? '';
+    if (/unsafe-(inline|eval)/.test(scripts)) throw new Error(`app script-src: ${scripts}`);
   });
 
   await check(

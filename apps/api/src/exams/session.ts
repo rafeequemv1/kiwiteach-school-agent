@@ -12,6 +12,7 @@ import {
   now,
   resultsReleased,
 } from './exam-info';
+import { inShownOrder, toShown } from './option-order';
 import { getPaper } from './paper-store';
 import { beginAttempt } from './start';
 
@@ -75,8 +76,14 @@ export async function session(
   paper ??= (await getPaper(c.env, exam.id)) ?? undefined;
   if (!paper) throw new ApiError(404, 'exam_not_found', 'This exam was deleted.');
   const byId = new Map(paper.map((q) => [q.id, q]));
-  const questions = current.order.flatMap((id) => byId.get(id) ?? []);
-  return { exam: examInfo(exam), attempt, questions, answers: current.answers, now: now() };
+  // With shuffled options, the student sees (and answers in) their own option order.
+  const orders = current.optionOrders;
+  const questions = current.order.flatMap((id) => {
+    const q = byId.get(id);
+    return q ? [inShownOrder(q, orders?.[id])] : [];
+  });
+  const answers = orders ? toShown(current.answers, orders) : current.answers;
+  return { exam: examInfo(exam), attempt, questions, answers, now: now() };
 }
 
 /** True once the latest attempt is handed in (the object knows before D1 does). */

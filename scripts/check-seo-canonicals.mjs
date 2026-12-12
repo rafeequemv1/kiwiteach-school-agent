@@ -1,0 +1,319 @@
+import { existsSync } from 'node:fs';
+import { readdir, readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// Ported from the old app's lint:seo: every public URL uses the indexed www
+// origin, the sitemap, robots.txt, llms.txt and HTML sitemap list the public
+// pages, and each page's pre-rendered HTML carries its canonical, hreflang,
+// title, description, headings, social tags and enough fallback text.
+// Run by `pnpm lint`. (The old Vercel redirect and rewrite checks are gone:
+// the bare domain is redirected by a Cloudflare rule and the canonical-host
+// middleware, and pre-rendered pages are plain files.)
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(__dirname, '../apps/site');
+const preferredOrigin = 'https://www.kiwiteach.com';
+// Every sitemap entry must carry a valid ISO date (YYYY-MM-DD) that is not in the future.
+const earliestSitemapLastmod = '2026-06-15';
+
+const skipDirs = new Set(['.git', 'dist', 'node_modules', 'vendor']);
+const textExtensions = new Set([
+  '.css',
+  '.html',
+  '.js',
+  '.json',
+  '.jsx',
+  '.md',
+  '.mjs',
+  '.sql',
+  '.ts',
+  '.tsx',
+  '.txt',
+  '.xml',
+]);
+
+const failures = [];
+const expectedSitemapPaths = [
+  '/',
+  '/neet-test-prep',
+  '/neet-pyq',
+  ...Array.from({ length: 16 }, (_, index) => `/neet-pyq/${2011 + index}`),
+  '/pricing',
+  '/omr-scanner/kiwiscan',
+  '/school-timetable/kiwitable',
+  '/tools',
+  '/tools/question-paper-generator',
+  '/tools/multiple-choice-quiz-maker',
+  '/tools/rubric-generator',
+  '/tools/report-card-comments-generator',
+  '/tools/lesson-plan-generator',
+  '/tools/math-worksheet-generator',
+  '/tools/omr-sheet-generator',
+  '/tools/hundred-chart',
+  '/tools/multiplication-tables',
+  '/tools/place-value-chart',
+  '/tools/ten-frames',
+  '/tools/bingo-card-generator',
+  '/tools/classroom-timer',
+  '/tools/word-search-maker',
+  '/tools/crossword-maker',
+  '/tools/certificate-maker',
+  '/tools/name-tag-maker',
+  '/tools/seating-chart-maker',
+  '/tools/flashcard-maker',
+  '/privacy',
+  '/terms',
+  '/about',
+  '/contact',
+  '/team',
+  '/editorial-guidelines',
+  '/sitemap',
+  '/blog',
+  '/blog/ai-as-copilot-not-autopilot',
+  '/blog/designing-assessments-that-teach',
+  '/blog/omr-without-the-anxiety',
+  '/blog/republic-day-activities-for-school',
+  '/blog/how-to-make-a-question-paper',
+  '/blog/how-to-write-a-rubric',
+  '/blog/times-tables-tricks',
+  '/blog/ai-tools-for-teacher-quizzes',
+];
+
+async function walk(dir) {
+  const entries = await readdir(dir, { withFileTypes: true });
+  const files = [];
+
+  for (const entry of entries) {
+    if (entry.isDirectory()) {
+      if (!skipDirs.has(entry.name)) {
+        files.push(...(await walk(path.join(dir, entry.name))));
+      }
+      continue;
+    }
+
+    if (entry.isFile() && textExtensions.has(path.extname(entry.name))) {
+      files.push(path.join(dir, entry.name));
+    }
+  }
+
+  return files;
+}
+
+function addFailure(file, message) {
+  failures.push(`${path.relative(root, file)}: ${message}`);
+}
+
+function fileForPublicPath(publicPath) {
+  if (publicPath === '/') return path.join(root, 'index.html');
+  const rel = publicPath.slice(1);
+  // Pages the site's own app renders have their HTML beside index.tsx; the rest are static files.
+  const own = path.join(root, rel, 'index.html');
+  return existsSync(own) ? own : path.join(root, 'public', rel, 'index.html');
+}
+
+function extractTag(html, tagName) {
+  return (
+    html.match(new RegExp(`<${tagName}[^>]*>([\\s\\S]*?)<\\/${tagName}>`, 'i'))?.[1]?.trim() || ''
+  );
+}
+
+function extractMeta(html, attr, value) {
+  const tag =
+    html.match(new RegExp(`<meta(?=[^>]*\\b${attr}=["']${value}["'])[^>]*>`, 'i'))?.[0] || '';
+  return tag.match(/\bcontent=["']([^"']+)["']/i)?.[1]?.trim() || '';
+}
+
+function extractLink(html, rel, extraAttr = '') {
+  const extra = extraAttr ? `(?=[^>]*${extraAttr})` : '';
+  const tag =
+    html.match(new RegExp(`<link(?=[^>]*\\brel=["']${rel}["'])${extra}[^>]*>`, 'i'))?.[0] || '';
+  return tag.match(/\bhref=["']([^"']+)["']/i)?.[1]?.trim() || '';
+}
+
+function bodyWordCount(html) {
+  const body = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1] || html;
+  return body
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&[a-z0-9#]+;/gi, ' ')
+    .split(/\s+/)
+    .filter((word) => word.length > 1).length;
+}
+
+function trackUnique(map, value, file, label) {
+  const normalized = value.trim().toLowerCase();
+  if (!normalized) return;
+  const existing = map.get(normalized);
+  if (existing) {
+    addFailure(file, `${label} duplicates ${path.relative(root, existing)}`);
+    return;
+  }
+  map.set(normalized, file);
+}
+
+const files = await walk(root);
+
+for (const file of files) {
+  const content = await readFile(file, 'utf8');
+  if (/https?:\/\/kiwiteach\.com\b/i.test(content)) {
+    addFailure(file, 'use the indexed www origin, not the bare kiwiteach.com origin');
+  }
+
+  if (/http:\/\/www\.kiwiteach\.com\b/i.test(content)) {
+    addFailure(file, 'use https for the canonical www origin');
+  }
+}
+
+const sitemapPath = path.join(root, 'public', 'sitemap.xml');
+const sitemap = await readFile(sitemapPath, 'utf8');
+const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+for (const loc of locs) {
+  if (!loc.startsWith(`${preferredOrigin}/`)) {
+    addFailure(sitemapPath, `<loc>${loc}</loc> must start with ${preferredOrigin}/`);
+  }
+}
+for (const expectedPath of expectedSitemapPaths) {
+  const expectedLoc = `${preferredOrigin}${expectedPath === '/' ? '/' : expectedPath}`;
+  if (!locs.includes(expectedLoc)) {
+    addFailure(sitemapPath, `missing public URL ${expectedLoc}`);
+  }
+}
+const urlBlocks = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((match) => match[1]);
+const todayIso = new Date().toISOString().slice(0, 10);
+for (const block of urlBlocks) {
+  const loc = block.match(/<loc>([^<]+)<\/loc>/)?.[1] || 'unknown URL';
+  const lastmod = block.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
+  if (!lastmod || !/^\d{4}-\d{2}-\d{2}$/.test(lastmod) || Number.isNaN(Date.parse(lastmod))) {
+    addFailure(sitemapPath, `${loc} must include a valid ISO lastmod (YYYY-MM-DD)`);
+    continue;
+  }
+  if (lastmod < earliestSitemapLastmod) {
+    addFailure(sitemapPath, `${loc} lastmod ${lastmod} is older than ${earliestSitemapLastmod}`);
+  }
+  if (lastmod > todayIso) {
+    addFailure(sitemapPath, `${loc} lastmod ${lastmod} is in the future`);
+  }
+}
+
+const robotsPath = path.join(root, 'public', 'robots.txt');
+const robots = await readFile(robotsPath, 'utf8');
+if (!robots.includes(`Sitemap: ${preferredOrigin}/sitemap.xml`)) {
+  addFailure(robotsPath, `Sitemap must point to ${preferredOrigin}/sitemap.xml`);
+}
+if (!robots.includes(`LLMs: ${preferredOrigin}/llms.txt`)) {
+  addFailure(robotsPath, `LLMs must point to ${preferredOrigin}/llms.txt`);
+}
+for (const privatePath of ['/api/', '/dashboard/']) {
+  if (!robots.includes(`Disallow: ${privatePath}`)) {
+    addFailure(robotsPath, `private path ${privatePath} must be disallowed`);
+  }
+}
+
+const llmsPath = path.join(root, 'public', 'llms.txt');
+const llms = await readFile(llmsPath, 'utf8');
+for (const requiredUrl of [
+  `${preferredOrigin}/`,
+  `${preferredOrigin}/neet-test-prep`,
+  `${preferredOrigin}/neet-pyq`,
+  `${preferredOrigin}/sitemap.xml`,
+]) {
+  if (!llms.includes(requiredUrl)) {
+    addFailure(llmsPath, `missing required URL ${requiredUrl}`);
+  }
+}
+
+const htmlSitemapPath = path.join(root, 'public', 'sitemap', 'index.html');
+const htmlSitemap = await readFile(htmlSitemapPath, 'utf8');
+for (const expectedPath of expectedSitemapPaths) {
+  const expectedUrl = `${preferredOrigin}${expectedPath === '/' ? '/' : expectedPath}`;
+  if (!htmlSitemap.includes(expectedUrl)) {
+    addFailure(htmlSitemapPath, `missing internal link to ${expectedUrl}`);
+  }
+}
+
+const seenTitles = new Map();
+const seenDescriptions = new Map();
+const seenH1s = new Map();
+const seenPrimaryH2s = new Map();
+for (const expectedPath of expectedSitemapPaths) {
+  const file = fileForPublicPath(expectedPath);
+  const html = await readFile(file, 'utf8');
+  const expectedUrl = `${preferredOrigin}${expectedPath === '/' ? '/' : expectedPath}`;
+  const title = extractTag(html, 'title');
+  const description = extractMeta(html, 'name', 'description');
+  const keywords = extractMeta(html, 'name', 'keywords');
+  const canonical = extractLink(html, 'canonical');
+  const h1 = extractTag(html, 'h1')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const primaryH2 = extractTag(html, 'h2')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (canonical !== expectedUrl) {
+    addFailure(file, `canonical must be ${expectedUrl}`);
+  }
+  if (!html.includes(`hreflang="en-IN" href="${expectedUrl}"`)) {
+    addFailure(file, `missing en-IN hreflang for ${expectedUrl}`);
+  }
+  if (!html.includes(`hreflang="x-default" href="${expectedUrl}"`)) {
+    addFailure(file, `missing x-default hreflang for ${expectedUrl}`);
+  }
+  if (title.length < 30) {
+    addFailure(file, 'title is too short for crawl quality');
+  }
+  if (description.length < 80) {
+    addFailure(file, 'meta description is too short for crawl quality');
+  }
+  if (!keywords) {
+    addFailure(file, 'missing route-specific meta keywords');
+  }
+  if (!h1) {
+    addFailure(file, 'missing H1');
+  }
+  if (!primaryH2) {
+    addFailure(file, 'missing primary H2');
+  }
+  if (
+    !extractMeta(html, 'property', 'og:title') ||
+    !extractMeta(html, 'property', 'og:description') ||
+    !extractMeta(html, 'property', 'og:image')
+  ) {
+    addFailure(file, 'missing complete Open Graph tags');
+  }
+  if (
+    !extractMeta(html, 'name', 'twitter:card') ||
+    !extractMeta(html, 'name', 'twitter:title') ||
+    !extractMeta(html, 'name', 'twitter:description') ||
+    !extractMeta(html, 'name', 'twitter:image')
+  ) {
+    addFailure(file, 'missing complete Twitter card tags');
+  }
+  if (bodyWordCount(html) < 180) {
+    addFailure(file, 'visible fallback content is too thin');
+  }
+
+  trackUnique(seenTitles, title, file, 'title');
+  trackUnique(seenDescriptions, description, file, 'meta description');
+  trackUnique(seenH1s, h1, file, 'H1');
+  trackUnique(seenPrimaryH2s, primaryH2, file, 'primary H2');
+}
+
+const siteConfigPath = path.join(root, 'src', 'seo', 'siteConfig.ts');
+const siteConfig = await readFile(siteConfigPath, 'utf8');
+if (!siteConfig.includes(`PRODUCTION_SITE_ORIGIN = '${preferredOrigin}'`)) {
+  addFailure(siteConfigPath, `PRODUCTION_SITE_ORIGIN must be ${preferredOrigin}`);
+}
+
+if (failures.length > 0) {
+  console.error('SEO canonical check failed:');
+  for (const failure of failures) {
+    console.error(`- ${failure}`);
+  }
+  process.exit(1);
+}
+
+console.log(`SEO canonical check passed: all production URLs use ${preferredOrigin}`);

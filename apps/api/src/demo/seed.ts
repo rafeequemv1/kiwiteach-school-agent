@@ -83,6 +83,10 @@ export async function seedDemoSchool(
         slug,
         created_by: teacherId,
       }),
+      // The demo shows every feature, which the default plan does not include.
+      q
+        .insertInto('school_plans')
+        .values({ school_id: schoolId, plan_key: 'pro', source: 'operator' }),
       q.insertInto('memberships').values([
         { school_id: schoolId, user_id: teacherId, role: 'owner' },
         ...students.map((s) => ({

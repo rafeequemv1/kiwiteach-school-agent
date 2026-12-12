@@ -1,6 +1,7 @@
 import { constraintOf, type TenantDb } from '@kiwiteach/db';
 import { CodeParams, routes } from '@kiwiteach/shared';
 import { type Context, Hono } from 'hono';
+import { requireStaffSeats, requireStudentSeats } from '../billing/limits';
 import type { AppEnv, AuthUser } from '../env';
 import { ApiError } from '../errors';
 import { EXAM_COLUMNS, examInfo, now } from '../exams/exam-info';
@@ -59,6 +60,7 @@ async function joinStaff(c: Context<AppEnv>, schoolId: string) {
     // A student cannot make themselves staff of their own school.
     if (role === 'student') throw studentMember();
     if (!role) {
+      await requireStaffSeats(db, schoolId);
       await db.query
         .insertInto('memberships')
         .values({ school_id: schoolId, user_id: user.id, role: 'teacher' })
@@ -116,6 +118,7 @@ async function joinRoster(db: TenantDb, schoolId: string, classId: string, user:
       .execute();
     return;
   }
+  await requireStudentSeats(db, schoolId, 1);
   await db.query
     .insertInto('school_students')
     .values({

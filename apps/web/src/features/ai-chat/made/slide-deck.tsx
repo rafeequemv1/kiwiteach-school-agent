@@ -42,18 +42,27 @@ export function SlideDeck({ source }: { source: string }) {
         className="relative flex aspect-video flex-col overflow-hidden rounded-xl border border-kiwi-border bg-white text-slate-900 [&:fullscreen]:rounded-none [&:fullscreen]:border-0"
       >
         <div className="h-1.5 shrink-0 bg-brand-500" />
-        <div className="flex min-h-0 flex-1 flex-col justify-center gap-[4cqh] px-[7%] py-[5%] [container-type:size]">
-          <h3 className="font-semibold text-[clamp(1.1rem,9cqh,4.5rem)] leading-tight tracking-tight">
-            <MathText text={slide.title} />
-          </h3>
-          {slide.bullets.length > 0 && (
-            <ul className="grid list-disc gap-[1.5cqh] pl-[1.2em] text-[clamp(0.85rem,5.6cqh,2.75rem)] leading-snug">
-              {slide.bullets.map((b, i) => (
-                <li key={i}>
-                  <MathText text={b} />
-                </li>
-              ))}
-            </ul>
+        <div className="flex min-h-0 flex-1 items-center gap-[4%] px-[7%] py-[5%] [container-type:size]">
+          <div className="flex min-w-0 flex-1 flex-col justify-center gap-[4cqh]">
+            <h3 className="font-semibold text-[clamp(1.1rem,9cqh,4.5rem)] leading-tight tracking-tight">
+              <MathText text={slide.title} />
+            </h3>
+            {slide.bullets.length > 0 && (
+              <ul className="grid list-disc gap-[1.5cqh] pl-[1.2em] text-[clamp(0.85rem,5.6cqh,2.75rem)] leading-snug">
+                {slide.bullets.map((b, i) => (
+                  <li key={i}>
+                    <MathText text={b} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          {slide.image && (
+            <img
+              src={slide.image}
+              alt=""
+              className="max-h-[80cqh] w-[42%] shrink-0 object-contain"
+            />
           )}
         </div>
         <span className="absolute right-3 bottom-2 text-slate-500 text-xs">

@@ -1,7 +1,9 @@
-import { type BankQuestion, DIFFICULTIES } from '@kiwiteach/shared';
+import { type BankQuestion, DIFFICULTIES, STYLE_KINDS } from '@kiwiteach/shared';
 import { type FormEvent, useState } from 'react';
 import { t } from '../../i18n';
 import { Button, QuietButton } from '../../ui';
+import { ChapterSelect } from '../admin/question-table/chapter-select';
+import { FigureEditor } from '../admin/question-table/figure-editor';
 import { AiSuggest } from './ai-suggest';
 import { failureText } from './errors';
 import {
@@ -13,6 +15,7 @@ import {
 import { useAdminEditQuestion } from './use-review-admin';
 
 type Difficulty = (typeof DIFFICULTIES)[number];
+type Style = (typeof STYLE_KINDS)[number];
 
 /** An operator correcting a bank question. The review itself stays as the reviewer left it. */
 export function QuestionEdit({
@@ -25,6 +28,8 @@ export function QuestionEdit({
   const [fields, setFields] = useState(() => questionDraftOf(question));
   const [difficulty, setDifficulty] = useState(question.difficulty ?? '');
   const [topic, setTopic] = useState(question.topicTag ?? '');
+  const [kind, setKind] = useState<Style | ''>(question.kind === 'other' ? '' : question.kind);
+  const [chapterId, setChapterId] = useState('');
   const edit = useAdminEditQuestion();
 
   function save(e: FormEvent) {
@@ -37,6 +42,8 @@ export function QuestionEdit({
           ...correctionOf(question, fields),
           ...(changed && { difficulty: difficulty as Difficulty }),
           ...(topic.trim() !== (question.topicTag ?? '') && { topicTag: topic.trim() }),
+          ...(kind && kind !== question.kind && { questionType: kind }),
+          ...(chapterId && chapterId !== question.chapterId && { chapterId }),
         },
       },
       { onSuccess: onClose },
@@ -79,6 +86,26 @@ export function QuestionEdit({
           ))}
         </select>
       </label>
+      <label className="flex items-center gap-2 font-medium text-kiwi-muted text-xs">
+        {t('qtable.questionType')}
+        <select
+          value={kind}
+          onChange={(e) => setKind(e.target.value as Style | '')}
+          className="rounded-lg border border-kiwi-border bg-kiwi-surface px-3 py-1 text-kiwi-text text-sm"
+        >
+          {question.kind === 'other' && <option value="">{t('bank.kind.other')}</option>}
+          {STYLE_KINDS.map((k) => (
+            <option key={k} value={k}>
+              {t(`bank.kind.${k}`)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="grid gap-1 font-medium text-kiwi-muted text-xs">
+        {t('qtable.moveTo')}
+        <ChapterSelect initialCollection={null} value={chapterId} onChange={setChapterId} />
+      </div>
+      <FigureEditor questionId={question.id} figureUrl={question.figureUrl} />
       <div className="flex flex-wrap items-center justify-end gap-3">
         {edit.error && (
           <p role="alert" className="mr-auto text-rose-600 text-sm">

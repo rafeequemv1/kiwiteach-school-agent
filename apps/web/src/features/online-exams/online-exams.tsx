@@ -1,14 +1,14 @@
-import { can, type ResponseOf, type routes } from '@kiwiteach/shared';
+import type { ResponseOf, routes } from '@kiwiteach/shared';
 import { t } from '../../i18n';
 import { TESTS_PATH } from '../class-tests/paths';
 import { EXAMS_PATH } from '../online-tests/paths';
 import { usePath } from '../shell/route';
+import { staffSchools } from '../students/school-picker';
 import { ExamCreator } from './exam-creator';
 import { ExamList } from './exam-list';
 import { ExamResults } from './exam-results';
 
 type Me = ResponseOf<typeof routes.me>;
-const STAFF = new Set(['owner', 'admin', 'teacher']);
 
 /**
  * Teachers' Online Tests: /app/online-exams lists a school's online tests,
@@ -16,7 +16,7 @@ const STAFF = new Set(['owner', 'admin', 'teacher']);
  * shares it and shows results as they come in.
  */
 export function OnlineExams({ me }: { me: Me }) {
-  const schools = me.schools.filter((s) => STAFF.has(s.role));
+  const schools = staffSchools(me, 'tests.write');
   const [path, navigate] = usePath();
   const [schoolSeg, examSeg] = path.slice(EXAMS_PATH.length).split('/').filter(Boolean);
   const school = schools.find((s) => s.id === schoolSeg);
@@ -45,8 +45,9 @@ export function OnlineExams({ me }: { me: Me }) {
         key={examSeg}
         schoolId={school.id}
         examId={examSeg}
-        isAdmin={can(school.role, 'members.manage')}
+        isAdmin={school.permissions.includes('members.manage')}
         onBack={() => navigate(EXAMS_PATH)}
+        onOpen={(id) => navigate(`${EXAMS_PATH}/${school.id}/${id}`)}
       />
     );
   }

@@ -92,6 +92,10 @@ export const CreateExamBody = z
     maxAttempts: ExamRules.maxAttempts.default(1),
     requireFullscreen: ExamRules.requireFullscreen.default(false),
     violationLimit: ExamRules.violationLimit.default(null),
+    /** Give each student every question's options in their own order (fixed per attempt). */
+    shuffleOptions: z.boolean().optional(),
+    /** A class test explorer folder to file it in. */
+    folderId: z.uuid().nullable().optional(),
   })
   .refine((b) => b.closesAt > b.opensAt, {
     path: ['closesAt'],
@@ -121,6 +125,8 @@ export const ExamSummary = z.object({
   submitted: z.number(),
   classIds: z.array(z.string()),
   ...ExamRules,
+  shuffleOptions: z.boolean().default(false),
+  folderId: z.string().nullable().default(null),
 });
 export type ExamSummary = z.infer<typeof ExamSummary>;
 export const ExamsResponse = z.object({ exams: z.array(ExamSummary) });

@@ -40,3 +40,16 @@ export function can(role: unknown, permission: Permission): boolean {
   const allowed: readonly Role[] = PERMISSIONS[permission];
   return allowed.includes(role);
 }
+
+/**
+ * What a member may do in a school: their built-in role's permissions plus
+ * any a custom role grants (Admin > Roles & permissions). The API's tenant
+ * check, the AI chat's tools and the app's sidebar all use this one rule.
+ */
+export function effectivePermissions(
+  role: unknown,
+  granted: Iterable<Permission> = [],
+): Permission[] {
+  const extra = new Set(granted);
+  return PERMISSION_KEYS.filter((p) => can(role, p) || extra.has(p));
+}

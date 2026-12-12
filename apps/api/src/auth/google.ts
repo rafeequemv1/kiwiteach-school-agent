@@ -7,6 +7,7 @@ import { ApiError } from '../errors';
 import { log } from '../log';
 import { randomToken, sha256Base64url, timingSafeEqual } from './crypto';
 import { type GoogleClaims, signInWithGoogle, verifyGoogleIdToken } from './google-token';
+import { cleanPiqoVisitorId, piqoVisitorId } from './piqo';
 
 /**
  * Sign in with Google (OpenID Connect, authorization code flow with PKCE).
@@ -25,6 +26,8 @@ const Flow = z.object({
   nonce: z.string().min(32),
   verifier: z.string().min(43),
   returnTo: z.string(),
+  /** The Piqo visitor id at the start (auth/piqo.ts), in case the return trip lacks the cookie. */
+  piqo: z.string().nullable().optional(),
 });
 
 function googleSettings(c: Ctx) {
@@ -42,6 +45,7 @@ export async function startGoogle(c: Ctx): Promise<Response> {
     nonce: randomToken(),
     verifier: randomToken(48),
     returnTo: safeReturnPath(c.req.query('return')),
+    piqo: piqoVisitorId(c),
   };
   await setSignedCookie(c, FLOW_COOKIE, JSON.stringify(flow), c.var.config.authSecret, {
     prefix: 'host',
@@ -113,7 +117,7 @@ export async function finishGoogle(c: Ctx): Promise<Response> {
   }
   if (!timingSafeEqual(claims.nonce, flow.data.nonce)) return fail('google_failed', 'nonce');
 
-  await signInWithGoogle(c, claims);
+  await signInWithGoogle(c, claims, piqoVisitorId(c) ?? cleanPiqoVisitorId(flow.data.piqo));
   // Checked again here, not only at start: the cookie outlives a change to the rule.
   return c.redirect(safeReturnPath(flow.data.returnTo), 302);
 }

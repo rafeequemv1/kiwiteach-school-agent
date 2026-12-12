@@ -1,7 +1,9 @@
+import type { TenantDb } from '@kiwiteach/db';
 import {
   AdminEditQuestionBody,
   AdminQuestionParams,
   AdminReviewsQuery,
+  QUESTION_KINDS,
   ResolveReviewBody,
   ReviewIdParams,
   routes,
@@ -22,6 +24,22 @@ import { validate } from '../lib/validate';
 /** KiwiTeach operators: every review, approving or dismissing it, and correcting any question. */
 
 const OPERATOR = ['operator'] as const;
+
+/** The columns that put a question in a chapter (re-attaching an orphaned one too). */
+async function chapterColumns(db: TenantDb, chapterId: string) {
+  const chapter = await db.query
+    .selectFrom('chapters')
+    .select(['id', 'name', 'subject_name', 'class_name'])
+    .where('id', '=', chapterId)
+    .executeTakeFirst();
+  if (!chapter) throw new ApiError(404, 'chapter_not_found', 'Chapter not found.');
+  return {
+    chapter_id: chapter.id,
+    chapter_name: chapter.name,
+    subject_name: chapter.subject_name,
+    class_name: chapter.class_name,
+  };
+}
 const Cursor = z.tuple([z.number().int(), z.string().max(64)]);
 
 export const reviewAdminRoutes = new Hono<AppEnv>()
@@ -119,7 +137,8 @@ export const reviewAdminRoutes = new Hono<AppEnv>()
     validate('json', AdminEditQuestionBody),
     async (c) => {
       const { questionId } = c.req.valid('param');
-      const { difficulty, topicTag, ...fix } = c.req.valid('json');
+      const { difficulty, topicTag, questionType, chapterId, timeToSolve, removeFigure, ...fix } =
+        c.req.valid('json');
       const question = await asPlatform(c, OPERATOR, async (db) => {
         const current = await db.query
           .selectFrom('question_bank_neet as q')
@@ -130,6 +149,10 @@ export const reviewAdminRoutes = new Hono<AppEnv>()
         const update = {
           ...questionUpdate(fix, difficulty, current.options),
           ...(topicTag !== undefined ? { topic_tag: topicTag || null } : {}),
+          ...(questionType !== undefined ? { question_type: QUESTION_KINDS[questionType][0] } : {}),
+          ...(chapterId !== undefined ? await chapterColumns(db, chapterId) : {}),
+          ...(timeToSolve !== undefined ? { time_to_solve: timeToSolve } : {}),
+          ...(removeFigure ? { figure_url: null } : {}),
         };
         if (Object.keys(update).length > 0) {
           await db.query

@@ -23,6 +23,9 @@ export interface OnlineExamsTable {
   max_attempts: Generated<number>;
   require_fullscreen: Generated<number>;
   violation_limit: number | null;
+  /** Migration 0077: each student's own option order, and the explorer folder. */
+  shuffle_options: Generated<number>;
+  folder_id: string | null;
 }
 
 export interface ExamAttemptsTable {
@@ -105,6 +108,8 @@ export const ONLINE_EXAM_COLUMNS = {
     'max_attempts',
     'require_fullscreen',
     'violation_limit',
+    'shuffle_options',
+    'folder_id',
   ],
   exam_attempts: [
     'exam_id',

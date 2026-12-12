@@ -1,4 +1,5 @@
 import type { PlatformRole } from './guard';
+import { LAB_RULES } from './guard-rules-labs';
 
 /** Who may reach each table through the API. See guard.ts for how rules are proved. */
 
@@ -69,7 +70,10 @@ export const RULES: Readonly<Record<string, Rule>> = {
   schools: {
     school: ['id'],
     user: ['created_by'],
-    via: [{ column: 'id', through: 'memberships', throughColumn: 'school_id' }],
+    via: [
+      { column: 'id', through: 'memberships', throughColumn: 'school_id' },
+      { column: 'id', through: 'school_businesses', throughColumn: 'school_id' }, // business owners
+    ],
     // A teacher finds the school they are joining by its staff code.
     secret: ['staff_code'],
     // Operators see every school (question reports, budgets, grants).
@@ -339,11 +343,26 @@ export const RULES: Readonly<Record<string, Rule>> = {
     platformWrite: ['operator'],
     keys: ['user_id'],
   },
-  businesses: { platformRead: ['operator'], platformWrite: ['operator'], keys: ['id'] },
+  // Operators group schools into businesses; an owner reads theirs through business_owners.
+  businesses: {
+    via: [{ column: 'id', through: 'business_owners', throughColumn: 'business_id' }],
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
+    keys: ['id'],
+  },
   school_businesses: {
+    via: [{ column: 'business_id', through: 'business_owners', throughColumn: 'business_id' }],
     platformRead: ['operator'],
     platformWrite: ['operator'],
     keys: ['school_id'],
+  },
+  // Who runs each business: each owner reads their own rows; operators assign them.
+  business_owners: { ...OPERATOR_ONLY(['business_id', 'user_id']), user: ['user_id'] },
+  // A teacher's MCP access tokens: their own; the MCP endpoint finds one by its (unguessable) hash.
+  personal_access_tokens: {
+    user: ['user_id'],
+    secret: ['token_hash'],
+    keys: ['id', 'user_id', 'school_id', 'token_hash', 'prefix'],
   },
   // Subscription tiers: everyone reads them (Plan & billing, the webhook); operators edit.
   plan_tiers: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['key'] },
@@ -356,23 +375,5 @@ export const RULES: Readonly<Record<string, Rule>> = {
     platformWrite: STAFF,
     keys: ['source', 'question_id'],
   },
-  question_quality_checks: {
-    platformRead: ['operator'],
-    platformWrite: ['operator'],
-    keys: ['question_id'],
-  },
-  question_quality_findings: {
-    platformRead: ['operator'],
-    platformWrite: ['operator'],
-    keys: ['id', 'question_id'],
-  },
-  // A signed-in user's failed request records itself; operators read them all (DB assistant).
-  app_errors: { user: ['user_id'], platformRead: ['operator'], keys: ['id', 'user_id'] },
-  // Platform AI skills: every teacher reads the enabled ones; only operators write them.
-  platform_skills: {
-    visibleWhen: { column: 'status', values: ['enabled'] },
-    platformRead: ['operator'],
-    platformWrite: ['operator'],
-    keys: ['id'],
-  },
+  ...LAB_RULES,
 };

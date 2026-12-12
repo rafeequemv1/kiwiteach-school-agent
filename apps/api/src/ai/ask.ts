@@ -2,7 +2,8 @@ import { constraintOf } from '@kiwiteach/db';
 import type { Context } from 'hono';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
-import { inSchool } from '../lib/tenant';
+import { withSlideFigures } from '../forge/figures';
+import { inSchool, permissionsOf } from '../lib/tenant';
 import { limit, tooMany } from '../middleware/rate-limit';
 import { stepEstimate } from './agent-loop';
 import { answer, MAX_ANSWER_TOKENS, type Prepared } from './answer';
@@ -17,7 +18,7 @@ import { chatModel, costMicros, estimateTokens } from './model';
 import { modelFor } from './model-choice';
 import { buildTurns, type Format, HISTORY_TURNS, titleFrom } from './prompt';
 import { publishedPrompts } from './prompt-overrides';
-import { TOOL_SPECS } from './tools';
+import { toolSpecsFor } from './tools';
 import { loadMcpOffer } from './tools/mcp-call';
 
 /** Questions one teacher may ask in a day, across all their schools. */
@@ -62,7 +63,7 @@ export async function ask(
   const summaryModel = chatModel(c.env, demo, assistId);
   let model = chatOnly;
 
-  const prepared = await inSchool(c, schoolId, 'ai.use', async (db): Promise<Prepared> => {
+  const prepared = await inSchool(c, schoolId, 'ai.use', async (db, role): Promise<Prepared> => {
     // Counted in ai_usage, which deleting a chat does not erase. An answer is
     // booked when it finishes, so a few still streaming are not counted yet;
     // AI_LIMITER keeps that to a handful.
@@ -151,9 +152,12 @@ export async function ask(
     );
 
     withFiles(turns, files, earlierFiles([...history].reverse(), files));
+    if (format === 'slides' && chapter) await withSlideFigures(turns, db, schoolId, chapter.id);
 
+    // Only the tools this teacher may run (their role plus any custom role grants).
+    const specs = toolSpecsFor(await permissionsOf(c, role));
     const estimate = agent
-      ? stepEstimate(model.id, turns, mcp?.specs.length ? [...TOOL_SPECS, ...mcp.specs] : true)
+      ? stepEstimate(model.id, turns, mcp?.specs.length ? [...specs, ...mcp.specs] : specs)
       : costMicros(model.id, {
           inputTokens: estimateTokens(turns.map((t) => t.content).join('')),
           outputTokens: MAX_ANSWER_TOKENS,
@@ -219,6 +223,7 @@ export async function ask(
       estimate,
       agent,
       ...(mcp?.specs.length && { mcp }),
+      specs,
       promptVersion: prompts.tag,
       summaryModel,
       event: { type: 'chat', chat: summary, chapterName: chapter?.name ?? null },

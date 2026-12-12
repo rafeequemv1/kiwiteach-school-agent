@@ -16,7 +16,7 @@ export const enWsSettings = {
   'wsSettings.nav.skills': 'Skills',
   'wsSettings.nav.memory': 'Memory',
   'wsSettings.nav.allowance': 'AI allowance',
-  'wsSettings.nav.mcp': 'MCP connect',
+  'wsSettings.nav.mcp': 'MCP servers (AI chat)',
   'wsSettings.profileSub': 'Your account details',
   'wsSettings.brandingSub':
     'Your school’s logo and colour, shown in the sidebar for everyone in it.',

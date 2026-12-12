@@ -1,6 +1,7 @@
 import { createDb, type TenantDb } from '@kiwiteach/db';
 import {
   can,
+  effectivePermissions,
   isPermission,
   type Permission,
   type PlatformRole,
@@ -95,6 +96,11 @@ export async function allowed(
 ): Promise<boolean> {
   if (can(role, permission)) return true;
   return (await customGrantsOf(c, c.var.user.id)).has(permission);
+}
+
+/** Everything the signed-in user, holding `role` in a school, may do there (the same rule as allowed()). */
+export async function permissionsOf(c: Context<AppEnv>, role: unknown): Promise<Set<Permission>> {
+  return new Set(effectivePermissions(role, await customGrantsOf(c, c.var.user.id)));
 }
 
 /** Forgets cached grants after an operator changes roles (other isolates expire in TTL_MS). */
@@ -234,4 +240,55 @@ export async function inOwnedSchools(
   for (const { school_id } of owned) {
     await fn(createDb(env.DB, { userId, schoolId: school_id }), school_id);
   }
+}
+
+const TOKEN_LOOKUP = 'access-token-lookup';
+
+/**
+ * Database access for the MCP endpoint before it knows who is calling: the
+ * scope matches no user, so the guard lets it read only an access token
+ * pinned by its hash (guard `secret` columns).
+ */
+export function asTokenLookup<T>(env: Bindings, fn: (db: TenantDb) => Promise<T>): Promise<T> {
+  return fn(createDb(env.DB, { userId: TOKEN_LOOKUP }));
+}
+
+/**
+ * Database access inside each school of a business the signed-in user owns
+ * (business_owners, set by operators). Ownership and the business's schools
+ * are read through the guard first; each school then gets a database limited
+ * to it, as for a member. Answers 404 to anyone who does not own the business.
+ * `only` limits it to some of those schools (404 if one is not in it).
+ */
+export async function inBusinessSchools<T>(
+  c: Ctx,
+  businessId: string,
+  fn: (db: TenantDb, schoolId: string) => Promise<T>,
+  only?: readonly string[],
+): Promise<{ schoolId: string; value: T }[]> {
+  const userId = c.var.user.id;
+  const db = createDb(c.env.DB, { userId });
+  const owner = await db.query
+    .selectFrom('business_owners')
+    .select('business_id')
+    .where('user_id', '=', userId)
+    .where('business_id', '=', businessId)
+    .executeTakeFirst();
+  if (!owner) throw new ApiError(404, 'business_not_found', 'Business not found.');
+  const rows = await db.query
+    .selectFrom('business_owners as o')
+    .innerJoin('school_businesses as sb', 'sb.business_id', 'o.business_id')
+    .select('sb.school_id')
+    .where('o.user_id', '=', userId)
+    .where('o.business_id', '=', businessId)
+    .execute();
+  const schools = rows.map((r) => r.school_id);
+  if (only?.some((id) => !schools.includes(id))) {
+    throw new ApiError(404, 'school_not_found', 'School not found.');
+  }
+  const out: { schoolId: string; value: T }[] = [];
+  for (const schoolId of only ?? schools) {
+    out.push({ schoolId, value: await fn(createDb(c.env.DB, { userId, schoolId }), schoolId) });
+  }
+  return out;
 }

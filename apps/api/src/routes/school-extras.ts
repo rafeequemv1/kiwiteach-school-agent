@@ -11,9 +11,11 @@ import {
 } from '@kiwiteach/shared';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
+import { isStaffRole, requireStaffSeats } from '../billing/limits';
 import type { AppEnv } from '../env';
 import { ApiError, errorResponse } from '../errors';
 import { now } from '../exams/exam-info';
+import { schoolPurgeTask, startSchoolPurge } from '../lib/school-files';
 import { inSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
 import { audit, targetMember } from './settings';
@@ -36,7 +38,17 @@ export const schoolExtraRoutes = new Hono<AppEnv>()
         throw new ApiError(400, 'not_yourself', 'You cannot suspend yourself.');
       }
       await inSchool(c, schoolId, 'members.manage', async (db, actor) => {
-        await targetMember(db, schoolId, userId, actor);
+        const role = await targetMember(db, schoolId, userId, actor);
+        if (status === 'active' && isStaffRole(role)) {
+          // Restoring a suspended teacher takes a seat back.
+          const was = await db.query
+            .selectFrom('memberships')
+            .select('status')
+            .where('school_id', '=', schoolId)
+            .where('user_id', '=', userId)
+            .executeTakeFirst();
+          if (was?.status !== 'active') await requireStaffSeats(db, schoolId);
+        }
         await db.query
           .updateTable('memberships')
           .set({ status })
@@ -167,19 +179,23 @@ export const schoolExtraRoutes = new Hono<AppEnv>()
     async (c) => {
       const { schoolId } = c.req.valid('param');
       const { slug } = c.req.valid('json');
-      const logo = await inSchool(c, schoolId, 'school.manage', async (db) => {
+      const files = await inSchool(c, schoolId, 'school.manage', async (db) => {
         const row = await db.query
           .selectFrom('schools')
-          .select(['slug', 'logo_key'])
+          .select('slug')
           .where('id', '=', schoolId)
           .executeTakeFirstOrThrow();
         if (row.slug !== slug) {
           throw new ApiError(400, 'slug_mismatch', 'Type the school’s web address to confirm.');
         }
+        // Found first: the exams that name some of the files go with the school.
+        const found = await schoolPurgeTask(db, schoolId, c.var.user.id);
         await db.query.deleteFrom('schools').where('id', '=', schoolId).execute();
-        return row.logo_key;
+        return found;
       });
-      if (logo) c.executionCtx.waitUntil(c.env.FILES.delete(logo));
+      // Its logo, chat files, saved outputs and exam papers: a background job
+      // deletes them page by page, resuming until done (lib/school-files.ts).
+      await startSchoolPurge(c.env, files);
       return c.json(routes.deleteSchool.response.parse(ok));
     },
   )

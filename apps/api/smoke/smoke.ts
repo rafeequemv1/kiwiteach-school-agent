@@ -15,7 +15,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { startWorker, wrangler } from '../spike/worker';
-import { aiAgentChecks } from './ai-agent';
+import { aiAgentChecks, aiFailedStepCheck } from './ai-agent';
 import { aiChatChecks } from './ai-chat';
 import { aiSkillChecks } from './ai-skills';
 import { billingChecks, billingVars } from './billing';
@@ -56,7 +56,7 @@ const PAGES = [
 ];
 
 // Analytics hosts are allowed by the policy but unreachable in CI.
-const IGNORED = /googletagmanager|google-analytics|piqo\.app|net::ERR_/;
+const IGNORED = /googletagmanager|google-analytics|piqo\.app|charla\.com|net::ERR_/;
 
 function seed(dir: string) {
   const q = (v: string) => `'${v.replace(/'/g, "''")}'`;
@@ -359,21 +359,21 @@ async function main() {
     const { studentContext, classUrl } = await classChecks(smoke);
     await practiceChecks(smoke, studentContext);
     await onlineExamChecks(smoke, studentContext);
+    await billingChecks(smoke); // Pro first: class reports need it
     await reportChecks(smoke, classUrl);
     await syllabusReportChecks(smoke, classUrl);
     await aiChatChecks(smoke);
     await aiAgentChecks(smoke);
     await aiSkillChecks(smoke);
     await settingsChecks(smoke);
-    await billingChecks(smoke);
     await mockTestChecks(smoke);
     await paperPrintChecks(smoke);
     await omrChecks(smoke);
     await contentToolChecks(smoke);
     await classTestWorkflowChecks(smoke);
     await pwaDemoChecks(smoke);
-    // SMOKE_HOLD=<file>: keep the app running with this data and save the
-    // signed-in session there, for screenshots and manual checks.
+    await aiFailedStepCheck(smoke);
+    // SMOKE_HOLD=<file>: keep the app running and save the session there, for manual checks.
     const hold = process.env.SMOKE_HOLD;
     if (hold) {
       await page.context().storageState({ path: hold });

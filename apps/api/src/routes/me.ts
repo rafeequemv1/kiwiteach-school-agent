@@ -1,8 +1,8 @@
-import { AccountTypeBody, routes } from '@kiwiteach/shared';
+import { AccountTypeBody, effectivePermissions, routes } from '@kiwiteach/shared';
 import { Hono } from 'hono';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
-import { asUser, platformRolesOf } from '../lib/tenant';
+import { asUser, customGrantsOf, platformRolesOf } from '../lib/tenant';
 import { validate } from '../lib/validate';
 
 const MAX_SCHOOLS = 100;
@@ -23,9 +23,14 @@ export const meRoutes = new Hono<AppEnv>()
         .limit(MAX_SCHOOLS)
         .execute(),
     );
-    const platformRoles = await platformRolesOf(c);
+    const [platformRoles, grants] = await Promise.all([
+      platformRolesOf(c),
+      customGrantsOf(c, user.id),
+    ]);
     const summaries = schools.map(({ brand_color, logo_key, ...s }) => ({
       ...s,
+      // The same rule as the API's checks, so the app shows what the person can open.
+      permissions: effectivePermissions(s.role, grants),
       brandColor: brand_color,
       logoVersion: logo_key?.split('/').at(-1) ?? null,
     }));

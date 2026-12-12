@@ -18,6 +18,8 @@ import { AdminSidebar } from './admin-sidebar';
 import { AdminUsers } from './admin-staff';
 import { AdminEmbeddings } from './labs/admin-embeddings';
 import { AdminQuality } from './labs/admin-quality';
+import { useAdminLiveChat } from './live-chat';
+import { AdminQuestionTable } from './question-table/question-table-page';
 
 const ADMIN_PATH = `${APP_PATH}/admin`;
 
@@ -53,6 +55,7 @@ const WIDE: AdminPage[] = [
   'schools',
   'knowledge',
   'question-db',
+  'question-table',
   'users',
   'permissions',
   'omr',
@@ -64,6 +67,7 @@ export function Admin() {
   const [path, navigate] = usePath();
   const page = adminPageFromPath(path);
   const Icon = ADMIN_ICON[page];
+  useAdminLiveChat();
   return (
     <div className="flex h-full min-h-0 w-full flex-col md:flex-row">
       <AdminSidebar page={page} onPage={(id) => navigate(`${ADMIN_PATH}/${id}`)} />
@@ -119,6 +123,8 @@ function AdminBody({ page }: { page: AdminPage }) {
       return <AdminKnowledge />;
     case 'question-db':
       return <AdminQuestionDb />;
+    case 'question-table':
+      return <AdminQuestionTable />;
     case 'embeddings':
       return <AdminEmbeddings />;
     case 'quality':

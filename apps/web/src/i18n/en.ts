@@ -3,6 +3,7 @@ import { enAdminLabs } from './en-admin-labs';
 import { enAdminNav } from './en-admin-nav';
 import { enAgent } from './en-agent';
 import { enAgentActions } from './en-agent-actions';
+import { enAgentChatMore } from './en-agent-chat-more';
 import { enAgentFiles } from './en-agent-files';
 import { enAgentLive } from './en-agent-live';
 import { enAgentTools } from './en-agent-tools';
@@ -14,7 +15,9 @@ import { enChat } from './en-chat';
 import { enClassTestWorkflow } from './en-class-test-workflow';
 import { enContent } from './en-content';
 import { enEmbeddings } from './en-embeddings';
+import { enExamManage } from './en-exam-manage';
 import { enExams } from './en-exams';
+import { enForge } from './en-forge';
 import { enKnowledge } from './en-knowledge';
 import { enMade } from './en-made';
 import { enMaterials } from './en-materials';
@@ -23,9 +26,11 @@ import { enOmr } from './en-omr';
 import { enPaper } from './en-paper';
 import { enPeople } from './en-people';
 import { enPlatform } from './en-platform';
+import { enPlatformTools } from './en-platform-tools';
 import { enPractice } from './en-practice';
 import { enPracticeMore } from './en-practice-more';
 import { enPwaDemo } from './en-pwa-demo';
+import { enQuestions } from './en-questions';
 import { enSettings } from './en-settings';
 import { enSettingsExtras } from './en-settings-extras';
 import { enSkills } from './en-skills';
@@ -291,6 +296,7 @@ export const en = {
   'link.neetPyq': 'NEET previous year papers',
   'link.mockTests': 'Free mock tests',
   ...enAdminNav,
+  ...enQuestions,
   ...enAdminLabs,
   ...enAdminArch,
   ...enExams,
@@ -317,6 +323,7 @@ export const en = {
   ...enAgentTools,
   ...enAgentLive,
   ...enAgentActions,
+  ...enAgentChatMore,
   ...enClassTestWorkflow,
   ...enBlog,
   ...enPwaDemo,
@@ -325,7 +332,10 @@ export const en = {
   ...enPeople,
   ...enEmbeddings,
   ...enAiOutputs,
+  ...enExamManage,
+  ...enPlatformTools,
   ...enAgentFiles,
+  ...enForge,
 } as const;
 
 export type MessageKey = keyof typeof en;

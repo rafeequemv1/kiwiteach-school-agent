@@ -1,14 +1,9 @@
 import { constraintOf, type TenantDb } from '@kiwiteach/db';
-import {
-  type ApprovalCard,
-  type ChartSpec,
-  can,
-  type MadeResult,
-  type ToolStep,
-} from '@kiwiteach/shared';
+import type { ApprovalCard, ChartSpec, MadeResult, Permission, ToolStep } from '@kiwiteach/shared';
 import type { Context } from 'hono';
 import type { AppEnv } from '../../env';
 import { ApiError } from '../../errors';
+import { draftQuestionsFromChapters } from '../../forge/tool';
 import { allowed, inSchool } from '../../lib/tenant';
 import { errorFields, log } from '../../log';
 import { approvalKey, signApproval, verifyApproval } from '../approvals';
@@ -23,9 +18,11 @@ import {
   rescheduleOnlineExamTool,
   setExamResultsTool,
 } from './exams';
+import { failureResult } from './failure';
 import { draftQuestionsFromFile, saveQuestionsAsTest } from './files';
 import { listStudyMaterials, reportQuestionTool } from './materials';
 import { type McpOffer, mcpCallTool } from './mcp-call';
+import { MORE_TOOLS } from './more';
 import { classSummary, listClasses, listStudents, studentSummary, topicAccuracy } from './people';
 import { addStudentsTool, createClassTool } from './roster';
 import { scheduleClassTestTool } from './schedule';
@@ -49,6 +46,7 @@ export const TOOLS: readonly AgentTool[] = [
   examCalendar,
   listStudyMaterials,
   draftQuestionsFromFile,
+  draftQuestionsFromChapters,
   listClasses,
   listStudents,
   classSummary,
@@ -77,6 +75,7 @@ export const TOOLS: readonly AgentTool[] = [
   reportQuestionTool,
   saveQuestionsAsTest,
   mcpCallTool,
+  ...MORE_TOOLS,
 ];
 
 /** What the model is offered: every tool but mcp_call, whose tools are offered by their own names. */
@@ -85,6 +84,18 @@ export const TOOL_SPECS: ToolSpec[] = TOOLS.filter((t) => t.name !== 'mcp_call')
   description: t.description,
   parameters: t.parameters,
 }));
+
+/**
+ * The tools offered to someone with these permissions (permissionsOf in
+ * lib/tenant.ts: their school role plus any custom role grants). A tool they
+ * may not run is never offered, so the model cannot plan around it.
+ */
+export function toolSpecsFor(permissions: ReadonlySet<Permission>): ToolSpec[] {
+  const names = new Set(
+    TOOLS.filter((t) => permissions.has(t.permission)).map((t) => t.name as string),
+  );
+  return TOOL_SPECS.filter((s) => names.has(s.name));
+}
 
 const byName = new Map(TOOLS.map((t) => [t.name as string, t]));
 
@@ -99,6 +110,8 @@ export interface CallContext {
   db: TenantDb;
   /** The teacher's enabled MCP tools, offered by their own names. */
   mcp?: McpOffer;
+  /** The tools offered to this teacher (toolSpecsFor); others are refused unrun. */
+  specs?: ToolSpec[];
   /** Datasets the analytics tools returned in this answer (filled as they run). */
   datasets?: Map<string, Dataset>;
 }
@@ -157,12 +170,22 @@ export async function runToolCall(ctx: CallContext, asked: ToolCall): Promise<Ca
     detail: null,
   };
   const ids = { schoolId: ctx.schoolId, userId: ctx.userId, requestId: ctx.turnId };
-  if (!tool) return { step, result: { error: 'unknown_tool' } };
+  if (!tool) return { step: { ...step, error: 'unknown_tool' }, result: { error: 'unknown_tool' } };
+  if (ctx.specs && !offered && !ctx.specs.some((s) => s.name === tool.name)) {
+    await audit(ctx.db, ids, tool.name, { ok: false, error: 'forbidden' });
+    return {
+      step: { ...step, error: 'forbidden' },
+      result: { error: 'forbidden', message: 'Your role in this school cannot do that.' },
+    };
+  }
   const parsed = tool.args.safeParse(call.arguments);
   if (!parsed.success) {
     const issues = parsed.error.issues.slice(0, 4).map((i) => `${i.path.join('.')}: ${i.message}`);
     await audit(ctx.db, ids, tool.name, { ok: false, error: 'invalid_arguments' });
-    return { step, result: { error: 'invalid_arguments', issues } };
+    return {
+      step: { ...step, error: 'invalid_arguments' },
+      result: failureResult('invalid_arguments', 'The arguments were not valid.', { issues }),
+    };
   }
   try {
     const out = await inSchool(ctx.c, ctx.schoolId, tool.permission, async (db) => {
@@ -191,8 +214,18 @@ export async function runToolCall(ctx: CallContext, asked: ToolCall): Promise<Ca
           chart: `To plot this, call make_chart with dataset "${datasetId}".`,
         };
       }
+      // A read that found an error (a chapter not in the bank...) shows as failed, with why.
+      const failed = (data as { error?: unknown } | null)?.error;
+      if (typeof failed === 'string')
+        result = { ...failureResult(failed, ''), ...(data as object) };
       return {
-        step: { ...step, ok: true, count, detail: detail?.slice(0, 120) ?? null },
+        step: {
+          ...step,
+          ok: typeof failed !== 'string',
+          count,
+          detail: detail?.slice(0, 120) ?? null,
+          ...(typeof failed === 'string' && { error: failed.slice(0, 60) }),
+        },
         result,
         ...(chart && { chart }),
       };
@@ -229,8 +262,8 @@ export async function runToolCall(ctx: CallContext, asked: ToolCall): Promise<Ca
     }
     await audit(ctx.db, ids, tool.name, { ok: false, error: code });
     return {
-      step,
-      result: { error: code, message: err instanceof ApiError ? err.message : 'The tool failed.' },
+      step: { ...step, error: code.slice(0, 60) },
+      result: failureResult(code, err instanceof ApiError ? err.message : 'The tool failed.'),
     };
   }
 }

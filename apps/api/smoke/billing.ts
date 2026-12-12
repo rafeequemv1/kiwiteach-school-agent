@@ -73,5 +73,8 @@ export async function billingChecks(ctx: SmokeContext) {
     await page.getByText('Pro plan').waitFor();
     await page.getByText('Payment confirmed. Your school is now on Pro.').waitFor();
     await page.getByText(/of \$50\.00/).waitFor();
+    // Paying through Dodo: cancel and change plan are offered in the app.
+    await page.getByRole('button', { name: 'Cancel at the end of this period' }).waitFor();
+    await page.getByRole('button', { name: 'Change plan' }).waitFor();
   });
 }

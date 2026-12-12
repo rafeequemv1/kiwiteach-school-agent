@@ -1,4 +1,5 @@
 import type { Generated } from 'kysely';
+import { ACCESS_COLUMNS, type AccessDB } from './schema-access';
 import { AI_FILES_COLUMNS, type AiFilesDB } from './schema-ai-files';
 import { AI_OUTPUTS_COLUMNS, type AiOutputsDB } from './schema-ai-outputs';
 import { BLOG_COLUMNS, type BlogDB } from './schema-blog';
@@ -9,6 +10,7 @@ export type { PeopleAuthDB } from './schema-people';
 
 import { LABS_COLUMNS, type LabsDB } from './schema-labs';
 import { QUALITY_COLUMNS, type QualityDB } from './schema-quality';
+import { QUESTIONS_COLUMNS, type QuestionsDB } from './schema-questions';
 
 /** KiwiTeach's own settings (migrations 0050 to 0052, decision 0021). Times are Unix seconds. */
 
@@ -54,7 +56,8 @@ export interface PlatformAuditLogTable {
 
 /**
  * Operator-run tables: blog, knowledge, people, embeddings, quality and labs,
- * plus the AI chat's saved outputs and MCP servers (schema-*.ts).
+ * plus the AI chat's saved outputs and MCP servers, access tokens and
+ * business owners (schema-*.ts).
  */
 export interface PlatformDB
   extends BlogDB,
@@ -63,7 +66,9 @@ export interface PlatformDB
     QualityDB,
     LabsDB,
     AiOutputsDB,
-    AiFilesDB {
+    AccessDB,
+    AiFilesDB,
+    QuestionsDB {
   platform_branding: PlatformBrandingTable;
   platform_ai_settings: PlatformAiSettingsTable;
   prompt_versions: PromptVersionsTable;
@@ -77,7 +82,9 @@ export const PLATFORM_COLUMNS = {
   ...QUALITY_COLUMNS,
   ...LABS_COLUMNS,
   ...AI_OUTPUTS_COLUMNS,
+  ...ACCESS_COLUMNS,
   ...AI_FILES_COLUMNS,
+  ...QUESTIONS_COLUMNS,
   platform_branding: [
     'id',
     'product_name',

@@ -48,7 +48,7 @@ const wrongType = () =>
   new ApiError(
     415,
     'file_type',
-    'Attach a PDF, a photo (PNG, JPEG or WebP), a Word file (.docx) or a text file.',
+    'Attach a PDF, a photo (PNG, JPEG or WebP), a Word file (.docx or .doc), a CSV or a text file.',
   );
 const notFound = () => new ApiError(404, 'file_not_found', 'That file no longer exists.');
 const fileKey = (schoolId: string, id: string) => `ai-files/${schoolId}/${id}`;
@@ -204,6 +204,7 @@ export const aiFileRoutes = new Hono<AppEnv>()
       const draft = await db.query
         .selectFrom('ai_question_drafts')
         .select(['id', 'title', 'questions', 'created_at', 'attachment_id'])
+        .select(['kind', 'status', 'spec', 'error'])
         .where('user_id', '=', userId)
         .where('school_id', '=', schoolId)
         .where('id', '=', draftId)
@@ -229,6 +230,11 @@ export const aiFileRoutes = new Hono<AppEnv>()
           fileName: row.file_name,
           questions,
           createdAt: row.created_at,
+          // Chapter drafts (forge/) are written in chunks.
+          kind: row.kind,
+          status: row.status,
+          target: row.spec ? Number(JSON.parse(row.spec).count) || null : null,
+          error: row.error,
         },
       }),
     );

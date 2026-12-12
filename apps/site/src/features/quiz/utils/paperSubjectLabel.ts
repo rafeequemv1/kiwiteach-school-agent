@@ -1,4 +1,4 @@
-/** Aligns with `chapters.biology_branch` in Supabase. */
+/** Aligns with `chapters.biology_branch` in the content tables (D1). */
 export type BiologyBranch = 'botany' | 'zoology';
 
 type PaperQuestionLike = {

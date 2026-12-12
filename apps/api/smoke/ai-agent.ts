@@ -60,3 +60,22 @@ export async function aiAgentChecks(ctx: SmokeContext) {
     await page.waitForURL(/\/app\/students\/[^/]+\/[^/]+$/);
   });
 }
+
+/**
+ * A failed step says why. Run last: the chat's per-user AI limit allows only
+ * so many questions a minute, and the chat checks above use most of them.
+ */
+export async function aiFailedStepCheck(ctx: SmokeContext) {
+  const { page, base, check } = ctx;
+  await check('a failed tool step shows why it failed', async () => {
+    await page.goto(`${base}/app/ai-chat`);
+    await page
+      .getByLabel('Your question')
+      .fill(
+        'For my school: [[tool:create_class_test {"chapters":[{"chapterId":"made-up","count":1}]}]]',
+      );
+    await page.keyboard.press('Enter');
+    await page.getByRole('button', { name: 'Ran 1 tool' }).click();
+    await page.getByText('Chapter not in your question bank').waitFor();
+  });
+}

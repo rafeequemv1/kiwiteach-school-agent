@@ -9,7 +9,13 @@ import type {
 } from '@kiwiteach/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type * as z from 'zod';
-import { call, callAs, type ErrorJson, seed, sessionFor } from './support';
+import { call, callAs, type ErrorJson, onPlan, seed, sessionFor } from './support';
+
+// Seats and features beyond the default plan (billing/limits.ts).
+beforeAll(async () => {
+  await onPlan(seed.schoolA);
+  await onPlan(seed.schoolB);
+});
 
 /** Settings (profile, a school's members and staff code, AI use) and the operator admin pages. */
 

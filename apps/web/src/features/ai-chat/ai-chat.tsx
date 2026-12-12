@@ -14,7 +14,7 @@ type Me = ResponseOf<typeof routes.me>;
  * when the address changes to the chat's own, so the answer streams on.
  */
 export function AiChat({ me }: { me: Me }) {
-  const schools = staffSchools(me);
+  const schools = staffSchools(me, 'ai.use');
   const [path, navigate] = usePath();
   const target = chatTarget(path);
   const [draft, setDraft] = useState(() => crypto.randomUUID());

@@ -1,6 +1,7 @@
 import { APP_PATH } from '@kiwiteach/shared';
 import {
   Brain,
+  Briefcase,
   Building2,
   Cable,
   CircleUserRound,
@@ -9,6 +10,7 @@ import {
   Gauge,
   type LucideIcon,
   Palette,
+  PlugZap,
   Puzzle,
   Users,
 } from 'lucide-react';
@@ -26,7 +28,9 @@ export type SettingsTab =
   | 'memory'
   | 'allowance'
   | 'billing'
-  | 'mcp';
+  | 'business'
+  | 'mcp'
+  | 'connect';
 
 export interface TabInfo {
   id: SettingsTab;
@@ -44,15 +48,20 @@ const ALL: TabInfo[] = [
   { id: 'memory', label: 'wsSettings.nav.memory', icon: Brain },
   { id: 'allowance', label: 'wsSettings.nav.allowance', icon: Gauge },
   { id: 'billing', label: 'wsSettings.nav.billing', icon: CreditCard },
+  { id: 'business', label: 'wsSettings.nav.business', icon: Briefcase },
   { id: 'mcp', label: 'wsSettings.nav.mcp', icon: Cable },
+  { id: 'connect', label: 'wsSettings.nav.connect', icon: PlugZap },
 ];
 
-/** Students have no AI chat, so no skills or memory, and they run no school. */
-export function tabsFor(accountType: 'teacher' | 'student'): TabInfo[] {
+/**
+ * Students have no AI chat, so no skills or memory, and they run no school.
+ * Business shows only for owners of a business (Admin > Business names them).
+ */
+export function tabsFor(accountType: 'teacher' | 'student', ownsBusiness = false): TabInfo[] {
   if (accountType === 'student') {
     return ALL.filter((tab) => tab.id === 'profile' || tab.id === 'institutes');
   }
-  return ALL;
+  return ownsBusiness ? ALL : ALL.filter((tab) => tab.id !== 'business');
 }
 
 function isTab(value: string): value is SettingsTab {

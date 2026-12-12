@@ -5,6 +5,7 @@ import { sql } from 'kysely';
 import * as z from 'zod';
 import type { AppEnv } from '../env';
 import { QUESTION_COLUMNS, toBankQuestion } from '../lib/bank-question';
+import { batchCondition } from '../lib/class-test-pick';
 import { decodeCursor, encodeCursor } from '../lib/cursor';
 import { usageCounts } from '../lib/question-usage';
 import { inSchool } from '../lib/tenant';
@@ -70,7 +71,8 @@ export const questionBankRoutes = new Hono<AppEnv>()
     validate('query', BankQuestionsQuery),
     async (c) => {
       const { schoolId } = c.req.valid('param');
-      const { chapterId, difficulty, kind, figure, q, topic, limit, cursor } = c.req.valid('query');
+      const { chapterId, difficulty, kind, figure, q, topic, batch, limit, cursor } =
+        c.req.valid('query');
       const after = cursor === undefined ? null : decodeCursor(cursor, QuestionCursor);
       const {
         rows,
@@ -84,6 +86,7 @@ export const questionBankRoutes = new Hono<AppEnv>()
           .where('q.retired_at', 'is', null);
         if (difficulty) filtered = filtered.where('q.difficulty', '=', difficulty);
         if (topic) filtered = filtered.where('q.topic_tag', '=', topic);
+        if (batch) filtered = filtered.where(batchCondition(batch));
         // A % or _ in the words matches any text, which is harmless here.
         if (q) filtered = filtered.where('q.question_text', 'like', `%${q}%`);
         if (kind) filtered = filtered.where('q.question_type', 'in', [...QUESTION_KINDS[kind]]);

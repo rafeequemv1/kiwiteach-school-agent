@@ -103,6 +103,7 @@ function PrintPaperLoaded({
     logo,
     examName,
     set,
+    meta: data.questionMeta,
   });
   const change = (patch: Partial<PaperLayout>) => {
     setLayout((old) => ({ ...old, ...patch }));

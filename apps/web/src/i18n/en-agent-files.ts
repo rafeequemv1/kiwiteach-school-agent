@@ -2,7 +2,7 @@
 export const enAgentFiles = {
   'agentFiles.attach': 'Attach a file',
   'agentFiles.attachHint':
-    'A PDF, a photo of a page or worksheet, a Word or text file (up to 15 MB)',
+    'A PDF, a photo of a page or worksheet, a Word, CSV or text file (up to 15 MB)',
   'agentFiles.list': 'Attached files',
   'agentFiles.reading': 'Reading…',
   'agentFiles.failed': 'Not read',
@@ -20,7 +20,7 @@ export const enAgentFiles = {
   'agentTool.draft_questions_from_file': 'Writing questions from the file',
   'agentTool.save_questions_as_test': 'Preparing to save the questions',
   'error.file_type':
-    'Attach a PDF, a photo (PNG, JPEG or WebP), a Word file (.docx) or a text file.',
+    'Attach a PDF, a photo (PNG, JPEG or WebP), a Word file (.docx or .doc), a CSV or a text file.',
   'error.file_too_large': 'Files can be at most 15 MB. Try a smaller copy.',
   'error.file_empty': 'The file is empty.',
   'error.file_not_found': 'That file no longer exists.',

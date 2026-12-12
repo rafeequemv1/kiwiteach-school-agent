@@ -10,7 +10,13 @@ import type {
 } from '@kiwiteach/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type * as z from 'zod';
-import { callAs, type ErrorJson, seed } from './support';
+import { callAs, type ErrorJson, onPlan, seed } from './support';
+
+// Seats and features beyond the default plan (billing/limits.ts).
+beforeAll(async () => {
+  await onPlan(seed.schoolA);
+  await onPlan(seed.schoolB);
+});
 
 type OneClass = z.infer<typeof ClassResponse> & ErrorJson;
 type One = z.infer<typeof StudentResponse> & ErrorJson;

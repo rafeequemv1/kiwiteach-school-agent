@@ -19,7 +19,8 @@ import { Hono } from 'hono';
 import type * as z from 'zod';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
-import { loadTest } from '../lib/class-test';
+import { inChunks } from '../lib/chunks';
+import { bank, loadTest } from '../lib/class-test';
 import { bankIdsOf } from '../lib/own-questions';
 import { recordUsage } from '../lib/question-usage';
 import { inSchool } from '../lib/tenant';
@@ -74,6 +75,27 @@ export async function loadVariants(db: TenantDb, schoolId: string, testId: strin
   );
 }
 
+/** Bank details a paper prints when its layout asks: time to solve, rating, source figure. */
+async function printMeta(db: TenantDb, schoolId: string, ids: readonly string[]) {
+  const rows = await inChunks([...ids], (part) =>
+    bank(db, schoolId)
+      .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
+      .select(['q.id', 'q.time_to_solve', 'q.quality_rating', 'q.source_figure_url'])
+      .where('q.id', 'in', part)
+      .execute(),
+  );
+  return Object.fromEntries(
+    rows.map((r) => [
+      r.id,
+      {
+        timeToSolve: r.time_to_solve,
+        qualityRating: r.quality_rating,
+        sourceFigureUrl: r.source_figure_url,
+      },
+    ]),
+  );
+}
+
 export const paperPrintRoutes = new Hono<AppEnv>()
   .get(routes.paperSettings.path, validate('param', SchoolParams), async (c) => {
     const { schoolId } = c.req.valid('param');
@@ -120,7 +142,7 @@ export const paperPrintRoutes = new Hono<AppEnv>()
     const { schoolId, testId } = c.req.valid('param');
     const paper = await inSchool(c, schoolId, 'tests.write', async (db, role) => {
       const test = await loadTest(db, schoolId, testId);
-      const [settings, own, variants, school] = await Promise.all([
+      const [settings, own, variants, school, meta] = await Promise.all([
         schoolSettings(db, schoolId),
         db.query
           .selectFrom('class_test_layouts')
@@ -134,6 +156,7 @@ export const paperPrintRoutes = new Hono<AppEnv>()
           .select(['name', 'logo_key'])
           .where('id', '=', schoolId)
           .executeTakeFirstOrThrow(),
+        printMeta(db, schoolId, bankIdsOf(test.questions)),
       ]);
       return {
         test: { id: test.id, name: test.name, questions: test.questions },
@@ -144,6 +167,7 @@ export const paperPrintRoutes = new Hono<AppEnv>()
         branding: settings.branding,
         canSetDefaults: can(role, 'school.manage'),
         variants,
+        questionMeta: meta,
       };
     });
     return c.json(routes.testPaper.response.parse(paper));

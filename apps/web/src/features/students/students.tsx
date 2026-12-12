@@ -21,7 +21,7 @@ type Dialog = { kind: 'add' } | { kind: 'import' } | { kind: 'edit'; student: Ro
 
 /** Students: /app/students/<school>/<class> filters the directory to a class; no class shows everyone. */
 export function Students({ me }: { me: Me }) {
-  const schools = staffSchools(me);
+  const schools = staffSchools(me, 'students.manage');
   const [path, navigate] = usePath();
   const [schoolSeg, classSeg] = segments(path, STUDENTS_PATH);
   const school = schools.find((s) => s.id === schoolSeg) ?? schools[0];

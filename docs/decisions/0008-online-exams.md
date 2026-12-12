@@ -71,8 +71,8 @@ Online exams here must:
   are now chunked and exclusions use a subquery, with a regression test.
 - The paper is read from R2 once per start or resume. Workers on a custom
   domain could add the Cache API in front; not needed yet.
-- Not yet: changing an exam's window after publishing, and per-option
-  shuffling. (Assigning to classes came with 0009; retakes and integrity
+- Changing an exam's window after publishing and per-option shuffling came
+  later (amendment at the end). (Assigning to classes came with 0009; retakes and integrity
   signals with the amendment below.)
 
 ## Amendment: who may sit an exam, and when the key shows (December 2026)
@@ -124,3 +124,22 @@ Online exams here must:
   hands the attempt in (`submitted_by = 'integrity'`) on the save that reaches
   it, and the browser follows. These are signals for a teacher, not proof:
   a determined student can block them.
+
+## Amendment: window edits, option shuffling, folders and copies (December 2026)
+
+- **Window edits in the app.** `PATCH /api/schools/:id/online-exams/:examId`
+  sets opens, closes and (optionally) the duration, through the same
+  `rescheduleExam` as the AI chat's reschedule tool: only before the exam
+  opens and before anyone started it (409 `exam_started`), and the window
+  must fit the duration. The exam page and the explorer's menu offer it.
+- **Option shuffling** (`shuffle_options`, migration 0077). Each attempt's
+  option order is a Fisher-Yates shuffle seeded by HMAC(AUTH_SECRET, exam,
+  student, attempt) and the question id (`exams/option-order.ts`), stored
+  in the attempt object when it begins. The student sees and answers in
+  their order; saves are mapped back to the published order in the object,
+  so the key, grading and teachers' results never change. Option pictures
+  move with their options. The review recomputes the same order.
+- **Folders and copies.** Online exams are filed in the class test folders
+  (`folder_id`, migration 0077; deleting a folder moves them to the top).
+  Duplicate copies the paper, key, marking, rules and classes under a new
+  code, name and window, with no attempts.

@@ -57,6 +57,20 @@ export const PaperLayout = z.object({
   answerKey: z.boolean().default(true),
   explanations: z.boolean().default(true),
   omrSheet: z.boolean().default(false),
+  /** Per-question details printed beside each question (the old paper tools). */
+  showTopic: z.boolean().default(false),
+  showChapter: z.boolean().default(false),
+  showDifficulty: z.boolean().default(false),
+  showTime: z.boolean().default(false),
+  showRating: z.boolean().default(false),
+  /** The chapters the paper covers, listed on the cover page. */
+  coverChapters: z.boolean().default(false),
+  /** The original figure from the source book, where the question has one. */
+  sourceFigure: z.boolean().default(false),
+  /** Blank lines for the answer under questions without options. */
+  answerLines: z.number().int().min(0).max(20).default(4),
+  /** Questions in a grid of boxes instead of running text. */
+  gridView: z.boolean().default(false),
 });
 export type PaperLayout = z.infer<typeof PaperLayout>;
 export const DEFAULT_PAPER_LAYOUT: PaperLayout = PaperLayout.parse({});
@@ -93,6 +107,14 @@ export const PaperVariant = z.object({
 export type PaperVariant = z.infer<typeof PaperVariant>;
 
 export const PrintQuestion = TestQuestion.extend({ subjectName: z.string().nullable() });
+
+/** Bank details printed only when the layout asks for them (time in seconds, rating 1-5). */
+export const PrintQuestionMeta = z.object({
+  timeToSolve: z.number().nullable(),
+  qualityRating: z.number().nullable(),
+  sourceFigureUrl: z.string().nullable(),
+});
+export type PrintQuestionMeta = z.infer<typeof PrintQuestionMeta>;
 export type PrintQuestion = z.infer<typeof PrintQuestion>;
 
 export const PaperResponse = z.object({
@@ -107,6 +129,8 @@ export const PaperResponse = z.object({
   canSetDefaults: z.boolean(),
   /** Empty: one paper in the test's own order. */
   variants: z.array(PaperVariant),
+  /** By question id; own questions have none. */
+  questionMeta: z.record(z.string(), PrintQuestionMeta).default({}),
 });
 
 export const PaperLayoutBody = z.strictObject({ layout: PaperLayout });
