@@ -11,7 +11,6 @@ export const PUBLIC_BUCKETS = new Set([
   'question-figures',
   'chapters',
   'branding-assets',
-  'rays-database-images',
   'study-innovation-images',
   'pyq-images',
   'reference-question-images',
