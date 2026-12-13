@@ -1,8 +1,7 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { LandingCtaButton } from './LandingCtaButton';
-import { LandingHeroWorkspace } from './LandingHeroWorkspace';
 import { LandingHomeDemoModal } from './LandingHomeDemoModal';
 import {
   LandingHomeClosingSection,
@@ -23,6 +22,21 @@ import {
   TEAL,
 } from './landingHomeContent';
 import { LANDING_HOME_COMMAND_CAROUSEL, LANDING_HOME_HERO_SLIDES } from './theme';
+
+/** The app preview under the hero loads in its own chunk; its frame keeps the space meanwhile. */
+const HeroEditor = lazy(() => import('./hero-editor/HeroEditor'));
+
+function HeroEditorFrame() {
+  return (
+    <div
+      aria-hidden="true"
+      className="overflow-hidden rounded-[22px] border border-zinc-300/80 bg-white shadow-[0_22px_70px_rgba(6,63,64,0.13)]"
+    >
+      <div className="h-10 border-zinc-200 border-b bg-zinc-50" />
+      <div className="h-[716px] bg-zinc-100 md:h-[540px] lg:h-[620px]" />
+    </div>
+  );
+}
 
 type LandingHomePageProps = {
   onPrimaryCta: () => void;
@@ -141,7 +155,9 @@ export function LandingHomePage({ onPrimaryCta }: LandingHomePageProps) {
           </div>
 
           <div className="mt-16 md:mt-20">
-            <LandingHeroWorkspace />
+            <Suspense fallback={<HeroEditorFrame />}>
+              <HeroEditor />
+            </Suspense>
           </div>
         </div>
       </section>

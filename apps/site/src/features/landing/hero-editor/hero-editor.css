@@ -1,0 +1,160 @@
+/* The home page's editor preview (HeroEditor.tsx): transform and opacity animations only. */
+
+.he-root {
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  color: #18181b;
+}
+
+/* A scene's pieces fade up in turn; --d is each one's delay. */
+.he-in {
+  animation: he-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms) both;
+}
+
+/* The chat scrolls up as the new exchange arrives. */
+.he-rise {
+  animation: he-rise 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* The prompt is typed into the composer, then sent. */
+.he-type {
+  animation: he-type 640ms steps(18, end) both;
+}
+
+.he-type-done {
+  animation: he-out 120ms linear 560ms both;
+}
+
+.he-placeholder {
+  animation: he-fade 160ms linear 600ms both;
+}
+
+/* The made thing opens in the panel over the previous one. */
+.he-pop {
+  animation: he-pop 360ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 560ms) both;
+}
+
+/* The made thing being replaced stays still underneath. */
+.he-still,
+.he-still * {
+  animation: none !important;
+}
+
+/* The flash card turns over to its answer. */
+.he-flip {
+  transform-style: preserve-3d;
+  animation: he-flip 520ms cubic-bezier(0.4, 0, 0.2, 1) 1250ms both;
+}
+
+.he-face {
+  backface-visibility: hidden;
+}
+
+.he-face-back {
+  transform: rotateY(180deg);
+}
+
+/* How long the current scene has left, under its tab. */
+.he-progress {
+  transform-origin: left center;
+  animation: he-progress var(--ms, 2200ms) linear both;
+}
+
+/* The A4 sheet scales with the panel; narrow panels get one column, as a phone would show it. */
+.he-sheet {
+  container-type: inline-size;
+}
+
+.he-sheet-body {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 1.72cqw;
+  line-height: 1.38;
+}
+
+.he-cols {
+  column-count: 2;
+  column-gap: 4.5cqw;
+  column-rule: 0.5pt solid #d4d4d8;
+}
+
+@container (max-width: 340px) {
+  .he-sheet-body {
+    font-size: 2.9cqw;
+  }
+
+  .he-cols {
+    column-count: 1;
+  }
+}
+
+.he-avoid {
+  break-inside: avoid;
+}
+
+@keyframes he-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes he-rise {
+  from {
+    transform: translateY(32px);
+  }
+}
+
+@keyframes he-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes he-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes he-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes he-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+}
+
+@keyframes he-flip {
+  to {
+    transform: rotateY(180deg);
+  }
+}
+
+@keyframes he-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .he-in,
+  .he-rise,
+  .he-pop,
+  .he-flip,
+  .he-placeholder,
+  .he-progress {
+    animation: none;
+  }
+
+  .he-type,
+  .he-type-done {
+    display: none;
+  }
+}
