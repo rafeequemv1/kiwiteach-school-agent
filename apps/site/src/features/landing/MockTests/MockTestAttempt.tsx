@@ -19,6 +19,7 @@ import {
   MockTestReportView,
 } from './MockTestScreens';
 import { formatMmSs, GUEST_PREVIEW_LIMIT, QuestionNavGrid } from './mockTestAttemptParts';
+import { isPublicMockTest } from './publicMockTests';
 
 type Props = {
   dbSlug: string;
@@ -73,7 +74,7 @@ export const MockTestAttempt: React.FC<Props> = ({
       setError(null);
       setReport(null);
       try {
-        const meta = await getB2cMockTest(testId);
+        const meta = isPublicMockTest(dbSlug, testId) ? await getB2cMockTest(testId) : null;
         if (!meta) {
           if (!cancelled) setError('Mock test not found');
           return;
@@ -92,7 +93,7 @@ export const MockTestAttempt: React.FC<Props> = ({
     return () => {
       cancelled = true;
     };
-  }, [testId, isLoggedIn, loadQuestions]);
+  }, [dbSlug, testId, isLoggedIn, loadQuestions]);
 
   useEffect(() => {
     if (secondsLeft == null || report || !test || test.access_tier === 'paid') return;

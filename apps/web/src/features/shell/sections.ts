@@ -60,10 +60,6 @@ export const SECTIONS: Record<SectionId, Section> = {
     title: 'section.paperTests',
     description: 'section.paperTests.about',
     icon: 'paper',
-    availableNow: [
-      { label: 'link.questionPaperMaker', href: '/tools/question-paper-generator' },
-      { label: 'link.omrSheet', href: '/tools/omr-sheet-generator' },
-    ],
   },
   'online-exams': {
     id: 'online-exams',

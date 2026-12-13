@@ -8,6 +8,7 @@ import {
   listB2cMockTests,
 } from '../../../services/b2cMockTests';
 import { pathForMockTests } from '../marketingRoutes';
+import { isListedMockTest } from './publicMockTests';
 
 type Props = {
   dbSlug: string;
@@ -33,7 +34,9 @@ export const MockTestsList: React.FC<Props> = ({ dbSlug, onBack, onSelectTest })
           if (!cancelled) setError('Database not found');
           return;
         }
-        const rows = await listB2cMockTests(database.id);
+        const rows = (await listB2cMockTests(database.id)).filter((t) =>
+          isListedMockTest(dbSlug, t),
+        );
         if (!cancelled) {
           setDb(database);
           setTests(rows);
@@ -88,9 +91,7 @@ export const MockTestsList: React.FC<Props> = ({ dbSlug, onBack, onSelectTest })
               <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center sm:col-span-2">
                 <p className="font-heading text-lg font-semibold text-foreground">Coming soon</p>
                 <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-                  {dbSlug === 'neet'
-                    ? 'NEET mock papers are on the way. Check back soon — IISER mocks are available now.'
-                    : 'Published mocks for this database will appear here shortly.'}
+                  Published mocks for this database will appear here shortly.
                 </p>
                 <button
                   type="button"

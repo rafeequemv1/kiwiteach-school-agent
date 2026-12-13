@@ -188,9 +188,9 @@ export const FEATURE_CATEGORIES: FeatureCategory[] = [
           'Year-wise previous papers (2011–2026) as cards. Years that are not yet uploaded stay inactive with a Coming soon label.',
       },
       {
-        title: 'IISER IAT mock tests',
+        title: 'Public mock tests',
         description:
-          'Free public IISER Aptitude Test mocks — a 60-question comprehensive paper and a 2017-mapped parallel practice exam.',
+          'Timed entrance-style mocks with +4/−1 marking and a saved score report. New public mocks are coming soon on the Mock test page.',
       },
       {
         title: 'Instant scorecard',

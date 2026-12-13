@@ -1,5 +1,7 @@
-// Writes the website's static data from the Supabase export: published blog
-// posts and active pricing plans, with the same fields the site read before.
+// Writes the website's static data from the Supabase export: active pricing
+// plans, with the same fields the site read before. It no longer writes the
+// old blog posts: the blog was cleared to start again (src/data/blog-posts.json
+// is kept empty, and new posts are added by hand with their static pages).
 //
 //   node scripts/supabase-export/site-data.mjs <export-dir>
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -14,29 +16,6 @@ const rows = (table) =>
     .filter(Boolean)
     .map((line) => JSON.parse(line));
 const pick = (row, keys) => Object.fromEntries(keys.map((k) => [k, row[k] ?? null]));
-
-const blog = rows('blog_posts')
-  .filter((p) => p.published)
-  .sort((a, b) => String(b.published_at).localeCompare(String(a.published_at)))
-  .map((p) =>
-    pick(p, [
-      'id',
-      'slug',
-      'title',
-      'excerpt',
-      'content',
-      'category',
-      'cover_image_url',
-      'author_name',
-      'published_at',
-      'meta_title',
-      'meta_description',
-      'canonical_path',
-      'og_image_url',
-      'faqs',
-      'keywords',
-    ]),
-  );
 
 const pricing = rows('marketing_pricing_plans')
   .filter((p) => p.is_active)
@@ -59,6 +38,5 @@ const pricing = rows('marketing_pricing_plans')
   );
 
 const dataDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../apps/site/src/data');
-writeFileSync(path.join(dataDir, 'blog-posts.json'), `${JSON.stringify(blog, null, 2)}\n`);
 writeFileSync(path.join(dataDir, 'pricing-plans.json'), `${JSON.stringify(pricing, null, 2)}\n`);
-console.log(`blog posts ${blog.length}, pricing plans ${pricing.length}`);
+console.log(`pricing plans ${pricing.length}`);

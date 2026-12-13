@@ -293,8 +293,6 @@ export const en = {
   'error.no_replacement': 'No other question in this chapter fits. Remove it instead, or keep it.',
   'error.chapter_not_found': 'One of those chapters is no longer available to your school.',
   'error.already_reviewed': 'Someone reviewed this question a moment ago. On to the next one.',
-  'link.questionPaperMaker': 'Question paper maker (free tool)',
-  'link.omrSheet': 'OMR sheet generator (free tool)',
   'link.neetPyq': 'NEET previous year papers',
   'link.mockTests': 'Free mock tests',
   ...enAdminNav,

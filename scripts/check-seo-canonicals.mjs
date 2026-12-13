@@ -42,25 +42,6 @@ const expectedSitemapPaths = [
   '/omr-scanner/kiwiscan',
   '/school-timetable/kiwitable',
   '/tools',
-  '/tools/question-paper-generator',
-  '/tools/multiple-choice-quiz-maker',
-  '/tools/rubric-generator',
-  '/tools/report-card-comments-generator',
-  '/tools/lesson-plan-generator',
-  '/tools/math-worksheet-generator',
-  '/tools/omr-sheet-generator',
-  '/tools/hundred-chart',
-  '/tools/multiplication-tables',
-  '/tools/place-value-chart',
-  '/tools/ten-frames',
-  '/tools/bingo-card-generator',
-  '/tools/classroom-timer',
-  '/tools/word-search-maker',
-  '/tools/crossword-maker',
-  '/tools/certificate-maker',
-  '/tools/name-tag-maker',
-  '/tools/seating-chart-maker',
-  '/tools/flashcard-maker',
   '/privacy',
   '/terms',
   '/about',
@@ -69,14 +50,7 @@ const expectedSitemapPaths = [
   '/editorial-guidelines',
   '/sitemap',
   '/blog',
-  '/blog/ai-as-copilot-not-autopilot',
-  '/blog/designing-assessments-that-teach',
-  '/blog/omr-without-the-anxiety',
-  '/blog/republic-day-activities-for-school',
-  '/blog/how-to-make-a-question-paper',
-  '/blog/how-to-write-a-rubric',
-  '/blog/times-tables-tricks',
-  '/blog/ai-tools-for-teacher-quizzes',
+  '/mock-tests',
 ];
 
 async function walk(dir) {
@@ -229,6 +203,36 @@ for (const expectedPath of expectedSitemapPaths) {
   const expectedUrl = `${preferredOrigin}${expectedPath === '/' ? '/' : expectedPath}`;
   if (!htmlSitemap.includes(expectedUrl)) {
     addFailure(htmlSitemapPath, `missing internal link to ${expectedUrl}`);
+  }
+}
+
+// The blog, the free tools and the public mock tests were cleared to start
+// again from scratch: their index pages show an empty state, and nothing public
+// may link to a post, tool or mock test page that no longer exists. A new item
+// is a data entry plus its pre-rendered page, listed here in the sitemap.
+const emptyStates = [
+  ['/blog', 'New articles are on the way'],
+  ['/tools', 'New free tools are coming soon'],
+  ['/mock-tests', 'New mock tests are coming soon'],
+];
+for (const [indexPath, text] of emptyStates) {
+  const file = fileForPublicPath(indexPath);
+  const html = await readFile(file, 'utf8');
+  const deeper = new RegExp(`${preferredOrigin}${indexPath}/[a-z0-9-]`, 'i');
+  const listed = locs.some((loc) => deeper.test(loc));
+  if (!listed && !html.includes(text)) {
+    addFailure(file, `has no items and must show its empty state ("${text}")`);
+  }
+}
+for (const file of [sitemapPath, llmsPath, htmlSitemapPath, path.join(root, 'index.html')]) {
+  const content = await readFile(file, 'utf8');
+  for (const match of content.matchAll(
+    new RegExp(`${preferredOrigin}/(?:blog|tools|mock-tests)/[^\\s"'<)]+`, 'g'),
+  )) {
+    const linked = match[0].slice(preferredOrigin.length).replace(/\/+$/, '');
+    if (!existsSync(fileForPublicPath(linked))) {
+      addFailure(file, `links to ${match[0]}, which has no page`);
+    }
   }
 }
 

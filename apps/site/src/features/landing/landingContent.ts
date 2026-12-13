@@ -11,32 +11,8 @@ export const NEET_PYQ_YEAR_LINKS = Array.from(
   (_, index) => NEET_PYQ_YEAR_END - index,
 );
 
-export const PUBLIC_BLOG_LINKS = [
-  { label: 'Free NEET mock tests online', slug: 'neet-mock-tests' },
-  { label: 'IISER mock tests guide', slug: 'iiser-mock-tests' },
-  { label: 'AI as copilot, not autopilot', slug: 'ai-as-copilot-not-autopilot' },
-  { label: 'Designing assessments that teach', slug: 'designing-assessments-that-teach' },
-  { label: 'OMR without the anxiety', slug: 'omr-without-the-anxiety' },
-  { label: 'AI tools for teacher quizzes', slug: 'ai-tools-for-teacher-quizzes' },
-  { label: 'Republic Day activities and quiz', slug: 'republic-day-activities-for-school' },
-  { label: 'How to make a question paper', slug: 'how-to-make-a-question-paper' },
-  { label: 'How to write a rubric', slug: 'how-to-write-a-rubric' },
-  { label: 'Times tables tricks', slug: 'times-tables-tricks' },
-  { label: 'Learning corners in a large classroom', slug: 'learning-corners-in-large-classrooms' },
-  {
-    label: 'National Science Day experiments and quiz',
-    slug: 'national-science-day-experiments-and-quiz',
-  },
-  { label: 'Classroom games with no materials', slug: 'classroom-games-no-materials' },
-  {
-    label: 'Indian and international place value',
-    slug: 'indian-and-international-place-value-system',
-  },
-  { label: 'Board exam revision timetable', slug: 'board-exam-revision-timetable' },
-  { label: 'Prime and composite numbers', slug: 'prime-and-composite-numbers-class-6' },
-  { label: 'How to make flashcards', slug: 'how-to-make-flashcards' },
-  { label: 'How to make a crossword puzzle', slug: 'how-to-make-a-crossword-puzzle' },
-];
+/** Journal articles linked from the HTML sitemap page; empty until new posts are published. */
+export const PUBLIC_BLOG_LINKS: Array<{ label: string; slug: string }> = [];
 
 export const HERO_FLOATING_INSIGHTS = [
   {

@@ -1,4 +1,4 @@
-import { ArrowLeft, Clock } from 'lucide-react';
+import { ArrowLeft, Clock, PenLine } from 'lucide-react';
 import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -101,6 +101,8 @@ const BlogIndexPage: React.FC<BlogIndexPageProps> = ({ onBack, onSelectPost }) =
                 aria-hidden
               />
             </div>
+          ) : posts.length === 0 ? (
+            <BlogEmptyState />
           ) : (
             <ul className="grid list-none grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
               {filteredPosts.map((post) => (
@@ -166,45 +168,74 @@ const BlogIndexPage: React.FC<BlogIndexPageProps> = ({ onBack, onSelectPost }) =
           )}
         </div>
 
-        <aside className="md:w-52 md:shrink-0">
-          <div className="md:sticky md:top-24">
-            <Card className="border-border/80 shadow-xs">
-              <CardContent className="p-4 sm:p-5">
-                <p className="text-[13px] font-bold uppercase tracking-wide text-black">
-                  Table of contents
-                </p>
-                <div className="mt-3 flex flex-wrap gap-1.5 md:flex-col md:gap-1">
-                  {categories.map((cat) => (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => setSelectedCategory(cat)}
-                      className={`flex min-h-10 w-full items-center justify-between gap-2 rounded-md border px-3 py-2 text-left text-[15px] font-semibold transition-colors md:rounded-lg ${
-                        selectedCategory === cat
-                          ? 'border-primary bg-primary text-primary-foreground'
-                          : 'border-border bg-card text-black hover:bg-muted'
-                      }`}
-                    >
-                      <span className="truncate">{cat}</span>
-                      <span
-                        className={`shrink-0 rounded-full px-1.5 py-0.5 text-xs font-semibold tabular-nums ${
+        {loading || posts.length === 0 ? null : (
+          <aside className="md:w-52 md:shrink-0">
+            <div className="md:sticky md:top-24">
+              <Card className="border-border/80 shadow-xs">
+                <CardContent className="p-4 sm:p-5">
+                  <p className="text-[13px] font-bold uppercase tracking-wide text-black">
+                    Table of contents
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-1.5 md:flex-col md:gap-1">
+                    {categories.map((cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setSelectedCategory(cat)}
+                        className={`flex min-h-10 w-full items-center justify-between gap-2 rounded-md border px-3 py-2 text-left text-[15px] font-semibold transition-colors md:rounded-lg ${
                           selectedCategory === cat
-                            ? 'bg-primary-foreground/15 text-primary-foreground'
-                            : 'bg-muted text-black/70'
+                            ? 'border-primary bg-primary text-primary-foreground'
+                            : 'border-border bg-card text-black hover:bg-muted'
                         }`}
                       >
-                        {categoryCounts[cat] ?? 0}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </aside>
+                        <span className="truncate">{cat}</span>
+                        <span
+                          className={`shrink-0 rounded-full px-1.5 py-0.5 text-xs font-semibold tabular-nums ${
+                            selectedCategory === cat
+                              ? 'bg-primary-foreground/15 text-primary-foreground'
+                              : 'bg-muted text-black/70'
+                          }`}
+                        >
+                          {categoryCounts[cat] ?? 0}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </aside>
+        )}
       </div>
     </div>
   );
 };
+
+/** Shown while the journal has no published posts. */
+function BlogEmptyState() {
+  return (
+    <div
+      className="flex flex-col items-center rounded-2xl border border-dashed border-border bg-white px-6 py-16 text-center"
+      data-testid="blog-empty"
+    >
+      <div className="mb-4 flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+        <PenLine className="size-5" aria-hidden />
+      </div>
+      <h2 className="font-heading text-xl font-semibold text-foreground">
+        New articles are on the way
+      </h2>
+      <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
+        We are writing fresh guides on assessment, classroom practice and exam preparation. Check
+        back soon.
+      </p>
+      <a
+        href={pathForMarketingTab('neet')}
+        className="mt-6 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+      >
+        Practise NEET previous year questions meanwhile
+      </a>
+    </div>
+  );
+}
 
 export default BlogIndexPage;

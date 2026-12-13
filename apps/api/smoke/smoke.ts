@@ -44,10 +44,8 @@ const PAGES = [
   '/blog',
   '/features',
   '/tools',
-  '/tools/omr-sheet-generator',
   '/neet-pyq',
   '/mock-tests',
-  '/mock-tests/iiser',
   '/about',
   '/contact',
   '/login',
@@ -166,15 +164,15 @@ async function main() {
       });
     }
 
-    await check('mock list shows the published test', async () => {
-      await page.goto(`${worker.base}/mock-tests/iiser`);
-      await page.getByText(TEST_TITLE).first().waitFor();
-    });
-
-    await check('guest preview renders the first question with maths', async () => {
-      await page.goto(`${worker.base}/mock-tests/iiser/${TEST_SLUG}`);
-      await page.getByText('Smoke question 1').first().waitFor();
-      await page.locator('.katex').first().waitFor();
+    // The public site lists no mock tests (MockTests/publicMockTests.json is
+    // empty), so the seeded test is reached through the API only; the browser
+    // checks of the emptied pages are in smoke/site-content.ts.
+    await check('guest preview of a published test answers from the API', async () => {
+      const res = await page.evaluate(
+        async (id) => (await fetch(`/api/public/mock-tests/${id}/preview`)).json(),
+        TEST_ID,
+      );
+      if (!JSON.stringify(res).includes('Smoke question 1')) throw new Error(JSON.stringify(res));
     });
 
     await check('PYQ year counts include the fixture', async () => {
@@ -187,7 +185,7 @@ async function main() {
     /** Signs in by email code and lands back on the mock tests page. */
     async function signIn(p: Page, email: string) {
       const before = (worker.logs().match(/is your KiwiTeach sign-in code/g) ?? []).length;
-      await p.goto(`${worker.base}/login?return=${encodeURIComponent('/mock-tests/iiser')}`);
+      await p.goto(`${worker.base}/login?return=${encodeURIComponent('/mock-tests')}`);
       await p.getByRole('textbox').first().fill(email);
       await p
         .getByRole('button', { name: /continue|send|code/i })
@@ -199,7 +197,7 @@ async function main() {
         .getByRole('button', { name: /verify|sign in|continue/i })
         .first()
         .click();
-      await p.waitForURL(/\/mock-tests\/iiser$/);
+      await p.waitForURL(/\/mock-tests$/);
     }
 
     await check('sign in by email code returns to the page', () => signIn(page, EMAIL));

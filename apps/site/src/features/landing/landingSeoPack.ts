@@ -31,7 +31,7 @@ const PRICING_DESCRIPTION =
   'Simple KiwiTeach plans for teachers and teams: test generation, online exams, and question workflows. Pay only for what your classroom needs.';
 
 const BLOG_INDEX_DESCRIPTION =
-  'KiwiTeach journal: ideas for assessment design, classroom rhythm, AI-assisted quiz workflows, and GEO-friendly teaching notes for educators.';
+  'The KiwiTeach journal for teachers: new articles on assessment design, AI-assisted quiz workflows, OMR practice and classroom routines are on the way.';
 
 const PRIVACY_DESCRIPTION =
   'How KiwiTeach collects, uses, and protects data for schools and teachers in India. Draft policy — replace with counsel-approved text before relying on it.';
@@ -55,7 +55,7 @@ const FEATURES_DESCRIPTION =
   'See what KiwiTeach does for teachers, students, and schools: lesson planning, test creation, online exams, mock practice, OMR, and student mobile app — in plain language.';
 
 const MOCK_TESTS_DESCRIPTION =
-  'Take free NEET and IISER mock tests online on KiwiTeach. Preview three questions as a guest, sign up to finish the paper, use +4/−1 marking, and save your report. Paid mocks coming soon for aspirants across India.';
+  'Free online mock tests for entrance exam aspirants in India are coming soon on KiwiTeach: timed papers, +4/−1 marking and saved score reports. Practise NEET PYQ meanwhile.';
 
 const HTML_SITEMAP_DESCRIPTION =
   'Browse the public KiwiTeach HTML sitemap for product, NEET PYQ, company, policy, and editorial pages.';
@@ -104,11 +104,11 @@ export function buildLandingSeoPack(
           ? `${mockDbSlug?.toUpperCase() ?? 'Mock'} · ${mockTestId.replace(/-/g, ' ')} | ${SITE_NAME}`
           : mockDbSlug
             ? `${mockDbSlug.toUpperCase()} mock tests free online | ${SITE_NAME}`
-            : `Free NEET & IISER mock tests online | ${SITE_NAME}`,
+            : `Free online mock tests for entrance exams | ${SITE_NAME}`,
         description: MOCK_TESTS_DESCRIPTION,
-        keywords: `${HOME_KEYWORDS}, NEET mock test free online, IISER mock test, free mock test India, online entrance exam practice, KiwiTeach mock tests, IAT mock test`,
+        keywords: `${HOME_KEYWORDS}, free mock test India, online entrance exam practice, KiwiTeach mock tests`,
         canonical: abs(pathForMockTests(mockDbSlug, mockTestId)),
-        ogImageAlt: 'KiwiTeach free NEET and IISER mock tests for students in India',
+        ogImageAlt: 'KiwiTeach free online mock tests for students in India',
       };
     case 'features':
       return {

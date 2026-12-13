@@ -5,9 +5,10 @@ import type { BlogPost } from './types';
 
 /**
  * Published posts, moved from Supabase into the site's own data
- * (src/data/blog-posts.json, written by scripts/supabase-export/site-data.mjs),
+ * (src/data/blog-posts.json, first written from the Supabase export),
  * plus the fact-checked editorial posts. The blog is static (decision 0022).
- * An empty list falls back to a single offline article, as before.
+ * An empty list falls back to FALLBACK_BLOG_POSTS (itself empty for now); with
+ * no posts at all, /blog shows its empty state.
  */
 const POSTS = publishedPosts as unknown as BlogPost[];
 
