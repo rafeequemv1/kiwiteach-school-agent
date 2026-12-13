@@ -22,7 +22,11 @@
     "directory": "../../dist",
     "binding": "ASSETS",
     "html_handling": "drop-trailing-slash",
-    "not_found_handling": "single-page-application",
+    // Every public page has its own pre-rendered HTML, so an address that is
+    // not a page (or a retired post, tool or mock test) gets dist/404.html with
+    // HTTP 404, not the home page with 200 (smoke/seo.ts). The app's deep links
+    // are answered by the Worker (routes/static.ts).
+    "not_found_handling": "404-page",
     // "/app" is listed on its own: "/app/*" does not match it, and without it a
     // plain /app on the bare domain or workers.dev would skip the canonical-host
     // redirect (test/app-route.test.ts).

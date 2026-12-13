@@ -35,6 +35,7 @@ const textExtensions = new Set([
 const failures = [];
 const expectedSitemapPaths = [
   '/',
+  '/features',
   '/neet-test-prep',
   '/neet-pyq',
   ...Array.from({ length: 16 }, (_, index) => `/neet-pyq/${2011 + index}`),
@@ -175,9 +176,7 @@ const robots = await readFile(robotsPath, 'utf8');
 if (!robots.includes(`Sitemap: ${preferredOrigin}/sitemap.xml`)) {
   addFailure(robotsPath, `Sitemap must point to ${preferredOrigin}/sitemap.xml`);
 }
-if (!robots.includes(`LLMs: ${preferredOrigin}/llms.txt`)) {
-  addFailure(robotsPath, `LLMs must point to ${preferredOrigin}/llms.txt`);
-}
+// robots.txt groups for AI crawlers, llms.txt, the FAQs and the 404 page: check-ai-ready.mjs.
 for (const privatePath of ['/api/', '/dashboard/']) {
   if (!robots.includes(`Disallow: ${privatePath}`)) {
     addFailure(robotsPath, `private path ${privatePath} must be disallowed`);

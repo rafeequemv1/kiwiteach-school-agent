@@ -61,3 +61,8 @@ jobs:
         run: pnpm --filter @kiwiteach/api db:migrate:remote
       - name: Deploy the Worker and web app
         run: pnpm --filter @kiwiteach/api exec wrangler deploy
+      # Tell IndexNow search engines the public pages changed. Never fails the deploy.
+      - name: Submit the sitemap to IndexNow
+        if: success()
+        continue-on-error: true
+        run: node scripts/indexnow-submit.mjs

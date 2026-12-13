@@ -5,6 +5,7 @@ import {
   pricePaise,
   type ResponseOf,
   type routes,
+  SUPPORT_EMAIL,
 } from '@kiwiteach/shared';
 import { Check } from 'lucide-react';
 import { useState } from 'react';
@@ -109,7 +110,7 @@ export function BillingPlans({ schoolId, billing }: { schoolId: string; billing:
                     })}
                   </button>
                 ) : plan.pricing === 'custom' ? (
-                  <a className={LIGHT_BUTTON} href="mailto:support@kiwiteach.com">
+                  <a className={LIGHT_BUTTON} href={`mailto:${SUPPORT_EMAIL}`}>
                     {t('billing.contact')}
                   </a>
                 ) : null}

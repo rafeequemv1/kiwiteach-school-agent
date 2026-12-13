@@ -40,26 +40,26 @@
       "name": "KiwiTable — school timetable & substitution management app",
       "description": "KiwiTable generates a clash-free school timetable, manages daily teacher substitutions fairly, and gives every teacher a personal schedule.",
       "inLanguage": "en-IN",
-      "isPartOf": { "@id": "https://www.kiwiteach.com/#website" }
+      "isPartOf": {
+        "@id": "https://www.kiwiteach.com/#website"
+      }
     },
     {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.kiwiteach.com/" },
-        { "@type": "ListItem", "position": 2, "name": "School timetable", "item": "https://www.kiwiteach.com/school-timetable/kiwitable" },
-        { "@type": "ListItem", "position": 3, "name": "KiwiTable", "item": "https://www.kiwiteach.com/school-timetable/kiwitable" }
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.kiwiteach.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "KiwiTable",
+          "item": "https://www.kiwiteach.com/school-timetable/kiwitable"
+        }
       ]
-    },
-    {
-      "@type": ["SoftwareApplication", "WebApplication"],
-      "@id": "https://www.kiwiteach.com/school-timetable/kiwitable#software",
-      "name": "KiwiTable",
-      "url": "https://www.kiwiteach.com/school-timetable/kiwitable",
-      "description": "KiwiTable is a school timetable and substitution app that generates clash-free timetables, assigns fair daily substitutes for absent teachers, and shows each teacher their own schedule.",
-      "applicationCategory": "BusinessApplication",
-      "operatingSystem": "Web, Android, iOS",
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
-      "publisher": { "@id": "https://www.kiwiteach.com/#organization" }
     }
   ]
 }</script>
@@ -113,20 +113,32 @@
             <li>Excel-style class and teacher grids, flat CSV with period timings, and substitution registers for print.</li>
           </ul>
         </section>
-        <section>
-          <h2>Frequently asked questions</h2>
+        <section id="faq">
+          <h2>KiwiTable questions, answered</h2>
           <dl>
-            <dt>How does substitution stay fair?</dt>
-            <dd>Free teachers are ranked by how many periods they have lost and covered this month, so the same few teachers are not asked every time.</dd>
+            <dt>What is KiwiTable?</dt>
+            <dd>KiwiTable is a school timetable and substitution management app. Principals and timetable in-charges set up classes, subjects, and teachers once; KiwiTable generates a clash-free timetable, handles daily substitutions when teachers are absent, and gives every teacher a personal schedule on their phone.</dd>
+            <dt>How does the timetable generator avoid clashes?</dt>
+            <dd>The generator places each class–subject allotment period by period while checking that no teacher is in two rooms at once, that class-wise subject loads are met, and that periods are spread across the week (balanced looping) rather than stacked. Remaining periods to place are shown live so nothing is silently dropped.</dd>
+            <dt>How does daily substitution work?</dt>
+            <dd>Mark the absent teachers for the day (or a recurring weekday). KiwiTable lists every affected period and proposes a substitute from the teachers who are actually free then, ranked by fairness: teachers who have lost periods and covered fewer classes this month come first, and consecutive-period limits are respected. Apply everything in one tap or adjust individual slots.</dd>
+            <dt>Can I block a teacher from being used as a substitute?</dt>
+            <dd>Yes. Engagement blocks mark a teacher as busy for meetings, exam duty, or other activities for specific periods, and a teacher can be excluded from substitution altogether. Blocked teachers are never proposed for those slots.</dd>
+            <dt>How do teachers see their timetable?</dt>
+            <dd>Each teacher gets a short teacher code and opens the teacher view to see “My schedule” for the day and the week, including any substitution assigned to them. No timetable printouts on the notice board are needed, though you can still print grids.</dd>
             <dt>Can I import my existing staff list?</dt>
-            <dd>Yes. Upload a CSV with names, phones, and optional codes; missing teacher codes are generated for you.</dd>
-            <dt>Is KiwiTable part of KiwiTeach?</dt>
-            <dd>Yes. It belongs to the KiwiTeach family alongside the assessment platform and the KiwiScan OMR scanner app.</dd>
+            <dd>Yes. Upload a CSV with teacher names, phone numbers, and optional codes; KiwiTable generates unique teacher codes automatically for anyone without one. Subjects come from a built-in catalogue you can extend.</dd>
+            <dt>What reports can I export or print?</dt>
+            <dd>Class-wise and teacher-wise timetables as Excel-style grids or a flat CSV with period timings, plus a substitution register for any day or month. Everything downloads from the Print page.</dd>
+            <dt>Does KiwiTable handle multiple buildings, lunch breaks, and different period timings?</dt>
+            <dd>Yes. Settings hold period start times, lunch start and end, building or block names, and monthly load targets per teacher. Primary, high school, and higher secondary sections can be managed together and filtered separately during substitution.</dd>
+            <dt>Is KiwiTable connected to KiwiTeach?</dt>
+            <dd>KiwiTable is part of the KiwiTeach family of school tools. Schools can use it on its own or alongside KiwiTeach assessments and KiwiScan OMR grading; a shared school account keeps staff and class lists consistent across the tools.</dd>
           </dl>
         </section>
       </main>
       <footer>
-        <p>Contact <a href="mailto:kiwiteachonline@gmail.com">kiwiteachonline@gmail.com</a> · Also see <a href="https://www.kiwiteach.com/omr-scanner/kiwiscan">KiwiScan OMR scanner</a>.</p>
+        <p>Contact <a href="mailto:rafeeque@kiwiteach.com">rafeeque@kiwiteach.com</a> · Also see <a href="https://www.kiwiteach.com/omr-scanner/kiwiscan">KiwiScan OMR scanner</a>.</p>
         <p>© 2026 KiwiTeach Learning. All rights reserved.</p>
       </footer>
     </div>

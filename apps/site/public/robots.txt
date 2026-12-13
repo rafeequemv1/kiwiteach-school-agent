@@ -1,13 +1,163 @@
 # https://www.kiwiteach.com
+# The public website is open to search engines and AI assistants, which may read
+# and cite it. The signed-in app, the API and the sign-in pages stay out. A crawler
+# named in its own group follows only that group, so every group repeats the rules.
+
 User-agent: *
 Allow: /
-
-# Keep the signed-in app, the API and sign-in pages out of search results.
 Disallow: /api/
 Disallow: /app
 Disallow: /dashboard/
 Disallow: /login
 Disallow: /signup
+Disallow: /forgot-password
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /app
+Disallow: /dashboard/
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /api/
+Disallow: /app
+Disallow: /dashboard/
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
+
+User-agent: GPTBot
+Allow: /
+Disallow: /api/
+Disallow: /app
+Disallow: /dashboard/
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /api/
+Disallow: /app
+Disallow: /dashboard/
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /app
+Disallow: /dashboard/
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
+
+User-agent: Claude-User
+Allow: /
+Disallow: /api/
+Disallow: /app
+Disallow: /dashboard/
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /api/
+Disallow: /app
+Disallow: /dashboard/
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /api/
+Disallow: /app
+Disallow: /dashboard/
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /api/
+Disallow: /app
+Disallow: /dashboard/
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
+
+User-agent: Applebot
+Allow: /
+Disallow: /api/
+Disallow: /app
+Disallow: /dashboard/
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /api/
+Disallow: /app
+Disallow: /dashboard/
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
+
+User-agent: Bingbot
+Allow: /
+Disallow: /api/
+Disallow: /app
+Disallow: /dashboard/
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
+
+User-agent: Googlebot
+Allow: /
+Disallow: /api/
+Disallow: /app
+Disallow: /dashboard/
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
+
+User-agent: DuckAssistBot
+Allow: /
+Disallow: /api/
+Disallow: /app
+Disallow: /dashboard/
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
+
+User-agent: Meta-ExternalAgent
+Allow: /
+Disallow: /api/
+Disallow: /app
+Disallow: /dashboard/
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
+
+User-agent: CCBot
+Allow: /
+Disallow: /api/
+Disallow: /app
+Disallow: /dashboard/
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
+
+# Plain-text summaries for AI assistants (https://llmstxt.org):
+# https://www.kiwiteach.com/llms.txt
+# https://www.kiwiteach.com/llms-full.txt
 
 Sitemap: https://www.kiwiteach.com/sitemap.xml
-LLMs: https://www.kiwiteach.com/llms.txt

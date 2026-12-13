@@ -38,9 +38,9 @@ export const FEATURES_WHATS_NEW = [
       'Generate NEET-style papers from your syllabus, including biology figures where they belong.',
   },
   {
-    title: 'IISER IAT mocks',
+    title: 'NEET PYQ by year',
     description:
-      'Free public IAT-style mocks with a full 60-question paper and a 2017 parallel practice set.',
+      'A page for every NEET year from 2011 to 2026: sign in to attend the paper online and review answers.',
   },
   {
     title: 'Question-bank review',
