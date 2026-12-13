@@ -137,27 +137,29 @@ export const renderTrustPage = (
                   ))}
                 </ul>
               </section>
-              <section>
-                <h2 className="font-heading text-xl font-semibold text-foreground">
-                  Journal article links
-                </h2>
-                <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-                  {PUBLIC_BLOG_LINKS.map((post) => (
-                    <li key={post.slug}>
-                      <a
-                        href={pathForMarketingTab('blog-post', post.slug)}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          pushMarketingRoute('blog-post', post.slug);
-                        }}
-                        className="font-semibold text-foreground underline-offset-4 hover:underline"
-                      >
-                        {post.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </section>
+              {PUBLIC_BLOG_LINKS.length > 0 ? (
+                <section>
+                  <h2 className="font-heading text-xl font-semibold text-foreground">
+                    Journal article links
+                  </h2>
+                  <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                    {PUBLIC_BLOG_LINKS.map((post) => (
+                      <li key={post.slug}>
+                        <a
+                          href={pathForMarketingTab('blog-post', post.slug)}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            pushMarketingRoute('blog-post', post.slug);
+                          }}
+                          className="font-semibold text-foreground underline-offset-4 hover:underline"
+                        >
+                          {post.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
             </>
           ) : null}
         </div>

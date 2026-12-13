@@ -1,4 +1,5 @@
 import { toolSlugFromPath } from '../tools/catalog';
+import { isPublicMockDatabase, isPublicMockTest } from './MockTests/publicMockTests';
 
 /**
  * Public marketing URLs for the SPA (History API). Keep in sync with sitemap and LandingSeoHelmet canonicals.
@@ -126,12 +127,10 @@ export function parseMarketingPath(pathname: string): ParsedMarketingRoute {
 
   if (head === 'tools' && toolSlugFromPath(path) !== undefined) return baseRoute('tools');
 
-  if (head === 'mock-tests') {
+  if (head === 'mock-tests' && isMockTestsPath(segments)) {
     const dbSlug = segments[1] ? decodeURIComponent(segments[1]) : null;
     const testId = segments[2] ? decodeURIComponent(segments[2]) : null;
-    if (segments.length <= 3) {
-      return baseRoute('mock-tests', null, null, dbSlug, testId);
-    }
+    return baseRoute('mock-tests', null, null, dbSlug, testId);
   }
 
   if (path === MARKETING_PATH.features) return baseRoute('features');
@@ -161,9 +160,7 @@ export function isRecognizedMarketingPath(pathname: string): boolean {
     if (segs.length === 2) return isNeetPyqYear(Number.parseInt(segs[1], 10));
     return false;
   }
-  if (segs[0] === 'mock-tests') {
-    return segs.length >= 1 && segs.length <= 3;
-  }
+  if (segs[0] === 'mock-tests') return isMockTestsPath(segs);
   if (segs[0] === 'tools') return toolSlugFromPath(p) !== undefined;
   return (
     p === MARKETING_PATH.features ||
@@ -179,6 +176,24 @@ export function isRecognizedMarketingPath(pathname: string): boolean {
     p === MARKETING_PATH.kiwiScan ||
     p === MARKETING_PATH.kiwiTable
   );
+}
+
+/**
+ * `/mock-tests`, or a database or test the site lists (MockTests/publicMockTests.json).
+ * Anything else under /mock-tests is not a page, like an unknown /tools/<slug>.
+ */
+function isMockTestsPath(segments: string[]): boolean {
+  if (segments.length === 1) return true;
+  let db: string;
+  let test: string;
+  try {
+    [, db, test] = segments.map((s) => decodeURIComponent(s));
+  } catch {
+    return false;
+  }
+  if (segments.length === 2) return isPublicMockDatabase(db);
+  if (segments.length === 3) return isPublicMockTest(db, test);
+  return false;
 }
 
 export function isNeetPyqYear(year: number | null | undefined): year is number {

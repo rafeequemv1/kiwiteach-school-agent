@@ -251,39 +251,34 @@ export function buildLandingJsonLd(
             : []),
         ],
       },
-      {
-        '@type': 'LearningResource',
-        '@id': `${pack.canonical}#learning-resource`,
-        name: mockLabel,
-        description: pack.description,
-        url: pack.canonical,
-        learningResourceType: 'Practice test',
-        educationalLevel: 'Entrance exam preparation',
-        teaches: mockDbSlug
-          ? `${mockDbSlug.toUpperCase()} mock test practice`
-          : 'NEET and IISER mock test practice',
-        provider: { '@id': `${origin}/#organization` },
-        audience: { '@type': 'EducationalAudience', educationalRole: 'student' },
-        inLanguage: 'en-IN',
-      },
+      // Only a published database page is a learning resource; the hub may be empty.
+      ...(mockDbSlug
+        ? [
+            {
+              '@type': 'LearningResource',
+              '@id': `${pack.canonical}#learning-resource`,
+              name: mockLabel,
+              description: pack.description,
+              url: pack.canonical,
+              learningResourceType: 'Practice test',
+              educationalLevel: 'Entrance exam preparation',
+              teaches: `${mockDbSlug.toUpperCase()} mock test practice`,
+              provider: { '@id': `${origin}/#organization` },
+              audience: { '@type': 'EducationalAudience', educationalRole: 'student' },
+              inLanguage: 'en-IN',
+            },
+          ]
+        : []),
       {
         '@type': 'FAQPage',
         '@id': `${pack.canonical}#faq`,
         mainEntity: [
           {
             '@type': 'Question',
-            name: 'Are KiwiTeach mock tests free?',
+            name: 'Where will new KiwiTeach mock tests appear?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'Yes. Free NEET and IISER mocks are available. Guests can preview the first three questions; signing up unlocks the full free paper and saves a score report. Paid mocks are listed for later unlock.',
-            },
-          },
-          {
-            '@type': 'Question',
-            name: 'Which exams can I practise?',
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: 'Open /mock-tests to choose NEET or IISER databases. More exam catalogs can be added later.',
+              text: 'New public mock tests are being prepared. Each one will be listed on /mock-tests as soon as it is published.',
             },
           },
           {

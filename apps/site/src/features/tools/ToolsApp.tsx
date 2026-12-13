@@ -84,45 +84,53 @@ function Hub() {
         title={TOOLS_HUB.title}
         description={TOOLS_HUB.description}
         path={TOOLS_HUB.route}
-        schema={[
-          {
-            '@context': 'https://schema.org',
-            '@type': 'ItemList',
-            name: 'Free tools for teachers',
-            itemListElement: TOOLS.map((t, i) => ({
-              '@type': 'ListItem',
-              position: i + 1,
-              name: t.name,
-              url: getAbsoluteSiteUrl(pathForTool(t.slug)),
-            })),
-          },
-        ]}
+        schema={
+          TOOLS.length
+            ? [
+                {
+                  '@context': 'https://schema.org',
+                  '@type': 'ItemList',
+                  name: 'Free tools for teachers',
+                  itemListElement: TOOLS.map((t, i) => ({
+                    '@type': 'ListItem',
+                    position: i + 1,
+                    name: t.name,
+                    url: getAbsoluteSiteUrl(pathForTool(t.slug)),
+                  })),
+                },
+              ]
+            : []
+        }
       />
       <div className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8">
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl">
           {TOOLS_HUB.h1}
         </h1>
         <p className="mt-3 max-w-3xl text-base text-zinc-600">{TOOLS_HUB.intro}</p>
-        <div
-          className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
-          data-testid="tools-hub"
-        >
-          {TOOLS.map((t) => (
-            <ToolLink
-              key={t.slug}
-              href={pathForTool(t.slug)}
-              className="group rounded-2xl border border-zinc-200 bg-white p-5 transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md"
-            >
-              <span className="block text-lg font-semibold text-zinc-900 group-hover:text-indigo-700">
-                {t.name}
-              </span>
-              <span className="mt-1 block text-sm text-zinc-600">{t.short}</span>
-              <span className="mt-3 block text-sm font-semibold text-indigo-700">
-                Open free tool →
-              </span>
-            </ToolLink>
-          ))}
-        </div>
+        {TOOLS.length === 0 ? (
+          <ToolsEmptyState />
+        ) : (
+          <div
+            className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+            data-testid="tools-hub"
+          >
+            {TOOLS.map((t) => (
+              <ToolLink
+                key={t.slug}
+                href={pathForTool(t.slug)}
+                className="group rounded-2xl border border-zinc-200 bg-white p-5 transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md"
+              >
+                <span className="block text-lg font-semibold text-zinc-900 group-hover:text-indigo-700">
+                  {t.name}
+                </span>
+                <span className="mt-1 block text-sm text-zinc-600">{t.short}</span>
+                <span className="mt-3 block text-sm font-semibold text-indigo-700">
+                  Open free tool →
+                </span>
+              </ToolLink>
+            ))}
+          </div>
+        )}
         <div className="mt-10 rounded-2xl border border-indigo-200 bg-indigo-50 p-6">
           <h2 className="text-xl font-bold text-indigo-950">Want AI to do the writing?</h2>
           <p className="mt-1 max-w-2xl text-indigo-900/80">
@@ -137,6 +145,22 @@ function Hub() {
           </a>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Shown while the catalog (toolsCatalog.json) lists no tools. */
+function ToolsEmptyState() {
+  return (
+    <div
+      className="mt-8 flex flex-col items-center rounded-2xl border border-dashed border-zinc-300 bg-white px-6 py-16 text-center"
+      data-testid="tools-empty"
+    >
+      <h2 className="text-xl font-semibold text-zinc-900">New free tools are coming soon</h2>
+      <p className="mt-2 max-w-md text-sm text-zinc-600">
+        We are building a fresh set of free tools for teachers. Each one will appear here as soon as
+        it is ready.
+      </p>
     </div>
   );
 }
