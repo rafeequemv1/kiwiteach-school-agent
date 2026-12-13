@@ -67,7 +67,11 @@ const APP_RULES = {
   '! X-Frame-Options': '',
   'Content-Security-Policy': APP_CSP,
   'X-Frame-Options': 'DENY',
+  // The signed-in app is never a search result (robots.txt keeps crawlers out too).
+  'X-Robots-Tag': 'noindex, nofollow',
 };
+// Sign-in pages: the same, on top of their noindex meta tag.
+const NOINDEX = { 'X-Robots-Tag': 'noindex, nofollow' };
 
 const rules = {
   '/*': {
@@ -85,7 +89,12 @@ const rules = {
   '/landing/*': { 'Cache-Control': 'public, max-age=31536000, immutable' },
   '/robots.txt': { 'Cache-Control': 'public, max-age=3600, s-maxage=86400' },
   '/sitemap.xml': { 'Cache-Control': 'public, max-age=3600, s-maxage=86400' },
+  // Plain-text summaries for AI assistants (https://llmstxt.org).
   '/llms.txt': { 'Cache-Control': 'public, max-age=3600, s-maxage=86400' },
+  '/llms-full.txt': { 'Cache-Control': 'public, max-age=3600, s-maxage=86400' },
+  '/login': NOINDEX,
+  '/signup': NOINDEX,
+  '/forgot-password': NOINDEX,
   '/sw.js': { 'Cache-Control': 'public, max-age=0, must-revalidate' },
   '/manifest.webmanifest': { 'Cache-Control': 'public, max-age=3600' },
   '/og-default.png': { 'Cache-Control': 'public, max-age=86400, immutable' },

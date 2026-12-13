@@ -59,126 +59,74 @@
     <meta name="twitter:image" content="https://www.kiwiteach.com/og-default.png" />
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
     <meta name="googlebot" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": ["Organization", "EducationalOrganization"],
-            "@id": "https://www.kiwiteach.com/#organization",
-            "name": "KiwiTeach",
-            "url": "https://www.kiwiteach.com/",
-            "logo": "https://www.kiwiteach.com/favicon.svg",
-            "description": "Create lesson plans, quizzes, NEET practice tests, and feedback faster with KiwiTeach's AI tools for teachers and coaching centres.",
-            "email": "kiwiteachonline@gmail.com",
-            "telephone": "+91-75599-81999",
-            "areaServed": { "@type": "Country", "name": "India" },
-            "knowsAbout": [
-              "AI lesson planning",
-              "online exam software",
-              "NEET test preparation",
-              "question bank management",
-              "OMR assessment",
-              "teacher productivity"
-            ],
-            "sameAs": [
-              "https://x.com/kiwiteach",
-              "https://www.linkedin.com/company/kiwiteach",
-              "https://www.instagram.com/kiwiteach",
-              "https://github.com/kiwiteach"
-            ],
-            "contactPoint": {
-              "@type": "ContactPoint",
-              "contactType": "customer support",
-              "email": "kiwiteachonline@gmail.com",
-              "telephone": "+91-75599-81999",
-              "areaServed": "IN",
-              "availableLanguage": ["en", "en-IN"]
-            }
-          },
-          {
-            "@type": "WebSite",
-            "@id": "https://www.kiwiteach.com/#website",
-            "url": "https://www.kiwiteach.com/",
-            "name": "KiwiTeach",
-            "description": "AI lesson plans, tests & feedback for teachers",
-            "inLanguage": "en-IN",
-            "publisher": { "@id": "https://www.kiwiteach.com/#organization" },
-            "potentialAction": {
-              "@type": "SearchAction",
-              "target": "https://www.kiwiteach.com/blog?search={search_term_string}",
-              "query-input": "required name=search_term_string"
-            }
-          },
-          {
-            "@type": "SoftwareApplication",
-            "@id": "https://www.kiwiteach.com/#software",
-            "name": "KiwiTeach",
-            "applicationCategory": "EducationalApplication",
-            "operatingSystem": "Web",
-            "url": "https://www.kiwiteach.com/",
-            "description": "AI lesson planning, quiz generation, NEET practice, online exams, OMR sheets, and feedback workflows for teachers and coaching centres.",
-            "audience": {
-              "@type": "EducationalAudience",
-              "educationalRole": ["teacher", "student"]
-            },
-            "offers": {
-              "@type": "Offer",
-              "priceCurrency": "INR",
-              "availability": "https://schema.org/InStock",
-              "url": "https://www.kiwiteach.com/pricing"
-            },
-            "publisher": { "@id": "https://www.kiwiteach.com/#organization" }
-          },
-          {
-            "@type": "WebPage",
-            "@id": "https://www.kiwiteach.com/#webpage",
-            "url": "https://www.kiwiteach.com/",
-            "name": "KiwiTeach | AI lesson plans, tests & feedback",
-            "description": "Create lesson plans, quizzes, NEET practice tests, and feedback faster with KiwiTeach's AI tools for teachers and coaching centres.",
-            "inLanguage": "en-IN",
-            "isPartOf": { "@id": "https://www.kiwiteach.com/#website" },
-            "about": { "@id": "https://www.kiwiteach.com/#software" }
-          },
-          {
-            "@type": "ItemList",
-            "@id": "https://www.kiwiteach.com/#site-navigation",
-            "name": "KiwiTeach site navigation",
-            "itemListElement": [
-              { "@type": "SiteNavigationElement", "position": 1, "name": "Home", "url": "https://www.kiwiteach.com/" },
-              { "@type": "SiteNavigationElement", "position": 2, "name": "NEET Test Prep", "url": "https://www.kiwiteach.com/neet-test-prep" },
-              { "@type": "SiteNavigationElement", "position": 3, "name": "NEET PYQ", "url": "https://www.kiwiteach.com/neet-pyq" },
-              { "@type": "SiteNavigationElement", "position": 4, "name": "Pricing", "url": "https://www.kiwiteach.com/pricing" },
-              { "@type": "SiteNavigationElement", "position": 5, "name": "Blog", "url": "https://www.kiwiteach.com/blog" },
-              { "@type": "SiteNavigationElement", "position": 6, "name": "About Us", "url": "https://www.kiwiteach.com/about" },
-              { "@type": "SiteNavigationElement", "position": 7, "name": "Contact Us", "url": "https://www.kiwiteach.com/contact" }
-            ]
-          },
-          {
-            "@type": "FAQPage",
-            "@id": "https://www.kiwiteach.com/#faq",
-            "mainEntity": [
-              {
-                "@type": "Question",
-                "name": "What is KiwiTeach?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "KiwiTeach is an AI teaching platform for lesson planning, assessments, NEET practice tests, and student feedback workflows."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Who is KiwiTeach for?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "KiwiTeach is built for teachers, schools, and coaching centres that want faster preparation and better exam-practice workflows."
-                }
-              }
-            ]
-          }
-        ]
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://www.kiwiteach.com/#webpage",
+      "url": "https://www.kiwiteach.com/",
+      "name": "KiwiTeach | AI lesson plans, tests & feedback",
+      "description": "Create lesson plans, quizzes, NEET practice tests, and feedback faster with KiwiTeach's AI tools for teachers and coaching centres.",
+      "inLanguage": "en-IN",
+      "isPartOf": {
+        "@id": "https://www.kiwiteach.com/#website"
+      },
+      "about": {
+        "@id": "https://www.kiwiteach.com/#software"
       }
-    </script>
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://www.kiwiteach.com/#site-navigation",
+      "name": "KiwiTeach site navigation",
+      "itemListElement": [
+        {
+          "@type": "SiteNavigationElement",
+          "position": 1,
+          "name": "Home",
+          "url": "https://www.kiwiteach.com/"
+        },
+        {
+          "@type": "SiteNavigationElement",
+          "position": 2,
+          "name": "NEET Test Prep",
+          "url": "https://www.kiwiteach.com/neet-test-prep"
+        },
+        {
+          "@type": "SiteNavigationElement",
+          "position": 3,
+          "name": "NEET PYQ",
+          "url": "https://www.kiwiteach.com/neet-pyq"
+        },
+        {
+          "@type": "SiteNavigationElement",
+          "position": 4,
+          "name": "Pricing",
+          "url": "https://www.kiwiteach.com/pricing"
+        },
+        {
+          "@type": "SiteNavigationElement",
+          "position": 5,
+          "name": "Blog",
+          "url": "https://www.kiwiteach.com/blog"
+        },
+        {
+          "@type": "SiteNavigationElement",
+          "position": 6,
+          "name": "About Us",
+          "url": "https://www.kiwiteach.com/about"
+        },
+        {
+          "@type": "SiteNavigationElement",
+          "position": 7,
+          "name": "Contact Us",
+          "url": "https://www.kiwiteach.com/contact"
+        }
+      ]
+    }
+  ]
+}</script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lato:wght@400;700;900&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
     <style data-seo-fallback>
       body {
@@ -357,6 +305,7 @@
         <article>
           <section>
             <h1>KiwiTeach AI tools for teachers</h1>
+            <p>KiwiTeach is an AI teaching and assessment platform for teachers, schools and coaching centres in India. Teachers use it to plan lessons, build NEET-style and class tests from a question bank, print papers with answer keys and OMR sheets or run them as timed online exams, and see how each class and student is doing. It is made by KiwiTeach Learning in Kerala, India.</p>
             <p>
               KiwiTeach helps teachers and coaching centres plan lessons, build assessments, run NEET-style practice tests,
               and give students clearer feedback in less time. The platform is designed for educators who need reliable
@@ -430,6 +379,21 @@
               assessment workflows.
             </p>
           </section>
+          <section id="faq">
+            <h2>Questions about KiwiTeach</h2>
+            <dl>
+              <dt>What is KiwiTeach?</dt>
+              <dd>KiwiTeach is an AI teaching and assessment platform for teachers, schools and coaching centres in India. Teachers use it to plan lessons, build NEET-style and class tests from a question bank, print papers with answer keys and OMR sheets or run them as timed online exams, and see how each class and student is doing. It is made by KiwiTeach Learning in Kerala, India.</dd>
+              <dt>Who is KiwiTeach for?</dt>
+              <dd>KiwiTeach is built for NEET and board-science teachers in schools and coaching centres in India, the school admins who run them, and their students, who take assigned tests and practise on the web or on the KiwiTeach student app.</dd>
+              <dt>How much does KiwiTeach cost?</dt>
+              <dd>KiwiTeach has three plans. Starter is free for individual teachers getting started with a single class. Pro costs ₹1,999 a month or ₹19,999 a year and is for institutes running online exams, student rosters and test series. Enterprise is priced on request for large chains that need a custom rollout and dedicated support.</dd>
+              <dt>What other products does KiwiTeach make?</dt>
+              <dd>KiwiScan is an OMR answer-sheet scanner app that grades printed bubble sheets with a phone camera, offline. KiwiTable is a school timetable and substitution app that generates a clash-free timetable and suggests fair substitutes when teachers are absent.</dd>
+              <dt>How do I contact KiwiTeach?</dt>
+              <dd>Email rafeeque@kiwiteach.com or call +91 75599 81999 during India business hours.</dd>
+            </dl>
+          </section>
         </article>
       </main>
       <footer class="seo-fallback">
@@ -446,7 +410,7 @@
           </nav>
           <p>
             Browse the main product pages above to learn how KiwiTeach supports lesson plans, quizzes, exams, feedback, and
-            NEET previous year question practice. Email <a href="mailto:kiwiteachonline@gmail.com">kiwiteachonline@gmail.com</a>
+            NEET previous year question practice. Email <a href="mailto:rafeeque@kiwiteach.com">rafeeque@kiwiteach.com</a>
             or call <a href="tel:+917559981999">+91 75599 81999</a>.
           </p>
           <p>

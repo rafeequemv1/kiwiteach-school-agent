@@ -11,6 +11,7 @@ import { LandingSiteHeader } from './LandingSiteHeader';
 import { renderTestPrep } from './LandingTestPrepPage';
 import { renderTrustPage } from './LandingTrustPage';
 import { containerVariants } from './landingPageShared';
+import { PageFaqSection } from './PageFaqSection';
 import { useLandingNavigation } from './useLandingNavigation';
 
 const BlogIndexPage = lazy(() => import('../blog/BlogIndexPage'));
@@ -43,6 +44,16 @@ interface LandingPageProps {
   onDashboardClick?: () => void;
 }
 
+/** The key pages that end with a short FAQ (seo/pageFaqs.ts); product pages show their own. */
+function faqPathFor(tab: string, neetPyqYear: number | null): string | null {
+  if (tab === 'home') return '/';
+  if (tab === 'features') return '/features';
+  if (tab === 'test-prep') return '/neet-test-prep';
+  if (tab === 'neet' && !neetPyqYear) return '/neet-pyq';
+  if (tab === 'pricing') return '/pricing';
+  return null;
+}
+
 const LandingPage: React.FC<LandingPageProps> = ({
   onLoginClick,
   onSignUpClick,
@@ -70,6 +81,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
     isPagesDropdownActive,
     isProductsDropdownActive,
   } = useLandingNavigation();
+  const faqPath = faqPathFor(activeTab, neetPyqYear);
 
   const renderHome = () => (
     <LandingHomePage
@@ -325,6 +337,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
             </motion.div>
           )}
         </AnimatePresence>
+        {faqPath ? <PageFaqSection key={faqPath} path={faqPath} /> : null}
       </main>
 
       <LandingSiteFooter pushMarketingRoute={pushMarketingRoute} />

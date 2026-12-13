@@ -1,3 +1,5 @@
+import { SUPPORT_EMAIL } from '@kiwiteach/shared';
+
 /** Plan & billing (Settings) and the operators' billing tab. Spread into en.ts. */
 export const enBilling = {
   'wsSettings.nav.billing': 'Plan & billing',
@@ -30,10 +32,8 @@ export const enBilling = {
   'billing.redirecting': 'Opening checkout…',
   'billing.yours': 'Your plan',
   'billing.contact': 'Talk to us',
-  'billing.paymentOff':
-    'Online payment is not available yet. Write to support@kiwiteach.com to change your plan.',
-  'billing.subscribed':
-    'To change or cancel your subscription, use the link in your Dodo Payments receipt or write to support@kiwiteach.com.',
+  'billing.paymentOff': `Online payment is not available yet. Write to ${SUPPORT_EMAIL} to change your plan.`,
+  'billing.subscribed': `To change or cancel your subscription, use the link in your Dodo Payments receipt or write to ${SUPPORT_EMAIL}.`,
   'billing.waiting':
     'Waiting for Dodo Payments to confirm your payment. This page updates by itself; it usually takes under a minute.',
   'billing.waitingLong':
@@ -46,8 +46,7 @@ export const enBilling = {
   'error.billing_off': 'Online payment is not available right now.',
   'error.billing_unavailable': 'We could not open the payment page. Please try again.',
   'error.already_on_plan': 'Your school is already on this plan.',
-  'error.subscription_exists':
-    'Your school already has a subscription. Write to support@kiwiteach.com to change it.',
+  'error.subscription_exists': `Your school already has a subscription. Write to ${SUPPORT_EMAIL} to change it.`,
   'error.plan_not_for_sale': 'This plan cannot be bought online. Please talk to us.',
   'error.payment_not_found': 'That payment is gone. Reload and try again.',
   'admin.tab.billing': 'Subscriptions',

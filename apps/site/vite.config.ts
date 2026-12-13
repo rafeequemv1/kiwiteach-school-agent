@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { staticGraphPlugin } from './src/seo/staticGraphPlugin';
 
 // The public KiwiTeach website, imported from the old app as it was (see
 // docs/decisions/0004-public-site.md). Every route has its own HTML page so
@@ -29,7 +30,7 @@ const input = Object.fromEntries(
 );
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), staticGraphPlugin()],
   resolve: { alias: { '@': path.resolve(root, 'src') } },
   // In development the API runs under `wrangler dev`.
   server: { port: 5191, proxy: { '/api': 'http://localhost:8787' } },

@@ -1,0 +1,161 @@
+// Writes apps/site/public/llms-full.txt, the long plain-text companion of
+// llms.txt (https://llmstxt.org), from the same data the website shows:
+// the page FAQs (apps/site/src/seo/pageFaqs.ts), the features copy, the
+// KiwiScan and KiwiTable pages, the plans (packages/shared/src/plans.ts) and
+// the contact details (packages/shared/src/contact.ts).
+//
+//   node scripts/llms-full.mjs          rewrite the file
+//
+// scripts/check-seo-canonicals.mjs (pnpm lint) fails when the file is stale.
+// Node 22 loads the .ts modules directly (type stripping).
+import { writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const site = path.join(repo, 'apps/site');
+export const llmsFullPath = path.join(site, 'public', 'llms-full.txt');
+
+const ORIGIN = 'https://www.kiwiteach.com';
+
+export async function llmsFullText() {
+  const { SUPPORT_EMAIL, SUPPORT_PHONE } = await import(
+    path.join(repo, 'packages/shared/src/contact.ts')
+  );
+  const { PLANS } = await import(path.join(repo, 'packages/shared/src/plans.ts'));
+  const { PAGE_ANSWERS, KIWITEACH_DEFINITION } = await import(
+    path.join(site, 'src/seo/pageFaqs.ts')
+  );
+  const { FEATURE_CATEGORIES } = await import(
+    path.join(site, 'src/features/landing/featuresContent.ts')
+  );
+  const { KIWISCAN_FAQS, KIWISCAN_SEO, KIWITABLE_FAQS, KIWITABLE_SEO } = await import(
+    path.join(site, 'src/features/landing/products/productContent.ts')
+  );
+
+  const inr = (paise) => `₹${(paise / 100).toLocaleString('en-IN')}`;
+  const faqs = (list) => list.map((f) => `### ${f.question}\n\n${f.answer}`).join('\n\n');
+  const price = (plan) =>
+    plan.pricing === 'free'
+      ? 'free'
+      : plan.pricing === 'custom'
+        ? 'price on request'
+        : `${inr(plan.monthlyPaise)} a month or ${inr(plan.yearlyPaise)} a year`;
+  // The question reviewers' own tools are internal; the public summary leaves them out.
+  const publicHighlights = (highlights) =>
+    highlights.filter((h) => !/review(er|s)\b/i.test(`${h.title} ${h.description}`));
+
+  const features = FEATURE_CATEGORIES.map(
+    (c) =>
+      `### ${c.title}\n\n${c.summary}\n\n${publicHighlights(c.highlights)
+        .map((h) => `- ${h.title}: ${h.description}`)
+        .join('\n')}`,
+  ).join('\n\n');
+
+  const plans = PLANS.map(
+    (p) =>
+      `- ${p.title} (${price(p)}): ${p.description} Includes: ${p.features.map((f) => f.name).join('; ')}.`,
+  ).join('\n');
+
+  const years = Array.from({ length: 16 }, (_, i) => 2026 - i);
+
+  return `# KiwiTeach: full facts
+
+> ${KIWITEACH_DEFINITION}
+
+This is the long plain-text companion of ${ORIGIN}/llms.txt. Everything here is also on the public pages of ${ORIGIN}; quote those pages as the source.
+
+## Facts at a glance
+
+- Name: KiwiTeach (made by KiwiTeach Learning, Kerala, India)
+- Website: ${ORIGIN}/ (the app opens at ${ORIGIN}/app after sign-in)
+- What it is: an AI teaching and assessment platform for teachers, schools and coaching centres in India
+- Who it is for: ${PAGE_ANSWERS['/'].faqs[1].answer}
+- Sign-in: a one-time code sent by email, or Google; no passwords
+- Plans: ${PLANS.map((p) => `${p.title} ${price(p)}`).join(', ')} (Indian rupees)
+- NEET previous year questions: a page for every NEET year from 2011 to 2026
+- Other products: KiwiScan (OMR scanner app) and KiwiTable (school timetable and substitution app)
+- Contact: ${SUPPORT_EMAIL}, ${SUPPORT_PHONE}
+
+## Questions about KiwiTeach
+
+${faqs(PAGE_ANSWERS['/'].faqs)}
+
+## Features
+
+${PAGE_ANSWERS['/features'].definition}
+
+${features}
+
+${faqs(PAGE_ANSWERS['/features'].faqs)}
+
+## Pricing
+
+${PAGE_ANSWERS['/pricing'].definition}
+
+${plans}
+
+The pricing page (${ORIGIN}/pricing) always shows the current prices.
+
+${faqs(PAGE_ANSWERS['/pricing'].faqs)}
+
+## NEET test prep for coaching teachers
+
+${PAGE_ANSWERS['/neet-test-prep'].definition}
+
+${faqs(PAGE_ANSWERS['/neet-test-prep'].faqs)}
+
+## NEET previous year questions (PYQ)
+
+${PAGE_ANSWERS['/neet-pyq'].definition}
+
+${faqs(PAGE_ANSWERS['/neet-pyq'].faqs)}
+
+Year pages: ${years.map((y) => `${ORIGIN}/neet-pyq/${y}`).join(', ')}.
+
+## KiwiScan: OMR scanner app
+
+${KIWISCAN_SEO.definition} Page: ${ORIGIN}/omr-scanner/kiwiscan
+
+${faqs(KIWISCAN_FAQS)}
+
+## KiwiTable: school timetable and substitution app
+
+${KIWITABLE_SEO.definition} Page: ${ORIGIN}/school-timetable/kiwitable
+
+${faqs(KIWITABLE_FAQS)}
+
+## Journal, free tools and mock tests
+
+There are no published journal articles, free tools or public mock tests at the moment. New ones will be listed on ${ORIGIN}/blog, ${ORIGIN}/tools and ${ORIGIN}/mock-tests when they are published.
+
+## Contact
+
+- Email: ${SUPPORT_EMAIL}
+- Phone: ${SUPPORT_PHONE} (business and institute enquiries, India business hours)
+- Contact page: ${ORIGIN}/contact
+
+## Pages
+
+- ${ORIGIN}/
+- ${ORIGIN}/features
+- ${ORIGIN}/neet-test-prep
+- ${ORIGIN}/neet-pyq
+- ${ORIGIN}/pricing
+- ${ORIGIN}/omr-scanner/kiwiscan
+- ${ORIGIN}/school-timetable/kiwitable
+- ${ORIGIN}/about
+- ${ORIGIN}/contact
+- ${ORIGIN}/team
+- ${ORIGIN}/editorial-guidelines
+- ${ORIGIN}/privacy
+- ${ORIGIN}/terms
+- ${ORIGIN}/sitemap
+- ${ORIGIN}/sitemap.xml
+`;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  writeFileSync(llmsFullPath, await llmsFullText());
+  console.log(`wrote ${path.relative(repo, llmsFullPath)}`);
+}

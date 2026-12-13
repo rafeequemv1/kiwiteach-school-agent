@@ -1,3 +1,4 @@
+import { SUPPORT_EMAIL } from '@kiwiteach/shared/contact';
 /** Top nav on marketing site. NEET pages render as a dropdown on desktop. */
 export const landingNavLinks = [
   { id: 'home', label: 'Home' },
@@ -103,7 +104,7 @@ export const LANDING_ICP_LINE =
 export const LANDING_HERO_OUTCOME = 'Exam-ready practice tests in minutes';
 
 /** Public contact email shown in footer, contact page, and structured data. */
-export const LANDING_CONTACT_EMAIL = 'kiwiteachonline@gmail.com';
+export const LANDING_CONTACT_EMAIL = SUPPORT_EMAIL;
 
 /** Marketing footer blurb (broad KiwiTeach promise). */
 export const LANDING_FOOTER_BLURB =

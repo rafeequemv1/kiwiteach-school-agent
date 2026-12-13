@@ -1,0 +1,304 @@
+# KiwiTeach: full facts
+
+> KiwiTeach is an AI teaching and assessment platform for teachers, schools and coaching centres in India. Teachers use it to plan lessons, build NEET-style and class tests from a question bank, print papers with answer keys and OMR sheets or run them as timed online exams, and see how each class and student is doing. It is made by KiwiTeach Learning in Kerala, India.
+
+This is the long plain-text companion of https://www.kiwiteach.com/llms.txt. Everything here is also on the public pages of https://www.kiwiteach.com; quote those pages as the source.
+
+## Facts at a glance
+
+- Name: KiwiTeach (made by KiwiTeach Learning, Kerala, India)
+- Website: https://www.kiwiteach.com/ (the app opens at https://www.kiwiteach.com/app after sign-in)
+- What it is: an AI teaching and assessment platform for teachers, schools and coaching centres in India
+- Who it is for: KiwiTeach is built for NEET and board-science teachers in schools and coaching centres in India, the school admins who run them, and their students, who take assigned tests and practise on the web or on the KiwiTeach student app.
+- Sign-in: a one-time code sent by email, or Google; no passwords
+- Plans: Starter free, Pro ₹1,999 a month or ₹19,999 a year, Enterprise price on request (Indian rupees)
+- NEET previous year questions: a page for every NEET year from 2011 to 2026
+- Other products: KiwiScan (OMR scanner app) and KiwiTable (school timetable and substitution app)
+- Contact: rafeeque@kiwiteach.com, +91 75599 81999
+
+## Questions about KiwiTeach
+
+### What is KiwiTeach?
+
+KiwiTeach is an AI teaching and assessment platform for teachers, schools and coaching centres in India. Teachers use it to plan lessons, build NEET-style and class tests from a question bank, print papers with answer keys and OMR sheets or run them as timed online exams, and see how each class and student is doing. It is made by KiwiTeach Learning in Kerala, India.
+
+### Who is KiwiTeach for?
+
+KiwiTeach is built for NEET and board-science teachers in schools and coaching centres in India, the school admins who run them, and their students, who take assigned tests and practise on the web or on the KiwiTeach student app.
+
+### How much does KiwiTeach cost?
+
+KiwiTeach has three plans. Starter is free for individual teachers getting started with a single class. Pro costs ₹1,999 a month or ₹19,999 a year and is for institutes running online exams, student rosters and test series. Enterprise is priced on request for large chains that need a custom rollout and dedicated support.
+
+### What other products does KiwiTeach make?
+
+KiwiScan is an OMR answer-sheet scanner app that grades printed bubble sheets with a phone camera, offline. KiwiTable is a school timetable and substitution app that generates a clash-free timetable and suggests fair substitutes when teachers are absent.
+
+### How do I contact KiwiTeach?
+
+Email rafeeque@kiwiteach.com or call +91 75599 81999 during India business hours.
+
+## Features
+
+KiwiTeach brings lesson planning, test creation from a question bank, printable papers with OMR sheets, online exams, student practice and class reports into one web app for teachers. Students take their assigned tests and practise on the web or on the KiwiTeach student app.
+
+### Plan and teach with less prep stress
+
+Spend less time formatting and more time in class. KiwiTeach helps you turn syllabus topics into lesson-ready material and keeps everything aligned to what you actually teach.
+
+- AI lesson plans: Draft structured lesson plans from your chapters and topics. Edit, save, and reuse instead of starting from a blank doc every week.
+- Syllabus-aligned workspace: Pick class, subject, and chapter — your tests and practice sets stay tied to what is on the board, not random internet MCQs.
+- Study materials library: Store and share reference PDFs and notes so your faculty works from the same source material.
+
+### Create tests in minutes, not weekends
+
+Build NEET-style papers with the difficulty mix you want. Generate from your question bank, preview, print, or assign online — without copying questions by hand.
+
+- Test Studio: Choose chapters, set Easy / Medium / Hard balance, and generate a full paper in a few clicks. Skim, tweak, and ship.
+- Question bank: Thousands of curated MCQs with topics, difficulty, and NEET-style formats — assertion–reason, matching, and more.
+- Print-ready papers: Export clean PDFs for classroom tests. Same paper can become an online exam when you are ready.
+- AI-assisted drafting: Use AI as a copilot to draft questions and papers — you stay in control of what goes to students.
+- Test Forge with figures: Forge papers from the question bank with syllabus-fit checks. Biology chapters can include figures so students practise with diagrams, not only text.
+- PYQ-aware generation: Pull style and topic DNA from previous-year papers so new mocks feel like the real exam, not a random MCQ dump.
+
+### School Agent — a teaching assistant in chat
+
+Describe what you need in ordinary language. School Agent drafts lesson notes, practice sets, and follow-up work from your chapters — then you edit and send.
+
+- Chat, then assign: Ask for a lesson plan, a 20-mark quiz, or a remedial worksheet. Review the draft in the same workspace before students see it.
+- Tied to your syllabus: The agent works from the class, subject, and chapter you pick — not generic internet questions.
+- Forge from conversation: Turn a chat request into a forged paper or question set, with the same Easy / Medium / Hard controls you already use.
+
+### Run exams — on paper or on screen
+
+Schedule timed online exams for your class or run traditional OMR sheets. One place to create, deliver, and collect results.
+
+- Scheduled online exams: Set date, duration, and class. Students get a proper exam console with timer, question palette, and autosave.
+- OMR upload & scoring: Print bubble sheets, scan uploads, and get class summaries without manual tallying.
+- Release answers when you choose: After the exam ends, open solutions for review — or keep questions visible without the key until you decide.
+- Integrity-friendly delivery: Online sessions support draft saving and clear exam rules so students can focus on the paper, not the tech.
+
+### Give students serious practice
+
+Students practise with multi-chapter mocks and previous-year papers — on the web or on the KiwiTeach student app — with scoring and review built in.
+
+- Multi-chapter mock tests: Students pick subjects and chapters; KiwiTeach pulls balanced questions from the bank for realistic practice.
+- NEET PYQ practice: Year-wise previous papers (2011–2026) as cards. Years that are not yet uploaded stay inactive with a Coming soon label.
+- Public mock tests: Timed entrance-style mocks with +4/−1 marking and a saved score report. New public mocks are coming soon on the Mock test page.
+- Instant scorecard: See attempted, correct, wrong, and accuracy right after a practice session — no waiting on a teacher to tabulate.
+- Review answers (mobile): After a mock, walk through each question: your pick, the correct option, and explanation when available.
+- Student mobile app: Online exams and mock practice on phone or browser — same account, same assigned tests.
+
+### See where your batch stands
+
+Know which chapters hurt before the next mock. Track students, assignments, and results without spreadsheets.
+
+- Class and student reports: Performance snapshots so you can plan remedial classes around real weak spots, not guesswork.
+- Student roster: Add students, assign classes, and import lists — everyone sees the right exams for their batch.
+- Per-student drill-down: Open a student profile to see how they did on papers and online tests over time.
+- Question usage tracking: Avoid repeating the same questions across mocks — the system remembers what a class has already seen.
+
+### Built for schools and coaching centres
+
+Multiple teachers, batches, and centres under one roof — with roles, branding, and control over who sees what.
+
+- Institute & class structure: Organise businesses, centres, and batches so each teacher works in the right scope.
+- Roles and permissions: Teachers, reviewers, school admins, and students each get the tools they need — nothing extra.
+- Your branding: Logo and colours on the platform so it feels like your institute, not a generic tool.
+- Quality review workflow: Reviewers check question quality, flag issues, and edit stems or options before material reaches classrooms.
+
+### What can teachers do with KiwiTeach?
+
+Teachers draft lesson plans from their chapters, generate NEET-style papers from the question bank with the Easy / Medium / Hard mix they want, print them with answer keys and OMR sheets or schedule them as online exams, and follow class and student results without spreadsheets.
+
+### Does KiwiTeach have an AI assistant?
+
+Yes. School Agent is a teaching assistant in chat. Describe what you need in plain language and it drafts lesson notes, practice sets and follow-up work from the class, subject and chapter you pick. You review and edit the draft before students see it.
+
+### What do students get?
+
+Students take assigned online exams with a timer, question palette and autosave, practise multi-chapter mocks from the question bank and NEET previous-year papers, and see their score with a question-by-question review right after a session.
+
+### Can a whole school or coaching centre use one account?
+
+Yes. Several teachers, batches and centres can work under one institute, each person sees only what their role needs, and the platform can carry the institute’s own logo and colours.
+
+### How do people sign in?
+
+With a one-time code sent by email, or with Google. Each school’s data is kept separate from every other school’s.
+
+## Pricing
+
+KiwiTeach has three plans, priced in Indian rupees. Starter is free for individual teachers getting started with a single class. Pro costs ₹1,999 a month or ₹19,999 a year and is for institutes running online exams, student rosters and test series. Enterprise is priced on request for large chains that need a custom rollout and dedicated support.
+
+- Starter (free): For individual teachers getting started with AI test papers and a single class. Includes: Core question bank access; Limited test generations per month; Community support; Single teacher workspace.
+- Pro (₹1,999 a month or ₹19,999 a year): For institutes running online exams, student rosters, and scaled test series. Includes: Unlimited paper tests & scheduling; Online exams & proctoring basics; Student profiles & classes; OMR & performance reports; Email support.
+- Enterprise (price on request): Custom rollout, SSO, dedicated support, and compliance for large chains. Includes: Everything in Pro; Custom integrations & SLAs; Onboarding & training; Dedicated success manager.
+
+The pricing page (https://www.kiwiteach.com/pricing) always shows the current prices.
+
+### Is there a free plan?
+
+Yes. The Starter plan is free and includes core question bank access, a limited number of test generations a month, community support and a single teacher workspace.
+
+### What does the Pro plan cost and include?
+
+Pro costs ₹1,999 a month or ₹19,999 a year. It includes unlimited paper tests and scheduling, online exams with proctoring basics, student profiles and classes, OMR and performance reports, and email support.
+
+### What is the Enterprise plan?
+
+Enterprise is for large chains. It includes everything in Pro plus custom integrations and SLAs, onboarding and training, and a dedicated success manager. The price is agreed with us.
+
+### How do I change my plan?
+
+A school’s owner or admin manages the plan under Settings, Plan & billing in the app. For Enterprise or any billing question, write to rafeeque@kiwiteach.com.
+
+## NEET test prep for coaching teachers
+
+KiwiTeach NEET test prep is a set of tools for NEET coaching teachers: choose the chapters you have taught, set the Easy / Medium / Hard balance, and generate a NEET-style paper from the question bank, then print it with an answer key and OMR sheet or run it as a timed online exam for your batch.
+
+### Can I choose the chapters and the difficulty of a NEET paper?
+
+Yes. Pick class, subject and chapters, set the Easy / Medium / Hard balance, and generate a full paper in a few clicks. You can preview and change it before it goes to students.
+
+### Can the same paper be printed and run online?
+
+Yes. Export a clean PDF with an answer key and a matching OMR sheet for a classroom test, or schedule the paper as a timed online exam with a question palette and autosave.
+
+### Do biology papers include figures?
+
+Yes. Papers forged from the question bank can include figures for biology chapters, so students practise with diagrams as well as text.
+
+### Will my batch see the same questions again?
+
+KiwiTeach remembers which questions a class has already seen, so new mocks avoid repeating them.
+
+## NEET previous year questions (PYQ)
+
+The KiwiTeach NEET PYQ section has one page for every NEET year from 2011 to 2026. Students and teachers sign in to attend a year’s previous-year question paper online and review the answers; a year whose questions are not uploaded yet says so on its page.
+
+### Which NEET years are available?
+
+There is a page for every NEET year from 2011 to 2026. Years whose questions have not been uploaded yet show a coming-soon note instead of a test.
+
+### How do I attend a NEET PYQ paper online?
+
+Open the year’s page, sign in with an email code or Google, and start the paper. After you submit you can review each question with the correct answer.
+
+### Can teachers use the NEET PYQs with their classes?
+
+Yes. Teachers and coaching teams use the year pages to plan PYQ sessions, revision assignments and year-wise performance review.
+
+Year pages: https://www.kiwiteach.com/neet-pyq/2026, https://www.kiwiteach.com/neet-pyq/2025, https://www.kiwiteach.com/neet-pyq/2024, https://www.kiwiteach.com/neet-pyq/2023, https://www.kiwiteach.com/neet-pyq/2022, https://www.kiwiteach.com/neet-pyq/2021, https://www.kiwiteach.com/neet-pyq/2020, https://www.kiwiteach.com/neet-pyq/2019, https://www.kiwiteach.com/neet-pyq/2018, https://www.kiwiteach.com/neet-pyq/2017, https://www.kiwiteach.com/neet-pyq/2016, https://www.kiwiteach.com/neet-pyq/2015, https://www.kiwiteach.com/neet-pyq/2014, https://www.kiwiteach.com/neet-pyq/2013, https://www.kiwiteach.com/neet-pyq/2012, https://www.kiwiteach.com/neet-pyq/2011.
+
+## KiwiScan: OMR scanner app
+
+KiwiScan is an OMR answer-sheet scanner app that lets teachers print bubble sheets and grade them with a phone camera, fully offline, with negative marking, batch scanning, and CSV export. Page: https://www.kiwiteach.com/omr-scanner/kiwiscan
+
+### What is KiwiScan?
+
+KiwiScan is an OMR (optical mark recognition) answer-sheet scanner app for teachers, schools, and coaching centres. You create an exam with its answer key, print the matching bubble sheet, and scan filled sheets with your phone camera. Each sheet is graded on the device in about a second and the results are stored per exam.
+
+### Do I need a special OMR scanner machine?
+
+No. KiwiScan replaces the dedicated OMR machine with your phone camera. The sheets are ordinary A4 printouts from a normal printer or photocopier; the app finds the sheet corners and reads the bubbles from the photo.
+
+### Does KiwiScan work offline?
+
+Yes. The scanning and grading pipeline runs fully on the device using OpenCV, so you can scan in an exam hall or staff room without internet. Cloud sync to your KiwiTeach account is optional and happens when you are back online.
+
+### How many questions and options does a sheet support?
+
+KiwiScan sheets are generated per exam, so the sheet always matches the paper. Typical NEET-style papers with 4 options and long sheets such as 180 or 200 questions are supported, along with shorter class tests. Options A–D or A–E and a numeric roll-number block are printed automatically.
+
+### How accurate is phone-camera OMR scanning?
+
+Accuracy depends on print quality and marking, and KiwiScan is built for real classroom sheets: it corrects tilt and perspective, normalises lighting, and flags ambiguous rows (double marks, faint fills, blanks) for a quick manual check instead of guessing. You always see the detected answers overlaid on the sheet before you accept a result.
+
+### Can I scan many sheets quickly?
+
+Yes. Batch mode keeps the camera open and auto-captures sheet after sheet, so a class set of 40–60 sheets is typically done in a few minutes. Each capture is matched to a student by the roll-number block on the sheet.
+
+### Does it support negative marking and section-wise marks?
+
+Yes. Each exam has its own marking scheme — marks per correct answer, negative marks per wrong answer, and zero for unattempted — and you can organise questions into subjects or sections to see section-wise scores.
+
+### How do I get the results out of the app?
+
+Every exam has a results table with score, rank, and per-question responses. Export the sheet as CSV or Excel for your school records, or share the summary with colleagues and parents directly from the phone.
+
+### Which platforms is KiwiScan available on?
+
+KiwiScan is built with Flutter and ships for Android first, with iOS and Windows builds from the same codebase. Ask us for the current download link for your platform.
+
+### How does KiwiScan connect with the KiwiTeach web platform?
+
+Papers generated in KiwiTeach Test Studio can carry their answer key into KiwiScan, and scanned scores can flow back into class reports. Sign in with the same KiwiTeach account to keep exams, students, and results together.
+
+## KiwiTable: school timetable and substitution app
+
+KiwiTable is a school timetable and substitution app that generates clash-free timetables, assigns fair daily substitutes for absent teachers, and shows each teacher their own schedule. Page: https://www.kiwiteach.com/school-timetable/kiwitable
+
+### What is KiwiTable?
+
+KiwiTable is a school timetable and substitution management app. Principals and timetable in-charges set up classes, subjects, and teachers once; KiwiTable generates a clash-free timetable, handles daily substitutions when teachers are absent, and gives every teacher a personal schedule on their phone.
+
+### How does the timetable generator avoid clashes?
+
+The generator places each class–subject allotment period by period while checking that no teacher is in two rooms at once, that class-wise subject loads are met, and that periods are spread across the week (balanced looping) rather than stacked. Remaining periods to place are shown live so nothing is silently dropped.
+
+### How does daily substitution work?
+
+Mark the absent teachers for the day (or a recurring weekday). KiwiTable lists every affected period and proposes a substitute from the teachers who are actually free then, ranked by fairness: teachers who have lost periods and covered fewer classes this month come first, and consecutive-period limits are respected. Apply everything in one tap or adjust individual slots.
+
+### Can I block a teacher from being used as a substitute?
+
+Yes. Engagement blocks mark a teacher as busy for meetings, exam duty, or other activities for specific periods, and a teacher can be excluded from substitution altogether. Blocked teachers are never proposed for those slots.
+
+### How do teachers see their timetable?
+
+Each teacher gets a short teacher code and opens the teacher view to see “My schedule” for the day and the week, including any substitution assigned to them. No timetable printouts on the notice board are needed, though you can still print grids.
+
+### Can I import my existing staff list?
+
+Yes. Upload a CSV with teacher names, phone numbers, and optional codes; KiwiTable generates unique teacher codes automatically for anyone without one. Subjects come from a built-in catalogue you can extend.
+
+### What reports can I export or print?
+
+Class-wise and teacher-wise timetables as Excel-style grids or a flat CSV with period timings, plus a substitution register for any day or month. Everything downloads from the Print page.
+
+### Does KiwiTable handle multiple buildings, lunch breaks, and different period timings?
+
+Yes. Settings hold period start times, lunch start and end, building or block names, and monthly load targets per teacher. Primary, high school, and higher secondary sections can be managed together and filtered separately during substitution.
+
+### Is KiwiTable connected to KiwiTeach?
+
+KiwiTable is part of the KiwiTeach family of school tools. Schools can use it on its own or alongside KiwiTeach assessments and KiwiScan OMR grading; a shared school account keeps staff and class lists consistent across the tools.
+
+## Journal, free tools and mock tests
+
+There are no published journal articles, free tools or public mock tests at the moment. New ones will be listed on https://www.kiwiteach.com/blog, https://www.kiwiteach.com/tools and https://www.kiwiteach.com/mock-tests when they are published.
+
+## Contact
+
+- Email: rafeeque@kiwiteach.com
+- Phone: +91 75599 81999 (business and institute enquiries, India business hours)
+- Contact page: https://www.kiwiteach.com/contact
+
+## Pages
+
+- https://www.kiwiteach.com/
+- https://www.kiwiteach.com/features
+- https://www.kiwiteach.com/neet-test-prep
+- https://www.kiwiteach.com/neet-pyq
+- https://www.kiwiteach.com/pricing
+- https://www.kiwiteach.com/omr-scanner/kiwiscan
+- https://www.kiwiteach.com/school-timetable/kiwitable
+- https://www.kiwiteach.com/about
+- https://www.kiwiteach.com/contact
+- https://www.kiwiteach.com/team
+- https://www.kiwiteach.com/editorial-guidelines
+- https://www.kiwiteach.com/privacy
+- https://www.kiwiteach.com/terms
+- https://www.kiwiteach.com/sitemap
+- https://www.kiwiteach.com/sitemap.xml

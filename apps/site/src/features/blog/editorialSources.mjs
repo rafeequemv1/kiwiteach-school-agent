@@ -2,6 +2,8 @@
  * Shared by the app (editorialPosts.ts) and the static page generator, so the
  * article body and its numbered source list render the same everywhere.
  */
+import { SUPPORT_EMAIL } from '@kiwiteach/shared/contact';
+
 function esc(value) {
   return String(value)
     .replace(/&/g, '&amp;')
@@ -24,7 +26,7 @@ export function sourcesHtml(sources) {
 
 export function reviewedLine(post) {
   return post.reviewed_at
-    ? `<p class="reviewed"><em>Fact-checked against the sources below on ${esc(post.reviewed_at)}. Spotted an error? Write to support@kiwiteach.com.</em></p>`
+    ? `<p class="reviewed"><em>Fact-checked against the sources below on ${esc(post.reviewed_at)}. Spotted an error? Write to ${SUPPORT_EMAIL}.</em></p>`
     : '';
 }
 

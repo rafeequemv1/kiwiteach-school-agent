@@ -1,4 +1,5 @@
 import type { SmokeContext } from './online-exam';
+import { seoChecks } from './seo';
 
 /** A post, a tool and a mock test the site used to have, all removed. */
 const OLD_POST = 'how-to-make-a-question-paper';
@@ -9,7 +10,7 @@ const OLD_MOCKS = '/mock-tests/iiser';
  * The blog, the free tools and the public mock tests were cleared to start
  * again (the engines stay; a new item is a data entry). Their index pages show
  * an empty state, the sitemap lists none of the old items, and an old address
- * gets the site's normal not-found handling instead of a broken page.
+ * is a real 404 (smoke/seo.ts checks the rest of the not-found handling).
  */
 export async function siteContentChecks(ctx: SmokeContext) {
   const { page, base, check } = ctx;
@@ -45,20 +46,20 @@ export async function siteContentChecks(ctx: SmokeContext) {
   });
 
   await check('old post, tool and mock test addresses are not pages any more', async () => {
-    const post = await get(`/blog/${OLD_POST}`, 'text/html');
-    want(`/blog/${OLD_POST}`, post, `kiwiteach.com/blog/${OLD_POST}"`, false);
-    await page.goto(`${base}/blog/${OLD_POST}`);
-    await page.getByText('Article not found.').waitFor();
-
-    const tool = await get(`/tools/${OLD_TOOL}`, 'text/html');
-    want(`/tools/${OLD_TOOL}`, tool, `kiwiteach.com/tools/${OLD_TOOL}"`, false);
-    for (const path of [`/tools/${OLD_TOOL}`, OLD_MOCKS, `${OLD_MOCKS}/smoke-mock`]) {
-      await page.goto(`${base}${path}`);
-      // Unknown addresses fall back to the home page, as any other unknown path does.
-      await page.getByRole('heading', { level: 1 }).first().waitFor();
-      for (const gone of ['OMR Sheet Generator', 'Smoke Mock Test']) {
-        if ((await page.getByText(gone).count()) > 0) throw new Error(`${path} shows ${gone}`);
-      }
+    for (const path of [
+      `/blog/${OLD_POST}`,
+      `/tools/${OLD_TOOL}`,
+      OLD_MOCKS,
+      `${OLD_MOCKS}/smoke-mock`,
+    ]) {
+      const res = await page.request.get(`${base}${path}`);
+      // A real 404 with the not-found page, not the home page with 200.
+      if (res.status() !== 404) throw new Error(`${path}: HTTP ${res.status()}, want 404`);
+      const body = await res.text();
+      want(path, body, 'This page does not exist');
+      for (const gone of ['OMR Sheet Generator', 'Smoke Mock Test']) want(path, body, gone, false);
     }
   });
+
+  await seoChecks(ctx);
 }

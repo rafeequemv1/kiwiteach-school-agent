@@ -11,15 +11,7 @@ import {
   pathForMockTests,
   pathForNeetPyqYear,
 } from './marketingRoutes';
-import { KIWISCAN_SEO, KIWITABLE_SEO, type ProductSeoPack } from './products/productContent';
-
-/** Product pages: SEO pack + the category label used as the middle breadcrumb (`/omr-scanner/…`, `/school-timetable/…`). */
-export const PRODUCT_SEO: Partial<
-  Record<LandingMarketingTab, { pack: ProductSeoPack; parent: { name: string } }>
-> = {
-  kiwiscan: { pack: KIWISCAN_SEO, parent: { name: 'OMR scanner' } },
-  kiwitable: { pack: KIWITABLE_SEO, parent: { name: 'School timetable' } },
-};
+import { KIWISCAN_SEO, KIWITABLE_SEO } from './products/productContent';
 
 const NEET_DESCRIPTION =
   'NEET previous year question practice for 2011-2026: choose a PYQ year and attend the paper online with KiwiTeach.';

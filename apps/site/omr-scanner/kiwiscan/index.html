@@ -40,26 +40,26 @@
       "name": "KiwiScan — OMR scanner app for teachers & schools",
       "description": "KiwiScan is a mobile OMR answer-sheet scanner: print bubble sheets, scan them with your phone camera, and grade a class set offline in minutes.",
       "inLanguage": "en-IN",
-      "isPartOf": { "@id": "https://www.kiwiteach.com/#website" }
+      "isPartOf": {
+        "@id": "https://www.kiwiteach.com/#website"
+      }
     },
     {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.kiwiteach.com/" },
-        { "@type": "ListItem", "position": 2, "name": "OMR scanner", "item": "https://www.kiwiteach.com/omr-scanner/kiwiscan" },
-        { "@type": "ListItem", "position": 3, "name": "KiwiScan", "item": "https://www.kiwiteach.com/omr-scanner/kiwiscan" }
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.kiwiteach.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "KiwiScan",
+          "item": "https://www.kiwiteach.com/omr-scanner/kiwiscan"
+        }
       ]
-    },
-    {
-      "@type": ["SoftwareApplication", "MobileApplication"],
-      "@id": "https://www.kiwiteach.com/omr-scanner/kiwiscan#software",
-      "name": "KiwiScan",
-      "url": "https://www.kiwiteach.com/omr-scanner/kiwiscan",
-      "description": "KiwiScan is an OMR answer-sheet scanner app that lets teachers print bubble sheets and grade them with a phone camera, fully offline, with negative marking, batch scanning, and CSV export.",
-      "applicationCategory": "EducationalApplication",
-      "operatingSystem": "Android, iOS, Windows",
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
-      "publisher": { "@id": "https://www.kiwiteach.com/#organization" }
     }
   ]
 }</script>
@@ -113,20 +113,34 @@
             <li>Optional sync with a KiwiTeach account so papers made in Test Studio carry their keys into KiwiScan.</li>
           </ul>
         </section>
-        <section>
-          <h2>Frequently asked questions</h2>
+        <section id="faq">
+          <h2>KiwiScan questions, answered</h2>
           <dl>
-            <dt>Do I need a special OMR machine?</dt>
-            <dd>No. KiwiScan replaces the dedicated scanner with your phone camera and ordinary printed sheets.</dd>
-            <dt>Does it work without internet?</dt>
-            <dd>Yes. Scanning and grading run on the device; cloud sync is optional and happens later.</dd>
-            <dt>Which platforms are supported?</dt>
-            <dd>KiwiScan is built with Flutter and ships for Android first, with iOS and Windows builds from the same codebase.</dd>
+            <dt>What is KiwiScan?</dt>
+            <dd>KiwiScan is an OMR (optical mark recognition) answer-sheet scanner app for teachers, schools, and coaching centres. You create an exam with its answer key, print the matching bubble sheet, and scan filled sheets with your phone camera. Each sheet is graded on the device in about a second and the results are stored per exam.</dd>
+            <dt>Do I need a special OMR scanner machine?</dt>
+            <dd>No. KiwiScan replaces the dedicated OMR machine with your phone camera. The sheets are ordinary A4 printouts from a normal printer or photocopier; the app finds the sheet corners and reads the bubbles from the photo.</dd>
+            <dt>Does KiwiScan work offline?</dt>
+            <dd>Yes. The scanning and grading pipeline runs fully on the device using OpenCV, so you can scan in an exam hall or staff room without internet. Cloud sync to your KiwiTeach account is optional and happens when you are back online.</dd>
+            <dt>How many questions and options does a sheet support?</dt>
+            <dd>KiwiScan sheets are generated per exam, so the sheet always matches the paper. Typical NEET-style papers with 4 options and long sheets such as 180 or 200 questions are supported, along with shorter class tests. Options A–D or A–E and a numeric roll-number block are printed automatically.</dd>
+            <dt>How accurate is phone-camera OMR scanning?</dt>
+            <dd>Accuracy depends on print quality and marking, and KiwiScan is built for real classroom sheets: it corrects tilt and perspective, normalises lighting, and flags ambiguous rows (double marks, faint fills, blanks) for a quick manual check instead of guessing. You always see the detected answers overlaid on the sheet before you accept a result.</dd>
+            <dt>Can I scan many sheets quickly?</dt>
+            <dd>Yes. Batch mode keeps the camera open and auto-captures sheet after sheet, so a class set of 40–60 sheets is typically done in a few minutes. Each capture is matched to a student by the roll-number block on the sheet.</dd>
+            <dt>Does it support negative marking and section-wise marks?</dt>
+            <dd>Yes. Each exam has its own marking scheme — marks per correct answer, negative marks per wrong answer, and zero for unattempted — and you can organise questions into subjects or sections to see section-wise scores.</dd>
+            <dt>How do I get the results out of the app?</dt>
+            <dd>Every exam has a results table with score, rank, and per-question responses. Export the sheet as CSV or Excel for your school records, or share the summary with colleagues and parents directly from the phone.</dd>
+            <dt>Which platforms is KiwiScan available on?</dt>
+            <dd>KiwiScan is built with Flutter and ships for Android first, with iOS and Windows builds from the same codebase. Ask us for the current download link for your platform.</dd>
+            <dt>How does KiwiScan connect with the KiwiTeach web platform?</dt>
+            <dd>Papers generated in KiwiTeach Test Studio can carry their answer key into KiwiScan, and scanned scores can flow back into class reports. Sign in with the same KiwiTeach account to keep exams, students, and results together.</dd>
           </dl>
         </section>
       </main>
       <footer>
-        <p>Contact <a href="mailto:kiwiteachonline@gmail.com">kiwiteachonline@gmail.com</a> · Also see <a href="https://www.kiwiteach.com/school-timetable/kiwitable">KiwiTable school timetable</a>.</p>
+        <p>Contact <a href="mailto:rafeeque@kiwiteach.com">rafeeque@kiwiteach.com</a> · Also see <a href="https://www.kiwiteach.com/school-timetable/kiwitable">KiwiTable school timetable</a>.</p>
         <p>© 2026 KiwiTeach Learning. All rights reserved.</p>
       </footer>
     </div>

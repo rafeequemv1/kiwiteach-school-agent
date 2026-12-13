@@ -24,8 +24,8 @@ const FILE_CACHE = 'public, max-age=86400, stale-while-revalidate=604800';
 /** Non-API paths the Worker answers: the app's deep links and moved files. */
 export const staticRoutes = new Hono<AppEnv>()
   // The app is a single page: /app/<section>/... gets the app's page, files come from the build.
-  // (Asking the assets for a missing path would answer with the website's home page, because the
-  // site is a single-page app too, so pages and files are told apart by name.)
+  // (Asking the assets for a missing path answers with the website's not-found page, an HTML
+  // page, so pages and files are told apart by name.)
   .get(`${APP_PATH}/*`, async (c) => {
     const name = c.req.path.split('/').pop() ?? '';
     if (!name.includes('.')) {

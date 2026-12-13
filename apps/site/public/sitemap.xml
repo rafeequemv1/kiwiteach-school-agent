@@ -1,39 +1,40 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Keep URLs on the Google-indexed https://www.kiwiteach.com origin. New public pages must use this canonical host. -->
+<!-- A plain-text summary for AI assistants is at https://www.kiwiteach.com/llms.txt (https://llmstxt.org). -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://www.kiwiteach.com/</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1</priority>
   </url>
   <url>
     <loc>https://www.kiwiteach.com/features</loc>
-    <lastmod>2026-07-03</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
   </url>
   <url>
     <loc>https://www.kiwiteach.com/omr-scanner/kiwiscan</loc>
-    <lastmod>2026-09-13</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
   </url>
   <url>
     <loc>https://www.kiwiteach.com/school-timetable/kiwitable</loc>
-    <lastmod>2026-09-13</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
   </url>
   <url>
     <loc>https://www.kiwiteach.com/neet-test-prep</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.kiwiteach.com/neet-pyq</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -45,145 +46,145 @@
   </url>
   <url>
     <loc>https://www.kiwiteach.com/neet-pyq/2011</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.82</priority>
   </url>
   <url>
     <loc>https://www.kiwiteach.com/neet-pyq/2012</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.82</priority>
   </url>
   <url>
     <loc>https://www.kiwiteach.com/neet-pyq/2013</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.82</priority>
   </url>
   <url>
     <loc>https://www.kiwiteach.com/neet-pyq/2014</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.82</priority>
   </url>
   <url>
     <loc>https://www.kiwiteach.com/neet-pyq/2015</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.82</priority>
   </url>
   <url>
     <loc>https://www.kiwiteach.com/neet-pyq/2016</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.82</priority>
   </url>
   <url>
     <loc>https://www.kiwiteach.com/neet-pyq/2017</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.82</priority>
   </url>
   <url>
     <loc>https://www.kiwiteach.com/neet-pyq/2018</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.82</priority>
   </url>
   <url>
     <loc>https://www.kiwiteach.com/neet-pyq/2019</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.82</priority>
   </url>
   <url>
     <loc>https://www.kiwiteach.com/neet-pyq/2020</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.82</priority>
   </url>
   <url>
     <loc>https://www.kiwiteach.com/neet-pyq/2021</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.82</priority>
   </url>
   <url>
     <loc>https://www.kiwiteach.com/neet-pyq/2022</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.82</priority>
   </url>
   <url>
     <loc>https://www.kiwiteach.com/neet-pyq/2023</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.82</priority>
   </url>
   <url>
     <loc>https://www.kiwiteach.com/neet-pyq/2024</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.82</priority>
   </url>
   <url>
     <loc>https://www.kiwiteach.com/neet-pyq/2025</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.82</priority>
   </url>
   <url>
     <loc>https://www.kiwiteach.com/neet-pyq/2026</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.82</priority>
   </url>
   <url>
     <loc>https://www.kiwiteach.com/pricing</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.kiwiteach.com/privacy</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://www.kiwiteach.com/terms</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://www.kiwiteach.com/about</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://www.kiwiteach.com/contact</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://www.kiwiteach.com/team</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.55</priority>
   </url>
   <url>
     <loc>https://www.kiwiteach.com/editorial-guidelines</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.45</priority>
   </url>
   <url>
     <loc>https://www.kiwiteach.com/sitemap</loc>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>

@@ -1,4 +1,5 @@
 import * as z from 'zod';
+import { SUPPORT_EMAIL } from './contact';
 import type { RouteSpec } from './contract';
 
 /**
@@ -13,7 +14,7 @@ const Ok = z.object({ ok: z.literal(true) });
 export const DEFAULT_PLATFORM_BRANDING = {
   name: 'KiwiTeach',
   tagline: 'AI lesson plans, tests & feedback',
-  supportEmail: 'support@kiwiteach.com',
+  supportEmail: SUPPORT_EMAIL,
   primaryColor: '#6366f1',
   accentColor: '#4f46e5',
 } as const;

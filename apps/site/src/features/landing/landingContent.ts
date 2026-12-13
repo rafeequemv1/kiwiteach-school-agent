@@ -1,4 +1,5 @@
 /** Extracted from LandingPage.tsx (module-level helpers; no component state). */
+import { SUPPORT_EMAIL as LANDING_CONTACT_EMAIL } from '@kiwiteach/shared/contact';
 import { ClipboardList, Target, Zap } from 'lucide-react';
 import {
   type LandingMarketingTab,
@@ -89,7 +90,7 @@ export const TRUST_PAGE_CONTENT: Record<
     sections: [
       {
         title: 'Email',
-        body: 'Write to kiwiteachonline@gmail.com for product support, school onboarding, partnerships, or billing questions.',
+        body: `Write to ${LANDING_CONTACT_EMAIL} for product support, school onboarding, partnerships, or billing questions.`,
       },
       {
         title: 'Phone',
