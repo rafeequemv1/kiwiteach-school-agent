@@ -52,7 +52,7 @@ export function matchingStemTextForPaper(raw: string): string {
   return t;
 }
 
-/** Rays/CSV style: `1. Mustard --- (i) Zygomorphic …` */
+/** Inline dash style (CSV imports): `1. Mustard --- (i) Zygomorphic …` */
 function extractInlineDashMatching(raw: string): ExtractedMatchingColumns | null {
   const lines = raw
     .replace(/<br\s*\/?>/gi, '\n')
