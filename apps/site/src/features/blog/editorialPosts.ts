@@ -16,11 +16,7 @@ type EditorialPost = Omit<BlogPost, 'content'> & {
   sources: EditorialSource[];
 };
 
-/**
- * Fact-checked articles kept in the repo (reviewable in pull requests). They are merged with
- * the posts written in the app (D1 `blog_posts`, via /api/public/blog); a post there with the
- * same slug takes precedence.
- */
+/** Fact-checked articles kept in the repo (reviewable in pull requests): the whole blog. */
 export const EDITORIAL_POSTS: BlogPost[] = (posts as EditorialPost[]).map((p) => ({
   ...p,
   published: true,

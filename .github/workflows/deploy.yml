@@ -43,7 +43,20 @@ jobs:
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      # Migrations only add; they run before the new code that needs them.
+      # Migration 0092 drops tables nothing uses: save their rows first, as a
+      # private artifact kept 90 days (a no-op once the tables are gone).
+      - name: Back up the unused tables before they are dropped
+        working-directory: apps/api
+        run: ../../scripts/backup-unused-tables.sh "$GITHUB_WORKSPACE/table-backup"
+      - name: Keep the backup
+        if: hashFiles('table-backup/*.sql') != ''
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: unused-tables-backup
+          path: table-backup
+          retention-days: 90
+          if-no-files-found: error
+      # Migrations run before the new code that needs them.
       - name: Apply database migrations
         run: pnpm --filter @kiwiteach/api db:migrate:remote
       - name: Deploy the Worker and web app

@@ -14,7 +14,7 @@ import { WRITTEN_TESTS_COLUMNS, type WrittenTestsDB } from './schema-written-tes
 
 /**
  * KiwiTeach's own settings (migrations 0050 to 0052, decision 0021). Times are
- * Unix seconds. platform_branding is unreachable since decision 0026.
+ * Unix seconds. (platform_branding was dropped in migration 0092.)
  */
 
 export interface PlatformAiSettingsTable {
