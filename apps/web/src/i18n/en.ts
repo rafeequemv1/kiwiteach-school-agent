@@ -31,6 +31,7 @@ import { enPlatformTools } from './en-platform-tools';
 import { enPractice } from './en-practice';
 import { enPracticeMore } from './en-practice-more';
 import { enPwaDemo } from './en-pwa-demo';
+import { enQuestionStore } from './en-question-store';
 import { enQuestions } from './en-questions';
 import { enSettings } from './en-settings';
 import { enSettingsExtras } from './en-settings-extras';
@@ -327,6 +328,7 @@ export const en = {
   ...enPwaDemo,
   ...enAiSkills,
   ...enKnowledge,
+  ...enQuestionStore,
   ...enPeople,
   ...enEmbeddings,
   ...enAiOutputs,

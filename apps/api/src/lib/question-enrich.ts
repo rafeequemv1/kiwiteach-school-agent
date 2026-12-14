@@ -6,6 +6,7 @@ import { modelFor } from '../ai/model-choice';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { errorFields, log } from '../log';
+import { fromStoreDifficulty, toStoreDifficulty } from './bank-store';
 import { chunk } from './chunks';
 import {
   AI_FIELDS,
@@ -15,6 +16,7 @@ import {
   readFills,
 } from './enrich-prompt';
 import { anyBlank, gapCondition } from './question-gaps';
+import { answerIndex, imageKeys, imageUrl, optionTexts } from './question-store';
 
 /**
  * Bulk AI enrichment of a chapter's or collection's bank questions: fills
@@ -31,9 +33,9 @@ export const batchSize = (fields: readonly EnrichField[]) =>
 
 function inScope(db: TenantDb, scope: EnrichScope) {
   const query = db.query
-    .selectFrom('question_bank_neet as q')
+    .selectFrom('questions as q')
     .innerJoin('chapters as ch', 'ch.id', 'q.chapter_id')
-    .where('q.retired_at', 'is', null);
+    .where('q.status', '!=', 'retired');
   return 'chapterId' in scope
     ? query.where('q.chapter_id', '=', scope.chapterId)
     : query.where('ch.kb_id', '=', scope.collectionId);
@@ -85,24 +87,43 @@ async function candidates(
   const rows = await unvisited(db, scope, fields, runId)
     .select([
       'q.id',
-      'q.question_text',
+      'q.stem',
       'q.options',
-      'q.correct_index',
+      'q.answer',
       'q.question_type',
       'q.difficulty',
-      'q.topic_tag',
+      'q.topic',
       'q.explanation',
       'q.quality_rating',
       'q.time_to_solve',
       'q.chapter_id',
-      'q.figure_url',
+      'q.images',
       'ch.name as chapter_label',
       'ch.subject_name as subject_label',
     ])
     .orderBy('q.id')
     .limit(limit)
     .execute();
-  return rows;
+  // In the shape the prompt and fills already use (the old bank's columns).
+  return rows.map((r) => {
+    const image = imageKeys(r.images)[0];
+    return {
+      id: r.id,
+      question_text: r.stem,
+      options: JSON.stringify(optionTexts(r.options)),
+      correct_index: answerIndex(r.answer),
+      question_type: r.question_type,
+      difficulty: fromStoreDifficulty(r.difficulty),
+      topic_tag: r.topic,
+      explanation: r.explanation,
+      quality_rating: r.quality_rating,
+      time_to_solve: r.time_to_solve,
+      chapter_id: r.chapter_id,
+      figure_url: image ? imageUrl(image) : null,
+      chapter_label: r.chapter_label,
+      subject_label: r.subject_label,
+    };
+  });
 }
 type Candidate = Awaited<ReturnType<typeof candidates>>[number];
 
@@ -237,14 +258,26 @@ export async function previewEnrich(
   };
 }
 
-const COLUMN = {
-  difficulty: 'difficulty',
-  topic: 'topic_tag',
-  answer: 'correct_index',
-  explanation: 'explanation',
-  rating: 'quality_rating',
-  time: 'time_to_solve',
-} as const;
+/** A fill as store columns: difficulty lower case, the answer as {"index": n}. */
+function storeSet(entries: [EnrichField, string | number][]) {
+  const set: {
+    difficulty?: 'easy' | 'medium' | 'hard' | null;
+    topic?: string;
+    answer?: string;
+    explanation?: string;
+    quality_rating?: number;
+    time_to_solve?: number;
+  } = {};
+  for (const [f, v] of entries) {
+    if (f === 'difficulty') set.difficulty = toStoreDifficulty(String(v));
+    else if (f === 'topic') set.topic = String(v);
+    else if (f === 'answer') set.answer = JSON.stringify({ index: Number(v) });
+    else if (f === 'explanation') set.explanation = String(v);
+    else if (f === 'rating') set.quality_rating = Number(v);
+    else set.time_to_solve = Number(v);
+  }
+  return set;
+}
 
 /** One chunk of a run: the next questions it has not visited, filled and logged. */
 export async function runEnrichBatch(
@@ -281,8 +314,7 @@ export async function runEnrichBatch(
       return [];
     }
     for (const [field, value] of entries) logRows.push(row(field, String(value)));
-    const set = Object.fromEntries(entries.map(([f, v]) => [COLUMN[f], v]));
-    return [db.query.updateTable('question_bank_neet').set(set).where('id', '=', q.id)];
+    return [db.query.updateTable('questions').set(storeSet(entries)).where('id', '=', q.id)];
   });
   await db.batch([
     ...updates,

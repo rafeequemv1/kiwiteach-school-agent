@@ -1,7 +1,9 @@
 import type { TenantDb } from '@kiwiteach/db';
 import type { SlideFigure } from '@kiwiteach/shared';
 import type { Turn } from '../ai/model';
+import { LIVE_STATUS, metaSql } from '../lib/bank-store';
 import { bank } from '../lib/class-test';
+import { imageKeys, imageUrl } from '../lib/question-store';
 import { PUBLIC_BUCKETS } from '../routes/static';
 
 /**
@@ -87,31 +89,21 @@ export async function slideFigures(
     .executeTakeFirst();
   if (!chapter) return null;
   const rows = await bank(db, schoolId)
-    .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
-    .select(['q.figure_url', 'q.source_figure_url', 'q.stem_image_urls', 'q.topic_tag'])
+    .innerJoin('questions as q', 'q.chapter_id', 'c.id')
+    .select(['q.images', 'q.topic', metaSql('source_figure_url').as('source_figure_url')])
     .where('c.id', '=', chapterId)
-    .where('q.retired_at', 'is', null)
+    .where('q.status', '=', LIVE_STATUS)
     .where((eb) =>
-      eb.or([
-        eb('q.figure_url', 'is not', null),
-        eb('q.source_figure_url', 'is not', null),
-        eb('q.stem_image_urls', '!=', '{}'),
-      ]),
+      eb.or([eb('q.images', '!=', '[]'), eb(metaSql('source_figure_url'), 'is not', null)]),
     )
     .limit(150)
     .execute();
-  const fromQuestions = rows.flatMap((r): SlideFigure[] => {
-    let stems: unknown[] = [];
-    try {
-      stems = Object.values((JSON.parse(r.stem_image_urls) as Record<string, unknown>) ?? {});
-    } catch {
-      stems = [];
-    }
-    return [r.source_figure_url, r.figure_url, ...stems].flatMap((u) => {
+  const fromQuestions = rows.flatMap((r): SlideFigure[] =>
+    [r.source_figure_url, ...imageKeys(r.images).map((k) => imageUrl(k))].flatMap((u) => {
       const url = figurePath(u);
-      return url ? [{ url, caption: r.topic_tag ?? '', source: 'question' as const }] : [];
-    });
-  });
+      return url ? [{ url, caption: r.topic ?? '', source: 'question' as const }] : [];
+    }),
+  );
   const seen = new Set<string>();
   return [...chapterFigureList(chapter.figures_metadata), ...fromQuestions]
     .filter((f) => !seen.has(f.url) && seen.add(f.url))

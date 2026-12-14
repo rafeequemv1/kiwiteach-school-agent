@@ -1,8 +1,9 @@
 import type { TenantDb } from '@kiwiteach/db';
 import { IMPORT_TYPES, type ImportBody, stemHash } from '@kiwiteach/shared';
-import { sql } from 'kysely';
+import type { Compilable } from 'kysely';
 import type * as z from 'zod';
 import { ApiError } from '../errors';
+import { chapterPlaces, metaSql, newQuestionValues } from './bank-store';
 import { inChunks } from './chunks';
 
 /**
@@ -15,8 +16,8 @@ import { inChunks } from './chunks';
 
 type Rows = z.output<typeof ImportBody>['rows'];
 
-/** Values bound per inserted row; everything else is written as a literal. */
-const BOUND_PER_ROW = 18;
+/** Values bound per inserted question (bank-store newQuestionValues). */
+const BOUND_PER_ROW = 23;
 /** D1 allows 100 bound values per statement. */
 export const ROWS_PER_INSERT = Math.floor(100 / BOUND_PER_ROW);
 
@@ -27,12 +28,12 @@ export async function existingHashes(db: TenantDb, kbId: string, hashes: readonl
     unique,
     (part) =>
       db.query
-        .selectFrom('question_bank_neet as q')
+        .selectFrom('questions as q')
         .innerJoin('chapters as c', 'c.id', 'q.chapter_id')
-        .select('q.stem_hash')
+        .select(metaSql('stem_hash').as('stem_hash'))
         .where('c.kb_id', '=', kbId)
-        .where('q.retired_at', 'is', null)
-        .where('q.stem_hash', 'in', part)
+        .where('q.status', '!=', 'retired')
+        .where(metaSql('stem_hash'), 'in', part)
         .execute(),
     89,
   );
@@ -75,45 +76,44 @@ export async function importRows(
     return true;
   });
 
-  const now = new Date().toISOString();
-  const values = fresh.map(({ row, hash }) => {
-    const ch = byId.get(row.chapterId);
-    return {
-      id: crypto.randomUUID(),
-      chapter_id: row.chapterId,
-      question_text: row.questionText,
-      options: JSON.stringify(row.options),
-      correct_index: row.correctIndex,
-      difficulty: row.difficulty,
-      question_type: IMPORT_TYPES[row.type],
-      explanation: row.explanation || null,
-      figure_url: row.figureUrl,
-      topic_tag: row.topic || null,
-      chapter_name: ch?.name ?? null,
-      subject_name: ch?.subject_name ?? null,
-      class_name: ch?.class_name ?? null,
-      user_id: userId,
-      created_at: now,
-      sample_key: Math.random(),
-      stem_hash: hash,
-      // Literals: they do not count towards D1's bound values.
-      source: sql.lit(`import:${format}`),
-      tags: row.source ? JSON.stringify([row.source]) : sql.lit('[]'),
-      option_image_urls: sql.lit('{}'),
-      stem_image_urls: sql.lit('{}'),
-      visual_type: sql.lit(row.figureUrl ? 'figure' : 'none'),
-      student_batch: sql.lit('regular'),
-      figure_high_density: sql.lit(0),
-      concept_index: sql.lit(0),
-      figure_layout: sql.lit('auto'),
-    };
+  const places = await chapterPlaces(db, chapterIds);
+  const writes: Compilable<unknown>[] = [];
+  const values = fresh.flatMap(({ row, hash }) => {
+    const place = places.get(row.chapterId);
+    if (!place) return [];
+    const id = crypto.randomUUID();
+    if (row.source) {
+      writes.push(
+        db.query
+          .insertInto('question_tags')
+          .values({ question_id: id, tag: row.source.slice(0, 100) }),
+      );
+    }
+    return [
+      newQuestionValues(
+        id,
+        {
+          questionText: row.questionText,
+          options: row.options,
+          correctIndex: row.correctIndex,
+          difficulty: row.difficulty,
+          questionType: IMPORT_TYPES[row.type],
+          explanation: row.explanation || null,
+          figureUrl: row.figureUrl,
+          topicTag: row.topic || null,
+          visualType: row.figureUrl ? 'figure' : 'none',
+          source: 'import',
+          meta: { stem_hash: hash, import_format: format, student_batch: 'regular' },
+        },
+        { ...place, chapterId: row.chapterId },
+        userId,
+      ),
+    ];
   });
-  const inserts = [];
+  const inserts: Compilable<unknown>[] = [];
   for (let i = 0; i < values.length; i += ROWS_PER_INSERT) {
-    inserts.push(
-      db.query.insertInto('question_bank_neet').values(values.slice(i, i + ROWS_PER_INSERT)),
-    );
+    inserts.push(db.query.insertInto('questions').values(values.slice(i, i + ROWS_PER_INSERT)));
   }
-  await db.batch(inserts);
-  return { inserted: fresh.length, skippedDuplicates: rows.length - fresh.length };
+  await db.batch([...inserts, ...writes]);
+  return { inserted: values.length, skippedDuplicates: rows.length - values.length };
 }

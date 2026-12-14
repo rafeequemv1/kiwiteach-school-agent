@@ -37,7 +37,7 @@ beforeAll(async () => {
        values (?, 'subj', 'cls', ?, 'Optics', 'Class 12', 'Physics', 1, '2026')`,
     ).bind(chapter, kb),
     env.DB.prepare(
-      `insert into question_bank_neet (id, chapter_id, question_text, options, correct_index, topic_tag,
+      `insert into test_bank_questions (id, chapter_id, question_text, options, correct_index, topic_tag,
          created_at, source, option_image_urls, visual_type, sample_key, student_batch,
          figure_high_density, concept_index, stem_image_urls, figure_layout, tags)
        values (?, ?, 'What is a lens?', '["a","b","c","d"]', 0, 'Lenses', '2026', 'test', '{}', 'none',
@@ -200,11 +200,12 @@ describe('syllabus admin', () => {
     expect(optics?.topics.map((t) => t.name)).toEqual(['Mirrors', 'Thin lenses']);
     expect(optics?.questionCount).toBe(1);
     const q = await env.DB.prepare(
-      'select topic_tag, chapter_name from question_bank_neet where id = ?',
+      // A question reads its chapter's name through chapter_id (decision 0028).
+      'select q.topic, c.name as chapter from questions q join chapters c on c.id = q.chapter_id where q.id = ?',
     )
       .bind(question)
       .first();
-    expect(q).toEqual({ topic_tag: 'Thin lenses', chapter_name: 'Ray optics' });
+    expect(q).toEqual({ topic: 'Thin lenses', chapter: 'Ray optics' });
 
     await callAs(operator, `/api/admin/content/topics/${topic.body.id}`, { method: 'DELETE' });
     const after = await callAs<Syllabus>(operator, path);
@@ -222,7 +223,7 @@ describe('AI suggestions', () => {
     });
     expect(res.status).toBe(200);
     expect(res.body.explanation).toContain('You asked');
-    const q = await env.DB.prepare('select explanation from question_bank_neet where id = ?')
+    const q = await env.DB.prepare('select explanation from test_bank_questions where id = ?')
       .bind(question)
       .first();
     expect(q).toEqual({ explanation: null });

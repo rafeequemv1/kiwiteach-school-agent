@@ -15,6 +15,7 @@ import { AdminSidebar } from './admin-sidebar';
 import { AdminUsers } from './admin-staff';
 import { AdminEmbeddings } from './labs/admin-embeddings';
 import { useAdminLiveChat } from './live-chat';
+import { AdminQuestionStore } from './question-store/question-store-page';
 import { AdminQuestionTable } from './question-table/question-table-page';
 
 const ADMIN_PATH = `${APP_PATH}/admin`;
@@ -81,6 +82,8 @@ function AdminBody({ page }: { page: AdminPage }) {
       return <AdminQuestionDb />;
     case 'question-table':
       return <AdminQuestionTable />;
+    case 'question-store':
+      return <AdminQuestionStore />;
     case 'embeddings':
       return <AdminEmbeddings />;
   }

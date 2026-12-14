@@ -30,15 +30,8 @@ export const questionEnrichRoutes = new Hono<AppEnv>()
     const rows = await asPlatform(c, OPERATOR, (db) =>
       db.query
         .selectFrom('question_enrich_log as l')
-        .innerJoin('question_bank_neet as q', 'q.id', 'l.question_id')
-        .select([
-          'l.run_id',
-          'l.question_id',
-          'q.question_text',
-          'l.field',
-          'l.value',
-          'l.created_at',
-        ])
+        .innerJoin('questions as q', 'q.id', 'l.question_id')
+        .select(['l.run_id', 'l.question_id', 'q.stem', 'l.field', 'l.value', 'l.created_at'])
         .where('l.job_id', '=', jobId)
         .orderBy('l.created_at', 'desc')
         .orderBy('l.id')
@@ -48,7 +41,7 @@ export const questionEnrichRoutes = new Hono<AppEnv>()
     const entries = rows.map((r) => ({
       runId: r.run_id,
       questionId: r.question_id,
-      questionText: r.question_text.slice(0, 200),
+      questionText: r.stem.slice(0, 200),
       field: r.field,
       value: r.value === null ? null : r.value.slice(0, 2000),
       createdAt: r.created_at,

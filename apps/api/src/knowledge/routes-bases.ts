@@ -56,11 +56,11 @@ async function listBases(db: TenantDb, kbId?: string) {
         .whereRef('f.kb_id', '=', 'k.id')
         .as('files'),
       eb
-        .selectFrom('question_bank_neet as q')
+        .selectFrom('questions as q')
         .innerJoin('chapters as qc', 'qc.id', 'q.chapter_id')
         .select(eb.fn.countAll<number>().as('n'))
         .whereRef('qc.kb_id', '=', 'k.id')
-        .where('q.retired_at', 'is', null)
+        .where('q.status', '!=', 'retired')
         .as('questions'),
     ])
     .orderBy('k.name');
@@ -147,7 +147,7 @@ export const knowledgeBaseRoutes = new Hono<AppEnv>()
     const keys = await asPlatform(c, OPERATOR, async (db) => {
       const base = await oneBase(db, kbId);
       const anyQuestion = await db.query
-        .selectFrom('question_bank_neet as q')
+        .selectFrom('questions as q')
         .innerJoin('chapters as ch', 'ch.id', 'q.chapter_id')
         .select('q.id')
         .where('ch.kb_id', '=', kbId)

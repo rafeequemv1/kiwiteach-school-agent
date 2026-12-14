@@ -2,6 +2,7 @@ import type { TenantDb } from '@kiwiteach/db';
 import { sql } from 'kysely';
 import { ApiError } from '../errors';
 import { QUESTION_COLUMNS, toBankQuestion } from './bank-question';
+import { LIVE_STATUS, toStoreDifficulty } from './bank-store';
 import { inChunks } from './chunks';
 import { ownTestQuestions } from './own-questions';
 import { excludedFor } from './syllabus';
@@ -31,10 +32,10 @@ export async function pickQuestions(
   excludeTest?: string,
 ): Promise<string[]> {
   let query = bank(db, schoolId)
-    .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
+    .innerJoin('questions as q', 'q.chapter_id', 'c.id')
     .where('c.id', '=', pick.chapterId)
-    // Retired questions are never picked; tests that already have one keep it.
-    .where('q.retired_at', 'is', null)
+    // Only finished questions are picked; tests that already have a retired one keep it.
+    .where('q.status', '=', LIVE_STATUS)
     .where('q.id', 'not in', (eb) =>
       eb
         .selectFrom('question_flags as f')
@@ -42,7 +43,7 @@ export async function pickQuestions(
         .where('f.school_id', '=', schoolId),
     )
     .where((eb) => eb.not(eb.exists(excludedFor(db, schoolId, pick.classId))));
-  if (pick.difficulty) query = query.where('q.difficulty', '=', pick.difficulty);
+  if (pick.difficulty) query = query.where('q.difficulty', '=', toStoreDifficulty(pick.difficulty));
   // A subquery, not a list: D1 allows only 100 bound values in one statement.
   if (excludeTest) {
     query = query.where('q.id', 'not in', (eb) =>
@@ -84,7 +85,7 @@ export async function loadTest(db: TenantDb, schoolId: string, testId: string) {
   if (!test) throw new ApiError(404, 'test_not_found', 'Test not found.');
   const [rows, own, names, classes, written] = await Promise.all([
     bank(db, schoolId)
-      .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
+      .innerJoin('questions as q', 'q.chapter_id', 'c.id')
       .innerJoin('class_test_questions as t', 't.question_id', 'q.id')
       .select([...QUESTION_COLUMNS, 'c.name as chapter_name', 'c.subject_name', 't.position'])
       .where('t.school_id', '=', schoolId)

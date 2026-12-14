@@ -25,7 +25,7 @@ export const reviewMarkRoutes = new Hono<AppEnv>()
     const { rows, questions } = await asPlatform(c, STAFF, async (db) => {
       let query = db.query
         .selectFrom('question_review_marks as m')
-        .innerJoin('question_bank_neet as q', 'q.id', 'm.question_id')
+        .innerJoin('questions as q', 'q.id', 'm.question_id')
         .select(MARK_COLUMNS)
         .where('m.reviewer_id', '=', userId)
         .orderBy('m.created_at', 'desc')
@@ -40,7 +40,7 @@ export const reviewMarkRoutes = new Hono<AppEnv>()
         ids.length === 0
           ? []
           : await db.query
-              .selectFrom('question_bank_neet as q')
+              .selectFrom('questions as q')
               .leftJoin('chapters as c', 'c.id', 'q.chapter_id')
               .select([...QUESTION_COLUMNS, 'c.name as chapter_name'])
               .where('q.id', 'in', ids)
@@ -72,8 +72,8 @@ export const reviewMarkRoutes = new Hono<AppEnv>()
       const mark = await asPlatform(c, STAFF, async (db) => {
         const own = await db.query
           .selectFrom('question_review_marks as m')
-          .innerJoin('question_bank_neet as q', 'q.id', 'm.question_id')
-          .select(['m.question_id', 'q.options'])
+          .innerJoin('questions as q', 'q.id', 'm.question_id')
+          .select(['m.question_id', 'q.options', 'q.answer', 'q.images', 'q.source'])
           .where('m.id', '=', markId)
           .where('m.reviewer_id', '=', userId)
           .executeTakeFirst();
@@ -87,7 +87,7 @@ export const reviewMarkRoutes = new Hono<AppEnv>()
           ...(body.difficulty !== undefined ? { difficulty: body.difficulty } : {}),
           updated_at: now,
         };
-        const questionUpdate = updateFor(body.question ?? {}, body.difficulty, own.options);
+        const questionUpdate = updateFor(body.question ?? {}, body.difficulty, own);
         await db.batch([
           db.query
             .updateTable('question_review_marks')
@@ -97,11 +97,11 @@ export const reviewMarkRoutes = new Hono<AppEnv>()
           ...(Object.keys(questionUpdate).length > 0
             ? [
                 db.query
-                  .updateTable('question_bank_neet')
-                  .set(questionUpdate)
+                  .updateTable('questions')
+                  .set({ ...questionUpdate, updated_at: now })
                   .where('id', '=', own.question_id),
                 // The backfill embeds the corrected question again.
-                forgetEmbeddings(db, 'bank', [own.question_id]),
+                forgetEmbeddings(db, own.source === 'pyq' ? 'pyq' : 'bank', [own.question_id]),
               ]
             : []),
         ]);

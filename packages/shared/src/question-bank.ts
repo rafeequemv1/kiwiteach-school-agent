@@ -5,12 +5,15 @@ import * as z from 'zod';
  * their text uses its LaTeX shorthand (render it with @kiwiteach/questions).
  */
 
-/** The old data spells some kinds two ways; the API answers with one name each. */
+/**
+ * Each kind as the question store spells it (decision 0028) first, then the
+ * older spellings (drafts, references); the API answers with one name each.
+ */
 export const QUESTION_KINDS = {
-  mcq: ['mcq'],
+  mcq: ['mcq_single', 'mcq'],
   assertion: ['assertion_reason', 'reasoning'],
   matching: ['match', 'matching'],
-  statements: ['statement_based', 'statements'],
+  statements: ['statement', 'statement_based', 'statements'],
 } as const;
 export type QuestionKind = keyof typeof QUESTION_KINDS | 'other';
 export const QuestionKindSchema = z.enum(['mcq', 'assertion', 'matching', 'statements', 'other']);

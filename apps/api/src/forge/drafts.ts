@@ -3,6 +3,7 @@ import { type DraftedQuestion, FORGE_CHUNK, type ForgeSpec } from '@kiwiteach/sh
 import { ApiError } from '../errors';
 import { ensureRunner } from '../jobs/start';
 import { QUESTION_COLUMNS, toBankQuestion } from '../lib/bank-question';
+import { LIVE_STATUS } from '../lib/bank-store';
 import { bank, pickQuestions } from '../lib/class-test';
 import { chunkEstimate, type ForgeEnv, forgeChunk } from './chunk';
 
@@ -21,8 +22,8 @@ export const MAX_BANK_MIX = 30;
 export async function forgeChapters(f: ForgeEnv, chapterIds: readonly string[]) {
   const ids = [...new Set(chapterIds)];
   const rows = await bank(f.db, f.schoolId)
-    .leftJoin('question_bank_neet as q', (j) =>
-      j.onRef('q.chapter_id', '=', 'c.id').on('q.retired_at', 'is', null),
+    .leftJoin('questions as q', (j) =>
+      j.onRef('q.chapter_id', '=', 'c.id').on('q.status', '=', LIVE_STATUS),
     )
     .select((eb) => [
       'c.id',
@@ -100,7 +101,7 @@ async function bankMix(f: ForgeEnv, chapterIds: readonly string[], count: number
   }
   if (ids.length === 0) return [];
   const rows = await bank(f.db, f.schoolId)
-    .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
+    .innerJoin('questions as q', 'q.chapter_id', 'c.id')
     .select(QUESTION_COLUMNS)
     .where('q.id', 'in', ids)
     .execute();

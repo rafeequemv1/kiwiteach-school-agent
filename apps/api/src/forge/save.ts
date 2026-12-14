@@ -32,7 +32,7 @@ export async function draftInserts(
   const [usable, chapters] = await Promise.all([
     inChunks(bankIds, (part) =>
       bank(db, schoolId)
-        .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
+        .innerJoin('questions as q', 'q.chapter_id', 'c.id')
         .select('q.id')
         .where('q.id', 'in', part)
         .execute(),

@@ -1,10 +1,10 @@
 import type { TenantDb } from '@kiwiteach/db';
 import { IMPORT_TYPES, ImportType, type QuestionDraft, stemHash } from '@kiwiteach/shared';
 import type { Context } from 'hono';
-import { sql } from 'kysely';
 import type * as z from 'zod';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
+import { chapterPlaces, newQuestionValues } from '../lib/bank-store';
 import { existingHashes } from '../lib/content-import';
 import { parseOptions } from '../lib/references';
 import { chapterOf, chapterText, contextWindow } from './context';
@@ -178,8 +178,8 @@ export function draftValues(
 }
 
 /**
- * Copies a draft into the bank as an unreviewed question of its chapter (it
- * joins the review queue) and removes the draft. Refuses an incomplete draft
+ * Copies a draft into the question store as an AI question of its chapter
+ * (source 'ai', verified; it joins the review queue) and removes the draft. Refuses an incomplete draft
  * and a stem the collection already has.
  */
 export async function approveDraft(db: TenantDb, draftId: string, userId: string) {
@@ -198,38 +198,35 @@ export async function approveDraft(db: TenantDb, draftId: string, userId: string
     throw new ApiError(409, 'draft_duplicate', 'The collection already has this question.');
   }
   const questionId = crypto.randomUUID();
+  const place = (await chapterPlaces(db, [ch.id])).get(ch.id);
+  if (!place) throw new ApiError(404, 'exam_not_found', 'No exam to file this question under.');
   await db.batch([
-    db.query.insertInto('question_bank_neet').values({
-      id: questionId,
-      chapter_id: ch.id,
-      question_text: d.question_text,
-      options: JSON.stringify(options),
-      correct_index: d.correct_index,
-      difficulty: d.difficulty,
-      question_type: IMPORT_TYPES[ImportType.safeParse(d.question_type).data ?? 'mcq'],
-      explanation: d.explanation,
-      topic_tag: d.topic_tag,
-      chapter_name: ch.name,
-      subject_name: ch.subject_name,
-      class_name: ch.class_name,
-      user_id: userId,
-      created_at: new Date().toISOString(),
-      sample_key: Math.random(),
-      stem_hash: hash,
-      source: 'ai_generated',
-      prompt_set_id: d.prompt_set_id,
-      prompt_set_name: d.prompt_set_name,
-      prompt_generation_source: d.prompt_set_id ? 'cloud_set' : 'builtin_default',
-      generation_model: d.model,
-      tags: sql.lit('[]'),
-      option_image_urls: sql.lit('{}'),
-      stem_image_urls: sql.lit('{}'),
-      visual_type: 'none',
-      student_batch: 'regular',
-      figure_high_density: 0,
-      concept_index: 0,
-      figure_layout: 'auto',
-    }),
+    db.query.insertInto('questions').values(
+      newQuestionValues(
+        questionId,
+        {
+          questionText: d.question_text,
+          options,
+          correctIndex: d.correct_index,
+          difficulty: d.difficulty,
+          questionType: IMPORT_TYPES[ImportType.safeParse(d.question_type).data ?? 'mcq'],
+          explanation: d.explanation,
+          topicTag: d.topic_tag,
+          visualType: 'none',
+          source: 'ai',
+          meta: {
+            stem_hash: hash,
+            prompt_set_id: d.prompt_set_id,
+            prompt_set_name: d.prompt_set_name,
+            prompt_generation_source: d.prompt_set_id ? 'cloud_set' : 'builtin_default',
+            generation_model: d.model,
+            student_batch: 'regular',
+          },
+        },
+        { ...place, chapterId: ch.id },
+        userId,
+      ),
+    ),
     db.query.deleteFrom('kb_question_drafts').where('id', '=', draftId),
   ]);
   return questionId;

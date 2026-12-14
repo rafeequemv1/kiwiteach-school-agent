@@ -11,6 +11,7 @@ import { chatModel, costMicros, estimateTokens, type Usage } from '../ai/model';
 import { readConfig } from '../config';
 import type { Bindings } from '../env';
 import { ApiError } from '../errors';
+import { LIVE_STATUS, metaSql } from '../lib/bank-store';
 import { inChunks } from '../lib/chunks';
 import { bank } from '../lib/class-test';
 import { errorFields, log } from '../log';
@@ -166,10 +167,10 @@ async function knownHashes(f: ForgeEnv, chapterIds: readonly string[], hashes: s
   const [inBank, own] = await Promise.all([
     inChunks(hashes, (part) =>
       bank(f.db, f.schoolId)
-        .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
-        .select('q.stem_hash as hash')
+        .innerJoin('questions as q', 'q.chapter_id', 'c.id')
+        .select(metaSql('stem_hash').as('hash'))
         .where('c.id', 'in', [...chapterIds])
-        .where('q.stem_hash', 'in', part)
+        .where(metaSql('stem_hash'), 'in', part)
         .execute(),
     ),
     inChunks(hashes, (part) =>
@@ -187,14 +188,14 @@ async function knownHashes(f: ForgeEnv, chapterIds: readonly string[], hashes: s
 /** A few stems of the chapter's bank questions, so the model writes new ones. */
 async function stemsToAvoid(f: ForgeEnv, chapterId: string, drafted: DraftedQuestion[]) {
   const rows = await bank(f.db, f.schoolId)
-    .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
-    .select('q.question_text')
+    .innerJoin('questions as q', 'q.chapter_id', 'c.id')
+    .select('q.stem')
     .where('c.id', '=', chapterId)
-    .where('q.retired_at', 'is', null)
+    .where('q.status', '=', LIVE_STATUS)
     .orderBy('q.sample_key')
     .limit(AVOID)
     .execute();
-  return [...drafted.map((d) => d.text), ...rows.map((r) => r.question_text)]
+  return [...drafted.map((d) => d.text), ...rows.map((r) => r.stem)]
     .map((s) =>
       s
         .replace(/<[^>]*>/g, ' ')

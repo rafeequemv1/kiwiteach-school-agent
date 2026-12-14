@@ -3,7 +3,6 @@ import {
   AdminEditQuestionBody,
   AdminQuestionParams,
   AdminReviewsQuery,
-  QUESTION_KINDS,
   ResolveReviewBody,
   ReviewIdParams,
   routes,
@@ -14,6 +13,7 @@ import * as z from 'zod';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { QUESTION_COLUMNS, toBankQuestion } from '../lib/bank-question';
+import { chapterPlaces, storeChanges, storeType } from '../lib/bank-store';
 import { decodeCursor, encodeCursor } from '../lib/cursor';
 import { reembed } from '../lib/embed-refresh';
 import { questionUpdate } from '../lib/question-fix';
@@ -27,18 +27,9 @@ const OPERATOR = ['operator'] as const;
 
 /** The columns that put a question in a chapter (re-attaching an orphaned one too). */
 async function chapterColumns(db: TenantDb, chapterId: string) {
-  const chapter = await db.query
-    .selectFrom('chapters')
-    .select(['id', 'name', 'subject_name', 'class_name'])
-    .where('id', '=', chapterId)
-    .executeTakeFirst();
-  if (!chapter) throw new ApiError(404, 'chapter_not_found', 'Chapter not found.');
-  return {
-    chapter_id: chapter.id,
-    chapter_name: chapter.name,
-    subject_name: chapter.subject_name,
-    class_name: chapter.class_name,
-  };
+  const place = (await chapterPlaces(db, [chapterId])).get(chapterId);
+  if (!place) throw new ApiError(404, 'chapter_not_found', 'Chapter not found.');
+  return { chapter_id: chapterId, subject: place.subject, class_level: place.classLevel };
 }
 const Cursor = z.tuple([z.number().int(), z.string().max(64)]);
 
@@ -49,7 +40,7 @@ export const reviewAdminRoutes = new Hono<AppEnv>()
     const { rows, total, questions } = await asPlatform(c, OPERATOR, async (db) => {
       let base = db.query
         .selectFrom('question_review_marks as m')
-        .innerJoin('question_bank_neet as q', 'q.id', 'm.question_id');
+        .innerJoin('questions as q', 'q.id', 'm.question_id');
       if (status !== 'all') base = base.where('m.admin_status', '=', status);
       if (reviewerId) base = base.where('m.reviewer_id', '=', reviewerId);
       if (chapterId) base = base.where('q.chapter_id', '=', chapterId);
@@ -71,7 +62,7 @@ export const reviewAdminRoutes = new Hono<AppEnv>()
         ids.length === 0
           ? []
           : await db.query
-              .selectFrom('question_bank_neet as q')
+              .selectFrom('questions as q')
               .leftJoin('chapters as ch', 'ch.id', 'q.chapter_id')
               .select([...QUESTION_COLUMNS, 'ch.name as chapter_name'])
               .where('q.id', 'in', ids)
@@ -141,29 +132,29 @@ export const reviewAdminRoutes = new Hono<AppEnv>()
         c.req.valid('json');
       const question = await asPlatform(c, OPERATOR, async (db) => {
         const current = await db.query
-          .selectFrom('question_bank_neet as q')
-          .select(['q.id', 'q.options'])
+          .selectFrom('questions as q')
+          .select(['q.id', 'q.options', 'q.answer', 'q.images', 'q.source'])
           .where('q.id', '=', questionId)
           .executeTakeFirst();
         if (!current) throw new ApiError(404, 'question_not_found', 'Question not found.');
         const update = {
-          ...questionUpdate(fix, difficulty, current.options),
-          ...(topicTag !== undefined ? { topic_tag: topicTag || null } : {}),
-          ...(questionType !== undefined ? { question_type: QUESTION_KINDS[questionType][0] } : {}),
+          ...questionUpdate(fix, difficulty, current),
+          ...(topicTag !== undefined ? { topic: topicTag || null } : {}),
+          ...(questionType !== undefined ? { question_type: storeType(questionType) } : {}),
           ...(chapterId !== undefined ? await chapterColumns(db, chapterId) : {}),
           ...(timeToSolve !== undefined ? { time_to_solve: timeToSolve } : {}),
-          ...(removeFigure ? { figure_url: null } : {}),
+          ...(removeFigure ? storeChanges({ figureUrl: null }, current) : {}),
         };
         if (Object.keys(update).length > 0) {
           await db.query
-            .updateTable('question_bank_neet')
-            .set(update)
+            .updateTable('questions')
+            .set({ ...update, updated_at: Math.floor(Date.now() / 1000) })
             .where('id', '=', questionId)
             .execute();
-          await reembed(c, db, 'bank', [questionId]);
+          await reembed(c, db, current.source === 'pyq' ? 'pyq' : 'bank', [questionId]);
         }
         return db.query
-          .selectFrom('question_bank_neet as q')
+          .selectFrom('questions as q')
           .select(QUESTION_COLUMNS)
           .where('q.id', '=', questionId)
           .executeTakeFirstOrThrow();

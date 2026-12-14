@@ -42,7 +42,7 @@ beforeAll(async () => {
     ).bind(optics, kb, waves, kb),
     ...texts.map((text, i) =>
       env.DB.prepare(
-        `insert into question_bank_neet (id, chapter_id, question_text, options, correct_index, difficulty,
+        `insert into test_bank_questions (id, chapter_id, question_text, options, correct_index, difficulty,
            created_at, source, option_image_urls, visual_type, sample_key, student_batch,
            figure_high_density, concept_index, stem_image_urls, figure_layout, tags)
          values (?, ?, ?, '["50 cm","25 cm","1 m","2 m"]', 0, 'Easy', ?, 'test', '{}', 'none', 0.5, 'regular', 0, 1,

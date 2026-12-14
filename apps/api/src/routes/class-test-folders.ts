@@ -12,6 +12,7 @@ import {
 import { Hono } from 'hono';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
+import { LIVE_STATUS } from '../lib/bank-store';
 import { bank } from '../lib/class-test';
 import { inSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
@@ -138,13 +139,13 @@ export const classTestFolderRoutes = new Hono<AppEnv>()
     const { schoolId, chapterId } = c.req.valid('param');
     const rows = await inSchool(c, schoolId, 'tests.write', (db) =>
       bank(db, schoolId)
-        .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
+        .innerJoin('questions as q', 'q.chapter_id', 'c.id')
         .where('c.id', '=', chapterId)
-        .where('q.retired_at', 'is', null)
-        .where('q.topic_tag', 'is not', null)
-        .where('q.topic_tag', '!=', '')
+        .where('q.status', '=', LIVE_STATUS)
+        .where('q.topic', 'is not', null)
+        .where('q.topic', '!=', '')
         .select((eb) => [
-          'q.topic_tag',
+          'q.topic',
           eb.fn.countAll<number>().as('count'),
           eb.fn
             .sum<number>(
@@ -165,13 +166,13 @@ export const classTestFolderRoutes = new Hono<AppEnv>()
             )
             .as('unused'),
         ])
-        .groupBy('q.topic_tag')
-        .orderBy('q.topic_tag')
+        .groupBy('q.topic')
+        .orderBy('q.topic')
         .limit(300)
         .execute(),
     );
     const topics = rows.map((r) => ({
-      topic: r.topic_tag ?? '',
+      topic: r.topic ?? '',
       count: Number(r.count),
       unused: Number(r.unused ?? 0),
     }));
@@ -188,8 +189,8 @@ export const classTestFolderRoutes = new Hono<AppEnv>()
       const result = await inSchool(c, schoolId, 'tests.write', async (db) => {
         const questions = () =>
           bank(db, schoolId)
-            .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
-            .where('q.retired_at', 'is', null)
+            .innerJoin('questions as q', 'q.chapter_id', 'c.id')
+            .where('q.status', '=', LIVE_STATUS)
             .where('q.id', 'not in', (eb) =>
               eb
                 .selectFrom('question_flags as f')

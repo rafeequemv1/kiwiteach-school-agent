@@ -7,9 +7,9 @@ import {
   type RefQuestion,
   stemHash,
 } from '@kiwiteach/shared';
-import { sql } from 'kysely';
 import type * as z from 'zod';
 import { ApiError } from '../errors';
+import { chapterPlaces, newQuestionValues } from './bank-store';
 import { inChunks } from './chunks';
 import { existingHashes } from './content-import';
 
@@ -180,8 +180,8 @@ export async function importRefs(
 }
 
 /**
- * Copies a reference question into the bank as an unreviewed question of a
- * chapter (it joins the review queue), and links the two.
+ * Copies a reference question into the question store (source 'reference')
+ * as a question of a chapter (it joins the review queue), and links the two.
  */
 export async function promoteRef(db: TenantDb, refId: string, chapterId: string, userId: string) {
   const ref = await readRef(db, refId);
@@ -203,36 +203,37 @@ export async function promoteRef(db: TenantDb, refId: string, chapterId: string,
   }
   const questionId = crypto.randomUUID();
   const tag = [ref.exam, ref.year].filter(Boolean).join(' ');
+  const place = (await chapterPlaces(db, [ch.id])).get(ch.id);
+  if (!place) throw new ApiError(404, 'exam_not_found', 'No exam to file this question under.');
   const now = Math.floor(Date.now() / 1000);
   await db.batch([
-    db.query.insertInto('question_bank_neet').values({
-      id: questionId,
-      chapter_id: ch.id,
-      question_text: ref.question_text,
-      options: JSON.stringify(options),
-      correct_index: ref.correct_index,
-      difficulty: ref.difficulty,
-      question_type: IMPORT_TYPES[ImportType.safeParse(ref.question_type).data ?? 'mcq'],
-      explanation: ref.explanation,
-      figure_url: ref.image_url,
-      topic_tag: ref.topic_tag,
-      chapter_name: ch.name,
-      subject_name: ch.subject_name,
-      class_name: ch.class_name,
-      user_id: userId,
-      created_at: new Date().toISOString(),
-      sample_key: Math.random(),
-      stem_hash: hash,
-      source: `reference:${ref.id}`,
-      tags: JSON.stringify(tag ? [tag] : []),
-      option_image_urls: sql.lit('{}'),
-      stem_image_urls: sql.lit('{}'),
-      visual_type: ref.image_url ? 'figure' : 'none',
-      student_batch: 'regular',
-      figure_high_density: 0,
-      concept_index: 0,
-      figure_layout: 'auto',
-    }),
+    db.query.insertInto('questions').values(
+      newQuestionValues(
+        questionId,
+        {
+          questionText: ref.question_text,
+          options,
+          correctIndex: ref.correct_index,
+          difficulty: ref.difficulty,
+          questionType: IMPORT_TYPES[ImportType.safeParse(ref.question_type).data ?? 'mcq'],
+          explanation: ref.explanation,
+          figureUrl: ref.image_url,
+          topicTag: ref.topic_tag,
+          visualType: ref.image_url ? 'figure' : 'none',
+          source: 'reference',
+          meta: { stem_hash: hash, reference_id: ref.id, student_batch: 'regular' },
+        },
+        { ...place, chapterId: ch.id },
+        userId,
+      ),
+    ),
+    ...(tag
+      ? [
+          db.query
+            .insertInto('question_tags')
+            .values({ question_id: questionId, tag: tag.slice(0, 100) }),
+        ]
+      : []),
     db.query
       .updateTable('reference_questions')
       .set({

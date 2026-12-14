@@ -1,7 +1,19 @@
 import type { TenantDb } from '@kiwiteach/db';
 import { type DraftedQuestion, stemHash } from '@kiwiteach/shared';
-import { toBankQuestion } from './bank-question';
+import type { toBankQuestion } from './bank-question';
 import { inChunks } from './chunks';
+
+/** A school question's options (a JSON array of strings). */
+function optionStrings(text: string | null): string[] {
+  try {
+    const parsed: unknown = JSON.parse(text ?? '[]');
+    return Array.isArray(parsed)
+      ? parsed.map((o) => (typeof o === 'string' ? o : String(o ?? '')))
+      : [];
+  } catch {
+    return [];
+  }
+}
 
 /**
  * The school's own questions (migration 0074) in class tests. A test keeps
@@ -51,23 +63,21 @@ export async function ownTestQuestions(
   return rows.map((r) => ({
     position: r.position,
     question: {
-      ...toBankQuestion({
-        id: r.id,
-        chapter_id: null,
-        question_type: 'mcq',
-        difficulty: r.difficulty,
-        question_text: r.question_text,
-        options: r.options,
-        correct_index: r.correct_index,
-        explanation: r.explanation,
-        topic_tag: r.topic_tag,
-        figure_url: null,
-        stem_image_urls: '{}',
-        option_image_urls: '{}',
-        figure_layout: 'auto',
-        column_a: null,
-        column_b: null,
-      }),
+      id: r.id,
+      chapterId: '',
+      kind: 'mcq' as const,
+      difficulty: r.difficulty,
+      questionText: r.question_text,
+      options: optionStrings(r.options),
+      correctIndex: r.correct_index,
+      explanation: r.explanation,
+      topicTag: r.topic_tag,
+      figureUrl: null,
+      stemImageUrls: {},
+      optionImageUrls: {},
+      figureLayout: 'auto',
+      columnA: null,
+      columnB: null,
       chapterName: r.chapter_name ?? OWN_CHAPTER_NAME,
       subjectName: r.subject_name,
     },

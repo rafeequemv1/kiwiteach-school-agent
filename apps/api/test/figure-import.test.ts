@@ -88,7 +88,7 @@ async function runAll(retryBroken = false) {
 
 const bankRow = (qid: string) =>
   env.DB.prepare(
-    'select figure_url, option_image_urls, explanation from question_bank_neet where id = ?',
+    'select figure_url, option_image_urls, explanation from test_bank_questions where id = ?',
   )
     .bind(qid)
     .first<{ figure_url: string | null; option_image_urls: string; explanation: string | null }>();
@@ -97,7 +97,7 @@ beforeAll(async () => {
   await sessionFor(operator);
   const insert = (qid: string, figure: string | null, optionImages = '{}', explanation = '') =>
     env.DB.prepare(
-      `insert into question_bank_neet (id, chapter_id, question_text, options, correct_index, created_at,
+      `insert into test_bank_questions (id, chapter_id, question_text, options, correct_index, created_at,
          source, option_image_urls, visual_type, sample_key, student_batch, figure_high_density,
          concept_index, stem_image_urls, figure_layout, tags, figure_url, explanation)
        values (?, ?, 'Figure question', '["a","b"]', 0, '2026', 'test', ?, 'figure', 0.5, 'regular',

@@ -37,7 +37,7 @@ function hash53(text: string): string {
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(14, '0');
 }
 
-/** What question_bank_neet.stem_hash holds for a question text. */
+/** What a question's meta.stem_hash holds for a question text. */
 export function stemHash(questionText: string): string {
   return hash53(normaliseStem(questionText));
 }

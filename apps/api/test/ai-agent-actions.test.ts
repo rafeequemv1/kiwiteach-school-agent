@@ -66,7 +66,7 @@ beforeAll(async () => {
     ).bind(chapter, kb, privateChapter, privateKb),
     ...questions.map((q, i) =>
       env.DB.prepare(
-        `insert into question_bank_neet (id, chapter_id, question_text, options, correct_index, difficulty,
+        `insert into test_bank_questions (id, chapter_id, question_text, options, correct_index, difficulty,
            created_at, source, option_image_urls, visual_type, sample_key, student_batch,
            figure_high_density, concept_index, stem_image_urls, figure_layout, tags)
          values (?, ?, ?, '["a","b","c","d"]', 0, ?, '2026', 'test', '{}', 'none', 0.5,
@@ -225,7 +225,7 @@ describe('agent action tools', () => {
     // Only four Easy questions are in the bank.
     expect(done.body.result).toMatchObject({ count: 4 });
     const hard = await row<{ n: number }>(
-      `select count(*) n from class_test_questions t join question_bank_neet q on q.id = t.question_id
+      `select count(*) n from class_test_questions t join test_bank_questions q on q.id = t.question_id
        where t.test_id = ? and q.difficulty = 'Hard'`,
       testId,
     );

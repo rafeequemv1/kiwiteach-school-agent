@@ -16,6 +16,7 @@ import { startWorker, wrangler } from '../spike/worker';
 import { aiAgentChecks, aiFailedStepCheck } from './ai-agent';
 import { aiChatChecks } from './ai-chat';
 import { aiSkillChecks } from './ai-skills';
+import { CHEMISTRY_QUESTIONS, PRACTICE_QUESTIONS } from './bank-seed';
 import { billingChecks, billingVars } from './billing';
 import { classTestWorkflowChecks } from './class-test-workflow';
 import { contentToolChecks } from './content-tools';
@@ -85,32 +86,11 @@ INSERT INTO knowledge_bases (id, name, created_at, is_catalog)
 INSERT INTO chapters (id, subject_id, class_id, kb_id, name, class_name, subject_name, chapter_number, created_at)
   VALUES ('00000000-0000-4000-8000-000000000301', 's', 'c', '00000000-0000-4000-8000-000000000300',
     ${q(BANK_CHAPTER)}, 'Class 11', 'Chemistry', 1, ${q(NOW)});
-INSERT INTO question_bank_neet (id, chapter_id, question_text, options, correct_index, difficulty,
-  question_type, explanation, column_a, column_b, created_at, source, option_image_urls, visual_type,
-  sample_key, student_batch, figure_high_density, concept_index, stem_image_urls, figure_layout, tags)
-  VALUES
-  ('00000000-0000-4000-8000-000000000310', '00000000-0000-4000-8000-000000000301',
-    ${q('Water is $\\ce{H2O}$; its molar mass is about $18\\,\\text{g mol}^{-1}$.')},
-    '["16","18","20","22"]', 1, 'Easy', 'mcq', ${q('Sum: $2(1) + 16 = 18$.')}, NULL, NULL,
-    '2026-01-01T00:00:01Z', 'smoke', '{}', 'none', 0.5, 'regular', 0, 1, '{}', 'auto', '[]'),
-  ('00000000-0000-4000-8000-000000000311', '00000000-0000-4000-8000-000000000301',
-    'Match List I with List II.', '["A-1, B-2","A-2, B-1","A-1, B-1","A-2, B-2"]', 0, 'Hard', 'match',
-    NULL, ${q(JSON.stringify(['$\\ce{NaCl}$', '$\\ce{CO2}$']))}, '["Ionic","Covalent"]',
-    '2026-01-01T00:00:02Z', 'smoke', '{}', 'none', 0.5, 'regular', 0, 1, '{}', 'auto', '[]');
+${CHEMISTRY_QUESTIONS}
 INSERT INTO chapters (id, subject_id, class_id, kb_id, name, class_name, subject_name, chapter_number, created_at)
   VALUES ('00000000-0000-4000-8000-000000000302', 's2', 'c', '00000000-0000-4000-8000-000000000300',
     ${q(PRACTICE_CHAPTER)}, 'Class 11', 'Physics', 2, ${q(NOW)});
-INSERT INTO question_bank_neet (id, chapter_id, question_text, options, correct_index, difficulty,
-  question_type, explanation, topic_tag, created_at, source, option_image_urls, visual_type,
-  sample_key, student_batch, figure_high_density, concept_index, stem_image_urls, figure_layout, tags)
-  VALUES ${[0, 1, 2]
-    .map(
-      (i) => `('00000000-0000-4000-8000-00000000032${i}', '00000000-0000-4000-8000-000000000302',
-    ${q(`Practice question ${i + 1}`)}, '["one","two","three","four"]', ${i % 4}, 'Easy', 'mcq',
-    'Because.', 'Motion', '2026-01-01T00:00:0${i + 3}Z', 'smoke', '{}', 'none', 0.5, 'regular', 0, 1,
-    '{}', 'auto', '[]')`,
-    )
-    .join(',\n')};
+${PRACTICE_QUESTIONS}
 `;
   const file = join(dir, 'seed.sql');
   writeFileSync(file, sql);

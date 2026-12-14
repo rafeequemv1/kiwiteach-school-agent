@@ -11,7 +11,6 @@ import {
   type PlatformRolesTable,
   QUESTION_BANK_COLUMNS,
   type QuestionBankGrantsTable,
-  type QuestionBankNeetTable,
   type QuestionReviewMarksTable,
   REVIEW_COLUMNS,
   type ReviewerPayoutsTable,
@@ -191,7 +190,6 @@ export interface DB extends ClassTestDB, PaperPrintDB, BillingDB, PlatformDB {
   b2c_mock_test_reports: MockTestReportsTable;
   knowledge_bases: KnowledgeBasesTable;
   chapters: ChaptersTable;
-  question_bank_neet: QuestionBankNeetTable;
   question_bank_grants: QuestionBankGrantsTable;
   school_question_banks: SchoolQuestionBanksView;
   platform_roles: PlatformRolesTable;

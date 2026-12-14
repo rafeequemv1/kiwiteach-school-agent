@@ -6,6 +6,7 @@ import * as z from 'zod';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { QUESTION_COLUMNS, toBankQuestion } from '../lib/bank-question';
+import { toStoreDifficulty } from '../lib/bank-store';
 import { decodeCursor, encodeCursor } from '../lib/cursor';
 import { flagColumns, MARK_COLUMNS, toReviewMark } from '../lib/review-mark';
 import { asPlatform } from '../lib/tenant';
@@ -18,7 +19,7 @@ import { validate } from '../lib/validate';
  */
 
 const STAFF = ['reviewer', 'operator'] as const;
-const QueueCursor = z.tuple([z.string().max(40), z.string().max(64)]);
+const QueueCursor = z.tuple([z.number().int(), z.string().max(64)]);
 
 export const reviewRoutes = new Hono<AppEnv>()
   .get(routes.reviewChapters.path, async (c) => {
@@ -32,8 +33,8 @@ export const reviewRoutes = new Hono<AppEnv>()
           .execute(),
         db.query
           .selectFrom('chapters as c')
-          .innerJoin('question_bank_neet as q', (j) =>
-            j.onRef('q.chapter_id', '=', 'c.id').on('q.retired_at', 'is', null),
+          .innerJoin('questions as q', (j) =>
+            j.onRef('q.chapter_id', '=', 'c.id').on('q.status', '!=', 'retired'),
           )
           .leftJoin('question_review_marks as m', 'm.question_id', 'q.id')
           .select((eb) => [
@@ -82,10 +83,10 @@ export const reviewRoutes = new Hono<AppEnv>()
     const { rows, remaining } = await asPlatform(c, STAFF, async (db) => {
       // Oldest first, as before; a question leaves the queue once anyone reviews it.
       const open = db.query
-        .selectFrom('question_bank_neet as q')
+        .selectFrom('questions as q')
         .leftJoin('question_review_marks as m', 'm.question_id', 'q.id')
         .where('q.chapter_id', '=', chapterId)
-        .where('q.retired_at', 'is', null)
+        .where('q.status', '!=', 'retired')
         .where('m.id', 'is', null);
       let page = open
         .select(QUESTION_COLUMNS)
@@ -137,8 +138,8 @@ export const reviewRoutes = new Hono<AppEnv>()
           }),
           // The reviewer's difficulty becomes the question's (as before).
           db.query
-            .updateTable('question_bank_neet')
-            .set({ difficulty: body.difficulty })
+            .updateTable('questions')
+            .set({ difficulty: toStoreDifficulty(body.difficulty) })
             .where('id', '=', body.questionId),
         ])
         .catch(submitError);

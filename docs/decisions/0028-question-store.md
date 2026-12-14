@@ -92,15 +92,35 @@ on `questions` keep it in step; the API only reads it (`f.body match …`).
 
 ### Access
 
-All seven tables are public content written only by operators, as
-`pyq_questions_neet` was; routes show students only published papers'
-verified questions. Routes never query the question tables themselves:
+Questions are licensed content (phase 2, below). `exams`, `exam_papers`,
+`paper_questions`, `question_exams` and `question_tags` are public reference
+data written only by operators. `questions` is read-only to schools and
+readable only:
+
+- through `paper_questions` (a past-year question in a paper): the public
+  PYQ pages and APIs, which show published papers' verified questions only;
+- through `chapter_id` → `chapters` → the school's collections
+  (`school_question_banks`: grants, the school's plan's collections, catalog
+  collections), exactly as `question_bank_neet` was;
+- by reviewers and operators (platform read; they write).
+
+`questions_fts` is readable only joined to `questions`. A question whose
+source is not `pyq` is never put in a paper: the import refuses a paper with
+another source (400 `invalid_input`), so licensed content cannot become
+public through a paper. `packages/db/test/guard-question-store.test.ts` and
+`apps/api/test/question-store-access.test.ts` prove a signed-out visitor and
+an unlicensed school cannot read a bank question and a licensed school (by
+grant or plan) can.
+
+Routes never query the PYQ tables themselves:
 `apps/api/src/lib/question-store.ts` is the repository, and `storeFor(db,
 exam)` returns the database that holds an exam's questions (today always the
 one D1 database). `pyq-admin.ts`, `pyq-public.ts`, `question-import.ts` and
-`question-store-admin.ts` build on it, each scoped to one exam. Background
-jobs that walk every question (embeddings backfill, figure import) are the
-only cross-exam readers.
+`question-store-admin.ts` build on it, each scoped to one exam. Bank features
+(browsing, class tests, review, operator tools, AI tools, practice) read
+`questions` through `apps/api/src/lib/bank-store.ts`, which keeps their API
+shapes (below). Background jobs that walk every question (embeddings
+backfill, figure import) are the only cross-exam readers.
 
 ## Every old column: where it lands
 
@@ -163,7 +183,7 @@ group by n having count(*) > 1 or n is null;
 
 0095 renames figure-import issues to the new columns and drops the table.
 
-### `question_bank_neet` (phase 2, next branch)
+### `question_bank_neet` (phase 2: not copied; the API's bank shape)
 
 | Old column (non-empty of 9,258)                                                                                  | New place                                                                                                                  |
 | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
@@ -196,31 +216,66 @@ group by n having count(*) > 1 or n is null;
 | `stem_hash`                                                                                                      | `content_hash` (recomputed)                                                                                                |
 | `sample_key`, `created_at`                                                                                       | same (to Unix seconds)                                                                                                     |
 
-Other tables, phase 2: `reference_questions` maps the same way (`source`
-`reference`; `exam`, `year`, `paper_code`, `source_number` become
-`exam_papers` + `paper_questions` when known; `source_name`,
-`import_format` to `meta`; `promoted_question_id` goes, promotion is a status
-change). `b2c_mock_test_questions` (`stem_html`, `options` `[{key, html}]`,
-`correct_key`, `explanation_html`) needs `content_format` `html` and a
-`mock_test_questions` link (`mock_test_id`, `sort_order`, `question_id`).
+The old rows were not copied (phase 2, below). The table above is how
+`bank-store.ts` maps the bank API's fields (`questionText`, `options` as
+strings, `correctIndex`, `difficulty` `Easy`/`Medium`/`Hard`, `type`
+`mcq`/`assertion`/`matching`/`statements`, `figureUrl`, `stemImageUrls`,
+`optionImageUrls`, `studentBatch`, `retiredAt`) to the store, so the web app
+and API contracts did not change. The stem hash that dedupes bank uploads is
+`meta.stem_hash`; `content_hash` stays the store's own hash.
+
 `school_questions` and `class_test_own_questions` stay separate: a school's
 private questions belong to that school (`school_id`, guard-pinned) and must
-never be readable by others, so they keep their table, with the same column
-shapes as `questions` so the renderer and paper builders treat both alike.
+never be readable by others, so they keep their table.
 
-Steps for phase 2:
+## Phase 2: done (December 2026)
 
-1. Guard first: `questions` becomes licensed, not public: readable through
-   `chapter_id` → `chapters` → the school's collections (as
-   `question_bank_neet` is today) or `exam_id` → `exams.kb_id`; the public
-   PYQ pages read through published papers (a rule or a view). This is the
-   main design task.
-2. Migration: `content_format` `html`, `mock_test_questions`.
-3. Copy `question_bank_neet` (ids kept), then `reference_questions` and mock
-   questions; prove counts on a copy as 0094's test does.
-4. Switch readers (~40 files read `question_bank_neet`) one feature at a time
-   behind the same API shapes, through `storeFor`.
-5. Embeddings to Vectorize; then drop the old tables in a later migration.
+The owner chose a fresh start over a copy: every existing question was
+removed and the store is filled again from new uploads. The app reads and
+writes only `questions` from now on.
+
+- Backup first, to R2: `kiwiteach-archive/backups/2026-12-14-questions/`
+  (`question_bank_neet` in ten parts, 9,258 rows; `questions` 132;
+  `paper_questions` 118; `exam_papers` 1; `question_exams` 132;
+  `question_review_marks` 4,120). No R2 object was deleted: question images
+  stay where they were.
+- Migration 0096 empties the store (`questions`, `questions_fts` through the
+  delete trigger and then directly, `question_exams`, `question_tags`,
+  `paper_questions`, `exam_papers`) and what pointed at it: review marks,
+  flags, class test questions and paper sets, usage, enrichment log,
+  embeddings and figure issues of sources `bank`/`pyq`, practice sessions,
+  `reference_questions.promoted_question_id`. It keeps the five `exams`, the
+  mock tests and their 120 questions, every knowledge base, chapter,
+  knowledge file, study material and draft.
+- Migration 0097 rebuilds `question_review_marks`, `question_flags`,
+  `class_test_questions`, `question_usage`, `question_enrich_log` and
+  `reference_questions` with their foreign keys pointing at `questions (id)`
+  (same columns, checks and indexes), then drops `question_bank_neet`.
+  `packages/db/test/question-reset.test.ts` runs 0096 again over a filled
+  store; a copy built from every migration with production-sized fake rows
+  ended with the store empty, the kept tables unchanged and
+  `pragma foreign_key_check` clean.
+- Every reader and writer moved to `questions`: bank browsing, review and
+  marks, the operator question table, retire/restore and duplicates, class
+  tests and online exams, AI chat tools, embeddings (`bank` = source not
+  `pyq`, `pyq` = source `pyq`), figure import, knowledge generation (approved
+  drafts become source `ai`, verified), content upload (source `import`),
+  reference promotion (source `reference`), practice and analytics. Schools
+  see `verified` questions; staff see everything not `retired`.
+- Everything works with an empty store: empty lists and an empty-store
+  notice in the question bank, AI tools that tell the model the chapters have
+  no questions yet (never to invent any), a class test builder that answers
+  409 `no_questions` or lists shortfalls, and a smoke run that seeds its own
+  rows.
+- `POST /api/admin/question-store/import` takes bank questions (no paper:
+  `source` `kiwiteach`, `ai`, ..., filed under the exam's syllabus chapter by
+  name) and PYQs with a paper. Operators upload a JSON file at Admin >
+  Libraries > Question store (`/app/admin/question-store`); the page splits
+  it into calls of 250 and shows created, updated, unchanged, reused, drafts
+  and render errors.
+
+Still open: `reference_questions` and mock test questions stay in their own
+tables; embeddings to Vectorize.
 
 ## Adding an exam or a paper
 

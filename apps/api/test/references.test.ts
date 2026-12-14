@@ -158,16 +158,16 @@ describe('reference questions: promote to the question bank', () => {
     );
     expect(res.status).toBe(200);
     const row = await env.DB.prepare(
-      'select chapter_id, source, tags, correct_index, question_type from question_bank_neet where id = ?',
+      'select chapter_id, source, tags, correct_index, question_type from test_bank_questions where id = ?',
     )
       .bind(res.body.questionId)
       .first();
     expect(row).toMatchObject({
       chapter_id: chapter,
-      source: `reference:${ref.id}`,
+      source: 'reference',
       tags: '["NEET 2021"]',
       correct_index: 0,
-      question_type: 'mcq',
+      question_type: 'mcq_single',
     });
     const marks = await env.DB.prepare(
       'select count(*) as n from question_review_marks where question_id = ?',

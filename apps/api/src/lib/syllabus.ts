@@ -21,6 +21,6 @@ export function excludedFor(db: TenantDb, schoolId: string, classId?: string | n
         : eb('x.class_id', 'is', null),
     )
     .where(
-      sql<boolean>`${sql.ref('x.chapter_id')} = ${sql.ref('q.chapter_id')} and (${sql.ref('x.topic')} is null or ${sql.ref('x.topic')} = ${sql.ref('q.topic_tag')})`,
+      sql<boolean>`${sql.ref('x.chapter_id')} = ${sql.ref('q.chapter_id')} and (${sql.ref('x.topic')} is null or ${sql.ref('x.topic')} = ${sql.ref('q.topic')})`,
     );
 }

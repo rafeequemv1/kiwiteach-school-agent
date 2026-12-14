@@ -82,3 +82,29 @@ export async function createLegacyPyqTable(db: D1Database = env.DB): Promise<voi
   if (!create) throw new Error('migration 0002 has no pyq_questions_neet table');
   await db.prepare(create.replace('CREATE TABLE', 'CREATE TABLE IF NOT EXISTS')).run();
 }
+
+/**
+ * Brings back the old question_bank_neet table (its last shape, from
+ * migrations 0002 and 0030), which 0097 dropped, for tests that run older
+ * migrations again over fake rows. Nothing references it any more.
+ */
+export async function createLegacyBankTable(db: D1Database = env.DB): Promise<void> {
+  await db
+    .prepare(
+      `create table if not exists question_bank_neet (
+        id text primary key, chapter_id text, question_text text not null, options text,
+        correct_index integer, difficulty text, question_type text, explanation text,
+        figure_url text, column_a text, column_b text, correct_matches text, page_number integer,
+        created_at text not null, chapter_name text, subject_name text, class_name text,
+        user_id text, source_figure_url text, topic_tag text, prompt_set_id text,
+        prompt_generation_source text, generation_model text, prompt_set_name text,
+        source_figure_index integer, source text not null, option_image_urls text not null,
+        visual_type text not null, sample_key real not null, student_batch text not null,
+        figure_high_density integer not null, concept_index integer not null,
+        time_to_solve integer, source_passages text, quality_rating integer,
+        stem_image_urls text not null, figure_layout text not null, tags text not null,
+        retired_at integer, retired_by text, retire_reason text, duplicate_of text, stem_hash text
+      ) strict`,
+    )
+    .run();
+}

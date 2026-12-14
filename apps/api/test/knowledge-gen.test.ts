@@ -110,7 +110,7 @@ describe('AI question generation', () => {
       'Medium',
     ]);
     const bank = await env.DB.prepare(
-      `select count(*) as n from question_bank_neet where chapter_id in (?, ?)`,
+      `select count(*) as n from test_bank_questions where chapter_id in (?, ?)`,
     )
       .bind(optics, waves)
       .first<{ n: number }>();
@@ -160,14 +160,16 @@ describe('AI question generation', () => {
     );
     expect(approve.status).toBe(200);
     const row = await env.DB.prepare(
-      `select q.question_type, q.source, q.chapter_name, (select count(*) from question_review_marks m where m.question_id = q.id) as marks
-       from question_bank_neet q where q.id = ?`,
+      `select q.question_type, q.source, q.status, c.name as chapter_name,
+         (select count(*) from question_review_marks m where m.question_id = q.id) as marks
+       from questions q join chapters c on c.id = q.chapter_id where q.id = ?`,
     )
       .bind(approve.body.questionId)
       .first();
     expect(row).toMatchObject({
       question_type: 'assertion_reason',
-      source: 'ai_generated',
+      source: 'ai',
+      status: 'verified',
       chapter_name: 'Optics',
       marks: 0,
     });

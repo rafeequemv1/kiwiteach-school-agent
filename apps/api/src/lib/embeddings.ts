@@ -5,7 +5,8 @@ import { chunk, inChunks } from './chunks';
 import { optionTexts } from './question-store';
 
 /**
- * Reading questions to embed from the three banks, and writing their
+ * Reading questions to embed (the question store's bank questions and PYQs,
+ * and reference questions), and writing their
  * embeddings (migration 0064). Operators' scope only, except forgetEmbeddings,
  * which reviewers run when they correct a question.
  */
@@ -95,42 +96,18 @@ export async function questionsToEmbed(
   pick: { ids: readonly string[] } | { missing: string; limit: number },
 ): Promise<EmbedRow[]> {
   const q = db.query;
-  const run = async (ids: readonly string[] | null, model: string | null, limit: number) => {
-    if (source === 'bank') {
-      let query = q
-        .selectFrom('question_bank_neet as q')
-        .leftJoin('chapters as c', 'c.id', 'q.chapter_id')
-        .select((eb) => [
-          'q.id',
-          'q.question_text',
-          'q.options',
-          'q.chapter_id',
-          eb.fn.coalesce('c.subject_name', 'q.subject_name').as('subject_name'),
-        ])
-        .where('q.retired_at', 'is', null);
-      if (ids) query = query.where('q.id', 'in', [...ids]);
-      if (model) {
-        query = query.where((eb) =>
-          eb.not(
-            eb.exists(
-              eb
-                .selectFrom('question_embeddings as e')
-                .select('e.question_id')
-                .whereRef('e.question_id', '=', 'q.id')
-                .where('e.source', '=', 'bank')
-                .where('e.model', '=', model),
-            ),
-          ),
-        );
-      }
-      return (await query.limit(limit).execute()) as RawRow[];
-    }
-    if (source === 'pyq') {
-      // The question store's past-year questions (decision 0028).
+  const run = async (
+    ids: readonly string[] | null,
+    model: string | null,
+    limit: number,
+  ): Promise<RawRow[]> => {
+    if (source === 'bank' || source === 'pyq') {
+      // The question store (decision 0028): past-year questions are 'pyq',
+      // every other source (KiwiTeach's, AI, imports) is 'bank'.
       let query = q
         .selectFrom('questions as q')
         .select(['q.id', 'q.stem', 'q.options', 'q.chapter_id', 'q.subject'])
-        .where('q.source', '=', 'pyq')
+        .where('q.source', source === 'pyq' ? '=' : '!=', 'pyq')
         .where('q.status', '!=', 'retired');
       if (ids) query = query.where('q.id', 'in', [...ids]);
       if (model) {
@@ -141,7 +118,7 @@ export async function questionsToEmbed(
                 .selectFrom('question_embeddings as e')
                 .select('e.question_id')
                 .whereRef('e.question_id', '=', 'q.id')
-                .where('e.source', '=', 'pyq')
+                .where('e.source', '=', source)
                 .where('e.model', '=', model),
             ),
           ),
@@ -262,20 +239,13 @@ export async function embeddingCounts(db: TenantDb, source: EmbeddingSource, mod
     .where('source', '=', source)
     .where('model', '=', model);
   const total =
-    source === 'bank'
-      ? db.query
-          .selectFrom('question_bank_neet')
+    source === 'reference'
+      ? db.query.selectFrom('reference_questions').select((eb) => eb.fn.countAll<number>().as('n'))
+      : db.query
+          .selectFrom('questions')
           .select((eb) => eb.fn.countAll<number>().as('n'))
-          .where('retired_at', 'is', null)
-      : source === 'pyq'
-        ? db.query
-            .selectFrom('questions')
-            .select((eb) => eb.fn.countAll<number>().as('n'))
-            .where('source', '=', 'pyq')
-            .where('status', '!=', 'retired')
-        : db.query
-            .selectFrom('reference_questions')
-            .select((eb) => eb.fn.countAll<number>().as('n'));
+          .where('source', source === 'pyq' ? '=' : '!=', 'pyq')
+          .where('status', '!=', 'retired');
   const [t, e] = await Promise.all([
     total.executeTakeFirstOrThrow(),
     embedded.executeTakeFirstOrThrow(),

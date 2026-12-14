@@ -4,6 +4,7 @@ import { Hono } from 'hono';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { buildBankMap, type MapRow } from '../lib/bank-map';
+import { fromStoreDifficulty, LIVE_STATUS } from '../lib/bank-store';
 import { asPlatform, inSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
 
@@ -29,8 +30,10 @@ async function mapRows(db: TenantDb, kbId: string, schoolId: string | null): Pro
     : db.query.selectFrom('chapters as c');
   q = q.where('c.kb_id', '=', kbId);
   const rows = await q
-    .leftJoin('question_bank_neet as q', (j) =>
-      j.onRef('q.chapter_id', '=', 'c.id').on('q.retired_at', 'is', null),
+    .leftJoin('questions as q', (j) =>
+      schoolId
+        ? j.onRef('q.chapter_id', '=', 'c.id').on('q.status', '=', LIVE_STATUS)
+        : j.onRef('q.chapter_id', '=', 'c.id').on('q.status', '!=', 'retired'),
     )
     .select((eb) => [
       'c.id as chapterId',
@@ -38,13 +41,13 @@ async function mapRows(db: TenantDb, kbId: string, schoolId: string | null): Pro
       'c.chapter_number as chapterNumber',
       'c.subject_name as subjectName',
       'c.class_name as className',
-      'q.topic_tag as topic',
+      'q.topic as topic',
       'q.difficulty as difficulty',
       eb.fn.count<number>('q.id').as('n'),
     ])
-    .groupBy(['c.id', 'q.topic_tag', 'q.difficulty'])
+    .groupBy(['c.id', 'q.topic', 'q.difficulty'])
     .execute();
-  return rows.map((r) => ({ ...r, n: Number(r.n) }));
+  return rows.map((r) => ({ ...r, difficulty: fromStoreDifficulty(r.difficulty), n: Number(r.n) }));
 }
 
 async function answer(

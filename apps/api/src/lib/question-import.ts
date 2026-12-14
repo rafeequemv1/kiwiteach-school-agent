@@ -4,6 +4,7 @@ import {
   normalizeSubject,
   type QuestionImportBody,
   type QuestionImportItem,
+  stemHash,
 } from '@kiwiteach/shared';
 import type { Compilable } from 'kysely';
 import { ApiError } from '../errors';
@@ -142,6 +143,18 @@ export async function importQuestions(main: TenantDb, body: QuestionImportBody, 
     throw new ApiError(404, 'exam_not_found', `No exam called "${missing[0] ?? body.exam}".`);
   }
   const source = body.source ?? (body.paper ? 'pyq' : 'import');
+  // A paper's questions are readable by anyone (decision 0028), so only PYQs
+  // go in a paper; licensed content (KiwiTeach's, AI) never does.
+  if (body.paper && source !== 'pyq') {
+    throw new ApiError(
+      400,
+      'invalid_input',
+      'Only past-year questions (source "pyq") go in a paper.',
+      {
+        details: { source: ['Leave out the paper, or use source "pyq".'] },
+      },
+    );
+  }
   const chapters = body.questions.some((q) => q.chapter)
     ? await syllabusChapters(db, exam.kb_id)
     : new Map<string, string>();
@@ -270,6 +283,7 @@ export async function importQuestions(main: TenantDb, body: QuestionImportBody, 
           exam_id: exam.id,
           source,
           content_hash: p.hash,
+          meta: JSON.stringify({ stem_hash: stemHash(p.columns.stem) }),
           created_by: userId,
           created_at: now,
           updated_at: now,
@@ -321,7 +335,9 @@ export async function importQuestions(main: TenantDb, body: QuestionImportBody, 
   for (const part of chunk(writes, 50)) await db.batch(part);
   // Changed questions are embedded again by the background backfill.
   if (changed.length > 0) {
-    for (const part of chunk(changed, 80)) await forgetEmbeddings(db, 'pyq', part).execute();
+    for (const part of chunk(changed, 80)) {
+      await db.batch([forgetEmbeddings(db, 'pyq', part), forgetEmbeddings(db, 'bank', part)]);
+    }
   }
   const count = (o: Outcome) => results.filter((r) => r.outcome === o).length;
   return {

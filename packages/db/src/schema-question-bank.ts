@@ -11,9 +11,10 @@ import { ONLINE_EXAM_COLUMNS, type OnlineExamDB } from './schema-online-exams';
 import { PRACTICE_COLUMNS, type PracticeDB } from './schema-practice';
 import { SCHOOL_EXTRAS_COLUMNS, type SchoolExtrasDB } from './schema-schools';
 
-// The question bank (migrations/0002_content.sql and 0004_question_bank.sql).
+// Collections and chapters (migrations/0002_content.sql and 0004_question_bank.sql).
 // Content columns are as moved from Supabase: ids UUID text, times ISO-8601
-// text, JSON as JSON text, booleans 0/1. The API reads these and never writes.
+// text, JSON as JSON text, booleans 0/1. Questions live in the question store
+// (schema-question-store.ts, decision 0028).
 
 export interface KnowledgeBasesTable {
   id: string;
@@ -45,53 +46,6 @@ export interface ChaptersTable {
   status: string | null;
   created_at: string;
   biology_branch: string | null;
-}
-
-export interface QuestionBankNeetTable {
-  id: string;
-  chapter_id: string | null;
-  question_text: string;
-  options: string | null;
-  correct_index: number | null;
-  difficulty: string | null;
-  question_type: string | null;
-  explanation: string | null;
-  figure_url: string | null;
-  column_a: string | null;
-  column_b: string | null;
-  correct_matches: string | null;
-  page_number: number | null;
-  created_at: string;
-  chapter_name: string | null;
-  subject_name: string | null;
-  class_name: string | null;
-  user_id: string | null;
-  source_figure_url: string | null;
-  topic_tag: string | null;
-  prompt_set_id: string | null;
-  prompt_generation_source: string | null;
-  generation_model: string | null;
-  prompt_set_name: string | null;
-  source_figure_index: number | null;
-  source: string;
-  option_image_urls: string;
-  visual_type: string;
-  sample_key: number;
-  student_batch: string;
-  figure_high_density: number;
-  concept_index: number;
-  time_to_solve: number | null;
-  source_passages: string | null;
-  quality_rating: number | null;
-  stem_image_urls: string;
-  figure_layout: string;
-  tags: string;
-  /** Content tools (migration 0030): retired questions stay for old tests. */
-  retired_at: number | null;
-  retired_by: string | null;
-  retire_reason: 'wrong' | 'duplicate' | 'out_of_syllabus' | 'other' | null;
-  duplicate_of: string | null;
-  stem_hash: string | null;
 }
 
 export interface QuestionBankGrantsTable {
@@ -127,51 +81,6 @@ export const QUESTION_BANK_COLUMNS = {
     'status',
     'created_at',
     'biology_branch',
-  ],
-  question_bank_neet: [
-    'id',
-    'chapter_id',
-    'question_text',
-    'options',
-    'correct_index',
-    'difficulty',
-    'question_type',
-    'explanation',
-    'figure_url',
-    'column_a',
-    'column_b',
-    'correct_matches',
-    'page_number',
-    'created_at',
-    'chapter_name',
-    'subject_name',
-    'class_name',
-    'user_id',
-    'source_figure_url',
-    'topic_tag',
-    'prompt_set_id',
-    'prompt_generation_source',
-    'generation_model',
-    'prompt_set_name',
-    'source_figure_index',
-    'source',
-    'option_image_urls',
-    'visual_type',
-    'sample_key',
-    'student_batch',
-    'figure_high_density',
-    'concept_index',
-    'time_to_solve',
-    'source_passages',
-    'quality_rating',
-    'stem_image_urls',
-    'figure_layout',
-    'tags',
-    'retired_at',
-    'retired_by',
-    'retire_reason',
-    'duplicate_of',
-    'stem_hash',
   ],
   question_bank_grants: ['school_id', 'kb_id', 'created_at'],
 } as const;

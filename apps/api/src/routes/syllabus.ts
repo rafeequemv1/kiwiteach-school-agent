@@ -9,6 +9,7 @@ import {
 import { Hono } from 'hono';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
+import { LIVE_STATUS } from '../lib/bank-store';
 import { bank } from '../lib/class-test';
 import { inSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
@@ -131,13 +132,14 @@ export const syllabusRoutes = new Hono<AppEnv>()
     const { schoolId, chapterId } = c.req.valid('param');
     const topics = await inSchool(c, schoolId, 'tests.write', (db) =>
       bank(db, schoolId)
-        .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
-        .select((eb) => ['q.topic_tag as topic', eb.fn.countAll<number>().as('questionCount')])
+        .innerJoin('questions as q', 'q.chapter_id', 'c.id')
+        .select((eb) => ['q.topic as topic', eb.fn.countAll<number>().as('questionCount')])
         .where('c.id', '=', chapterId)
-        .where('q.topic_tag', 'is not', null)
-        .where('q.topic_tag', '!=', '')
-        .groupBy('q.topic_tag')
-        .orderBy('q.topic_tag')
+        .where('q.status', '=', LIVE_STATUS)
+        .where('q.topic', 'is not', null)
+        .where('q.topic', '!=', '')
+        .groupBy('q.topic')
+        .orderBy('q.topic')
         .limit(500)
         .execute(),
     );

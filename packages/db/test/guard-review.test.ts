@@ -19,10 +19,9 @@ beforeAll(async () => {
       `insert into chapters (id, subject_id, class_id, kb_id, name, created_at) values (?, 's', 'c', ?, 'Ch', '2026')`,
     ).bind(chapter, kb),
     env.DB.prepare(
-      `insert into question_bank_neet (id, chapter_id, question_text, created_at, source, option_image_urls,
-         visual_type, sample_key, student_batch, figure_high_density, concept_index, stem_image_urls,
-         figure_layout, tags)
-       values (?, ?, 'Q', '2026', 'test', '{}', 'none', 0.5, 'regular', 0, 1, '{}', 'auto', '[]')`,
+      `insert into questions (id, exam_id, subject, chapter_id, stem, options, answer, source, status)
+       values (?, 'defae934-b7c9-4f25-9c11-e97047736b3f', 'physics', ?, 'Q',
+         '[{"label":"A","text":"1"},{"label":"B","text":"2"}]', '{"index":0}', 'kiwiteach', 'verified')`,
     ).bind(question, chapter),
   ]);
 });
@@ -33,14 +32,14 @@ const as = (userId: string, platform?: PlatformRole[]) =>
 describe('tenant guard: platform staff', () => {
   it('lets reviewers read the whole bank, and nobody else', async () => {
     const rows = await as(s.users.outsider, ['reviewer'])
-      .selectFrom('question_bank_neet')
+      .selectFrom('questions')
       .select('id')
       .where('chapter_id', '=', chapter)
       .execute();
     expect(rows.map((r) => r.id)).toEqual([question]);
-    expect(() =>
-      as(s.users.outsider).selectFrom('question_bank_neet').select('id').compile(),
-    ).toThrow(/not limited/);
+    expect(() => as(s.users.outsider).selectFrom('questions').select('id').compile()).toThrow(
+      /not limited/,
+    );
   });
 
   it('lets a reviewer write only their own marks', async () => {
@@ -85,14 +84,14 @@ describe('tenant guard: platform staff', () => {
       .where('question_id', '=', question)
       .execute();
     await as(s.users.aTeacher, ['reviewer'])
-      .updateTable('question_bank_neet')
-      .set({ difficulty: 'Hard' })
+      .updateTable('questions')
+      .set({ difficulty: 'hard' })
       .where('id', '=', question)
       .execute();
     expect(() =>
       as(s.users.aTeacher)
-        .updateTable('question_bank_neet')
-        .set({ difficulty: 'Easy' })
+        .updateTable('questions')
+        .set({ difficulty: 'easy' })
         .where('id', '=', question)
         .compile(),
     ).toThrow(/read-only/);
