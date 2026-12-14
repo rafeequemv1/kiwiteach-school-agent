@@ -10,6 +10,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type * as z from 'zod';
 import { readMeta } from '../src/routes/content-suggest';
 import { callAs, callWith, type ErrorJson, seed, sessionFor } from './support';
+import { insertPyq } from './support-pyq';
 
 type Facets = z.infer<typeof PyqFacetsResponse> & ErrorJson;
 type List = z.infer<typeof PyqListResponse> & ErrorJson;
@@ -29,12 +30,6 @@ beforeAll(async () => {
       operator,
     ),
     env.DB.prepare(
-      `insert into pyq_questions_neet (id, created_at, updated_at, question_text, options, correct_index,
-         question_type, subject_name, year, metadata, question_format, sample_key, tags)
-       values (?, '2026', '2026', 'Old PYQ', '["one","two","three","four"]', 0, 'mcq', 'Physics', 2012,
-         '{}', 'text', 0.5, '[]')`,
-    ).bind(id()),
-    env.DB.prepare(
       `insert into knowledge_bases (id, name, created_at, is_catalog) values (?, 'Syllabus set', '2026', 0)`,
     ).bind(kb),
     env.DB.prepare(
@@ -49,6 +44,7 @@ beforeAll(async () => {
          0.5, 'regular', 0, 1, '{}', 'auto', '[]')`,
     ).bind(question, chapter),
   ]);
+  await insertPyq({ year: 2012, number: 1, stem: 'Old PYQ about a lens' });
 });
 
 const pyq = {
@@ -63,13 +59,38 @@ describe('PYQ manager', () => {
   it('adds, lists by year and subject, and corrects past-year questions', async () => {
     const created = await callAs<One>(operator, '/api/admin/pyq', { method: 'POST', body: pyq });
     expect(created.status).toBe(200);
-    expect(created.body.question).toMatchObject({ year: 2019, options: pyq.options });
+    expect(created.body.question).toMatchObject({
+      year: 2019,
+      options: pyq.options,
+      examSlug: 'neet',
+      questionNumber: 1,
+      status: 'verified',
+    });
     const row = await env.DB.prepare(
-      'select choice_a, correct_answer, question_format from pyq_questions_neet where id = ?',
+      `select q.subject, q.options, q.answer, q.source, length(q.content_hash) hash, pq.section,
+         p.year, p.status from questions q
+       join paper_questions pq on pq.question_id = q.id join exam_papers p on p.id = pq.paper_id
+       where q.id = ?`,
     )
       .bind(created.body.question.id)
       .first();
-    expect(row).toEqual({ choice_a: 'Oxygen', correct_answer: 'A', question_format: 'text' });
+    expect(row).toMatchObject({
+      subject: 'chemistry',
+      answer: '{"index":0}',
+      source: 'pyq',
+      hash: 64,
+      section: 'Chemistry',
+      year: 2019,
+      status: 'published',
+    });
+    expect(JSON.parse(String(row?.options))[0]).toEqual({ label: 'A', text: 'Oxygen' });
+    const found = await callAs<List>(operator, '/api/admin/pyq?search=O2');
+    expect(found.body.questions.map((q) => q.id)).toEqual([created.body.question.id]);
+    const broken = await callAs<ErrorJson>(operator, '/api/admin/pyq', {
+      method: 'POST',
+      body: { ...pyq, questionText: 'Find $\\frac{1}{$' },
+    });
+    expect(broken.body.error.code).toBe('math_render_error');
 
     const facets = await callAs<Facets>(operator, '/api/admin/pyq/facets');
     expect(facets.body.years).toEqual([
@@ -91,6 +112,20 @@ describe('PYQ manager', () => {
       body: { ...pyq, correctIndex: 1, explanation: 'Because.' },
     });
     expect(edited.body.question).toMatchObject({ correctIndex: 1, explanation: 'Because.' });
+    const moved = await callAs<One>(operator, `/api/admin/pyq/${created.body.question.id}`, {
+      method: 'PATCH',
+      body: { ...pyq, year: 2020, sourceExam: 'JEE Main' },
+    });
+    expect(moved.body.question).toMatchObject({
+      year: 2020,
+      examSlug: 'jee-main',
+      questionNumber: 1,
+    });
+    const noExam = await callAs<ErrorJson>(operator, '/api/admin/pyq', {
+      method: 'POST',
+      body: { ...pyq, sourceExam: 'Nowhere' },
+    });
+    expect(noExam.status).toBe(404);
     const missing = await callAs(operator, `/api/admin/pyq/${id()}`, {
       method: 'PATCH',
       body: pyq,

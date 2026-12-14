@@ -26,6 +26,9 @@ importers:
       '@kiwiteach/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@kiwiteach/questions':
+        specifier: workspace:*
+        version: link:../../packages/questions
       '@kiwiteach/shared':
         specifier: workspace:*
         version: link:../../packages/shared

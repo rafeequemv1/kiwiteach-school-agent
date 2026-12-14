@@ -26,6 +26,7 @@ import { planTierRoutes } from './plan-tiers';
 import { platformSettingsRoutes } from './platform-settings';
 import { practiceRoutes } from './practice';
 import { BankChaptersResponse, BankQuestionsQuery, BankQuestionsResponse } from './question-bank';
+import { questionStoreRoutes } from './question-store';
 import { referenceRoutes } from './references';
 import { reportExtraRoutes } from './report-extras';
 import {
@@ -364,6 +365,7 @@ export const routes = {
   ...billingManageRoutes,
   ...contentToolRoutes,
   ...contentAdminRoutes,
+  ...questionStoreRoutes,
   ...demoRoutes,
   ...practiceRoutes,
   ...syllabusRoutes,

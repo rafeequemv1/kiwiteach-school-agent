@@ -2,6 +2,7 @@ import type { EmbeddingSource, TenantDb } from '@kiwiteach/db';
 import { reservePlatformAiSpend, settlePlatformAiSpend } from '@kiwiteach/db';
 import { type Embedder, embeddingCost, MAX_TEXTS, toBlob } from '../ai/embed';
 import { chunk, inChunks } from './chunks';
+import { optionTexts } from './question-store';
 
 /**
  * Reading questions to embed from the three banks, and writing their
@@ -28,7 +29,7 @@ interface RawRow {
   choice_d?: string | null;
 }
 
-/** Options kept as strings, {text|html} objects, or (old PYQs) in choice_a..d. */
+/** Options kept as strings or {text|html} objects (choices: the old split layout). */
 export function optionList(options: string | null, choices: (string | null | undefined)[] = []) {
   let parsed: unknown = null;
   try {
@@ -125,18 +126,12 @@ export async function questionsToEmbed(
       return (await query.limit(limit).execute()) as RawRow[];
     }
     if (source === 'pyq') {
+      // The question store's past-year questions (decision 0028).
       let query = q
-        .selectFrom('pyq_questions_neet as q')
-        .select([
-          'q.id',
-          'q.question_text',
-          'q.options',
-          'q.subject_name',
-          'q.choice_a',
-          'q.choice_b',
-          'q.choice_c',
-          'q.choice_d',
-        ]);
+        .selectFrom('questions as q')
+        .select(['q.id', 'q.stem', 'q.options', 'q.chapter_id', 'q.subject'])
+        .where('q.source', '=', 'pyq')
+        .where('q.status', '!=', 'retired');
       if (ids) query = query.where('q.id', 'in', [...ids]);
       if (model) {
         query = query.where((eb) =>
@@ -153,7 +148,13 @@ export async function questionsToEmbed(
         );
       }
       const rows = await query.limit(limit).execute();
-      return rows.map((r) => ({ ...r, chapter_id: null }));
+      return rows.map((r) => ({
+        id: r.id,
+        question_text: r.stem,
+        options: JSON.stringify(optionTexts(r.options)),
+        chapter_id: r.chapter_id,
+        subject_name: r.subject,
+      }));
     }
     let query = q
       .selectFrom('reference_questions as q')
@@ -266,9 +267,15 @@ export async function embeddingCounts(db: TenantDb, source: EmbeddingSource, mod
           .selectFrom('question_bank_neet')
           .select((eb) => eb.fn.countAll<number>().as('n'))
           .where('retired_at', 'is', null)
-      : db.query
-          .selectFrom(source === 'pyq' ? 'pyq_questions_neet' : 'reference_questions')
-          .select((eb) => eb.fn.countAll<number>().as('n'));
+      : source === 'pyq'
+        ? db.query
+            .selectFrom('questions')
+            .select((eb) => eb.fn.countAll<number>().as('n'))
+            .where('source', '=', 'pyq')
+            .where('status', '!=', 'retired')
+        : db.query
+            .selectFrom('reference_questions')
+            .select((eb) => eb.fn.countAll<number>().as('n'));
   const [t, e] = await Promise.all([
     total.executeTakeFirstOrThrow(),
     embedded.executeTakeFirstOrThrow(),

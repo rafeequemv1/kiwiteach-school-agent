@@ -230,13 +230,11 @@ describe('tenant guard: shared exam content and mock reports', () => {
     for (const q of [
       db.updateTable('b2c_mock_tests').set({ title: 'x' }).where('id', '=', testId),
       db.deleteFrom('b2c_mock_test_questions').where('mock_test_id', '=', testId),
-      db.insertInto('pyq_questions_neet').values({
-        id: crypto.randomUUID(),
-        created_at: '',
-        updated_at: '',
-        question_text: 'q',
-        options: '[]',
-      } as never),
+      db
+        .insertInto('questions')
+        .values({ id: testId, exam_id: testId, subject: 'physics', stem: 'q', source: 'pyq' }),
+      db.updateTable('exam_papers').set({ status: 'published' }).where('id', '=', testId),
+      db.deleteFrom('paper_questions').where('paper_id', '=', testId),
     ]) {
       expect(() => q.compile()).toThrow(TenantGuardError);
     }

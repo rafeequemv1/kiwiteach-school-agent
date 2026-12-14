@@ -97,8 +97,20 @@ export const RULES: Readonly<Record<string, Rule>> = {
     platformWrite: ['operator'],
     keys: ['month'],
   },
-  // Operators add and correct past-year questions (content tools).
-  pyq_questions_neet: { ...PUBLIC_CONTENT, platformWrite: ['operator'] },
+  // The question store (decision 0028): platform content everyone may read
+  // (routes show students only verified questions of published papers);
+  // operators write it. The search index is written only by triggers.
+  exams: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['id'] },
+  exam_papers: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['id', 'exam_id'] },
+  questions: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['id'] },
+  question_exams: {
+    ...PUBLIC_CONTENT,
+    platformWrite: ['operator'],
+    keys: ['question_id', 'exam_id'],
+  },
+  paper_questions: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['paper_id'] },
+  question_tags: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['question_id'] },
+  questions_fts: PUBLIC_CONTENT,
   b2c_mock_databases: PUBLIC_CONTENT,
   // Operators publish, hide and price mock tests.
   b2c_mock_tests: { ...PUBLIC_CONTENT, platformWrite: ['operator'] },

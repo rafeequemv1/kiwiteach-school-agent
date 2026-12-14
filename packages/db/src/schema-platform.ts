@@ -9,6 +9,7 @@ import { PEOPLE_COLUMNS, type PeopleDB } from './schema-people';
 export type { PeopleAuthDB } from './schema-people';
 
 import { QUALITY_COLUMNS, type QualityDB } from './schema-quality';
+import { QUESTION_STORE_COLUMNS, type QuestionStoreDB } from './schema-question-store';
 import { QUESTIONS_COLUMNS, type QuestionsDB } from './schema-questions';
 import { WRITTEN_TESTS_COLUMNS, type WrittenTestsDB } from './schema-written-tests';
 
@@ -37,7 +38,8 @@ export interface PlatformAuditLogTable {
 /**
  * Operator-run tables: knowledge, people, embeddings and enrichment,
  * plus the AI chat's saved outputs and MCP servers, access tokens and
- * business owners, written class tests (schema-*.ts).
+ * business owners, written class tests, and the question store
+ * (schema-*.ts).
  */
 export interface PlatformDB
   extends KnowledgeDB,
@@ -48,7 +50,8 @@ export interface PlatformDB
     AiFilesDB,
     QuestionsDB,
     FiguresDB,
-    WrittenTestsDB {
+    WrittenTestsDB,
+    QuestionStoreDB {
   platform_ai_settings: PlatformAiSettingsTable;
   platform_audit_log: PlatformAuditLogTable;
 }
@@ -63,6 +66,7 @@ export const PLATFORM_COLUMNS = {
   ...QUESTIONS_COLUMNS,
   ...FIGURES_COLUMNS,
   ...WRITTEN_TESTS_COLUMNS,
+  ...QUESTION_STORE_COLUMNS,
   platform_ai_settings: ['slot', 'model', 'updated_by', 'updated_at'],
   platform_audit_log: ['id', 'actor_id', 'action', 'target', 'meta', 'request_id', 'created_at'],
 } as const;

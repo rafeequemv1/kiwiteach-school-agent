@@ -1,4 +1,4 @@
-import { KB_FILE_UPLOAD_PATH, MCP_ENDPOINT_PATH } from '@kiwiteach/shared';
+import { KB_FILE_UPLOAD_PATH, MCP_ENDPOINT_PATH, QUESTION_IMPORT_PATH } from '@kiwiteach/shared';
 import { type Context, Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { except } from 'hono/combine';
@@ -31,6 +31,7 @@ import { adminFigureRoutes } from './routes/admin-figures';
 import { adminPeopleRoutes } from './routes/admin-people';
 import { adminPlanTierRoutes } from './routes/admin-plan-tiers';
 import { adminPlatformRoutes } from './routes/admin-platform';
+import { adminQuestionStoreRoutes } from './routes/admin-question-store';
 import { adminRoleMemberRoutes } from './routes/admin-role-members';
 import { adminRoleRoutes } from './routes/admin-roles';
 import { aiChatRoutes } from './routes/ai-chat';
@@ -100,6 +101,8 @@ const hasOwnBodyLimit = (c: Context<AppEnv>) =>
   (c.req.method === 'PUT' && /^\/api\/schools\/[^/]+\/logo$/.test(c.req.path)) ||
   (c.req.method === 'POST' && c.req.path === '/api/admin/materials/upload') ||
   (c.req.method === 'POST' && c.req.path === KB_FILE_UPLOAD_PATH) ||
+  // Question store imports (a whole paper): routes/admin-question-store.ts (4 MB).
+  (c.req.method === 'POST' && c.req.path === QUESTION_IMPORT_PATH) ||
   // AI chat saved outputs (long slide decks): routes/ai-outputs.ts sets its own limit.
   ((c.req.method === 'POST' || c.req.method === 'PATCH') &&
     /^\/api\/schools\/[^/]+\/ai\/outputs(\/[^/]+)?$/.test(c.req.path)) ||
@@ -173,6 +176,7 @@ app.route('/', reviewPayoutRoutes);
 app.route('/', questionReportRoutes);
 app.route('/', contentToolRoutes);
 app.route('/', contentPyqRoutes);
+app.route('/', adminQuestionStoreRoutes);
 app.route('/', contentSyllabusRoutes);
 app.route('/', contentSuggestRoutes);
 app.route('/', materialRoutes);

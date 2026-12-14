@@ -1,0 +1,198 @@
+import type { TenantDb } from '@kiwiteach/db';
+import { inChunks } from './chunks';
+import {
+  answerIndex,
+  answerLetter,
+  imageKeys,
+  imageUrl,
+  optionTexts,
+  storeFor,
+} from './question-store';
+
+/**
+ * Past-year questions for the public site and signed-in practice, read from
+ * the question store (decision 0028) and sent in the row shape the site
+ * already reads (the old pyq_questions_neet columns). Students see only
+ * verified questions of published papers.
+ */
+
+export const DEFAULT_EXAM = 'neet';
+
+const COLUMNS = [
+  'q.id',
+  'q.stem',
+  'q.options',
+  'q.answer',
+  'q.explanation',
+  'q.question_type',
+  'q.difficulty',
+  'q.subject',
+  'q.topic',
+  'q.images',
+  'q.meta',
+  'pq.section',
+  'pq.question_number',
+  'p.year',
+  'p.session',
+  'p.paper_code',
+] as const;
+
+/** Published papers' verified questions of one exam. */
+function published(main: TenantDb, exam: string) {
+  return storeFor(main, exam)
+    .query.selectFrom('exam_papers as p')
+    .innerJoin('exams as e', 'e.id', 'p.exam_id')
+    .innerJoin('paper_questions as pq', 'pq.paper_id', 'p.id')
+    .innerJoin('questions as q', 'q.id', 'pq.question_id')
+    .where('e.slug', '=', exam)
+    .where('p.status', '=', 'published')
+    .where('q.status', '=', 'verified');
+}
+
+type Row = {
+  id: string;
+  stem: string;
+  options: string;
+  answer: string | null;
+  explanation: string | null;
+  question_type: string;
+  difficulty: string | null;
+  subject: string;
+  topic: string | null;
+  images: string;
+  meta: string;
+  section: string | null;
+  question_number: number;
+  year: number;
+  session: string;
+  paper_code: string;
+};
+
+/** The old row shape (choice_a..d, correct_answer, metadata) the site's PYQ pages read. */
+export function legacyRow(r: Row, tags: readonly string[] = []) {
+  const options = optionTexts(r.options);
+  const index = answerIndex(r.answer);
+  const images = imageKeys(r.images);
+  return {
+    id: r.id,
+    question_text: r.stem,
+    options,
+    choice_a: options[0] ?? null,
+    choice_b: options[1] ?? null,
+    choice_c: options[2] ?? null,
+    choice_d: options[3] ?? null,
+    correct_answer: answerLetter(index),
+    correct_index: index,
+    explanation: r.explanation,
+    question_type: r.question_type === 'assertion_reason' ? 'reasoning' : 'mcq',
+    question_format: images.length > 0 ? 'figure' : 'text',
+    difficulty: r.difficulty,
+    subject_name: r.section ?? r.subject,
+    chapter_name: null,
+    topic_tag: r.topic,
+    tags,
+    year: r.year,
+    paper_code: r.paper_code || null,
+    image_url: images[0] ? imageUrl(images[0]) : null,
+    source_figure_url: sourceFigure(r.meta),
+    metadata: {
+      source_question_number: r.question_number,
+      ...(r.session === 'main' ? {} : { paper_part: r.session }),
+    },
+  };
+}
+
+export async function yearCounts(db: TenantDb, exam: string, min: number, max: number) {
+  return published(db, exam)
+    .select((eb) => ['p.year', eb.fn.countAll<number>().as('question_count')])
+    .where('p.year', '>=', min)
+    .where('p.year', '<=', max)
+    .groupBy('p.year')
+    .orderBy('p.year')
+    .execute();
+}
+
+export async function filterOptions(db: TenantDb, exam: string) {
+  const rows = await published(db, exam)
+    .select(['p.year', 'pq.section', 'q.subject'])
+    .distinct()
+    .execute();
+  const years = [...new Set(rows.map((r) => r.year))].sort((a, b) => b - a);
+  const subjects = [...new Set(rows.map((r) => (r.section ?? r.subject).trim()).filter(Boolean))];
+  return { years, subjects: subjects.sort() };
+}
+
+/** A whole year, in paper order. */
+export async function yearQuestions(db: TenantDb, exam: string, year: number, limit: number) {
+  const rows = await published(db, exam)
+    .select(COLUMNS)
+    .where('p.year', '=', year)
+    .orderBy('p.paper_code')
+    .orderBy('p.session')
+    .orderBy('pq.question_number')
+    .limit(limit)
+    .execute();
+  return withTags(db, exam, rows);
+}
+
+/**
+ * A random practice set: start at a random point of the stored random key and
+ * wrap around, so each call gets a different spread of questions.
+ */
+export async function practiceQuestions(
+  db: TenantDb,
+  exam: string,
+  filter: { year: number | null; subject: string | null },
+  limit: number,
+) {
+  const start = Math.random();
+  const base = () => {
+    let q = published(db, exam).select(COLUMNS);
+    if (filter.year !== null) q = q.where('p.year', '=', filter.year);
+    if (filter.subject !== null) {
+      const subject = filter.subject;
+      q = q.where((eb) => eb.or([eb('pq.section', '=', subject), eb('q.subject', '=', subject)]));
+    }
+    return q;
+  };
+  const first = await base()
+    .where('q.sample_key', '>=', start)
+    .orderBy('q.sample_key')
+    .limit(limit)
+    .execute();
+  const rest =
+    first.length >= limit
+      ? []
+      : await base()
+          .where('q.sample_key', '<', start)
+          .orderBy('q.sample_key')
+          .limit(limit - first.length)
+          .execute();
+  return withTags(db, exam, [...first, ...rest]);
+}
+
+/** The old row's source figure (kept in meta by migration 0094), as an address. */
+function sourceFigure(meta: string): string | null {
+  try {
+    const url = (JSON.parse(meta) as { source_figure_url?: unknown }).source_figure_url;
+    return typeof url === 'string' && url ? imageUrl(url.replace(/^\/files\//, '')) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The rows in the old shape, with their tags. */
+async function withTags(main: TenantDb, exam: string, rows: Row[]) {
+  const tags = new Map<string, string[]>();
+  const found = await inChunks(
+    rows.map((r) => r.id),
+    (part) =>
+      storeFor(main, exam)
+        .query.selectFrom('question_tags')
+        .select(['question_id', 'tag'])
+        .where('question_id', 'in', part)
+        .execute(),
+  );
+  for (const t of found) tags.set(t.question_id, [...(tags.get(t.question_id) ?? []), t.tag]);
+  return rows.map((r) => legacyRow(r, tags.get(r.id) ?? []));
+}

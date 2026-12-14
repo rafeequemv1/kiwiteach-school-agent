@@ -115,40 +115,6 @@ export interface AiUsageTable {
 // columns as before. Ids are UUID text, times ISO-8601 text, JSON as JSON text,
 // booleans 0/1.
 
-export interface PyqQuestionsNeetTable {
-  id: string;
-  created_at: string;
-  updated_at: string;
-  question_text: string;
-  options: string | null;
-  correct_index: number | null;
-  explanation: string | null;
-  question_type: string;
-  difficulty: string | null;
-  subject_name: string | null;
-  chapter_name: string | null;
-  topic_tag: string | null;
-  class_name: string | null;
-  year: number | null;
-  source_exam: string | null;
-  paper_code: string | null;
-  image_url: string | null;
-  source_figure_url: string | null;
-  metadata: string;
-  uploaded_by: string | null;
-  choice_a: string | null;
-  choice_b: string | null;
-  choice_c: string | null;
-  choice_d: string | null;
-  correct_answer: string | null;
-  question_format: string;
-  upload_set_id: string | null;
-  sample_key: number;
-  kb_id: string | null;
-  tags: string;
-  time_to_solve: number | null;
-}
-
 export interface MockDatabasesTable {
   id: string;
   slug: string;
@@ -219,7 +185,6 @@ export interface DB extends ClassTestDB, PaperPrintDB, BillingDB, PlatformDB {
   ai_budgets: AiBudgetsTable;
   ai_spend: AiSpendTable;
   ai_usage: AiUsageTable;
-  pyq_questions_neet: PyqQuestionsNeetTable;
   b2c_mock_databases: MockDatabasesTable;
   b2c_mock_tests: MockTestsTable;
   b2c_mock_test_questions: MockTestQuestionsTable;
@@ -283,39 +248,6 @@ export const TABLE_COLUMNS = {
     'cost_micros',
     'request_id',
     'created_at',
-  ],
-  pyq_questions_neet: [
-    'id',
-    'created_at',
-    'updated_at',
-    'question_text',
-    'options',
-    'correct_index',
-    'explanation',
-    'question_type',
-    'difficulty',
-    'subject_name',
-    'chapter_name',
-    'topic_tag',
-    'class_name',
-    'year',
-    'source_exam',
-    'paper_code',
-    'image_url',
-    'source_figure_url',
-    'metadata',
-    'uploaded_by',
-    'choice_a',
-    'choice_b',
-    'choice_c',
-    'choice_d',
-    'correct_answer',
-    'question_format',
-    'upload_set_id',
-    'sample_key',
-    'kb_id',
-    'tags',
-    'time_to_solve',
   ],
   b2c_mock_databases: [
     'id',

@@ -55,8 +55,8 @@ async function metaOf(
     }
     if (source === 'pyq') {
       return db.query
-        .selectFrom('pyq_questions_neet as q')
-        .select(['q.id', 'q.question_text', 'q.difficulty', 'q.chapter_name'])
+        .selectFrom('questions as q')
+        .select(['q.id', 'q.stem as question_text', 'q.difficulty', 'q.topic as chapter_name'])
         .where('q.id', 'in', part)
         .execute();
     }

@@ -1,6 +1,9 @@
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
-import { TABLE_COLUMNS, UNREACHABLE_TABLES } from '../src';
+import { TABLE_COLUMNS, UNREACHABLE_TABLES, VIRTUAL_TABLES } from '../src';
+
+/** SQLite's own tables behind a virtual table (questions_fts_data, ...). */
+const isShadow = (name: string) => VIRTUAL_TABLES.some((v) => name.startsWith(`${v}_`));
 
 describe('schema', () => {
   it('matches the TypeScript table definitions exactly', async () => {
@@ -9,7 +12,7 @@ describe('schema', () => {
        where type = 'table' and name not like 'sqlite_%' and name not like '_cf_%' and name != 'd1_migrations'
        order by name`,
     ).all<{ name: string }>();
-    expect(tables.map((t) => t.name)).toEqual(
+    expect(tables.map((t) => t.name).filter((n) => !isShadow(n))).toEqual(
       [...Object.keys(TABLE_COLUMNS), ...UNREACHABLE_TABLES].sort(),
     );
     for (const [table, columns] of Object.entries(TABLE_COLUMNS)) {
@@ -31,7 +34,9 @@ describe('schema', () => {
     )
       .bind(...Object.keys(TABLE_COLUMNS), ...UNREACHABLE_TABLES)
       .all<{ name: string; sql: string }>();
-    for (const t of results) expect(t.sql, t.name).toMatch(/\)\s*strict(, without rowid)?\s*$/i);
+    const plain = results.filter((t) => !(VIRTUAL_TABLES as readonly string[]).includes(t.name));
+    expect(plain.length).toBe(results.length - VIRTUAL_TABLES.length);
+    for (const t of plain) expect(t.sql, t.name).toMatch(/\)\s*strict(, without rowid)?\s*$/i);
   });
 
   it('enforces foreign keys', async () => {
