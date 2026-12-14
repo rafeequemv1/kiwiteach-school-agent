@@ -99,7 +99,7 @@ export default function HeroEditor() {
           <div className="flex shrink-0 items-start gap-1 border-zinc-200 border-b px-2 py-1.5 sm:px-3">
             <ul
               aria-label="What KiwiTeach makes"
-              className="grid flex-1 grid-cols-8 gap-0.5 md:flex md:flex-wrap md:items-end"
+              className="@container grid min-w-0 flex-1 grid-cols-4 gap-0.5 @min-[27rem]:grid-cols-8"
             >
               {PANE_TABS.map((tab) => {
                 const active = tab.id === scene.tab;
@@ -112,7 +112,7 @@ export default function HeroEditor() {
                       aria-label={`${tab.label}: ${tab.hint}`}
                       title={tab.hint}
                       onClick={() => play.pick(first)}
-                      className={`group relative flex w-full min-w-0 flex-col items-center gap-0.5 rounded-lg px-0.5 py-1 transition focus-visible:outline-2 focus-visible:outline-indigo-500 md:w-[2.65rem] ${active ? 'bg-zinc-200/70 shadow-sm ring-1 ring-zinc-300/80' : 'hover:bg-zinc-200/40'}`}
+                      className={`group relative flex w-full min-w-0 flex-col items-center gap-0.5 rounded-lg px-0.5 py-1 transition focus-visible:outline-2 focus-visible:outline-indigo-500 ${active ? 'bg-zinc-200/70 shadow-sm ring-1 ring-zinc-300/80' : 'hover:bg-zinc-200/40'}`}
                     >
                       <span
                         className={`flex size-6 items-center justify-center overflow-hidden rounded-[7px] ring-1 ${active ? 'shadow-sm ring-zinc-300' : 'ring-zinc-200/70'}`}
@@ -126,7 +126,7 @@ export default function HeroEditor() {
                         />
                       </span>
                       <span
-                        className={`w-full truncate text-center text-[9px] leading-none font-semibold ${active ? 'text-zinc-900' : 'text-zinc-500 group-hover:text-zinc-900'}`}
+                        className={`w-full truncate text-center text-[9px] leading-none font-semibold tracking-tight ${active ? 'text-zinc-900' : 'text-zinc-500 group-hover:text-zinc-900'}`}
                       >
                         {tab.label}
                       </span>
