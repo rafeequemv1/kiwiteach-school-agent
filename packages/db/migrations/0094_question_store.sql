@@ -225,6 +225,7 @@ create table if not exists _pyq_0094 (
   paper_code text not null,
   paper_id text,
   src_number integer,
+  dup_of text,
   question_number integer,
   section text,
   subject text not null,
@@ -348,14 +349,28 @@ update _pyq_0094 set paper_id = (
     and x.year = _pyq_0094.year and x.session = _pyq_0094.session
     and x.paper_code = _pyq_0094.paper_code);
 
+-- Exact copies: a later row with the same paper, number, text, options and
+-- answer as an earlier one (created_at, then id) is a duplicate upload. It is
+-- kept as a retired question pointing at the earlier one, outside the paper.
+update _pyq_0094 set dup_of = (
+  select k.id from _pyq_0094 k
+  where k.paper_id = _pyq_0094.paper_id and k.src_number = _pyq_0094.src_number
+    and k.stem = _pyq_0094.stem and k.options = _pyq_0094.options
+    and k.answer_index is _pyq_0094.answer_index
+    and (k.created_at < _pyq_0094.created_at
+      or (k.created_at = _pyq_0094.created_at and k.id < _pyq_0094.id))
+  order by k.created_at, k.id limit 1)
+where src_number is not null;
+
 -- Question numbers: the printed number when it is the first use in its paper;
--- a missing or repeated number goes after the paper's highest (and the
--- question stays a draft for an operator to check). No row is dropped.
+-- a missing number, or one a different question already uses, goes after the
+-- paper's highest (and the question stays a draft for an operator to check).
+-- No row is dropped.
 update _pyq_0094 set question_number = src_number
-where id in (
+where dup_of is null and id in (
   select r.id from (
     select s.id, row_number() over (partition by s.paper_id, s.src_number order by s.created_at, s.id) rn
-    from _pyq_0094 s where s.src_number is not null) r
+    from _pyq_0094 s where s.src_number is not null and s.dup_of is null) r
   where r.rn = 1)
   and not exists (
     select 1 from paper_questions pq
@@ -369,33 +384,39 @@ update _pyq_0094 set question_number = (
   from (
     select s.id, s.paper_id,
       row_number() over (partition by s.paper_id order by s.created_at, s.id) rn
-    from _pyq_0094 s where s.question_number is null) r
+    from _pyq_0094 s where s.question_number is null and s.dup_of is null) r
   where r.id = _pyq_0094.id)
-where question_number is null;
+where question_number is null and dup_of is null;
 
--- Verified when it has text, two or more options, an answer that is one of
+-- Retired when it is an exact copy (see above). Verified when it has text, two or more options, an answer that is one of
 -- them and its printed number; otherwise a draft (hidden from students).
 insert or ignore into questions (id, exam_id, subject, chapter_id, topic, class_level, question_type,
   content_format, stem, options, answer, explanation, images, difficulty, visual_type,
-  time_to_solve, source, status, legacy_table, legacy_id, meta, sample_key, created_by,
-  created_at, updated_at)
+  time_to_solve, source, status, duplicate_of, retired_at, retire_reason, legacy_table, legacy_id,
+  meta, sample_key, created_by, created_at, updated_at)
 select
   s.id, (select id from exams where slug = 'neet'), s.subject, s.chapter_id, s.topic, s.class_level, s.question_type, 'latex', s.stem,
   s.options,
   case when s.answer_index between 0 and json_array_length(s.options) - 1
     then json_object('index', s.answer_index) end,
   s.explanation, s.images, s.difficulty, s.visual_type, s.time_to_solve, 'pyq',
-  case when s.stem_missing = 0
+  case when s.dup_of is not null then 'retired'
+    when s.stem_missing = 0
       and s.answer_index between 0 and json_array_length(s.options) - 1
       and json_extract(s.options, '$[' || s.answer_index || '].text') <> ''
       and (select count(*) from json_each(s.options) o where json_extract(o.value, '$.text') <> '') >= 2
       and s.question_number = s.src_number
     then 'verified' else 'draft' end,
-  'pyq_questions_neet', s.id, s.meta, s.sample_key, s.created_by, s.created_at, s.updated_at
+  s.dup_of, case when s.dup_of is not null then s.updated_at end,
+  case when s.dup_of is not null then 'duplicate' end,
+  'pyq_questions_neet', s.id,
+  case when s.dup_of is not null
+    then json_set(s.meta, '$.retire_note', 'exact duplicate in source') else s.meta end,
+  s.sample_key, s.created_by, s.created_at, s.updated_at
 from _pyq_0094 s;
 
 insert or ignore into paper_questions (paper_id, question_number, section, question_id)
-select paper_id, question_number, section, id from _pyq_0094;
+select paper_id, question_number, section, id from _pyq_0094 where dup_of is null;
 
 insert or ignore into question_exams (question_id, exam_id)
 select id, (select id from exams where slug = 'neet') from _pyq_0094;
