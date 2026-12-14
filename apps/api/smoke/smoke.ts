@@ -57,6 +57,7 @@ const IGNORED = /googletagmanager|google-analytics|piqo\.app|charla\.com|net::ER
 
 function seed(dir: string) {
   const q = (v: string) => `'${v.replace(/'/g, "''")}'`;
+  const PYQ = '00000000-0000-4000-8000-0000000002';
   const options = (n: number) =>
     JSON.stringify(['A', 'B', 'C', 'D'].map((key, i) => ({ key, html: `$${n + i}\\,\\text{m}$` })));
   const questions = Array.from(
@@ -75,10 +76,10 @@ INSERT INTO b2c_mock_tests (id, database_id, title, duration_minutes, question_c
     ${q(NOW)}, ${q(NOW)}, ${q(TEST_SLUG)});
 INSERT INTO b2c_mock_test_questions (id, mock_test_id, sort_order, stem_html, options, correct_key,
   created_at, updated_at, class_name, subject_name) VALUES ${questions.join(',\n')};
-INSERT INTO pyq_questions_neet (id, created_at, updated_at, question_text, options, correct_index,
-  question_type, subject_name, year, metadata, question_format, sample_key, tags)
-  VALUES ('00000000-0000-4000-8000-000000000200', ${q(NOW)}, ${q(NOW)}, 'Smoke PYQ question',
-    '["one","two","three","four"]', 0, 'mcq', 'Physics', 2012, '{}', 'text', 0.5, '[]');
+INSERT INTO exam_papers (id, exam_id, year, status) SELECT ${q(`${PYQ}01`)}, id, 2012, 'published' FROM exams WHERE slug = 'neet';
+INSERT INTO questions (id, exam_id, subject, stem, options, answer, source, status) SELECT ${q(`${PYQ}00`)}, id, 'physics',
+  'Smoke PYQ: $\\ce{H2O}$', '[{"label":"A","text":"one"},{"label":"B","text":"two"}]', '{"index":0}', 'pyq', 'verified' FROM exams WHERE slug = 'neet';
+INSERT INTO paper_questions (paper_id, question_number, question_id) VALUES (${q(`${PYQ}01`)}, 1, ${q(`${PYQ}00`)});
 INSERT INTO knowledge_bases (id, name, created_at, is_catalog)
   VALUES ('00000000-0000-4000-8000-000000000300', 'Smoke catalog', ${q(NOW)}, 1);
 INSERT INTO chapters (id, subject_id, class_id, kb_id, name, class_name, subject_name, chapter_number, created_at)

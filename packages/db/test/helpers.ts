@@ -70,3 +70,15 @@ export async function seedSchools(db: D1Database = env.DB): Promise<Seed> {
     },
   };
 }
+
+/**
+ * Brings back the old pyq_questions_neet table (migration 0002's definition),
+ * which 0095 dropped, for tests that run older migrations again over fake rows.
+ */
+export async function createLegacyPyqTable(db: D1Database = env.DB): Promise<void> {
+  const create = env.MIGRATIONS.find((m) => m.name.startsWith('0002_'))?.queries.find((q) =>
+    q.includes('CREATE TABLE "pyq_questions_neet"'),
+  );
+  if (!create) throw new Error('migration 0002 has no pyq_questions_neet table');
+  await db.prepare(create.replace('CREATE TABLE', 'CREATE TABLE IF NOT EXISTS')).run();
+}

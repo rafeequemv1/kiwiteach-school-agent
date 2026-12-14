@@ -4,7 +4,7 @@ import { DifficultySchema } from './question-bank';
 
 /**
  * Content tools for KiwiTeach operators (decision 0016), continued: the
- * past-year question manager and the syllabus (chapters and topics of a
+ * past-year question manager (over the question store, decision 0028) and the syllabus (chapters and topics of a
  * collection).
  */
 
@@ -14,11 +14,24 @@ const Name = (max: number) => z.string().trim().min(1).max(max);
 const HttpsUrl = z.url({ protocol: /^https$/ }).max(2000);
 
 export const PyqQuery = z.object({
+  /** An exam slug (neet, jee-main, ...); NEET when left out. */
+  exam: z
+    .string()
+    .regex(/^[a-z0-9-]{2,40}$/)
+    .optional(),
   year: z.coerce.number<number>().int().min(1980).max(2100).optional(),
   subject: z.string().trim().max(80).optional(),
   search: z.string().trim().max(100).optional(),
   limit: z.coerce.number<number>().int().min(1).max(50).default(20),
   cursor: z.string().max(512).optional(),
+});
+
+/** The manager works on one exam at a time (NEET unless named). */
+export const PyqFacetsQuery = z.object({
+  exam: z
+    .string()
+    .regex(/^[a-z0-9-]{2,40}$/)
+    .default('neet'),
 });
 
 export const PyqQuestion = z.object({
@@ -36,6 +49,9 @@ export const PyqQuestion = z.object({
   sourceExam: z.string().nullable(),
   paperCode: z.string().nullable(),
   imageUrl: z.string().nullable(),
+  examSlug: z.string(),
+  questionNumber: z.number(),
+  status: z.string(),
 });
 export type PyqQuestion = z.infer<typeof PyqQuestion>;
 
@@ -116,7 +132,12 @@ export const IdResponse = z.object({ id: z.string() });
 const BASE = '/api/admin/content';
 
 export const contentAdminRoutes = {
-  pyqFacets: { method: 'GET', path: '/api/admin/pyq/facets', response: PyqFacetsResponse },
+  pyqFacets: {
+    method: 'GET',
+    path: '/api/admin/pyq/facets',
+    query: PyqFacetsQuery,
+    response: PyqFacetsResponse,
+  },
   pyqList: { method: 'GET', path: '/api/admin/pyq', query: PyqQuery, response: PyqListResponse },
   createPyq: { method: 'POST', path: '/api/admin/pyq', body: PyqBody, response: PyqResponse },
   editPyq: { method: 'PATCH', path: '/api/admin/pyq/:pyqId', body: PyqBody, response: PyqResponse },

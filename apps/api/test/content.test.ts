@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { call, callAs, seed, sessionFor } from './support';
+import { insertPyq } from './support-pyq';
 
 const now = new Date().toISOString();
 const dbId = crypto.randomUUID();
@@ -30,16 +31,14 @@ beforeAll(async () => {
          values (?, ?, ?, ?, ?, 'b', ?, ?)`,
       ).bind(id, freeTest, i + 1, `<p>Q${i + 1}</p>`, '[{"key":"a"},{"key":"b"}]', now, now),
     ),
-    ...[2012, 2012, 2013].map((year, i) =>
-      env.DB.prepare(
-        `insert into pyq_questions_neet (id, created_at, updated_at, question_text, options,
-           correct_index, year, subject_name, sample_key, metadata, question_type,
-           question_format, tags)
-         values (?, ?, ?, ?, '["A","B","C","D"]', 1, ?, 'Physics', ?, '{"paper_part":"A"}',
-           'mcq', 'text', '[]')`,
-      ).bind(crypto.randomUUID(), now, now, `PYQ ${i}`, year, i / 3),
-    ),
   ]);
+  // Past papers in the question store: two 2012 questions, one 2013; a draft
+  // question and a draft paper that students never see.
+  await insertPyq({ year: 2012, number: 2, stem: 'PYQ 1', sampleKey: 1 / 3 });
+  await insertPyq({ year: 2012, number: 1, stem: 'PYQ 0', sampleKey: 0 });
+  await insertPyq({ year: 2012, number: 3, stem: 'Draft PYQ', status: 'draft' });
+  await insertPyq({ year: 2013, number: 1, stem: 'PYQ 2', sampleKey: 2 / 3 });
+  await insertPyq({ year: 2014, number: 1, stem: 'Unpublished', paperStatus: 'draft' });
 });
 
 describe('public exam content', () => {
@@ -89,14 +88,28 @@ describe('signed-in exam content', () => {
     }
   });
 
-  it('returns a full past paper with parsed JSON', async () => {
-    const { body: rows } = await callAs<{ year: number; options: string[]; metadata: unknown }[]>(
+  it('returns a full past paper in paper order, in the row shape the site reads', async () => {
+    const { body: rows } = await callAs<Record<string, unknown>[]>(
       seed.users.aStudent,
       '/api/content/pyq/years/2012',
     );
-    expect(rows).toHaveLength(2);
-    expect(rows[0]?.options).toEqual(['A', 'B', 'C', 'D']);
-    expect(rows[0]?.metadata).toEqual({ paper_part: 'A' });
+    expect(rows.map((r) => r.question_text)).toEqual(['PYQ 0', 'PYQ 1']);
+    expect(rows[0]).toMatchObject({
+      options: ['A', 'B', 'C', 'D'],
+      choice_a: 'A',
+      choice_d: 'D',
+      correct_index: 1,
+      correct_answer: 'B',
+      subject_name: 'Physics',
+      question_type: 'mcq',
+      year: 2012,
+      metadata: { source_question_number: 1 },
+    });
+    const other = await callAs<unknown[]>(
+      seed.users.aStudent,
+      '/api/content/pyq/years/2012?exam=jee-main',
+    );
+    expect(other.body).toEqual([]);
   });
 
   it('samples practice questions within the filters', async () => {

@@ -1,14 +1,20 @@
 import type { TenantDb } from '@kiwiteach/db';
 import { Hono } from 'hono';
-import { sql } from 'kysely';
 import * as z from 'zod';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
+import {
+  DEFAULT_EXAM,
+  filterOptions,
+  practiceQuestions,
+  yearCounts,
+  yearQuestions,
+} from '../lib/pyq-public';
 import { asUser, asVisitor } from '../lib/tenant';
 
 /**
- * Shared exam content moved from Supabase: NEET past papers and the public
- * mock tests. The answers behave as the old database functions did:
+ * Shared exam content: past papers (from the question store, lib/pyq-public.ts;
+ * ?exam= picks the exam, NEET by default) and the public mock tests. The answers behave as the old database functions did:
  *
  *   /api/public/...   anyone (year counts, mock lists, the 3-question preview)
  *   /api/content/...  signed in (full papers, full mocks, submitting a mock)
@@ -17,6 +23,7 @@ import { asUser, asVisitor } from '../lib/tenant';
  */
 
 const Uuid = z.uuid();
+const ExamSlug = z.string().regex(/^[a-z0-9-]{2,40}$/);
 const Year = z.coerce.number().int().min(2000).max(2100);
 const Limit = (fallback: number, max: number) =>
   z.coerce
@@ -97,56 +104,6 @@ async function freeMockTest(db: TenantDb, testId: string) {
   return test;
 }
 
-const PYQ_YEAR_COLUMNS = [
-  'id',
-  'question_text',
-  'options',
-  'choice_a',
-  'choice_b',
-  'choice_c',
-  'choice_d',
-  'correct_answer',
-  'correct_index',
-  'explanation',
-  'question_type',
-  'question_format',
-  'difficulty',
-  'subject_name',
-  'chapter_name',
-  'topic_tag',
-  'tags',
-  'year',
-  'paper_code',
-  'image_url',
-  'source_figure_url',
-  'metadata',
-] as const;
-
-const PYQ_PRACTICE_COLUMNS = [
-  'id',
-  'question_text',
-  'options',
-  'correct_index',
-  'explanation',
-  'question_type',
-  'difficulty',
-  'subject_name',
-  'chapter_name',
-  'topic_tag',
-  'tags',
-  'year',
-] as const;
-
-function pyqOut<T extends { options: string | null; tags: string }>(row: T) {
-  const out: Record<string, unknown> = {
-    ...row,
-    options: parseJson(row.options),
-    tags: parseJson(row.tags),
-  };
-  if ('metadata' in row) out.metadata = parseJson(row.metadata as string | null);
-  return out;
-}
-
 const SubmitBody = z.strictObject({
   answers: z
     .record(z.string().max(64), z.string().max(16))
@@ -165,16 +122,8 @@ export const contentRoutes = new Hono<AppEnv>()
   .get('/api/public/pyq/year-counts', async (c) => {
     const min = param(Year.catch(2011), c.req.query('min') ?? 2011, 'year');
     const max = param(Year.catch(2026), c.req.query('max') ?? 2026, 'year');
-    const rows = await asVisitor(c, (db) =>
-      db.query
-        .selectFrom('pyq_questions_neet')
-        .select((eb) => ['year', eb.fn.countAll<number>().as('question_count')])
-        .where('year', '>=', min)
-        .where('year', '<=', max)
-        .groupBy('year')
-        .orderBy('year')
-        .execute(),
-    );
+    const exam = param(ExamSlug, c.req.query('exam') ?? DEFAULT_EXAM, 'exam');
+    const rows = await asVisitor(c, (db) => yearCounts(db, exam, min, max));
     c.header('Cache-Control', PUBLIC_CACHE);
     return c.json(rows);
   })
@@ -233,66 +182,26 @@ export const contentRoutes = new Hono<AppEnv>()
   })
   // ---- signed in ---------------------------------------------------------
   .get('/api/content/pyq/filter-options', async (c) => {
-    const rows = await asUser(c, (db) =>
-      db.query
-        .selectFrom('pyq_questions_neet')
-        .select(['year', 'subject_name'])
-        .distinct()
-        .execute(),
-    );
-    const years = [...new Set(rows.map((r) => r.year).filter((y): y is number => y !== null))];
-    const subjects = [
-      ...new Set(rows.map((r) => r.subject_name?.trim()).filter((s): s is string => !!s)),
-    ];
+    const exam = param(ExamSlug, c.req.query('exam') ?? DEFAULT_EXAM, 'exam');
+    const options = await asUser(c, (db) => filterOptions(db, exam));
     // The same for everyone signed in, and it changes only with new content.
     c.header('Cache-Control', 'private, max-age=300');
-    return c.json({ years: years.sort((a, b) => b - a), subjects: subjects.sort() });
+    return c.json(options);
   })
   .get('/api/content/pyq/practice', async (c) => {
     const year = c.req.query('year') ? param(Year, c.req.query('year'), 'year') : null;
-    const subject = c.req.query('subject') || null;
+    const subject = c.req.query('subject')?.slice(0, 80) || null;
     const limit = param(Limit(25, 100), c.req.query('limit') ?? 25, 'limit');
-    // Same sampling as before: start at a random point of the stored random
-    // key and wrap around, so each call gets a different spread of questions.
-    const start = Math.random();
-    const rows = await asUser(c, async (db) => {
-      const base = () => {
-        let q = db.query.selectFrom('pyq_questions_neet').select(PYQ_PRACTICE_COLUMNS);
-        if (year !== null) q = q.where('year', '=', year);
-        if (subject !== null) q = q.where('subject_name', '=', subject);
-        return q;
-      };
-      const first = await base()
-        .where('sample_key', '>=', start)
-        .orderBy('sample_key')
-        .limit(limit)
-        .execute();
-      if (first.length >= limit) return first;
-      const rest = await base()
-        .where((eb) => eb.or([eb('sample_key', '<', start), eb('sample_key', 'is', null)]))
-        .orderBy('sample_key')
-        .limit(limit - first.length)
-        .execute();
-      return [...first, ...rest];
-    });
-    return c.json(rows.map(pyqOut));
+    const exam = param(ExamSlug, c.req.query('exam') ?? DEFAULT_EXAM, 'exam');
+    const rows = await asUser(c, (db) => practiceQuestions(db, exam, { year, subject }, limit));
+    return c.json(rows);
   })
   .get('/api/content/pyq/years/:year', async (c) => {
     const year = param(Year, c.req.param('year'), 'year');
     const limit = param(Limit(300, 500), c.req.query('limit') ?? 300, 'limit');
-    const rows = await asUser(c, (db) =>
-      db.query
-        .selectFrom('pyq_questions_neet')
-        .select(PYQ_YEAR_COLUMNS)
-        .where('year', '=', year)
-        .orderBy('paper_code')
-        .orderBy(sql`json_extract(metadata, '$.paper_part')`)
-        .orderBy(sql`json_extract(metadata, '$.source_question_number')`)
-        .orderBy('id')
-        .limit(limit)
-        .execute(),
-    );
-    return c.json(rows.map(pyqOut));
+    const exam = param(ExamSlug, c.req.query('exam') ?? DEFAULT_EXAM, 'exam');
+    const rows = await asUser(c, (db) => yearQuestions(db, exam, year, limit));
+    return c.json(rows);
   })
   .get('/api/content/mock-tests/:id/questions', async (c) => {
     const id = param(Uuid, c.req.param('id'), 'test');
