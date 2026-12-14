@@ -349,18 +349,18 @@ update _pyq_0094 set paper_id = (
     and x.year = _pyq_0094.year and x.session = _pyq_0094.session
     and x.paper_code = _pyq_0094.paper_code);
 
--- Exact copies: a later row with the same paper, number, text, options and
--- answer as an earlier one (created_at, then id) is a duplicate upload. It is
--- kept as a retired question pointing at the earlier one, outside the paper.
+-- One question uploaded twice: rows on the same paper with the same number,
+-- subject and answer. The version with $ maths delimiters is kept (if both or
+-- neither have them, the earliest by created_at, then id); the other becomes a
+-- retired question pointing at it, outside the paper.
 update _pyq_0094 set dup_of = (
   select k.id from _pyq_0094 k
   where k.paper_id = _pyq_0094.paper_id and k.src_number = _pyq_0094.src_number
-    and k.stem = _pyq_0094.stem and k.options = _pyq_0094.options
-    and k.answer_index is _pyq_0094.answer_index
-    and (k.created_at < _pyq_0094.created_at
-      or (k.created_at = _pyq_0094.created_at and k.id < _pyq_0094.id))
-  order by k.created_at, k.id limit 1)
+    and lower(k.section) is lower(_pyq_0094.section) and k.answer_index is _pyq_0094.answer_index
+  order by (instr(k.stem, '$') > 0 or instr(k.options, '$') > 0) desc, k.created_at, k.id
+  limit 1)
 where src_number is not null;
+update _pyq_0094 set dup_of = null where dup_of = id;
 
 -- Question numbers: the printed number when it is the first use in its paper;
 -- a missing number, or one a different question already uses, goes after the
@@ -388,7 +388,7 @@ update _pyq_0094 set question_number = (
   where r.id = _pyq_0094.id)
 where question_number is null and dup_of is null;
 
--- Retired when it is an exact copy (see above). Verified when it has text, two or more options, an answer that is one of
+-- Retired when it is a second upload (see above). Verified when it has text, two or more options, an answer that is one of
 -- them and its printed number; otherwise a draft (hidden from students).
 insert or ignore into questions (id, exam_id, subject, chapter_id, topic, class_level, question_type,
   content_format, stem, options, answer, explanation, images, difficulty, visual_type,
@@ -411,7 +411,7 @@ select
   case when s.dup_of is not null then 'duplicate' end,
   'pyq_questions_neet', s.id,
   case when s.dup_of is not null
-    then json_set(s.meta, '$.retire_note', 'exact duplicate in source') else s.meta end,
+    then json_set(s.meta, '$.retire_note', 'same question uploaded twice (formatting differs)') else s.meta end,
   s.sample_key, s.created_by, s.created_at, s.updated_at
 from _pyq_0094 s;
 

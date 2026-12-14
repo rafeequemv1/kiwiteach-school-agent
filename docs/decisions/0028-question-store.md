@@ -131,23 +131,22 @@ only cross-exam readers.
 | `sample_key`                                 | `sample_key`                                                                                              |
 | `tags`                                       | `question_tags`, one row per tag                                                                          |
 
-Two rows with the same paper and number that are identical (stem, options,
-answer) are one question uploaded twice: the earliest (`created_at`, then `id`)
-is the paper question; the later one is still copied (same id, `legacy_id`)
-but `retired`, `retire_reason` `duplicate`, `meta.retire_note` "exact
-duplicate in source", `duplicate_of` the kept id, and it is not in
-`paper_questions`. A missing number, or one a different question already
-uses, goes after the paper's highest; the row stays a `draft`. Status is
-`verified` when the row has text, two or more options, an answer among them
-and its own printed number.
+Rows on the same paper with the same number, subject and answer are one
+question uploaded twice (production's Physics 1-14: one upload with `$$...$$`
+LaTeX, a later one with raw, undelimited LaTeX). The version whose stem or
+options contain a `$` is the paper question; if both or neither do, the
+earliest (`created_at`, then `id`). The other is still copied (same id,
+`legacy_id`) but `retired`, `retire_reason` `duplicate`, `meta.retire_note`
+"same question uploaded twice (formatting differs)", `duplicate_of` the kept
+id, and it is not in `paper_questions`. A missing number, or one used by a
+question with a different subject or answer, goes after the paper's highest;
+the row stays a `draft`. Status is `verified` when the row has text, two or
+more options, an answer among them and its own printed number.
 
 Production (checked before deploying): 132 rows, 0 index/letter mismatches,
-3 without an answer, Physics 1-14 each uploaded twice, and 91-98 used by both
-Biology and Chemistry. After 0094: 132 `questions`, 14 retired copies, 118
-`paper_questions`. Each of 91-98 that both subjects really use moves the later
-(Chemistry) question after 120 as a draft, so drafts = 3 + that count and
-verified = 115 - that count (113 and 5 in the test, which collides on 91 and
-92). Run
+3 without an answer, only Physics 1-14 repeated. After 0094: 132 `questions`,
+14 retired second uploads, 118 `paper_questions`, 3 drafts, 115 verified.
+Run
 `POST /api/admin/question-store/rehash` after deploying to fill
 `content_hash`. Before deploying, see what production has (read-only):
 
@@ -156,7 +155,8 @@ verified = 115 - that count (113 and 5 in the test, which collides on 91 and
 select id, correct_index, correct_answer from pyq_questions_neet
 where correct_index is not null and upper(trim(correct_answer)) in ('A','B','C','D')
   and instr('ABCD', upper(trim(correct_answer))) - 1 <> correct_index;
--- repeated or missing numbers (exact copies are retired, others become drafts)
+-- repeated or missing numbers (same subject and answer: second upload, retired;
+-- otherwise a draft)
 select json_extract(metadata, '$.source_question_number') n, count(*) from pyq_questions_neet
 group by n having count(*) > 1 or n is null;
 ```

@@ -3,9 +3,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createLegacyPyqTable } from './helpers';
 
 // Migration 0094 runs again over 132 fake pyq_questions_neet rows laid out like
-// production's 2012 paper: Physics 1-30 plus identical later copies of Physics
-// 1-14, Botany 31-34, Biology 35-86 and 91-92, Chemistry 91-120 (so 91 and 92
-// are used by two different questions), and three rows with no answer. Options
+// production's 2012 paper: Physics 1-30, then a second upload of Physics 1-14
+// (same answers, raw LaTeX without $ delimiters where the first has $$...$$),
+// Botany 31-34, Biology 35-90, Chemistry 91-118, three rows with no answer. Options
 // come as JSON strings, {key, html} objects or "[]" with choice_a..d; numbers
 // sit in metadata; image paths are under /files/pyq-images/neet/2012/.
 
@@ -32,19 +32,22 @@ interface Fake {
 /** Row i (1-132) as [subject, printed number]. */
 function place(i: number): [string, number] {
   if (i <= 30) return ['Physics', i];
-  if (i <= 44) return ['Physics', i - 30]; // exact copies of Physics 1-14
+  if (i <= 44) return ['Physics', i - 30]; // second upload of Physics 1-14
   if (i <= 48) return ['Botany', i - 14];
-  if (i <= 100) return ['Biology', i - 14];
-  if (i <= 102) return ['Biology', i - 10]; // 91, 92
-  return ['Chemistry', i - 12]; // 91-120
+  return [i <= 104 ? 'Biology' : 'Chemistry', i - 14];
 }
 
-// Everything below depends on the subject and number only, so copies match.
+// Answers, images and tags depend on the subject and number only; the text of
+// the second upload of Physics 1-14 is formatted differently.
 function fake(i: number): Fake {
   const [subject, n] = place(i);
   const key = `${subject} ${n}`;
   const shape = n % 3;
-  const opts = ['one', 'two', 'three', 'four'].map((o) => `${o} ${key}`);
+  const second = i > 30 && i <= 44;
+  const first = i <= 14;
+  const opts = ['one', 'two', 'three', 'four'].map((o) =>
+    first ? `$$\\frac{${o}}{${n}}$$` : second ? `\\frac{${o}}{${n}}` : `${o} ${key}`,
+  );
   const noAnswer = key === 'Biology 40' || key === 'Biology 41' || key === 'Chemistry 100';
   const text: Record<string, string> = {
     'Physics 20': 'A block of 2 kg in m² of area at 10⁵ Pa',
@@ -70,7 +73,11 @@ function fake(i: number): Fake {
           ? ('ABCD'[n % 4] ?? null)
           : null,
     image: n % 10 === 0 ? `/files/pyq-images/neet/2012/${subject}-${n}/fig${n}.jpg` : null,
-    text: text[key] ?? `NEET 2012 ${key}`,
+    text: first
+      ? `Current in ${key} is $$i = \\sin(100 \\pi t)$$`
+      : second
+        ? `${n}. Current in ${key} is\\ni = \\sin(100 \\pi t)`
+        : (text[key] ?? `NEET 2012 ${key}`),
     chapter: key === 'Physics 22' ? 'Units and Measurement' : null,
     tags: n % 7 === 0 ? '["NCERT", "concept:3"]' : '[]',
   };
@@ -216,7 +223,7 @@ describe('migration 0094: pyq_questions_neet into the question store', () => {
     expect(await count(`select count(*) n from questions where id = legacy_id`)).toBe(132);
   });
 
-  it('retires exact copies: kept, pointing at the first upload, outside the paper', async () => {
+  it('retires the second upload of Physics 1-14, keeping the $-delimited one', async () => {
     const { row } = await rows();
     for (let i = 31; i <= 44; i++) {
       const copy = row(i);
@@ -226,29 +233,21 @@ describe('migration 0094: pyq_questions_neet into the question store', () => {
         retire_reason: 'duplicate',
         number: null,
       });
-      expect(JSON.parse(copy.meta).retire_note).toBe('exact duplicate in source');
+      expect(JSON.parse(copy.meta).retire_note).toBe(
+        'same question uploaded twice (formatting differs)',
+      );
       expect(row(i - 30)).toMatchObject({ number: i - 30, duplicate_of: null });
       expect(row(i - 30).status).not.toBe('retired');
     }
     expect(await statusCount('retired')).toBe(14);
     expect(await count(`select count(*) n from questions where retired_at is not null`)).toBe(14);
-  });
-
-  it('renumbers only different questions that share a number, as drafts', async () => {
-    const { row } = await rows();
-    // Biology 91 and 92 came first and keep their numbers.
-    expect(row(101)).toMatchObject({ number: 91, status: 'verified', section: 'Biology' });
-    expect(row(102)).toMatchObject({ number: 92, status: 'verified' });
-    // Chemistry 91 and 92 go after the paper's last number (120).
-    expect(row(103)).toMatchObject({ number: 121, status: 'draft', section: 'Chemistry' });
-    expect(row(104)).toMatchObject({ number: 122, status: 'draft' });
-    expect(row(105)).toMatchObject({ number: 93, status: 'verified' });
-    expect(row(132)).toMatchObject({ number: 120, status: 'verified' });
+    expect(row(105)).toMatchObject({ number: 91, status: 'verified', section: 'Chemistry' });
+    expect(row(132)).toMatchObject({ number: 118, status: 'verified' });
   });
 
   it('keeps one canonical option list, a 0-based answer and R2 keys', async () => {
     const { all, row } = await rows();
-    for (const i of [1, 2, 3]) {
+    for (const i of [15, 16, 17]) {
       expect(JSON.parse(row(i).options)).toEqual(
         ['one', 'two', 'three', 'four'].map((o, k) => ({
           label: 'ABCD'[k],
@@ -264,7 +263,8 @@ describe('migration 0094: pyq_questions_neet into the question store', () => {
     expect(row(46).subject).toBe('biology');
     expect(row(46).section).toBe('Botany');
     expect(row(5).subject).toBe('physics');
-    expect(row(110).subject).toBe('chemistry');
+    expect(row(114).subject).toBe('chemistry');
+    expect(row(114).answer).toBeNull(); // Chemistry 100: no answer
     expect(row(12).number).toBe(12);
     expect(row(12).status).toBe('verified');
     expect(
@@ -304,8 +304,8 @@ describe('migration 0094: pyq_questions_neet into the question store', () => {
     );
     expect(mismatches).toBe(0);
     expect(noAnswer).toBe(3);
-    expect(drafts).toBe(5); // 3 without an answer + Chemistry 91 and 92
-    expect(verified).toBe(113);
+    expect(drafts).toBe(3); // the 3 without an answer
+    expect(verified).toBe(115);
     expect(unicodeMath).toBe(2);
   });
 
