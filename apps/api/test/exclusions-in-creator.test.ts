@@ -24,7 +24,7 @@ const base = `/api/schools/${school}`;
 
 const question = (q: string, chapter: string, topic: string, i: number) =>
   env.DB.prepare(
-    `insert into question_bank_neet (id, chapter_id, question_text, options, correct_index, explanation,
+    `insert into test_bank_questions (id, chapter_id, question_text, options, correct_index, explanation,
        difficulty, topic_tag, created_at, source, option_image_urls, visual_type, sample_key, student_batch,
        figure_high_density, concept_index, stem_image_urls, figure_layout, tags)
      values (?, ?, ?, '["a","b","c","d"]', 1, 'Since.', 'Easy', ?, '2026', 'test', '{}', 'none', 0.5,
@@ -45,7 +45,9 @@ beforeAll(async () => {
     env.DB.prepare(
       `insert into school_classes (id, school_id, name, join_code) values (?, ?, '12 B', ?)`,
     ).bind(klass, school, 'MRG12BXYZW'),
-    env.DB.prepare('update question_bank_neet set retired_at = 1 where id = ?').bind(wavesQs[0]),
+    env.DB.prepare("update questions set retired_at = 1, status = 'retired' where id = ?").bind(
+      wavesQs[0],
+    ),
   ]);
 });
 

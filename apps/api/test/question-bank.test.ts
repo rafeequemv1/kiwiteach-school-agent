@@ -27,7 +27,7 @@ beforeAll(async () => {
     figure: string | null,
   ) =>
     env.DB.prepare(
-      `insert into question_bank_neet (id, chapter_id, question_text, options, correct_index, difficulty,
+      `insert into test_bank_questions (id, chapter_id, question_text, options, correct_index, difficulty,
          question_type, figure_url, column_a, created_at, source, option_image_urls, visual_type, sample_key,
          student_batch, figure_high_density, concept_index, stem_image_urls, figure_layout, tags)
        values (?, ?, 'What is $x^2$?', '["1","2","3","4"]', 1, ?, ?, ?, ?, ?, 'test', '{}', 'none', 0.5,

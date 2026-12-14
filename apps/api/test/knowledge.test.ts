@@ -155,7 +155,7 @@ describe('knowledge bases', () => {
     const keep = await newBase('Kept');
     const keptChapter = await newChapter(keep.id);
     await env.DB.prepare(
-      `insert into question_bank_neet (id, chapter_id, question_text, created_at, source, option_image_urls,
+      `insert into test_bank_questions (id, chapter_id, question_text, created_at, source, option_image_urls,
         visual_type, sample_key, student_batch, figure_high_density, concept_index, stem_image_urls, figure_layout, tags)
        values (?, ?, 'Q', '2026', 'manual', '{}', 'none', 0.5, 'regular', 0, 0, '{}', 'auto', '[]')`,
     )

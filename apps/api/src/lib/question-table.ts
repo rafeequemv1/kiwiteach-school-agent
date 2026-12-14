@@ -1,8 +1,9 @@
 import type { TenantDb } from '@kiwiteach/db';
-import { QUESTION_KINDS, type QuestionTableQuery } from '@kiwiteach/shared';
+import { normalizeSubject, type QuestionTableQuery } from '@kiwiteach/shared';
 import type * as z from 'zod';
 import { ApiError } from '../errors';
 import { QUESTION_COLUMNS, toBankQuestion } from './bank-question';
+import { metaOf, storeType, toStoreDifficulty } from './bank-store';
 import { gapCondition } from './question-gaps';
 
 /** The operators' question table: filters, a page of rows, one row. */
@@ -13,21 +14,16 @@ export const TABLE_COLUMNS = [
   'ch.name as live_chapter_name',
   'ch.subject_name as live_subject_name',
   'ch.class_name as live_class_name',
-  'q.chapter_name',
-  'q.subject_name',
+  'q.subject',
+  'q.status',
   'q.time_to_solve',
   'q.quality_rating',
-  'q.source_figure_url',
-  'q.student_batch',
-  'q.retired_at',
 ] as const;
 
 type Filters = z.output<typeof QuestionTableQuery>;
 
 function base(db: TenantDb) {
-  return db.query
-    .selectFrom('question_bank_neet as q')
-    .leftJoin('chapters as ch', 'ch.id', 'q.chapter_id');
+  return db.query.selectFrom('questions as q').leftJoin('chapters as ch', 'ch.id', 'q.chapter_id');
 }
 
 /** The filtered query; questions without a live chapter only with the "chapter" gap. */
@@ -47,28 +43,23 @@ export function filtered(db: TenantDb, f: Filters) {
   if (f.subject) {
     const subject = f.subject;
     query = query.where((eb) =>
-      eb.or([eb('ch.subject_name', '=', subject), eb('q.subject_name', '=', subject)]),
+      eb.or([eb('ch.subject_name', '=', subject), eb('q.subject', '=', normalizeSubject(subject))]),
     );
   }
-  if (f.difficulty) query = query.where('q.difficulty', '=', f.difficulty);
+  if (f.difficulty) query = query.where('q.difficulty', '=', toStoreDifficulty(f.difficulty));
   if (f.kind) {
     query =
       f.kind === 'other'
-        ? query.where((eb) =>
-            eb.or([
-              eb('q.question_type', 'is', null),
-              eb('q.question_type', 'not in', Object.values(QUESTION_KINDS).flat()),
-            ]),
-          )
-        : query.where('q.question_type', 'in', [...QUESTION_KINDS[f.kind]]);
+        ? query.where('q.question_type', 'in', ['mcq_multi', 'numeric'])
+        : query.where('q.question_type', '=', storeType(f.kind));
   }
   if (f.q) {
     const words = f.q;
     query = query.where((eb) =>
-      eb.or([eb('q.id', '=', words), eb('q.question_text', 'like', `%${words}%`)]),
+      eb.or([eb('q.id', '=', words), eb('q.stem', 'like', `%${words}%`)]),
     );
   }
-  if (!f.retired) query = query.where('q.retired_at', 'is', null);
+  if (!f.retired) query = query.where('q.status', '!=', 'retired');
   for (const gap of gaps) {
     if (gap !== 'chapter') query = query.where(gapCondition(gap));
   }
@@ -88,20 +79,22 @@ function rowQuery(db: TenantDb, f: Filters) {
 }
 
 export function toTableRow(r: Row) {
+  const meta = metaOf(r.meta);
+  const text = (k: string) => (typeof meta[k] === 'string' ? (meta[k] as string) : null);
   return {
     question: toBankQuestion(r),
     chapterName: r.live_chapter_name,
-    subjectName: r.live_subject_name ?? r.subject_name,
+    subjectName: r.live_subject_name ?? r.subject,
     className: r.live_class_name,
     orphan: r.live_chapter_id === null,
-    storedChapterName: r.chapter_name,
-    storedSubjectName: r.subject_name,
+    storedChapterName: r.live_chapter_name ?? text('chapter_name') ?? r.topic,
+    storedSubjectName: r.subject,
     timeToSolve: r.time_to_solve,
     qualityRating: r.quality_rating,
-    sourceFigureUrl: r.source_figure_url,
-    studentBatch: r.student_batch,
-    retired: r.retired_at !== null,
-    createdAt: r.created_at,
+    sourceFigureUrl: text('source_figure_url'),
+    studentBatch: text('student_batch') ?? 'regular',
+    retired: r.status === 'retired',
+    createdAt: new Date(r.created_at * 1000).toISOString(),
   };
 }
 

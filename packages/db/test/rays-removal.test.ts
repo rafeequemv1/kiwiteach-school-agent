@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { createLegacyPyqTable, type Seed, seedSchools } from './helpers';
+import { createLegacyBankTable, createLegacyPyqTable, type Seed, seedSchools } from './helpers';
 
 // Migration 0093 removes the "Rays Database" collection and brings back one
 // study material. Here it runs again over fake rows for Rays and for NEET:
@@ -145,8 +145,9 @@ describe('migration 0093: remove Rays Database, restore the NEET notes', () => {
 
   beforeAll(async () => {
     s = await seedSchools();
-    // Migration 0095 dropped the old PYQ table that 0093 still clears.
+    // Migrations 0095 and 0097 dropped the old PYQ and bank tables that 0093 still clears.
     await createLegacyPyqTable();
+    await createLegacyBankTable();
     await seedCollection(s, RAYS, raysChapter, 'Rays Database', raysQuestion);
     await seedCollection(s, NEET, NEET_CHAPTER, 'NEET', id());
     neetBefore = await counts(NEET);

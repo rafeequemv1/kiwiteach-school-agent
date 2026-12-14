@@ -59,7 +59,7 @@ export const blueprintRoutes = new Hono<AppEnv>()
           .executeTakeFirst();
         const blueprint = present(row);
         const chapters = await bank(db, schoolId)
-          .leftJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
+          .leftJoin('questions as q', 'q.chapter_id', 'c.id')
           .select((eb) => [
             'c.id',
             'c.name',

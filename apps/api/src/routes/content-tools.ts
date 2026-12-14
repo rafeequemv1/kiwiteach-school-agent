@@ -16,6 +16,7 @@ import * as z from 'zod';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { QUESTION_COLUMNS, toBankQuestion } from '../lib/bank-question';
+import { LIVE_STATUS, metaSql } from '../lib/bank-store';
 import { chunk, inChunks } from '../lib/chunks';
 import { existingHashes, importRows } from '../lib/content-import';
 import { decodeCursor, encodeCursor } from '../lib/cursor';
@@ -56,10 +57,10 @@ export const contentToolRoutes = new Hono<AppEnv>()
     const retired = await asPlatform(c, OPERATOR, async (db) => {
       if (duplicateOf !== undefined) {
         const kept = await db.query
-          .selectFrom('question_bank_neet as q')
+          .selectFrom('questions as q')
           .select('q.id')
           .where('q.id', '=', duplicateOf)
-          .where('q.retired_at', 'is', null)
+          .where('q.status', '!=', 'retired')
           .executeTakeFirst();
         if (!kept || ids.includes(duplicateOf)) {
           throw new ApiError(400, 'duplicate_target', 'Keep a question that is in use.');
@@ -70,15 +71,17 @@ export const contentToolRoutes = new Hono<AppEnv>()
       for (const part of chunk(ids, 80)) {
         statements.push(
           db.query
-            .updateTable('question_bank_neet')
+            .updateTable('questions')
             .set({
+              status: 'retired',
               retired_at: now,
               retired_by: userId,
               retire_reason: reason,
               duplicate_of: duplicateOf ?? null,
+              updated_at: now,
             })
             .where('id', 'in', part)
-            .where('retired_at', 'is', null)
+            .where('status', '!=', 'retired')
             .returning('id'),
           // Reports on a retired question are settled: it is gone from every school's bank.
           db.query.deleteFrom('question_flags').where('question_id', 'in', part),
@@ -96,10 +99,17 @@ export const contentToolRoutes = new Hono<AppEnv>()
       const results = await db.batch(
         chunk(ids, 90).map((part) =>
           db.query
-            .updateTable('question_bank_neet')
-            .set({ retired_at: null, retired_by: null, retire_reason: null, duplicate_of: null })
+            .updateTable('questions')
+            .set({
+              status: LIVE_STATUS,
+              retired_at: null,
+              retired_by: null,
+              retire_reason: null,
+              duplicate_of: null,
+              updated_at: Math.floor(Date.now() / 1000),
+            })
             .where('id', 'in', part)
-            .where('retired_at', 'is not', null)
+            .where('status', '=', 'retired')
             .returning('id'),
         ),
       );
@@ -113,9 +123,9 @@ export const contentToolRoutes = new Hono<AppEnv>()
     const after = cursor === undefined ? null : decodeCursor(cursor, RetiredCursor);
     const { rows, total } = await asPlatform(c, OPERATOR, async (db) => {
       let base = db.query
-        .selectFrom('question_bank_neet as q')
+        .selectFrom('questions as q')
         .leftJoin('chapters as ch', 'ch.id', 'q.chapter_id')
-        .where('q.retired_at', 'is not', null);
+        .where('q.status', '=', 'retired');
       if (kbId) base = base.where('ch.kb_id', '=', kbId);
       let page = base
         .select([
@@ -156,23 +166,23 @@ export const contentToolRoutes = new Hono<AppEnv>()
     const result = await asPlatform(c, OPERATOR, async (db) => {
       const inUse = () =>
         db.query
-          .selectFrom('question_bank_neet as q')
+          .selectFrom('questions as q')
           .innerJoin('chapters as c', 'c.id', 'q.chapter_id')
           .where('c.kb_id', '=', kbId)
-          .where('q.retired_at', 'is', null);
+          .where('q.status', '!=', 'retired');
       const [hashes, unindexed] = await Promise.all([
         inUse()
-          .select((eb) => ['q.stem_hash', eb.fn.countAll<number>().as('n')])
-          .where('q.stem_hash', 'is not', null)
-          .groupBy('q.stem_hash')
+          .select((eb) => [metaSql('stem_hash').as('stem_hash'), eb.fn.countAll<number>().as('n')])
+          .where(metaSql('stem_hash'), 'is not', null)
+          .groupBy(metaSql('stem_hash'))
           .having((eb) => eb.fn.countAll(), '>', 1)
           .orderBy('n', 'desc')
-          .orderBy('q.stem_hash')
+          .orderBy(metaSql('stem_hash'))
           .limit(MAX_GROUPS)
           .execute(),
         inUse()
           .select((eb) => eb.fn.countAll<number>().as('n'))
-          .where('q.stem_hash', 'is', null)
+          .where(metaSql('stem_hash'), 'is', null)
           .executeTakeFirstOrThrow(),
       ]);
       const wanted = hashes.map((h) => h.stem_hash).filter((h): h is string => h !== null);
@@ -181,8 +191,13 @@ export const contentToolRoutes = new Hono<AppEnv>()
         (part) =>
           inUse()
             .leftJoin('question_review_marks as m', 'm.question_id', 'q.id')
-            .select([...QUESTION_COLUMNS, 'c.name as chapter_name', 'q.stem_hash', 'm.id as mark'])
-            .where('q.stem_hash', 'in', part)
+            .select([
+              ...QUESTION_COLUMNS,
+              'c.name as chapter_name',
+              metaSql('stem_hash').as('stem_hash'),
+              'm.id as mark',
+            ])
+            .where(metaSql('stem_hash'), 'in', part)
             .orderBy('q.created_at')
             .execute(),
         89,
@@ -207,20 +222,22 @@ export const contentToolRoutes = new Hono<AppEnv>()
     const result = await asPlatform(c, OPERATOR, async (db) => {
       const pending = () =>
         db.query
-          .selectFrom('question_bank_neet as q')
+          .selectFrom('questions as q')
           .innerJoin('chapters as c', 'c.id', 'q.chapter_id')
           .where('c.kb_id', '=', kbId)
-          .where('q.retired_at', 'is', null)
-          .where('q.stem_hash', 'is', null);
-      const rows = await pending().select(['q.id', 'q.question_text']).limit(INDEX_BATCH).execute();
-      await db.batch(
-        rows.map((r) =>
-          db.query
-            .updateTable('question_bank_neet')
-            .set({ stem_hash: stemHash(r.question_text) })
-            .where('id', '=', r.id),
-        ),
-      );
+          .where('q.status', '!=', 'retired')
+          .where(metaSql('stem_hash'), 'is', null);
+      const rows = await pending().select(['q.id', 'q.stem']).limit(INDEX_BATCH).execute();
+      if (rows.length > 0) {
+        await db.batch(
+          rows.map((r) =>
+            db.query
+              .updateTable('questions')
+              .set({ meta: sql<string>`json_set(meta, '$.stem_hash', ${stemHash(r.stem)})` })
+              .where('id', '=', r.id),
+          ),
+        );
+      }
       const left = await pending()
         .select((eb) => eb.fn.countAll<number>().as('n'))
         .executeTakeFirstOrThrow();

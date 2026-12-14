@@ -10,6 +10,7 @@ import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import type { AppEnv } from '../env';
 import { ApiError, errorResponse } from '../errors';
+import { updateQuestion } from '../lib/bank-store';
 import { tablePage, tableRow } from '../lib/question-table';
 import { sniffImage } from '../lib/sniff-image';
 import { asPlatform } from '../lib/tenant';
@@ -66,11 +67,7 @@ export const questionTableRoutes = new Hono<AppEnv>()
         await c.env.FILES.put(`question-figures/${key}`, bytes, {
           httpMetadata: { contentType: sniffed },
         });
-        await db.query
-          .updateTable('question_bank_neet')
-          .set({ figure_url: `/files/question-figures/${key}` })
-          .where('id', '=', questionId)
-          .execute();
+        await updateQuestion(db, questionId, { figureUrl: `/files/question-figures/${key}` });
         return tableRow(db, questionId);
       });
       return c.json(routes.questionTableRow.response.parse({ row }));
@@ -81,11 +78,7 @@ export const questionTableRoutes = new Hono<AppEnv>()
     const { questionId } = c.req.valid('param');
     const row = await asPlatform(c, OPERATOR, async (db) => {
       await tableRow(db, questionId);
-      await db.query
-        .updateTable('question_bank_neet')
-        .set({ figure_url: null })
-        .where('id', '=', questionId)
-        .execute();
+      await updateQuestion(db, questionId, { figureUrl: null });
       return tableRow(db, questionId);
     });
     return c.json(routes.questionTableRow.response.parse({ row }));

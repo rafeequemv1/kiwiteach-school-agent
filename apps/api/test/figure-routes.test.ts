@@ -45,7 +45,7 @@ beforeAll(async () => {
   });
   const insert = (qid: string, url: string) =>
     env.DB.prepare(
-      `insert into question_bank_neet (id, chapter_id, question_text, options, correct_index, created_at,
+      `insert into test_bank_questions (id, chapter_id, question_text, options, correct_index, created_at,
          source, option_image_urls, visual_type, sample_key, student_batch, figure_high_density,
          concept_index, stem_image_urls, figure_layout, tags, figure_url)
        values (?, ?, 'Q', '["a","b"]', 0, '2026', 'test', '{}', 'figure', 0.5, 'regular', 0, 1,
@@ -105,7 +105,7 @@ describe('figure import routes', () => {
     const job = await callAs<JobJson>(operator, '/api/admin/figure-import/job');
     expect(job.body.job).toMatchObject({ status: 'done', copied: 1, broken: 1 });
 
-    const row = await env.DB.prepare('select figure_url from question_bank_neet where id = ?')
+    const row = await env.DB.prepare('select figure_url from test_bank_questions where id = ?')
       .bind(good)
       .first<{ figure_url: string }>();
     expect(row?.figure_url).toMatch(/^\/files\/question-figures\/imported\//);
@@ -117,7 +117,7 @@ describe('figure import routes', () => {
     expect(issues.body.total).toBe(1);
     expect(issues.body.issues[0]).toMatchObject({
       rowId: bad,
-      field: 'figure_url',
+      field: 'images',
       reason: 'http_error',
       host: 'img.example-cdn.com',
     });

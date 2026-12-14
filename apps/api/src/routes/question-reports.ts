@@ -62,7 +62,7 @@ export const questionReportRoutes = new Hono<AppEnv>()
       const ids = [...new Set(flags.map((f) => f.question_id))];
       const questions = await inChunks(ids, (part) =>
         db.query
-          .selectFrom('question_bank_neet as q')
+          .selectFrom('questions as q')
           .leftJoin('chapters as ch', 'ch.id', 'q.chapter_id')
           .select([...QUESTION_COLUMNS, 'ch.name as chapter_name'])
           .where('q.id', 'in', part)

@@ -12,30 +12,26 @@ import type { FigureSource } from '@kiwiteach/shared';
 export type FieldKind = 'url' | 'json' | 'text';
 
 export interface SourceSpec {
-  table: 'question_bank_neet' | 'questions' | 'reference_questions' | 'chapters';
+  table: 'questions' | 'reference_questions' | 'chapters';
   fields: Record<string, FieldKind>;
+  /** The question store holds both: past-year questions ('pyq') and the rest ('bank'). */
+  storeSource?: 'pyq' | 'other';
   /** Fields whose table check wants an absolute https address (written as <origin>/files/...). */
   absolute?: readonly string[];
 }
 
 export const SOURCES: Record<FigureSource, SourceSpec> = {
-  bank: {
-    table: 'question_bank_neet',
-    fields: {
-      figure_url: 'url',
-      source_figure_url: 'url',
-      stem_image_urls: 'json',
-      option_image_urls: 'json',
-      options: 'json',
-      question_text: 'text',
-      explanation: 'text',
-    },
-  },
   // The question store (decision 0028): images are R2 keys, but an outside
   // address entered by hand waits there until it is copied.
+  bank: {
+    table: 'questions',
+    fields: { images: 'json', options: 'json', stem: 'text', explanation: 'text' },
+    storeSource: 'other',
+  },
   pyq: {
     table: 'questions',
     fields: { images: 'json', options: 'json', stem: 'text', explanation: 'text' },
+    storeSource: 'pyq',
   },
   reference: {
     table: 'reference_questions',

@@ -5,6 +5,7 @@ import { chatModel, costMicros, estimateTokens, type Turn, type Usage } from '..
 import { modelFor } from '../ai/model-choice';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
+import { answerIndex, optionTexts } from '../lib/question-store';
 import { asPlatform } from '../lib/tenant';
 import { validate } from '../lib/validate';
 import { errorFields, log } from '../log';
@@ -46,12 +47,12 @@ export const contentSuggestRoutes = new Hono<AppEnv>().post(
     const { kind } = c.req.valid('json');
     const result = await asPlatform(c, OPERATOR, async (db) => {
       const q = await db.query
-        .selectFrom('question_bank_neet as q')
+        .selectFrom('questions as q')
         .leftJoin('chapters as ch', 'ch.id', 'q.chapter_id')
         .select([
-          'q.question_text',
+          'q.stem',
           'q.options',
-          'q.correct_index',
+          'q.answer',
           'q.chapter_id',
           'ch.name as chapter_name',
           'ch.subject_name',
@@ -71,12 +72,13 @@ export const contentSuggestRoutes = new Hono<AppEnv>().post(
           ).map((t) => t.name)
         : [];
 
-      const options = (JSON.parse(q.options ?? '[]') as unknown[]).map(String);
+      const options = optionTexts(q.options);
+      const correct = answerIndex(q.answer);
       const question = [
         `Subject: ${q.subject_name ?? 'unknown'}. Chapter: ${q.chapter_name ?? 'unknown'}.`,
-        `Question: ${q.question_text}`,
+        `Question: ${q.stem}`,
         ...options.map((o, i) => `(${LETTERS[i]}) ${o}`),
-        q.correct_index === null ? '' : `Correct answer: (${LETTERS[q.correct_index]})`,
+        correct === null ? '' : `Correct answer: (${LETTERS[correct]})`,
       ].join('\n');
       const system =
         kind === 'explanation'

@@ -105,14 +105,14 @@ export const examsByTopicTool = readTool({
     const { words } = parseQuery(query);
     const pattern = likeText(query);
     let q = bank(db, schoolId)
-      .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
+      .innerJoin('questions as q', 'q.chapter_id', 'c.id')
       .innerJoin('class_test_questions as x', 'x.question_id', 'q.id')
       .innerJoin('class_tests as t', 't.id', 'x.test_id')
       .where('x.school_id', '=', schoolId)
       .where('t.school_id', '=', schoolId)
       .where((eb) =>
         eb.or([
-          eb('q.topic_tag', 'like', pattern),
+          eb('q.topic', 'like', pattern),
           ...(words.length ? [eb.and(words.map((w) => wordFilter(w)))] : []),
           eb('c.name', 'like', pattern),
         ]),

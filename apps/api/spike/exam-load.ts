@@ -54,7 +54,8 @@ function seed(dir: string) {
     const id = randomUUID();
     key.set(id, i % 4);
     sql.push(
-      `insert into question_bank_neet (id, chapter_id, question_text, options, correct_index, difficulty, created_at, source, option_image_urls, visual_type, sample_key, student_batch, figure_high_density, concept_index, stem_image_urls, figure_layout, tags) values (${quote(id)}, ${quote(chapter)}, 'Load question ${i + 1}', '["a","b","c","d"]', ${i % 4}, 'Easy', '2026', 'load', '{}', 'none', 0.5, 'regular', 0, 1, '{}', 'auto', '[]');`,
+      `insert into questions (id, exam_id, subject, chapter_id, stem, options, answer, source, status) select ${quote(id)}, id, 'physics', ${quote(chapter)}, 'Load question ${i + 1}', '[{"label":"A","text":"a"},{"label":"B","text":"b"},{"label":"C","text":"c"},{"label":"D","text":"d"}]', '{"index":${i % 4}}', 'kiwiteach', 'verified' from exams where slug = 'neet';`,
+      `insert into question_exams (question_id, exam_id) select ${quote(id)}, id from exams where slug = 'neet';`,
     );
   }
   const exams = Array.from({ length: EXAMS }, (_, e) => {

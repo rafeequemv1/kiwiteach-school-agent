@@ -11,6 +11,7 @@ import { Hono } from 'hono';
 import { dot, EMBEDDING_DIMS, embedder, fromBlob, pca2, similarPairs } from '../ai/embed';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
+import { fromStoreDifficulty } from '../lib/bank-store';
 import { inChunks } from '../lib/chunks';
 import { backfillBatch, embeddingCounts } from '../lib/embeddings';
 import { asPlatform } from '../lib/tenant';
@@ -45,20 +46,20 @@ async function metaOf(
   ids: readonly string[],
 ): Promise<Map<string, Meta>> {
   const rows = await inChunks(ids, async (part) => {
-    if (source === 'bank') {
-      return db.query
-        .selectFrom('question_bank_neet as q')
-        .leftJoin('chapters as c', 'c.id', 'q.chapter_id')
-        .select(['q.id', 'q.question_text', 'q.difficulty', 'c.name as chapter_name'])
-        .where('q.id', 'in', part)
-        .execute();
-    }
-    if (source === 'pyq') {
-      return db.query
+    if (source === 'bank' || source === 'pyq') {
+      // The question store (decision 0028): the chapter's name, else the topic.
+      const rows = await db.query
         .selectFrom('questions as q')
-        .select(['q.id', 'q.stem as question_text', 'q.difficulty', 'q.topic as chapter_name'])
+        .leftJoin('chapters as c', 'c.id', 'q.chapter_id')
+        .select(['q.id', 'q.stem', 'q.difficulty', 'q.topic', 'c.name'])
         .where('q.id', 'in', part)
         .execute();
+      return rows.map((r) => ({
+        id: r.id,
+        question_text: r.stem,
+        difficulty: fromStoreDifficulty(r.difficulty) as string | null,
+        chapter_name: r.name ?? r.topic,
+      }));
     }
     return db.query
       .selectFrom('reference_questions as q')
@@ -158,18 +159,19 @@ export const adminEmbeddingRoutes = new Hono<AppEnv>()
       const [rows, total] = await Promise.all([
         db.query
           .selectFrom('question_embeddings as e')
-          .innerJoin('question_bank_neet as q', 'q.id', 'e.question_id')
+          .innerJoin('questions as q', 'q.id', 'e.question_id')
           .select(['e.question_id', 'e.vector'])
           .where('e.source', '=', 'bank')
           .where('q.chapter_id', '=', chapterId)
-          .where('q.retired_at', 'is', null)
+          .where('q.status', '!=', 'retired')
           .limit(MAX_CHAPTER)
           .execute(),
         db.query
-          .selectFrom('question_bank_neet')
+          .selectFrom('questions')
           .select((eb) => eb.fn.countAll<number>().as('n'))
           .where('chapter_id', '=', chapterId)
-          .where('retired_at', 'is', null)
+          .where('source', '!=', 'pyq')
+          .where('status', '!=', 'retired')
           .executeTakeFirstOrThrow(),
       ]);
       const pairs = similarPairs(
@@ -199,7 +201,7 @@ export const adminEmbeddingRoutes = new Hono<AppEnv>()
     const result = await asPlatform(c, OPERATOR, async (db) => {
       const rows = await db.query
         .selectFrom('question_embeddings as e')
-        .innerJoin('question_bank_neet as q', 'q.id', 'e.question_id')
+        .innerJoin('questions as q', 'q.id', 'e.question_id')
         .innerJoin('chapters as c', 'c.id', 'q.chapter_id')
         .select([
           'e.question_id',
@@ -207,12 +209,12 @@ export const adminEmbeddingRoutes = new Hono<AppEnv>()
           'q.chapter_id',
           'c.name as chapter_name',
           'q.difficulty',
-          'q.question_text',
+          'q.stem',
         ])
         .where('e.source', '=', 'bank')
         .where('c.kb_id', '=', kbId)
         .where('c.subject_name', '=', subjectName)
-        .where('q.retired_at', 'is', null)
+        .where('q.status', '!=', 'retired')
         .limit(MAX_MAP)
         .execute();
       const { points, explained } = pca2(rows.map((r) => fromBlob(r.vector)));
@@ -224,8 +226,8 @@ export const adminEmbeddingRoutes = new Hono<AppEnv>()
           y: points[i]?.[1] ?? 0,
           chapterId: r.chapter_id,
           chapterName: r.chapter_name,
-          difficulty: r.difficulty,
-          questionText: r.question_text.slice(0, 160),
+          difficulty: fromStoreDifficulty(r.difficulty),
+          questionText: r.stem.slice(0, 160),
         })),
       };
     });

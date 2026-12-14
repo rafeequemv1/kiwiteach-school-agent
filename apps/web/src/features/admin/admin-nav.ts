@@ -5,6 +5,7 @@ import {
   ClipboardCheck,
   DatabaseZap,
   FileBarChart,
+  FileJson,
   FileText,
   Fingerprint,
   LayoutDashboard,
@@ -30,6 +31,7 @@ export const ADMIN_PAGES = [
   'knowledge',
   'question-db',
   'question-table',
+  'question-store',
   'embeddings',
 ] as const;
 export type AdminPage = (typeof ADMIN_PAGES)[number];
@@ -76,6 +78,7 @@ export const ADMIN_NAV: { title: MessageKey; items: AdminNavItem[] }[] = [
       { kind: 'page', id: 'knowledge', icon: BookOpen },
       { kind: 'page', id: 'question-db', icon: DatabaseZap },
       { kind: 'page', id: 'question-table', icon: Table2 },
+      { kind: 'page', id: 'question-store', icon: FileJson },
       { kind: 'page', id: 'embeddings', icon: Fingerprint },
     ],
   },

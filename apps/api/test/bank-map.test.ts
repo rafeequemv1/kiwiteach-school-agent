@@ -25,7 +25,7 @@ beforeAll(async () => {
   );
   const q = (chapterId: string, difficulty: string | null, topic: string | null, retired = false) =>
     env.DB.prepare(
-      `insert into question_bank_neet (id, chapter_id, question_text, options, correct_index, difficulty,
+      `insert into test_bank_questions (id, chapter_id, question_text, options, correct_index, difficulty,
          topic_tag, created_at, source, option_image_urls, visual_type, sample_key, student_batch,
          figure_high_density, concept_index, stem_image_urls, figure_layout, tags, retired_at)
        values (?, ?, 'Q', '["a","b"]', 0, ?, ?, '2026', 'test', '{}', 'none', 0.5, 'regular', 0, 1,

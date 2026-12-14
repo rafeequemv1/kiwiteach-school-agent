@@ -45,7 +45,7 @@ beforeAll(async () => {
       const answer = i < 4 ? i : null;
       if (answer !== null) KEY[q] = answer;
       return env.DB.prepare(
-        `insert into question_bank_neet (id, chapter_id, question_text, options, correct_index, explanation,
+        `insert into test_bank_questions (id, chapter_id, question_text, options, correct_index, explanation,
            difficulty, created_at, source, option_image_urls, visual_type, sample_key, student_batch,
            figure_high_density, concept_index, stem_image_urls, figure_layout, tags)
          values (?, ?, ?, '["a","b","c","d"]', ?, 'Because.', 'Easy', '2026', 'test', '{}', 'none', 0.5,

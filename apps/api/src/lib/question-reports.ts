@@ -12,8 +12,8 @@ import { bank } from './class-test';
 /** A bank question this school can use, or 404. */
 export async function reachableQuestion(db: TenantDb, schoolId: string, questionId: string) {
   const row = await bank(db, schoolId)
-    .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
-    .select(['q.id', 'q.question_text'])
+    .innerJoin('questions as q', 'q.chapter_id', 'c.id')
+    .select(['q.id', 'q.stem as question_text'])
     .where('q.id', '=', questionId)
     .executeTakeFirst();
   if (!row) throw new ApiError(404, 'question_not_found', 'Question not found.');

@@ -1,11 +1,17 @@
 import type { TenantDb } from '@kiwiteach/db';
-import { BankQuestionsQuery, QUESTION_KINDS, routes, SchoolParams } from '@kiwiteach/shared';
+import { BankQuestionsQuery, routes, SchoolParams } from '@kiwiteach/shared';
 import { Hono } from 'hono';
 import { sql } from 'kysely';
 import * as z from 'zod';
 import type { AppEnv } from '../env';
 import { QUESTION_COLUMNS, toBankQuestion } from '../lib/bank-question';
-import { batchCondition } from '../lib/class-test-pick';
+import {
+  batchSql,
+  hasFigureSql,
+  LIVE_STATUS,
+  storeType,
+  toStoreDifficulty,
+} from '../lib/bank-store';
 import { decodeCursor, encodeCursor } from '../lib/cursor';
 import { usageCounts } from '../lib/question-usage';
 import { inSchool } from '../lib/tenant';
@@ -18,7 +24,7 @@ import { validate } from '../lib/validate';
  */
 
 /** The last row of a page: (created_at, id). */
-const QuestionCursor = z.tuple([z.string().max(40), z.string().max(64)]);
+const QuestionCursor = z.tuple([z.number().int(), z.string().max(64)]);
 
 /** The school's collections, joined so the guard sees the pin. */
 function bank(db: TenantDb, schoolId: string) {
@@ -41,8 +47,8 @@ export const questionBankRoutes = new Hono<AppEnv>()
         .execute();
       const chapters = await bank(db, schoolId)
         // Retired questions are hidden (decision 0016).
-        .leftJoin('question_bank_neet as q', (j) =>
-          j.onRef('q.chapter_id', '=', 'c.id').on('q.retired_at', 'is', null),
+        .leftJoin('questions as q', (j) =>
+          j.onRef('q.chapter_id', '=', 'c.id').on('q.status', '=', LIVE_STATUS),
         )
         .select((eb) => [
           'c.id',
@@ -81,24 +87,17 @@ export const questionBankRoutes = new Hono<AppEnv>()
         used: usedCounts,
       } = await inSchool(c, schoolId, 'questions.read', async (db) => {
         let filtered = bank(db, schoolId)
-          .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
+          .innerJoin('questions as q', 'q.chapter_id', 'c.id')
           .where('c.id', '=', chapterId)
-          .where('q.retired_at', 'is', null);
-        if (difficulty) filtered = filtered.where('q.difficulty', '=', difficulty);
-        if (topic) filtered = filtered.where('q.topic_tag', '=', topic);
-        if (batch) filtered = filtered.where(batchCondition(batch));
+          .where('q.status', '=', LIVE_STATUS);
+        if (difficulty)
+          filtered = filtered.where('q.difficulty', '=', toStoreDifficulty(difficulty));
+        if (topic) filtered = filtered.where('q.topic', '=', topic);
+        if (batch) filtered = filtered.where(batchSql(batch));
         // A % or _ in the words matches any text, which is harmless here.
-        if (q) filtered = filtered.where('q.question_text', 'like', `%${q}%`);
-        if (kind) filtered = filtered.where('q.question_type', 'in', [...QUESTION_KINDS[kind]]);
-        if (figure) {
-          filtered = filtered.where((eb) =>
-            eb.or([
-              eb('q.figure_url', 'is not', null),
-              eb('q.stem_image_urls', 'not in', ['{}', '[]']),
-              eb('q.option_image_urls', 'not in', ['{}', '[]']),
-            ]),
-          );
-        }
+        if (q) filtered = filtered.where('q.stem', 'like', `%${q}%`);
+        if (kind) filtered = filtered.where('q.question_type', '=', storeType(kind));
+        if (figure) filtered = filtered.where(hasFigureSql);
         let page = filtered
           .select(QUESTION_COLUMNS)
           .orderBy('q.created_at')

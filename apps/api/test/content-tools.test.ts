@@ -31,7 +31,7 @@ const school = seed.schoolA;
 beforeAll(async () => {
   const insertQuestion = (qid: string, text: string, createdAt: string) =>
     env.DB.prepare(
-      `insert into question_bank_neet (id, chapter_id, question_text, options, correct_index, difficulty,
+      `insert into test_bank_questions (id, chapter_id, question_text, options, correct_index, difficulty,
          created_at, source, option_image_urls, visual_type, sample_key, student_batch,
          figure_high_density, concept_index, stem_image_urls, figure_layout, tags)
        values (?, ?, ?, '["a","b","c","d"]', 0, 'Easy', ?, 'test', '{}', 'none', 0.5, 'regular', 0, 1,
@@ -99,17 +99,22 @@ describe('content tools: import', () => {
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ inserted: 23, skippedDuplicates: 0 });
     const first = await env.DB.prepare(
-      'select tags, topic_tag, difficulty, source, stem_hash, user_id from question_bank_neet where question_text = ?',
+      `select (select json_group_array(t.tag) from question_tags t where t.question_id = q.id) as tags,
+         q.topic, q.difficulty, q.source, q.status, json_extract(q.meta, '$.stem_hash') as stem_hash,
+         json_extract(q.meta, '$.import_format') as format, q.created_by
+       from questions q where q.stem = ?`,
     )
       .bind(rows[0]?.questionText)
       .first();
     expect(first).toEqual({
       tags: '["NEET 2019"]',
-      topic_tag: 'Lenses',
-      difficulty: 'Hard',
-      source: 'import:csv',
+      topic: 'Lenses',
+      difficulty: 'hard',
+      source: 'import',
+      status: 'verified',
       stem_hash: stemHash(rows[0]?.questionText ?? ''),
-      user_id: operator,
+      format: 'csv',
+      created_by: operator,
     });
     // Imported questions wait in the review queue (seeded ones have no hash yet).
     const queue = await callAs<Queue>(reviewer, `/api/review/queue?chapterId=${chapter}&limit=20`);

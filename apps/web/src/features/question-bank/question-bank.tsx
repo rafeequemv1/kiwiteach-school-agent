@@ -136,6 +136,11 @@ function SchoolBank({
         <ChapterPicker bank={bank.data} chapterId={chapter?.id ?? null} onPick={setChapter} />
       </aside>
       <section className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4 p-4 sm:p-6">
+        {bank.data.chapters.every((c) => c.questionCount === 0) && (
+          <p className="rounded-xl border border-kiwi-border bg-kiwi-surface-muted p-3 text-kiwi-muted text-sm">
+            {t('bank.storeEmpty')}
+          </p>
+        )}
         {chapter ? (
           <>
             <div className="grid gap-3">

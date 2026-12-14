@@ -1,5 +1,6 @@
 import type { SubjectTally } from '@kiwiteach/shared';
 import * as z from 'zod';
+import { fromStoreDifficulty, LIVE_STATUS } from '../../lib/bank-store';
 import { bank } from '../../lib/class-test';
 import { loadClass } from '../../lib/roster';
 import { subjectFilter } from './bank-match';
@@ -74,7 +75,7 @@ export const questionBankStats = readTool({
     if (by === 'usage') {
       const rows = await db.query
         .selectFrom('class_test_questions as t')
-        .innerJoin('question_bank_neet as q', 'q.id', 't.question_id')
+        .innerJoin('questions as q', 'q.id', 't.question_id')
         .innerJoin('chapters as c', 'c.id', 'q.chapter_id')
         .innerJoin('school_question_banks as a', 'a.kb_id', 'c.kb_id')
         .select((eb) => ['c.name', eb.fn.countAll<number>().as('n')])
@@ -92,7 +93,9 @@ export const questionBankStats = readTool({
         defaultType: 'bar',
       });
     }
-    let q = bank(db, schoolId).innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id');
+    let q = bank(db, schoolId)
+      .innerJoin('questions as q', 'q.chapter_id', 'c.id')
+      .where('q.status', '=', LIVE_STATUS);
     if (chapterId) q = q.where('c.id', '=', chapterId);
     if (subject?.trim()) q = q.where(subjectFilter(subject));
     const column =
@@ -105,7 +108,13 @@ export const questionBankStats = readTool({
       .execute();
     return outcome({
       title: `Question bank by ${by}`,
-      labels: rows.map((r) => short(String(r.label ?? 'Unrated'))),
+      labels: rows.map((r) =>
+        short(
+          String(
+            (by === 'difficulty' ? fromStoreDifficulty(String(r.label)) : r.label) ?? 'Unrated',
+          ),
+        ),
+      ),
       series: [{ label: 'Questions', data: rows.map((r) => Number(r.n)) }],
       unit: null,
       defaultType: by === 'chapter' ? 'bar' : 'pie',

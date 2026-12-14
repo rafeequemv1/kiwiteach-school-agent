@@ -2,6 +2,12 @@ import type { TenantDb } from '@kiwiteach/db';
 import { DIFFICULTIES, QUESTION_KINDS } from '@kiwiteach/shared';
 import { sql } from 'kysely';
 import * as z from 'zod';
+import {
+  fromStoreDifficulty,
+  LIVE_STATUS,
+  storeType,
+  toStoreDifficulty,
+} from '../../lib/bank-store';
 import { bank } from '../../lib/class-test';
 import { classFilter, likeText as like, parseQuery, subjectFilter, wordFilter } from './bank-match';
 import { readTool, shortStem } from './types';
@@ -38,7 +44,9 @@ export const listChapters = readTool({
     const asked = parseQuery(args.query ?? '');
     const subject = args.subject?.trim() || asked.subject?.phrase;
     const className = args.className?.trim() || asked.klass?.phrase;
-    let q = bank(db, schoolId).leftJoin('question_bank_neet as q', 'q.chapter_id', 'c.id');
+    let q = bank(db, schoolId).leftJoin('questions as q', (j) =>
+      j.onRef('q.chapter_id', '=', 'c.id').on('q.status', '=', LIVE_STATUS),
+    );
     if (subject) q = q.where(subjectFilter(subject));
     if (className) q = q.where(classFilter(className));
     for (const word of asked.words) q = q.where(wordFilter(word));
@@ -76,6 +84,10 @@ export const listChapters = readTool({
           questions: Number(r.questions),
         })),
         more: rows.length > MAX_CHAPTERS,
+        // The store starts empty (decision 0028): chapters exist before questions.
+        ...(rows.every((r) => Number(r.questions) === 0) && {
+          note: 'These chapters have no questions yet. Tell the teacher plainly that the question bank is still being filled; do not make up questions or ids.',
+        }),
       },
     };
   },
@@ -137,30 +149,31 @@ export const searchQuestions = readTool({
   }),
   async run({ db, schoolId }, { chapterId, difficulty, type, topic }) {
     let q = bank(db, schoolId)
-      .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
-      .where('c.id', '=', chapterId);
-    if (type) q = q.where('q.question_type', 'in', [...QUESTION_KINDS[type]]);
+      .innerJoin('questions as q', 'q.chapter_id', 'c.id')
+      .where('c.id', '=', chapterId)
+      .where('q.status', '=', LIVE_STATUS);
+    if (type) q = q.where('q.question_type', '=', storeType(type));
     if (topic?.trim()) {
       const words = like(topic);
-      q = q.where((eb) =>
-        eb.or([eb('q.question_text', 'like', words), eb('q.topic_tag', 'like', words)]),
-      );
+      q = q.where((eb) => eb.or([eb('q.stem', 'like', words), eb('q.topic', 'like', words)]));
     }
     const mix = await q
       .select((eb) => ['q.difficulty', eb.fn.countAll<number>().as('n')])
       .groupBy('q.difficulty')
       .execute();
-    if (difficulty) q = q.where('q.difficulty', '=', difficulty);
+    if (difficulty) q = q.where('q.difficulty', '=', toStoreDifficulty(difficulty));
     const [chapter, rows] = await Promise.all([
       bank(db, schoolId).select('c.name').where('c.id', '=', chapterId).executeTakeFirst(),
       q
-        .select(['q.id', 'q.difficulty', 'q.question_type', 'q.question_text'])
+        .select(['q.id', 'q.difficulty', 'q.question_type', 'q.stem'])
         .orderBy('q.created_at')
         .limit(MAX_QUESTIONS)
         .execute(),
     ]);
     if (!chapter) return { count: 0, data: { error: 'chapter_not_found' } };
-    const byDifficulty = Object.fromEntries(mix.map((m) => [m.difficulty ?? 'Unrated', m.n]));
+    const byDifficulty = Object.fromEntries(
+      mix.map((m) => [fromStoreDifficulty(m.difficulty) ?? 'Unrated', m.n]),
+    );
     const total = difficulty
       ? (byDifficulty[difficulty] ?? 0)
       : mix.reduce((n, m) => n + Number(m.n), 0);
@@ -173,9 +186,9 @@ export const searchQuestions = readTool({
         byDifficulty,
         questions: rows.map((r) => ({
           id: r.id,
-          difficulty: r.difficulty,
+          difficulty: fromStoreDifficulty(r.difficulty),
           type: r.question_type,
-          stem: shortStem(r.question_text),
+          stem: shortStem(r.stem),
         })),
       },
     };

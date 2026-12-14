@@ -97,12 +97,26 @@ export const RULES: Readonly<Record<string, Rule>> = {
     platformWrite: ['operator'],
     keys: ['month'],
   },
-  // The question store (decision 0028): platform content everyone may read
-  // (routes show students only verified questions of published papers);
-  // operators write it. The search index is written only by triggers.
+  // The question store (decision 0028). Exams, papers and their numbering
+  // are public; operators write them. A question is licensed content: anyone
+  // may read it only through the paper it appears in (a PYQ; routes show only
+  // published papers' verified questions), and a school only through its
+  // chapter, in a collection the school may use (school_question_banks), as
+  // the old question_bank_neet was. Reviewers correct questions; operators
+  // import them. The search index is written only by triggers and read
+  // through its question.
   exams: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['id'] },
   exam_papers: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['id', 'exam_id'] },
-  questions: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['id'] },
+  questions: {
+    via: [
+      { column: 'id', through: 'paper_questions', throughColumn: 'question_id' },
+      { column: 'chapter_id', through: 'chapters', throughColumn: 'id' },
+    ],
+    readOnly: true,
+    platformRead: STAFF,
+    platformWrite: STAFF,
+    keys: ['id'],
+  },
   question_exams: {
     ...PUBLIC_CONTENT,
     platformWrite: ['operator'],
@@ -110,7 +124,12 @@ export const RULES: Readonly<Record<string, Rule>> = {
   },
   paper_questions: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['paper_id'] },
   question_tags: { ...PUBLIC_CONTENT, platformWrite: ['operator'], keys: ['question_id'] },
-  questions_fts: PUBLIC_CONTENT,
+  questions_fts: {
+    via: [{ column: 'question_id', through: 'questions', throughColumn: 'id' }],
+    readOnly: true,
+    platformRead: STAFF,
+    keys: [],
+  },
   b2c_mock_databases: PUBLIC_CONTENT,
   // Operators publish, hide and price mock tests.
   b2c_mock_tests: { ...PUBLIC_CONTENT, platformWrite: ['operator'] },
@@ -146,12 +165,6 @@ export const RULES: Readonly<Record<string, Rule>> = {
     ...licensed('chapter_id', 'chapters', 'id'),
     platformWrite: ['operator'],
     keys: ['id', 'chapter_id'],
-  },
-  // Reviewers correct the questions they reviewed (the route checks which).
-  question_bank_neet: {
-    ...licensed('chapter_id', 'chapters', 'id'),
-    platformWrite: STAFF,
-    keys: ['id'],
   },
   // Operators grant and take away staff roles.
   platform_roles: {

@@ -1,11 +1,14 @@
 import type { TenantDb } from '@kiwiteach/db';
-import {
-  QUESTION_KINDS,
-  type QuestionKind,
-  questionKind,
-  type TestChapterPick,
-} from '@kiwiteach/shared';
+import { type QuestionKind, questionKind, type TestChapterPick } from '@kiwiteach/shared';
 import { sql } from 'kysely';
+import {
+  batchSql,
+  fromStoreDifficulty,
+  hasFigureSql,
+  LIVE_STATUS,
+  storeType,
+  toStoreDifficulty,
+} from './bank-store';
 import { bank } from './class-test';
 import { excludedFor } from './syllabus';
 
@@ -41,11 +44,7 @@ export interface CandidateFilter {
 }
 
 /** Questions of one batch: anything not marked regular is a repeater question (as the old app). */
-export function batchCondition(batch: 'repeater' | 'regular') {
-  return batch === 'regular'
-    ? sql<boolean>`lower(q.student_batch) = 'regular'`
-    : sql<boolean>`lower(q.student_batch) <> 'regular'`;
-}
+export const batchCondition = batchSql;
 
 /** A chapter's eligible questions, unused first, otherwise in random order. */
 export async function candidates(
@@ -54,9 +53,9 @@ export async function candidates(
   f: CandidateFilter,
 ): Promise<Candidate[]> {
   let query = bank(db, schoolId)
-    .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
+    .innerJoin('questions as q', 'q.chapter_id', 'c.id')
     .where('c.id', '=', f.chapterId)
-    .where('q.retired_at', 'is', null)
+    .where('q.status', '=', LIVE_STATUS)
     .where('q.id', 'not in', (eb) =>
       eb
         .selectFrom('question_flags as f')
@@ -79,10 +78,10 @@ export async function candidates(
       ),
     );
   }
-  if (f.difficulty) query = query.where('q.difficulty', '=', f.difficulty);
+  if (f.difficulty) query = query.where('q.difficulty', '=', toStoreDifficulty(f.difficulty));
   if (f.batch) query = query.where(batchCondition(f.batch));
-  if (f.topics && f.topics.length > 0) query = query.where('q.topic_tag', 'in', [...f.topics]);
-  if (f.kind) query = query.where('q.question_type', 'in', [...QUESTION_KINDS[f.kind]]);
+  if (f.topics && f.topics.length > 0) query = query.where('q.topic', 'in', [...f.topics]);
+  if (f.kind) query = query.where('q.question_type', '=', storeType(f.kind));
   // A subquery, not a list: D1 allows only 100 bound values in one statement.
   if (f.excludeTest) {
     const testId = f.excludeTest;
@@ -99,13 +98,7 @@ export async function candidates(
       'q.id',
       'q.difficulty',
       'q.question_type',
-      eb
-        .or([
-          eb('q.figure_url', 'is not', null),
-          eb('q.stem_image_urls', 'not in', ['{}', '[]']),
-          eb('q.option_image_urls', 'not in', ['{}', '[]']),
-        ])
-        .as('figure'),
+      hasFigureSql.as('figure'),
       eb
         .exists(
           eb
@@ -122,7 +115,7 @@ export async function candidates(
     .execute();
   return rows.map((r) => ({
     id: r.id,
-    difficulty: r.difficulty,
+    difficulty: fromStoreDifficulty(r.difficulty),
     kind: questionKind(r.question_type),
     figure: Boolean(r.figure),
     used: Boolean(r.used),

@@ -1,5 +1,6 @@
 import type { TenantDb } from '@kiwiteach/db';
 import { ApiError } from '../errors';
+import { LIVE_STATUS } from './bank-store';
 import { chunk, inChunks } from './chunks';
 import { bank } from './class-test';
 
@@ -38,9 +39,9 @@ export async function checkQuestions(db: TenantDb, schoolId: string, ids: readon
   if (ids.length === 0) return;
   const rows = await inChunks(ids, (part) =>
     bank(db, schoolId)
-      .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
+      .innerJoin('questions as q', 'q.chapter_id', 'c.id')
       .select('q.id')
-      .where('q.retired_at', 'is', null)
+      .where('q.status', '=', LIVE_STATUS)
       .where('q.id', 'in', part)
       .execute(),
   );

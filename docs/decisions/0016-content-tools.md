@@ -1,6 +1,8 @@
 # 0016: Content tools for operators
 
-Status: accepted, December 2026
+Status: accepted, December 2026. `question_bank_neet` was replaced by the
+shared question store and dropped in migration 0097 (decision 0028); the
+rules here now apply to `questions`.
 
 ## Context
 

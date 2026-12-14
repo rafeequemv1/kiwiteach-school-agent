@@ -2,6 +2,7 @@ import type { PracticeSessionsTable, TenantDb } from '@kiwiteach/db';
 import { type Answers, EXAM_GRACE_SECONDS, type PracticeSummary } from '@kiwiteach/shared';
 import { type Selectable, sql } from 'kysely';
 import { QUESTION_COLUMNS, toBankQuestion } from './bank-question';
+import { LIVE_STATUS, toStoreDifficulty } from './bank-store';
 import { bank } from './class-test';
 import { excludedFor } from './syllabus';
 
@@ -40,11 +41,11 @@ export async function pickPractice(
   pick: { chapterIds: string[]; difficulty?: string; count: number; classId: string | null },
 ): Promise<string[]> {
   let query = bank(db, schoolId)
-    .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
+    .innerJoin('questions as q', 'q.chapter_id', 'c.id')
     .select('q.id')
     .where('c.id', 'in', pick.chapterIds)
-    .where('q.correct_index', 'is not', null)
-    .where('q.retired_at', 'is', null)
+    .where(sql<boolean>`json_extract(q.answer, '$.index') is not null`)
+    .where('q.status', '=', LIVE_STATUS)
     .where('q.id', 'not in', (eb) =>
       eb
         .selectFrom('question_flags as f')
@@ -61,7 +62,7 @@ export async function pickPractice(
         .where('e.closes_at', '>', now() - EXAM_GRACE_SECONDS),
     )
     .where((eb) => eb.not(eb.exists(excludedFor(db, schoolId, pick.classId))));
-  if (pick.difficulty) query = query.where('q.difficulty', '=', pick.difficulty);
+  if (pick.difficulty) query = query.where('q.difficulty', '=', toStoreDifficulty(pick.difficulty));
   const [candidates, recent] = await Promise.all([
     query.orderBy(sql`random()`).limit(CANDIDATES).execute(),
     db.query
@@ -83,7 +84,7 @@ export async function pickPractice(
 export async function practiceQuestions(db: TenantDb, schoolId: string, ids: string[]) {
   if (ids.length === 0) return [];
   const rows = await bank(db, schoolId)
-    .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
+    .innerJoin('questions as q', 'q.chapter_id', 'c.id')
     .select(QUESTION_COLUMNS)
     .where('q.id', 'in', ids)
     .execute();

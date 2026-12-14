@@ -64,10 +64,14 @@ export function rowsMentioningUrls(
 ) {
   const spec = SOURCES[source];
   const fields = Object.keys(spec.fields);
-  return loose(db)
+  let query = loose(db)
     .selectFrom(spec.table)
     .select(['id', ...fields])
-    .where('id', '>', after)
+    .where('id', '>', after);
+  if (spec.storeSource) {
+    query = query.where('source', spec.storeSource === 'pyq' ? '=' : '!=', 'pyq');
+  }
+  return query
     .where((eb) => eb.or(fields.map((f) => eb(f, 'like', '%http%'))))
     .orderBy('id')
     .limit(limit)

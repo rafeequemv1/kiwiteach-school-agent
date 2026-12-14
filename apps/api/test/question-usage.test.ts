@@ -25,7 +25,7 @@ beforeAll(async () => {
     ).bind(chapter, kb),
     ...questions.map((q, i) =>
       env.DB.prepare(
-        `insert into question_bank_neet (id, chapter_id, question_text, options, correct_index, difficulty,
+        `insert into test_bank_questions (id, chapter_id, question_text, options, correct_index, difficulty,
            created_at, source, option_image_urls, visual_type, sample_key, student_batch,
            figure_high_density, concept_index, stem_image_urls, figure_layout, tags)
          values (?, ?, ?, '["a","b","c","d"]', 0, 'Easy', '2026', 'test', '{}', 'none', 0.5, 'regular', 0, 1,

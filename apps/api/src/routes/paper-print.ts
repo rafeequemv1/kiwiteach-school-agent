@@ -19,6 +19,7 @@ import { Hono } from 'hono';
 import type * as z from 'zod';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
+import { metaSql } from '../lib/bank-store';
 import { inChunks } from '../lib/chunks';
 import { bank, loadTest } from '../lib/class-test';
 import { bankIdsOf } from '../lib/own-questions';
@@ -80,8 +81,13 @@ export async function loadVariants(db: TenantDb, schoolId: string, testId: strin
 async function printMeta(db: TenantDb, schoolId: string, ids: readonly string[]) {
   const rows = await inChunks([...ids], (part) =>
     bank(db, schoolId)
-      .innerJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
-      .select(['q.id', 'q.time_to_solve', 'q.quality_rating', 'q.source_figure_url'])
+      .innerJoin('questions as q', 'q.chapter_id', 'c.id')
+      .select([
+        'q.id',
+        'q.time_to_solve',
+        'q.quality_rating',
+        metaSql('source_figure_url').as('sfu'),
+      ])
       .where('q.id', 'in', part)
       .execute(),
   );
@@ -91,7 +97,7 @@ async function printMeta(db: TenantDb, schoolId: string, ids: readonly string[])
       {
         timeToSolve: r.time_to_solve,
         qualityRating: r.quality_rating,
-        sourceFigureUrl: r.source_figure_url,
+        sourceFigureUrl: r.sfu,
       },
     ]),
   );

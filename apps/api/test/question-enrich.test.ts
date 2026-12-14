@@ -27,7 +27,7 @@ beforeAll(async () => {
   await sessionFor(operator);
   const row = (qid: string, time: number | null) =>
     env.DB.prepare(
-      `insert into question_bank_neet (id, chapter_id, question_text, options, correct_index, difficulty,
+      `insert into test_bank_questions (id, chapter_id, question_text, options, correct_index, difficulty,
          time_to_solve, created_at, source, option_image_urls, visual_type, sample_key, student_batch,
          figure_high_density, concept_index, stem_image_urls, figure_layout, tags)
        values (?, ?, 'How fast does light travel in glass?', '["a","b"]', 0, 'Hard', ?, '2026', 'test', '{}',
@@ -66,7 +66,7 @@ describe('bulk enrichment', () => {
     expect(res.body).toMatchObject({ total: 6, blanks: { time: 5, topic: 6 }, todo: 6 });
     expect(res.body.samples).toHaveLength(2);
     const stored = await env.DB.prepare(
-      'select count(*) as n from question_bank_neet where chapter_id = ? and time_to_solve is not null',
+      'select count(*) as n from test_bank_questions where chapter_id = ? and time_to_solve is not null',
     )
       .bind(chapter)
       .first<{ n: number }>();
@@ -96,7 +96,7 @@ describe('bulk enrichment', () => {
     await drain(`enrich.ch-${chapter}`);
     const status = await callAs<JobJson>(operator, `/api/admin/bg-jobs/enrich.ch-${chapter}`);
     expect(status.body.job).toMatchObject({ status: 'done', done: 5, found: 5, remaining: 0 });
-    const kept = await env.DB.prepare('select time_to_solve from question_bank_neet where id = ?')
+    const kept = await env.DB.prepare('select time_to_solve from test_bank_questions where id = ?')
       .bind(filled)
       .first<{ time_to_solve: number }>();
     expect(kept?.time_to_solve).toBe(33);

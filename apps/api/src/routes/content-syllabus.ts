@@ -66,7 +66,7 @@ export const contentSyllabusRoutes = new Hono<AppEnv>()
       const [chapters, topics, tags] = await Promise.all([
         db.query
           .selectFrom('chapters as c')
-          .leftJoin('question_bank_neet as q', 'q.chapter_id', 'c.id')
+          .leftJoin('questions as q', 'q.chapter_id', 'c.id')
           .select((eb) => [
             'c.id',
             'c.name',
@@ -77,13 +77,15 @@ export const contentSyllabusRoutes = new Hono<AppEnv>()
               .sum<number>(
                 eb
                   .case()
-                  .when(eb.and([eb('q.id', 'is not', null), eb('q.retired_at', 'is', null)]))
+                  .when(eb.and([eb('q.id', 'is not', null), eb('q.status', '!=', 'retired')]))
                   .then(1)
                   .else(0)
                   .end(),
               )
               .as('live'),
-            eb.fn.count<number>('q.retired_at').as('retired'),
+            eb.fn
+              .sum<number>(eb.case().when('q.status', '=', 'retired').then(1).else(0).end())
+              .as('retired'),
           ])
           .where('c.kb_id', '=', kbId)
           .groupBy('c.id')
@@ -100,14 +102,14 @@ export const contentSyllabusRoutes = new Hono<AppEnv>()
           .orderBy('t.position')
           .execute(),
         db.query
-          .selectFrom('question_bank_neet as q')
+          .selectFrom('questions as q')
           .innerJoin('chapters as c', 'c.id', 'q.chapter_id')
-          .select(['q.chapter_id', 'q.topic_tag'])
+          .select(['q.chapter_id', 'q.topic'])
           .distinct()
           .where('c.kb_id', '=', kbId)
-          .where('q.retired_at', 'is', null)
-          .where('q.topic_tag', 'is not', null)
-          .where('q.topic_tag', '!=', '')
+          .where('q.status', '!=', 'retired')
+          .where('q.topic', 'is not', null)
+          .where('q.topic', '!=', '')
           .execute(),
       ]);
       return chapters.map((ch) => {
@@ -120,11 +122,11 @@ export const contentSyllabusRoutes = new Hono<AppEnv>()
           subjectName: ch.subject_name,
           chapterNumber: ch.chapter_number,
           questionCount: Number(ch.live ?? 0),
-          retiredCount: ch.retired,
+          retiredCount: Number(ch.retired ?? 0),
           topics: mine.map((t) => ({ id: t.id, name: t.name, position: t.position })),
           questionTopics: tags
-            .filter((t) => t.chapter_id === ch.id && t.topic_tag && !named.has(t.topic_tag))
-            .map((t) => t.topic_tag as string)
+            .filter((t) => t.chapter_id === ch.id && t.topic && !named.has(t.topic))
+            .map((t) => t.topic as string)
             .sort(),
         };
       });
@@ -183,14 +185,8 @@ export const contentSyllabusRoutes = new Hono<AppEnv>()
       const { name } = c.req.valid('json');
       await asPlatform(c, OPERATOR, async (db) => {
         await chapterOf(db, chapterId);
-        await db.batch([
-          db.query.updateTable('chapters').set({ name }).where('id', '=', chapterId),
-          // Questions carry their chapter's name too (as in the old app).
-          db.query
-            .updateTable('question_bank_neet')
-            .set({ chapter_name: name })
-            .where('chapter_id', '=', chapterId),
-        ]);
+        // Questions read their chapter's name through chapter_id (decision 0028).
+        await db.query.updateTable('chapters').set({ name }).where('id', '=', chapterId).execute();
       });
       return c.json(ok);
     },
@@ -266,10 +262,10 @@ export const contentSyllabusRoutes = new Hono<AppEnv>()
         if (renameOnQuestions && topic.name !== name) {
           statements.push(
             db.query
-              .updateTable('question_bank_neet')
-              .set({ topic_tag: name })
+              .updateTable('questions')
+              .set({ topic: name })
               .where('chapter_id', '=', topic.chapter_id)
-              .where('topic_tag', '=', topic.name),
+              .where('topic', '=', topic.name),
           );
         }
         await db.batch(statements).catch(topicTaken);
