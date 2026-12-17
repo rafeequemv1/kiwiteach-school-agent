@@ -27,6 +27,8 @@ import {
   Skills,
   Students,
 } from './lazy-sections';
+import { SIDEBAR, useSidebarWidth } from './panel-width';
+import { ResizeHandle } from './resize-handle';
 import { pathForSection, sectionFromPath, usePath } from './route';
 import { canOpen, homeSection, permissionsIn, SECTIONS, type SectionId } from './sections';
 import { Sidebar } from './sidebar';
@@ -42,16 +44,6 @@ function Loading({ children }: { children: ReactNode }) {
   );
 }
 
-const COLLAPSED_KEY = 'kiwi_sidebar_collapsed';
-
-function readCollapsed(): boolean {
-  try {
-    return localStorage.getItem(COLLAPSED_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
 /** The signed-in app: the old dashboard's frame, with each section at /app/<section>. */
 export function AppShell({ me }: { me: Me }) {
   const accountType = me.user.accountType ?? 'teacher';
@@ -63,7 +55,8 @@ export function AppShell({ me }: { me: Me }) {
     requested && canOpen(requested, accountType, operator, perms)
       ? requested
       : homeSection(accountType);
-  const [collapsed, setCollapsed] = useState(readCollapsed);
+  const sidebar = useSidebarWidth();
+  const [resizing, setResizing] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   // /app, an unknown section, or one this person cannot open: show their home at its own address.
@@ -88,6 +81,21 @@ export function AppShell({ me }: { me: Me }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [accountType, navigate]);
 
+  // Ctrl B / Cmd B folds or opens the left panel, except in an editor, where it means bold.
+  const toggleSidebar = sidebar.toggle;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'b')
+        return;
+      if (e.target instanceof HTMLElement && e.target.isContentEditable) return;
+      if (!window.matchMedia('(min-width: 1024px)').matches) return;
+      e.preventDefault();
+      toggleSidebar();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [toggleSidebar]);
+
   useEffect(() => {
     if (!drawerOpen) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setDrawerOpen(false);
@@ -100,22 +108,11 @@ export function AppShell({ me }: { me: Me }) {
     setDrawerOpen(false);
   }
 
-  function toggleCollapsed() {
-    setCollapsed((was) => {
-      try {
-        localStorage.setItem(COLLAPSED_KEY, was ? '0' : '1');
-      } catch {
-        // Not remembered; fine.
-      }
-      return !was;
-    });
-  }
-
   const sidebarProps = {
     me,
     active,
     onOpen: open,
-    onToggleCollapsed: toggleCollapsed,
+    onToggleCollapsed: sidebar.toggle,
     chats: <ChatRecents me={me} onOpened={() => setDrawerOpen(false)} />,
   };
 
@@ -160,8 +157,26 @@ export function AppShell({ me }: { me: Me }) {
 
   return (
     <div className="flex h-dvh min-h-0 bg-kiwi-bg">
-      <div className="hidden h-full lg:block">
-        <Sidebar {...sidebarProps} collapsed={collapsed} drawer={false} onClose={() => undefined} />
+      <div className="relative hidden h-full shrink-0 lg:block">
+        <Sidebar
+          {...sidebarProps}
+          collapsed={sidebar.collapsed}
+          width={sidebar.width}
+          resizing={resizing}
+          drawer={false}
+          onClose={() => undefined}
+        />
+        <ResizeHandle
+          label={t('shell.resize')}
+          value={sidebar.collapsed ? SIDEBAR.strip : sidebar.width}
+          min={SIDEBAR.strip}
+          max={SIDEBAR.max}
+          onDrag={sidebar.dragTo}
+          onDragging={setResizing}
+          onStep={sidebar.step}
+          onReset={sidebar.reset}
+          className="-right-1"
+        />
       </div>
 
       {drawerOpen && (

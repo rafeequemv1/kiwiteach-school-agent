@@ -16,6 +16,10 @@ interface SidebarProps {
   me: Me;
   active: SectionId;
   collapsed: boolean;
+  /** The open panel's width in pixels, set by dragging its edge. */
+  width?: number;
+  /** Being dragged now: follow the pointer without the width animation. */
+  resizing?: boolean;
   /** Shown as a drawer on small screens, with a close button instead of collapse. */
   drawer: boolean;
   onToggleCollapsed: () => void;
@@ -30,6 +34,8 @@ export function Sidebar({
   me,
   active,
   collapsed,
+  width,
+  resizing = false,
   drawer,
   onToggleCollapsed,
   onClose,
@@ -46,9 +52,10 @@ export function Sidebar({
   return (
     <nav
       aria-label={t('shell.navigation')}
-      className={`flex h-full min-h-0 flex-col border-kiwi-border border-r bg-kiwi-sidebar px-2.5 pt-3 pb-2.5 transition-[width] duration-200 ease-out ${
-        drawer ? 'w-[min(100vw,17.5rem)] max-w-[85vw]' : narrow ? 'w-[4.25rem]' : 'w-[15.5rem]'
-      }`}
+      className={`flex h-full min-h-0 flex-col border-kiwi-border border-r bg-kiwi-sidebar px-2.5 pt-3 pb-2.5 ${
+        resizing ? '' : 'transition-[width] duration-200 ease-out'
+      } ${drawer ? 'w-[min(100vw,17.5rem)] max-w-[85vw]' : narrow ? 'w-[4.25rem]' : 'w-[15.5rem]'}`}
+      style={drawer || narrow ? undefined : { width }}
     >
       <div className={`mb-3 flex shrink-0 items-center ${narrow ? 'flex-col gap-2' : 'gap-1.5'}`}>
         <a
@@ -97,7 +104,7 @@ export function Sidebar({
             type="button"
             onClick={onToggleCollapsed}
             aria-label={t(collapsed ? 'shell.expand' : 'shell.collapse')}
-            title={t(collapsed ? 'shell.expand' : 'shell.collapse')}
+            title={`${t(collapsed ? 'shell.expand' : 'shell.collapse')} (${t('shell.collapseShortcut')})`}
             className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-kiwi-muted hover:bg-kiwi-hover hover:text-kiwi-text"
           >
             <ChevronLeft

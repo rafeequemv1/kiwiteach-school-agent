@@ -152,7 +152,7 @@ export function AttachButton({ attachments, round }: { attachments: Attachments;
         title={t('agentFiles.attachHint')}
         disabled={attachments.full}
         onClick={() => input.current?.click()}
-        className={`flex size-7 shrink-0 items-center justify-center text-kiwi-faint transition-colors hover:bg-kiwi-hover hover:text-kiwi-text disabled:opacity-40 ${round}`}
+        className={`flex size-7 pointer-coarse:size-9 shrink-0 items-center justify-center text-kiwi-faint transition-colors hover:bg-kiwi-hover hover:text-kiwi-text disabled:opacity-40 ${round}`}
       >
         <Glyph size={15} strokeWidth={2}>
           {GLYPHS.clip}

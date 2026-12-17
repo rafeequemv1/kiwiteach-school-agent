@@ -85,6 +85,8 @@ export const en = {
   'shell.toWebsite': 'Go to the KiwiTeach website',
   'shell.collapse': 'Collapse sidebar',
   'shell.expand': 'Expand sidebar',
+  'shell.collapseShortcut': 'Ctrl B',
+  'shell.resize': 'Drag to resize, double-click to reset',
   'shell.openMenu': 'Open menu',
   'shell.closeMenu': 'Close menu',
   'shell.newChat': 'New chat',

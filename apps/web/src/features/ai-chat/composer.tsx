@@ -176,7 +176,7 @@ export function Composer({
       maxLength={8000}
       aria-label={t('chat.inputLabel')}
       placeholder={hero ? t('agent.heroPlaceholder') : t('agent.dockPlaceholder')}
-      className={`${hero ? 'order-first basis-full min-h-[68px] px-2 py-2 text-[14px] leading-5' : 'min-h-7 px-1 py-[5px] text-[13px] leading-[18px]'} max-h-60 w-full min-w-0 resize-none bg-transparent text-kiwi-text outline-none [field-sizing:content] [overflow-wrap:anywhere] placeholder:text-kiwi-faint`}
+      className={`${hero ? 'order-first basis-full min-h-[68px] px-2 py-2 text-[14px] leading-5' : 'order-first basis-full min-h-9 px-2 py-2 text-[13px] leading-5 @lg:order-none @lg:min-h-7 @lg:flex-1 @lg:basis-0 @lg:px-1 @lg:py-1 pointer-coarse:@lg:min-h-9 pointer-coarse:@lg:py-2'} max-h-[min(15rem,40dvh)] w-full pointer-coarse:text-[16px] min-w-0 resize-none bg-transparent text-kiwi-text outline-none [field-sizing:content] [overflow-wrap:anywhere] placeholder:text-kiwi-faint`}
     />
   );
 
@@ -194,7 +194,7 @@ export function Composer({
   ].filter((p): p is { key: string; label: string; clear: (() => void) | null } => Boolean(p));
 
   return (
-    <div ref={root} className={hero ? 'w-full max-w-2xl' : 'w-full'}>
+    <div ref={root} className={`@container w-full ${hero ? 'max-w-2xl' : ''}`}>
       <div className="relative">
         {token && (
           <MenuShell
@@ -256,10 +256,14 @@ export function Composer({
         >
           <FileChips attachments={attachments} />
           {/* One row in both variants, so the textarea keeps its focus (and dictation
-              its target) when the hero turns into the dock after the first question. */}
+              its target) when the hero turns into the dock after the first question.
+              A dock narrower than @lg gives the text its own row above the buttons; it
+              measures the chat column, which the side panels can squeeze on any screen. */}
           <div
             className={
-              hero ? 'flex flex-wrap items-center gap-x-1 gap-y-2.5' : 'flex items-end gap-1'
+              hero
+                ? 'flex flex-wrap items-center gap-x-1 gap-y-2.5'
+                : 'flex flex-wrap items-end gap-1 @lg:flex-nowrap'
             }
           >
             {buttons.plus}
@@ -269,7 +273,7 @@ export function Composer({
             />
             {textarea}
             {buttons.model}
-            <span className={hero ? 'flex-1' : 'hidden'} />
+            <span className={hero ? 'flex-1' : 'flex-1 @lg:hidden'} />
             {buttons.mic}
             {buttons.send}
           </div>

@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { t } from '../../i18n';
 import { Button, CenteredMessage } from '../../ui';
 import { TESTS_PATH } from '../class-tests/paths';
+import { CHAT_SHARE, useChatShare } from '../shell/panel-width';
+import { ResizeHandle } from '../shell/resize-handle';
 import { usePath } from '../shell/route';
 import { useMemories } from '../skills/use-skills';
 import { ContextMeter, estimateUsage } from './agent/context-meter';
@@ -55,6 +57,9 @@ export function Conversation({
   const memories = useMemories();
   const pane = usePane();
   const wide = useWide();
+  const { share, setShare } = useChatShare();
+  const frame = useRef<HTMLDivElement>(null);
+  const frameWidth = () => frame.current?.clientWidth || 1;
   const [opened, setOpened] = useState<Partial<Record<MadeKind, string>>>({});
   const [paperTest, setPaperTest] = useState<string | null>(null);
   const [paperDraft, setPaperDraft] = useState<string | null>(null);
@@ -195,10 +200,14 @@ export function Conversation({
     <AgentContext.Provider value={agent}>
       <OpenMadeContext.Provider value={wide ? openMade : null}>
         <OpenMcqContext.Provider value={wide ? openMcq : null}>
-          <div className="relative flex h-full min-h-0 w-full overflow-hidden bg-kiwi-bg">
+          <div
+            ref={frame}
+            className="relative flex h-full min-h-0 w-full overflow-hidden bg-kiwi-bg"
+          >
             <PaneToggle open={paneOpen} onToggle={() => pane.setOpen(!paneOpen)} />
             <section
-              className={`flex h-full min-h-0 w-full flex-col overflow-hidden ${hero ? 'justify-center' : ''} ${paneOpen ? 'lg:w-[42%] lg:min-w-[20rem] lg:shrink-0 lg:border-kiwi-border lg:border-r' : ''}`}
+              className={`flex h-full min-h-0 w-full flex-col overflow-hidden ${hero ? 'justify-center' : ''} ${paneOpen ? 'relative min-w-[20rem] max-w-[calc(100%-20rem)] shrink-0 border-kiwi-border border-r' : ''}`}
+              style={paneOpen ? { width: `${share}%` } : undefined}
             >
               <div
                 className={`min-h-0 overflow-y-auto overscroll-contain px-3 pt-12 sm:px-4 sm:pt-14 ${hero ? 'shrink' : 'flex-1 pb-3'}`}
@@ -264,7 +273,10 @@ export function Conversation({
                     <div className="mb-1.5 flex flex-nowrap items-center justify-between gap-2">
                       <div className="flex min-w-0 items-center gap-2">
                         <ContextMeter usage={usage} placement="above" />
-                        <p className="min-w-0 truncate text-[10px] text-kiwi-faint">
+                        <p
+                          title={t('chat.disclaimer')}
+                          className="min-w-0 truncate text-[10px] text-kiwi-faint"
+                        >
                           {t('chat.disclaimer')}
                         </p>
                       </div>
@@ -293,6 +305,21 @@ export function Conversation({
                   )}
                 </div>
               </div>
+              {paneOpen && (
+                <ResizeHandle
+                  label={t('shell.resize')}
+                  value={share}
+                  min={CHAT_SHARE.min}
+                  max={CHAT_SHARE.max}
+                  onDrag={(x) => {
+                    const left = frame.current?.getBoundingClientRect().left ?? 0;
+                    setShare(((x - left) / frameWidth()) * 100);
+                  }}
+                  onStep={(px) => setShare(share + (px / frameWidth()) * 100)}
+                  onReset={() => setShare(CHAT_SHARE.initial)}
+                  className="right-0"
+                />
+              )}
             </section>
             {wide &&
               (paneOpen ? (

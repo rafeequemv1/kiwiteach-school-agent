@@ -36,7 +36,7 @@ export function composerButtons({
       aria-expanded={plusOpen}
       data-menu-trigger="plus"
       onClick={() => onMenu(menu ? null : 'plus')}
-      className={`flex size-7 shrink-0 items-center justify-center transition-[background-color,color,transform] duration-150 hover:bg-kiwi-hover hover:text-kiwi-text active:scale-[0.94] ${round} ${plusOpen ? 'bg-kiwi-hover text-kiwi-text' : 'text-kiwi-faint'}`}
+      className={`flex size-7 pointer-coarse:size-9 shrink-0 items-center justify-center transition-[background-color,color,transform] duration-150 hover:bg-kiwi-hover hover:text-kiwi-text active:scale-[0.94] ${round} ${plusOpen ? 'bg-kiwi-hover text-kiwi-text' : 'text-kiwi-faint'}`}
     >
       <Glyph size={16} strokeWidth={2}>
         {GLYPHS.plus}
@@ -53,7 +53,7 @@ export function composerButtons({
         aria-expanded={menu === 'model'}
         data-menu-trigger="model"
         onClick={() => onMenu(menu === 'model' ? null : 'model')}
-        className={`flex h-7 items-center gap-1 px-1.5 font-medium text-[12px] text-kiwi-text-2 transition-colors hover:bg-kiwi-hover hover:text-kiwi-text ${round}`}
+        className={`flex h-7 pointer-coarse:h-9 items-center gap-1 whitespace-nowrap px-1.5 font-medium text-[12px] text-kiwi-text-2 transition-colors hover:bg-kiwi-hover hover:text-kiwi-text ${round}`}
       >
         {t('agent.modelName')}
         <span className="text-kiwi-faint">
@@ -79,7 +79,7 @@ export function composerButtons({
       aria-pressed={dictation.listening}
       disabled={!dictation.canDictate}
       onClick={dictation.toggle}
-      className={`flex size-7 shrink-0 items-center justify-center transition-[background-color,color,transform] duration-150 active:scale-[0.94] disabled:opacity-40 ${round} ${dictation.listening ? 'bg-brand-500/10 text-brand-600' : 'text-kiwi-faint hover:bg-kiwi-hover hover:text-kiwi-text'}`}
+      className={`flex size-7 pointer-coarse:size-9 shrink-0 items-center justify-center transition-[background-color,color,transform] duration-150 active:scale-[0.94] disabled:opacity-40 ${round} ${dictation.listening ? 'bg-brand-500/10 text-brand-600' : 'text-kiwi-faint hover:bg-kiwi-hover hover:text-kiwi-text'}`}
     >
       <Glyph size={15} strokeWidth={2}>
         {GLYPHS.mic}
@@ -92,7 +92,7 @@ export function composerButtons({
       type="button"
       onClick={onStop}
       aria-label={t('chat.stop')}
-      className={`flex size-7 shrink-0 items-center justify-center bg-kiwi-text text-kiwi-surface ${round}`}
+      className={`flex size-7 pointer-coarse:size-9 shrink-0 items-center justify-center bg-kiwi-text text-kiwi-surface ${round}`}
     >
       <Glyph size={16}>{GLYPHS.stop}</Glyph>
     </button>
@@ -102,7 +102,7 @@ export function composerButtons({
       onClick={onSend}
       disabled={!canSend}
       aria-label={t('chat.send')}
-      className={`flex size-7 shrink-0 items-center justify-center transition-[background-color,color,transform] duration-200 enabled:active:scale-[0.94] ${round} ${canSend ? 'bg-kiwi-text text-kiwi-surface' : 'bg-kiwi-border-strong text-kiwi-text-2'}`}
+      className={`flex size-7 pointer-coarse:size-9 shrink-0 items-center justify-center transition-[background-color,color,transform] duration-200 enabled:active:scale-[0.94] ${round} ${canSend ? 'bg-kiwi-text text-kiwi-surface' : 'bg-kiwi-border-strong text-kiwi-text-2'}`}
     >
       <Glyph size={16} strokeWidth={2.4}>
         {GLYPHS.send}

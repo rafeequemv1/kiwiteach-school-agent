@@ -5,7 +5,7 @@ export const enAgent = {
   'agent.evening': 'Evening, {name}',
   'agent.there': 'there',
   'agent.heroPlaceholder': 'How can I help you today?',
-  'agent.dockPlaceholder': 'Ask, type @ for a skill, or / for a preset…',
+  'agent.dockPlaceholder': 'Ask anything, or type @ or /',
   'agent.add': 'Add attachments and sources',
   'agent.model': 'Choose model',
   'agent.modelName': 'Llama 4 Scout',
