@@ -31,7 +31,7 @@ interface Row {
 
 /**
  * The old app's prompt bar. "hero" is the tall box centred under the greeting;
- * "dock" is the one-line pill at the bottom of a chat. + opens chapter, class
+ * "dock" is the shorter box at the bottom of a chat. + opens chapter, class
  * test, skills and presets; @ picks a skill and / a preset while typing.
  */
 export function Composer({
@@ -176,7 +176,7 @@ export function Composer({
       maxLength={8000}
       aria-label={t('chat.inputLabel')}
       placeholder={hero ? t('agent.heroPlaceholder') : t('agent.dockPlaceholder')}
-      className={`${hero ? 'order-first basis-full min-h-[68px] px-2 py-2 text-[14px] leading-5' : 'order-first basis-full min-h-9 px-2 py-2 text-[13px] leading-5 @lg:order-none @lg:min-h-7 @lg:flex-1 @lg:basis-0 @lg:px-1 @lg:py-1 pointer-coarse:@lg:min-h-9 pointer-coarse:@lg:py-2'} max-h-[min(15rem,40dvh)] w-full pointer-coarse:text-[16px] min-w-0 resize-none bg-transparent text-kiwi-text outline-none [field-sizing:content] [overflow-wrap:anywhere] placeholder:text-kiwi-faint`}
+      className={`order-first basis-full px-2 py-2 leading-5 ${hero ? 'min-h-[68px] text-[14px]' : 'min-h-9 text-[13px]'} max-h-[min(15rem,40dvh)] w-full pointer-coarse:text-[16px] min-w-0 resize-none bg-transparent text-kiwi-text outline-none [field-sizing:content] [overflow-wrap:anywhere] placeholder:text-kiwi-faint`}
     />
   );
 
@@ -194,7 +194,7 @@ export function Composer({
   ].filter((p): p is { key: string; label: string; clear: (() => void) | null } => Boolean(p));
 
   return (
-    <div ref={root} className={`@container w-full ${hero ? 'max-w-2xl' : ''}`}>
+    <div ref={root} className={hero ? 'w-full max-w-2xl' : 'w-full'}>
       <div className="relative">
         {token && (
           <MenuShell
@@ -257,15 +257,9 @@ export function Composer({
           <FileChips attachments={attachments} />
           {/* One row in both variants, so the textarea keeps its focus (and dictation
               its target) when the hero turns into the dock after the first question.
-              A dock narrower than @lg gives the text its own row above the buttons; it
-              measures the chat column, which the side panels can squeeze on any screen. */}
-          <div
-            className={
-              hero
-                ? 'flex flex-wrap items-center gap-x-1 gap-y-2.5'
-                : 'flex flex-wrap items-end gap-1 @lg:flex-nowrap'
-            }
-          >
+              The text always has the full width, with the buttons on a row below it:
+              beside a tall message they would leave an empty column. */}
+          <div className={`flex flex-wrap items-center gap-x-1 ${hero ? 'gap-y-2.5' : 'gap-y-1'}`}>
             {buttons.plus}
             <AttachButton
               attachments={attachments}
@@ -273,7 +267,7 @@ export function Composer({
             />
             {textarea}
             {buttons.model}
-            <span className={hero ? 'flex-1' : 'flex-1 @lg:hidden'} />
+            <span className="flex-1" />
             {buttons.mic}
             {buttons.send}
           </div>
