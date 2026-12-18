@@ -8,7 +8,14 @@ import {
   type PaperRow,
   paperSection,
 } from '../lib/pyq-page';
-import { DEFAULT_EXAM, yearQuestions } from '../lib/pyq-public';
+import { DEFAULT_EXAM, yearCounts, yearQuestions, yearRows } from '../lib/pyq-public';
+import {
+  IISER_SUBJECTS,
+  NEET_SUBJECTS,
+  type SubjectExam,
+  type SubjectRow,
+  subjectPage,
+} from '../lib/pyq-subject-page';
 import { asVisitor } from '../lib/tenant';
 
 /** Questions of a past-paper page that show their answer (the free preview's count). */
@@ -52,6 +59,13 @@ export const staticRoutes = new Hono<AppEnv>()
   // into the fallback, so crawlers read the questions (lib/pyq-page.ts).
   .get('/neet/pyq/:year{[0-9]{4}}', (c) => paperPage(c, DEFAULT_EXAM, NEET_PAPER))
   .get('/iiser/pyq/:year{[0-9]{4}}', (c) => paperPage(c, 'iiser-iat', IISER_PAPER))
+  // One subject of a year's paper, written in full here (lib/pyq-subject-page.ts).
+  .get('/neet/pyq/:year{[0-9]{4}}/:subject{[a-z]+}', (c) =>
+    subjectPaperPage(c, DEFAULT_EXAM, NEET_SUBJECTS),
+  )
+  .get('/iiser/pyq/:year{[0-9]{4}}/:subject{[a-z]+}', (c) =>
+    subjectPaperPage(c, 'iiser-iat', IISER_SUBJECTS),
+  )
   // The old app lived at /dashboard/<section>; the same sections now live at /app/<section>.
   .get('/dashboard', (c) => c.redirect(APP_PATH, 301))
   .get('/dashboard/*', (c) => {
@@ -110,5 +124,38 @@ async function paperPage(c: Context<AppEnv>, exam: string, paper: PaperExam) {
   headers.delete('etag');
   const res = new Response(html, { status: 200, headers });
   if (cache && section) c.executionCtx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
+
+/** A subject page of a past paper; the site's not-found page when the paper has no such subject. */
+async function subjectPaperPage(c: Context<AppEnv>, exam: string, info: SubjectExam) {
+  const year = Number(c.req.param('year'));
+  const subject = c.req.param('subject') ?? '';
+  const notFound = async () => {
+    const page = await c.env.ASSETS.fetch(new Request(new URL('/404.html', c.req.url)));
+    return new Response(page.body, { status: 404, headers: page.headers });
+  };
+  if (!info.subjects.includes(subject)) return notFound();
+  const cache =
+    typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
+  const key = new Request(new URL(`${info.path}/${year}/${subject}?v=1`, c.req.url).toString());
+  const hit = await cache?.match(key);
+  if (hit) return hit;
+  const [rows, counts] = await asVisitor(c, (db) =>
+    Promise.all([yearRows(db, exam, year), yearCounts(db, exam, 2000, 2100)]),
+  );
+  const html = subjectPage({
+    exam: info,
+    year,
+    subject,
+    rows: rows as unknown as SubjectRow[],
+    explained: PAPER_PAGE_ANSWERS,
+    years: counts.map((r) => r.year),
+  });
+  if (!html) return notFound();
+  const res = new Response(html, {
+    headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': PAPER_PAGE_CACHE },
+  });
+  if (cache) c.executionCtx.waitUntil(cache.put(key, res.clone()));
   return res;
 }

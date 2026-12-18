@@ -172,6 +172,23 @@ export async function yearQuestions(db: TenantDb, exam: string, year: number, li
 }
 
 /**
+ * A year's questions as stored, for the subject pages (lib/pyq-subject-page.ts).
+ * The chapter name comes from the question's meta (meta.chapter), copied there
+ * because visitors may not read the licensed chapters table.
+ */
+export async function yearRows(db: TenantDb, exam: string, year: number) {
+  return published(db, exam)
+    .select(COLUMNS)
+    .where('p.year', '=', year)
+    .orderBy('p.exam_date', 'desc')
+    .orderBy('p.paper_code')
+    .orderBy('p.session')
+    .orderBy('pq.question_number')
+    .limit(500)
+    .execute();
+}
+
+/**
  * A random practice set: start at a random point of the stored random key and
  * wrap around, so each call gets a different spread of questions.
  */

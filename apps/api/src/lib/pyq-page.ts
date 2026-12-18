@@ -202,6 +202,26 @@ export function paperSection(
       `<a href="${exam.path}/${year}">start the test</a> and sign in to attend every question and see every answer.</p>`,
   );
 
+  // Each subject also has its own page (lib/pyq-subject-page.ts); Botany and Zoology share Biology's.
+  const slugs = [
+    ...new Set(
+      rows.map((r) => {
+        const s = (r.subject_name ?? '').trim().toLowerCase();
+        return s === 'botany' || s === 'zoology' ? 'biology' : s;
+      }),
+    ),
+  ].filter((s) => /^[a-z]+$/.test(s));
+  if (slugs.length > 1) {
+    parts.push(
+      `<p>By subject: ${slugs
+        .map(
+          (s) =>
+            `<a href="${exam.path}/${year}/${s}">${exam.name} ${year} ${s.charAt(0).toUpperCase() + s.slice(1)} questions</a>`,
+        )
+        .join(' · ')}</p>`,
+    );
+  }
+
   for (const [, list] of papers) {
     const meta = list[0]?.metadata ?? {};
     const date = formatDate(meta.exam_date);

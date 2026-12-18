@@ -16,6 +16,7 @@ KiwiTeach runs on the web at https://www.kiwiteach.com; students also practise o
 
 - [NEET PYQ by year](https://www.kiwiteach.com/neet/pyq): One page for every NEET year from 2012 to 2026; sign in to attend a paper online and review answers.
 - [NEET 2026 PYQ](https://www.kiwiteach.com/neet/pyq/2026): The latest year page; every other year from 2012 to 2025 is at https://www.kiwiteach.com/neet/pyq/ followed by the year.
+- [NEET 2024 Physics questions](https://www.kiwiteach.com/neet/pyq/2024/physics): Each year's paper also has one page per subject (physics, chemistry, biology) with every question, the answer key and the chapters asked; IISER IAT papers the same at https://www.kiwiteach.com/iiser/pyq/<year>/<subject>, with mathematics too.
 - [IISER hub](https://www.kiwiteach.com/iiser): IISER Aptitude Test (IAT) past papers and the exam pattern.
 - [IISER IAT PYQ by year](https://www.kiwiteach.com/iiser/pyq): IAT papers from 2017 to 2025 (no IAT in 2020) as timed online tests with answers and explanations; each year is at https://www.kiwiteach.com/iiser/pyq/ followed by the year.
 

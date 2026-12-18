@@ -112,12 +112,14 @@ ${PAGE_ANSWERS['/neet/pyq'].definition}
 ${faqs(PAGE_ANSWERS['/neet/pyq'].faqs)}
 
 Year pages: ${years.map((y) => `${ORIGIN}/neet/pyq/${y}`).join(', ')}.
+Each year also has one page per subject with every question, the answer key and the chapters asked: ${ORIGIN}/neet/pyq/<year>/physics, /chemistry and /biology (for example ${ORIGIN}/neet/pyq/2024/physics).
 
 ## IISER Aptitude Test (IAT) past papers
 
 The IISER hub (${ORIGIN}/iiser) lists IISER Aptitude Test papers from 2017 to 2025 (there was no IAT in 2020) as timed online tests: 60 questions, 15 each in Biology, Chemistry, Mathematics and Physics, 3 hours, +4 / -1. Papers from 2023 to 2025 follow IISER's official answer key; older papers were solved twice independently. Every paper is complete; where a question was faulty, its explanation says how the answer was settled. Every question has an explanation by KiwiTeach. The first 10 questions of a paper are open to everyone.
 
 Year pages: ${[2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025].map((y) => `${ORIGIN}/iiser/pyq/${y}`).join(', ')}.
+Each year also has one page per subject: ${ORIGIN}/iiser/pyq/<year>/biology, /chemistry, /mathematics and /physics.
 
 ## KiwiScan: OMR scanner app
 

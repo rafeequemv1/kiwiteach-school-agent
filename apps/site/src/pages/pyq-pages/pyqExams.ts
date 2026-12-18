@@ -16,6 +16,8 @@ export type PyqExam = {
   pathForYear: (year: number) => string;
   /** The exam's own pace: NEET 180 questions in 3 hours, IAT 60 in 3 hours. */
   secondsPerQuestion: number;
+  /** Subjects with their own page per year (/neet/pyq/2024/physics), written by the server. */
+  subjects: readonly string[];
 };
 
 export const NEET_PYQ_EXAM: PyqExam = {
@@ -27,6 +29,7 @@ export const NEET_PYQ_EXAM: PyqExam = {
   ),
   pathForYear: pathForNeetPyqYear,
   secondsPerQuestion: 60,
+  subjects: ['physics', 'chemistry', 'biology'],
 };
 
 export const IISER_PYQ_EXAM: PyqExam = {
@@ -35,6 +38,7 @@ export const IISER_PYQ_EXAM: PyqExam = {
   years: IISER_PYQ_YEARS,
   pathForYear: pathForIiserPyqYear,
   secondsPerQuestion: 180,
+  subjects: ['biology', 'chemistry', 'mathematics', 'physics'],
 };
 
 /**

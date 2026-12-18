@@ -190,12 +190,14 @@ Open the year’s page and press Start test. The first 10 questions open straigh
 Yes. Teachers and coaching teams use the year pages to plan PYQ sessions, revision assignments and year-wise performance review.
 
 Year pages: https://www.kiwiteach.com/neet/pyq/2026, https://www.kiwiteach.com/neet/pyq/2025, https://www.kiwiteach.com/neet/pyq/2024, https://www.kiwiteach.com/neet/pyq/2023, https://www.kiwiteach.com/neet/pyq/2022, https://www.kiwiteach.com/neet/pyq/2021, https://www.kiwiteach.com/neet/pyq/2020, https://www.kiwiteach.com/neet/pyq/2019, https://www.kiwiteach.com/neet/pyq/2018, https://www.kiwiteach.com/neet/pyq/2017, https://www.kiwiteach.com/neet/pyq/2016, https://www.kiwiteach.com/neet/pyq/2015, https://www.kiwiteach.com/neet/pyq/2014, https://www.kiwiteach.com/neet/pyq/2013, https://www.kiwiteach.com/neet/pyq/2012, https://www.kiwiteach.com/neet/pyq/2011.
+Each year also has one page per subject with every question, the answer key and the chapters asked: https://www.kiwiteach.com/neet/pyq/<year>/physics, /chemistry and /biology (for example https://www.kiwiteach.com/neet/pyq/2024/physics).
 
 ## IISER Aptitude Test (IAT) past papers
 
 The IISER hub (https://www.kiwiteach.com/iiser) lists IISER Aptitude Test papers from 2017 to 2025 (there was no IAT in 2020) as timed online tests: 60 questions, 15 each in Biology, Chemistry, Mathematics and Physics, 3 hours, +4 / -1. Papers from 2023 to 2025 follow IISER's official answer key; older papers were solved twice independently. Every paper is complete; where a question was faulty, its explanation says how the answer was settled. Every question has an explanation by KiwiTeach. The first 10 questions of a paper are open to everyone.
 
 Year pages: https://www.kiwiteach.com/iiser/pyq/2017, https://www.kiwiteach.com/iiser/pyq/2018, https://www.kiwiteach.com/iiser/pyq/2019, https://www.kiwiteach.com/iiser/pyq/2021, https://www.kiwiteach.com/iiser/pyq/2022, https://www.kiwiteach.com/iiser/pyq/2023, https://www.kiwiteach.com/iiser/pyq/2024, https://www.kiwiteach.com/iiser/pyq/2025.
+Each year also has one page per subject: https://www.kiwiteach.com/iiser/pyq/<year>/biology, /chemistry, /mathematics and /physics.
 
 ## KiwiScan: OMR scanner app
 

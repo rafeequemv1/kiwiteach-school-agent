@@ -209,6 +209,23 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-white/75 md:text-lg">
             {pageSubtitle}
           </p>
+          {selectedYear ? (
+            <nav
+              aria-label={`${exam.name} ${selectedYear} questions by subject`}
+              className="mx-auto mt-5 flex max-w-2xl flex-wrap items-center justify-center gap-2 text-sm"
+            >
+              <span className="text-white/60">By subject:</span>
+              {exam.subjects.map((s) => (
+                <a
+                  key={s}
+                  href={`${exam.pathForYear(selectedYear)}/${s}`}
+                  className="rounded-full border border-white/25 bg-white/10 px-3 py-1 font-medium text-white no-underline transition-colors hover:bg-white/20"
+                >
+                  {s.charAt(0).toUpperCase() + s.slice(1)}
+                </a>
+              ))}
+            </nav>
+          ) : null}
           <LandingCtaButton
             className="mt-8 h-11! px-7! text-base!"
             onClick={() =>

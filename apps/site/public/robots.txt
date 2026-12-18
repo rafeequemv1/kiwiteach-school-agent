@@ -161,3 +161,4 @@ Disallow: /forgot-password
 # https://www.kiwiteach.com/llms-full.txt
 
 Sitemap: https://www.kiwiteach.com/sitemap.xml
+Sitemap: https://www.kiwiteach.com/sitemap-papers.xml
