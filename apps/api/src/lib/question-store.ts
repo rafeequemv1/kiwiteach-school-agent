@@ -53,6 +53,15 @@ export function storedOptions(json: string | null): StoredOption[] {
 
 export const optionTexts = (json: string | null) => storedOptions(json).map((o) => o.text);
 
+/** Addresses of the options' pictures, keyed "0", "1", ... by option; null when none has one. */
+export function optionImageUrls(json: string | null): Record<string, string> | null {
+  const urls: Record<string, string> = {};
+  storedOptions(json).forEach((o, i) => {
+    if (o.image_key) urls[String(i)] = imageUrl(o.image_key);
+  });
+  return Object.keys(urls).length > 0 ? urls : null;
+}
+
 /** Options from an import or the manager (strings or {label, text, imageKey}). */
 export function toStoredOptions(
   options: readonly (string | { label?: string; text: string; imageKey?: string })[],

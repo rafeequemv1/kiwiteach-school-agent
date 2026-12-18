@@ -236,10 +236,24 @@ describe('question store import', () => {
       body: { ...paper, paper: { ...paper.paper, status: 'published' } },
     });
     const after = await callAs<
-      { question_text: string; image_url: string | null; tags: string[] }[]
+      {
+        question_text: string;
+        image_url: string | null;
+        option_image_urls: Record<string, string> | null;
+        column_a: string[] | null;
+        column_b: string[] | null;
+        tags: string[];
+      }[]
     >(seed.users.aStudent, '/api/content/pyq/years/2024');
     expect(after.body).toHaveLength(4);
     expect(after.body[2]?.image_url).toBe('/files/pyq-images/neet/2024/q3.png');
+    expect(after.body[2]?.option_image_urls).toEqual({
+      '0': '/files/pyq-images/neet/2024/q3-a.png',
+    });
+    expect(after.body[1]?.option_image_urls).toBeNull();
+    expect(after.body[3]?.column_a).toEqual(['Insulin', 'Thyroxine']);
+    expect(after.body[3]?.column_b).toEqual(['Pancreas', 'Thyroid']);
+    expect(after.body[1]?.column_a).toBeNull();
     expect(after.body[1]?.tags.sort()).toEqual(['NCERT', 'stoichiometry']);
   });
 

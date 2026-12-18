@@ -14,6 +14,7 @@ export type PyqPracticeRow = {
   id: string;
   question_text: string;
   options: unknown;
+  option_image_urls?: Record<string, string> | null;
   correct_index: number | null;
   explanation: string | null;
   question_type: string | null;
@@ -34,6 +35,9 @@ export type PyqYearQuestionRow = PyqPracticeRow & {
   question_format: string | null;
   paper_code: string | null;
   image_url: string | null;
+  stem_image_urls?: Record<string, string> | null;
+  column_a?: string[] | null;
+  column_b?: string[] | null;
   source_figure_url: string | null;
   metadata: Record<string, unknown> | null;
 };

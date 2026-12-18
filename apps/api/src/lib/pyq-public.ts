@@ -5,6 +5,7 @@ import {
   answerLetter,
   imageKeys,
   imageUrl,
+  optionImageUrls,
   optionTexts,
   storeFor,
 } from './question-store';
@@ -29,6 +30,7 @@ const COLUMNS = [
   'q.subject',
   'q.topic',
   'q.images',
+  'q.match_columns',
   'q.meta',
   'pq.section',
   'pq.question_number',
@@ -60,6 +62,7 @@ type Row = {
   subject: string;
   topic: string | null;
   images: string;
+  match_columns: string | null;
   meta: string;
   section: string | null;
   question_number: number;
@@ -77,12 +80,14 @@ export function legacyRow(r: Row, tags: readonly string[] = []) {
     id: r.id,
     question_text: r.stem,
     options,
+    option_image_urls: optionImageUrls(r.options),
     choice_a: options[0] ?? null,
     choice_b: options[1] ?? null,
     choice_c: options[2] ?? null,
     choice_d: options[3] ?? null,
     correct_answer: answerLetter(index),
     correct_index: index,
+    ...matchColumns(r.match_columns),
     explanation: r.explanation,
     question_type: r.question_type === 'assertion_reason' ? 'reasoning' : 'mcq',
     question_format: images.length > 0 ? 'figure' : 'text',
@@ -94,12 +99,32 @@ export function legacyRow(r: Row, tags: readonly string[] = []) {
     year: r.year,
     paper_code: r.paper_code || null,
     image_url: images[0] ? imageUrl(images[0]) : null,
+    stem_image_urls:
+      images.length > 1
+        ? Object.fromEntries(images.map((key, i) => [String(i), imageUrl(key)]))
+        : null,
     source_figure_url: sourceFigure(r.meta),
     metadata: {
       source_question_number: r.question_number,
       ...(r.session === 'main' ? {} : { paper_part: r.session }),
     },
   };
+}
+
+/** The two lists of a matching question; both null when it has none. */
+function matchColumns(json: string | null): {
+  column_a: string[] | null;
+  column_b: string[] | null;
+} {
+  try {
+    const m = JSON.parse(json ?? 'null') as { a?: unknown; b?: unknown } | null;
+    if (Array.isArray(m?.a) && Array.isArray(m?.b)) {
+      return { column_a: m.a.map(String), column_b: m.b.map(String) };
+    }
+  } catch {
+    // Unreadable lists are shown as none.
+  }
+  return { column_a: null, column_b: null };
 }
 
 export async function yearCounts(db: TenantDb, exam: string, min: number, max: number) {

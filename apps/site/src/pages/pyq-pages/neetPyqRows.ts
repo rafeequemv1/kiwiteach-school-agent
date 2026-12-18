@@ -1,9 +1,11 @@
+import { normalizeOptionImageUrls } from '@kiwiteach/questions/option-images';
 import type { Question, QuestionType } from '../../features/quiz/types';
 
 type PyqRow = {
   id: string;
   question_text: string;
   options: unknown;
+  option_image_urls?: Record<string, string> | null;
   choice_a: string | null;
   choice_b: string | null;
   choice_c: string | null;
@@ -20,11 +22,23 @@ type PyqRow = {
   year: number | null;
   paper_code: string | null;
   image_url: string | null;
+  stem_image_urls?: Record<string, string> | null;
+  column_a?: string[] | null;
+  column_b?: string[] | null;
   source_figure_url: string | null;
   metadata: Record<string, unknown> | null;
 };
 
+function hasOptionPictures(row: PyqRow): boolean {
+  return Object.keys(normalizeOptionImageUrls(row.option_image_urls)).length > 0;
+}
+
 function getOptions(row: PyqRow): string[] {
+  // Picture options have no text: keep every place, or the correct index would point elsewhere.
+  if (Array.isArray(row.options) && hasOptionPictures(row)) {
+    return row.options.map((x) => String(x ?? '').trim());
+  }
+
   if (Array.isArray(row.options)) {
     const fromJson = row.options.map((x) => String(x ?? '').trim()).filter(Boolean);
     if (fromJson.length >= 2) return fromJson;
@@ -104,6 +118,10 @@ export function pyqRowToQuestion(row: PyqRow): Question | null {
     type,
     text,
     options,
+    optionImageUrls: row.option_image_urls || undefined,
+    stemImageUrls: row.stem_image_urls || undefined,
+    columnA: row.column_a || undefined,
+    columnB: row.column_b || undefined,
     correctIndex: answerIndex(row, options.length),
     explanation: row.explanation || '',
     difficulty,
