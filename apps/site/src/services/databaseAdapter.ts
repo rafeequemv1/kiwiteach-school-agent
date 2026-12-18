@@ -3,6 +3,7 @@ import {
   fetchPyqFilterOptions,
   fetchPyqPracticeQuestions,
   fetchPyqYearCounts,
+  fetchPyqYearPreview,
   fetchPyqYearQuestions,
   type PyqFilterOptions,
   type PyqPracticeRow,
@@ -29,6 +30,7 @@ export type PyqAccess = {
   }): Promise<PyqPracticeRow[]>;
   fetchYearCounts(minYear?: number, maxYear?: number): Promise<Record<number, number>>;
   fetchYearQuestions(year: number, limit?: number): Promise<PyqYearQuestionRow[]>;
+  fetchYearPreview(year: number): Promise<PyqYearQuestionRow[]>;
 };
 
 export type AppDatabaseAdapter = {
@@ -46,5 +48,6 @@ export const apiDatabaseAdapter: AppDatabaseAdapter = {
     fetchPracticeQuestions: fetchPyqPracticeQuestions,
     fetchYearCounts: fetchPyqYearCounts,
     fetchYearQuestions: fetchPyqYearQuestions,
+    fetchYearPreview: fetchPyqYearPreview,
   },
 };

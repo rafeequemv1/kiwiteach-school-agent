@@ -102,3 +102,8 @@ export async function fetchPyqYearQuestions(
   const safeLimit = Math.max(1, Math.min(Math.floor(limit) || 300, 500));
   return kiwiApi<PyqYearQuestionRow[]>(`/api/content/pyq/years/${year}?limit=${safeLimit}`);
 }
+
+/** The first questions of a year's paper, open to visitors who have not signed in. */
+export async function fetchPyqYearPreview(year: number): Promise<PyqYearQuestionRow[]> {
+  return kiwiApi<PyqYearQuestionRow[]>(`/api/public/pyq/years/${year}/preview`);
+}

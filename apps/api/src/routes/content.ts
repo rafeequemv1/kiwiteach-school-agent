@@ -34,6 +34,8 @@ const Limit = (fallback: number, max: number) =>
 
 const PREVIEW_QUESTIONS = 3;
 const PUBLIC_CACHE = 'public, max-age=300';
+/** How many questions of a past paper a signed-out visitor can attend. */
+const PYQ_PREVIEW_COUNT = 10;
 
 const parseJson = (text: string | null): unknown => (text === null ? null : JSON.parse(text));
 const bool = (n: number) => n === 1;
@@ -124,6 +126,15 @@ export const contentRoutes = new Hono<AppEnv>()
     const max = param(Year.catch(2026), c.req.query('max') ?? 2026, 'year');
     const exam = param(ExamSlug, c.req.query('exam') ?? DEFAULT_EXAM, 'exam');
     const rows = await asVisitor(c, (db) => yearCounts(db, exam, min, max));
+    c.header('Cache-Control', PUBLIC_CACHE);
+    return c.json(rows);
+  })
+  // A free taste of a past paper: its first questions, in paper order, for
+  // visitors who have not signed in. The whole paper stays behind sign-in.
+  .get('/api/public/pyq/years/:year/preview', async (c) => {
+    const year = param(Year, c.req.param('year'), 'year');
+    const exam = param(ExamSlug, c.req.query('exam') ?? DEFAULT_EXAM, 'exam');
+    const rows = await asVisitor(c, (db) => yearQuestions(db, exam, year, PYQ_PREVIEW_COUNT));
     c.header('Cache-Control', PUBLIC_CACHE);
     return c.json(rows);
   })

@@ -29,7 +29,11 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
   const [loadingCounts, setLoadingCounts] = useState(false);
   const [startingYear, setStartingYear] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [session, setSession] = useState<{ year: number; questions: Question[] } | null>(null);
+  const [session, setSession] = useState<{
+    year: number;
+    questions: Question[];
+    preview: boolean;
+  } | null>(null);
   const practiceRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -65,10 +69,9 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
   const startYearTest = useCallback(
     async (year: number) => {
       onYearSelect?.(year);
-      if (!isLoggedIn) {
-        onLoginClick();
-        return;
-      }
+      // Signed-out visitors get the paper's first questions free; the rest
+      // needs an account.
+      const preview = !isLoggedIn;
 
       setStartingYear(year);
       setError(null);
@@ -76,7 +79,9 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
 
       try {
         const questions = sortRowsInPaperOrder(
-          await apiDatabaseAdapter.pyq.fetchYearQuestions(year, 300),
+          preview
+            ? await apiDatabaseAdapter.pyq.fetchYearPreview(year)
+            : await apiDatabaseAdapter.pyq.fetchYearQuestions(year, 300),
         )
           .map(pyqRowToQuestion)
           .filter((q): q is Question => q != null);
@@ -86,14 +91,14 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
           return;
         }
 
-        setSession({ year, questions });
+        setSession({ year, questions, preview });
       } catch (e: unknown) {
         setError(e instanceof Error ? e.message : `Could not load NEET ${year} PYQ questions.`);
       } finally {
         setStartingYear(null);
       }
     },
-    [isLoggedIn, onLoginClick, onYearSelect],
+    [isLoggedIn, onYearSelect],
   );
 
   const pageTitle = selectedYear
@@ -120,6 +125,18 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
             NEET {session.year}
           </Badge>
         </div>
+        {session.preview ? (
+          <div className="mx-auto mb-4 flex max-w-7xl flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between">
+            <p>
+              <span className="font-semibold">Free preview:</span> the first{' '}
+              {session.questions.length} questions of NEET {session.year}. Sign in to attend the
+              full paper.
+            </p>
+            <LandingCtaButton className="h-9! shrink-0 px-5! text-sm!" onClick={onLoginClick}>
+              Sign in for the full paper
+            </LandingCtaButton>
+          </div>
+        ) : null}
         <InteractiveQuizSession
           questions={session.questions}
           topic={`NEET ${session.year} PYQ`}
@@ -161,9 +178,12 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
               <div className="flex gap-3">
                 <LockKeyhole className="mt-0.5 size-5 shrink-0 text-[#f2c44e]" aria-hidden />
                 <div>
-                  <p className="font-semibold text-white">Sign in to attend a PYQ test.</p>
+                  <p className="font-semibold text-white">
+                    Try the first 10 questions of any year free.
+                  </p>
                   <p className="mt-1 text-white/65">
-                    Past papers are free for students with a KiwiTeach account.
+                    Sign in to attend the full paper. Past papers are free for students with a
+                    KiwiTeach account.
                   </p>
                   <LandingCtaButton className="mt-4 h-9! px-5! text-sm!" onClick={onLoginClick}>
                     Sign in to start
@@ -256,7 +276,7 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
                           ? hasQuestions
                             ? `${count} uploaded question${count === 1 ? '' : 's'} ready to attend.`
                             : 'Checking availability…'
-                          : 'Sign in to attend this previous-year paper online.'}
+                          : 'Try the first 10 questions free; sign in for the full paper.'}
                     </p>
                     {comingSoon ? (
                       <button
@@ -278,7 +298,7 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
                           ? 'Loading paper...'
                           : isLoggedIn
                             ? `Attend ${year} test`
-                            : 'Sign in to start'}
+                            : 'Try 10 free questions'}
                       </button>
                     )}
                   </li>

@@ -122,6 +122,11 @@ describe('question store access', () => {
     expect(counts.status).toBe(200);
     expect(await counts.json()).toEqual([{ year: 2024, question_count: 1 }]);
     expect((await call('/api/content/pyq/years/2024')).status).toBe(401);
+    const preview = await call('/api/public/pyq/years/2024/preview');
+    expect(preview.status).toBe(200);
+    expect(
+      ((await preview.json()) as { question_text: string }[]).map((q) => q.question_text),
+    ).toEqual(['A past-year question about inertia.']);
     expect((await call(bankPath(seed.schoolA))).status).toBe(401);
     const student = await callAs<{ question_text: string }[]>(
       seed.users.bStudent,
