@@ -76,6 +76,45 @@ function paperPart(row: PyqRow): string {
   return raw == null ? '' : String(raw).trim();
 }
 
+/** One paper of a year (most years have one; a cancelled exam and its re-exam make two). */
+export type PyqPaper = { key: string; label: string; note: string | null; rows: PyqRow[] };
+
+function formatExamDate(raw: unknown): string | null {
+  if (typeof raw !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null;
+  const date = new Date(`${raw}T00:00:00Z`);
+  return date.toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
+/** A year's rows split into papers by booklet code, keeping the order the server sent (latest exam first). */
+export function splitByPaper(rows: PyqRow[]): PyqPaper[] {
+  const papers = new Map<string, PyqPaper>();
+  for (const row of rows) {
+    const key = String(row.paper_code || '');
+    let paper = papers.get(key);
+    if (!paper) {
+      const date = formatExamDate(row.metadata?.exam_date);
+      const note = row.metadata?.paper_note;
+      const label = [date ? `Exam of ${date}` : null, key ? `code ${key}` : null]
+        .filter(Boolean)
+        .join(', ');
+      paper = {
+        key,
+        label: label ? label.charAt(0).toUpperCase() + label.slice(1) : 'Paper',
+        note: typeof note === 'string' && note.trim() ? note.trim() : null,
+        rows: [],
+      };
+      papers.set(key, paper);
+    }
+    paper.rows.push(row);
+  }
+  return [...papers.values()];
+}
+
 export function sortRowsInPaperOrder(rows: PyqRow[]): PyqRow[] {
   return [...rows].sort((a, b) => {
     const paper = String(a.paper_code || '').localeCompare(String(b.paper_code || ''), undefined, {

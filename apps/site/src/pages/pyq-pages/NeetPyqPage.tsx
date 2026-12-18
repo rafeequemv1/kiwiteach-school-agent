@@ -8,7 +8,7 @@ import { landingTheme } from '../../features/landing/theme';
 import InteractiveQuizSession from '../../features/quiz/components/InteractiveQuizSession';
 import type { Question } from '../../features/quiz/types';
 import { apiDatabaseAdapter } from '../../services/databaseAdapter';
-import { pyqRowToQuestion, sortRowsInPaperOrder } from './neetPyqRows';
+import { type PyqPaper, pyqRowToQuestion, sortRowsInPaperOrder, splitByPaper } from './neetPyqRows';
 
 interface NeetPyqPageProps {
   isLoggedIn: boolean;
@@ -33,6 +33,12 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
     year: number;
     questions: Question[];
     preview: boolean;
+  } | null>(null);
+  // A year with more than one paper (a cancelled exam and its re-exam) asks which one first.
+  const [paperChoice, setPaperChoice] = useState<{
+    year: number;
+    preview: boolean;
+    papers: PyqPaper[];
   } | null>(null);
   const practiceRef = useRef<HTMLDivElement>(null);
 
@@ -61,10 +67,28 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
     }
   }, [session]);
 
+  useEffect(() => {
+    if (paperChoice) {
+      document.getElementById('pyq-years')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [paperChoice]);
+
   const availableYears = useMemo(
     () => PYQ_YEARS.filter((year) => (yearCounts[year] || 0) > 0),
     [yearCounts],
   );
+
+  const startPaper = useCallback((year: number, paper: PyqPaper, preview: boolean) => {
+    const questions = sortRowsInPaperOrder(paper.rows)
+      .map(pyqRowToQuestion)
+      .filter((q): q is Question => q != null);
+    if (questions.length === 0) {
+      setError(`No attendable MCQ questions are uploaded for NEET ${year} yet.`);
+      return;
+    }
+    setPaperChoice(null);
+    setSession({ year, questions, preview });
+  }, []);
 
   const startYearTest = useCallback(
     async (year: number) => {
@@ -76,29 +100,31 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
       setStartingYear(year);
       setError(null);
       setSession(null);
+      setPaperChoice(null);
 
       try {
-        const questions = sortRowsInPaperOrder(
+        const papers = splitByPaper(
           preview
             ? await apiDatabaseAdapter.pyq.fetchYearPreview(year)
-            : await apiDatabaseAdapter.pyq.fetchYearQuestions(year, 300),
-        )
-          .map(pyqRowToQuestion)
-          .filter((q): q is Question => q != null);
+            : await apiDatabaseAdapter.pyq.fetchYearQuestions(year, 500),
+        );
 
-        if (questions.length === 0) {
+        if (papers.length === 0) {
           setError(`No attendable MCQ questions are uploaded for NEET ${year} yet.`);
           return;
         }
-
-        setSession({ year, questions, preview });
+        if (papers.length > 1) {
+          setPaperChoice({ year, preview, papers });
+          return;
+        }
+        startPaper(year, papers[0], preview);
       } catch (e: unknown) {
         setError(e instanceof Error ? e.message : `Could not load NEET ${year} PYQ questions.`);
       } finally {
         setStartingYear(null);
       }
     },
-    [isLoggedIn, onYearSelect],
+    [isLoggedIn, onYearSelect, startPaper],
   );
 
   const pageTitle = selectedYear
@@ -220,6 +246,30 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
           {error ? (
             <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">
               {error}
+            </div>
+          ) : null}
+
+          {paperChoice ? (
+            <div className="mb-6 rounded-2xl border border-black bg-white p-5 shadow-xs">
+              <p className="font-heading text-lg font-semibold text-black">
+                NEET {paperChoice.year} has {paperChoice.papers.length} papers. Which one?
+              </p>
+              <ul className="mt-4 grid list-none gap-3 p-0 sm:grid-cols-2">
+                {paperChoice.papers.map((paper) => (
+                  <li key={paper.key} className="rounded-xl border border-border p-4">
+                    <p className="font-semibold text-black">{paper.label}</p>
+                    {paper.note ? <p className="mt-1 text-sm text-zinc-600">{paper.note}</p> : null}
+                    <button
+                      type="button"
+                      onClick={() => startPaper(paperChoice.year, paper, paperChoice.preview)}
+                      className="mt-3 inline-flex items-center justify-center gap-2 rounded-full bg-zinc-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-zinc-800"
+                    >
+                      <Play className="size-3.5" aria-hidden />
+                      {paperChoice.preview ? 'Try 10 free questions' : 'Attend this paper'}
+                    </button>
+                  </li>
+                ))}
+              </ul>
             </div>
           ) : null}
 

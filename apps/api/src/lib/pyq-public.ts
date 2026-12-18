@@ -37,6 +37,8 @@ const COLUMNS = [
   'p.year',
   'p.session',
   'p.paper_code',
+  'p.exam_date',
+  'p.source_note',
 ] as const;
 
 /** Published papers' verified questions of one exam. */
@@ -69,6 +71,8 @@ type Row = {
   year: number;
   session: string;
   paper_code: string;
+  exam_date: string | null;
+  source_note: string | null;
 };
 
 /** The old row shape (choice_a..d, correct_answer, metadata) the site's PYQ pages read. */
@@ -107,6 +111,10 @@ export function legacyRow(r: Row, tags: readonly string[] = []) {
     metadata: {
       source_question_number: r.question_number,
       ...(r.session === 'main' ? {} : { paper_part: r.session }),
+      // A year can hold more than one paper (a cancelled exam and its re-exam):
+      // the site tells them apart by code, date and note.
+      ...(r.exam_date ? { exam_date: r.exam_date } : {}),
+      ...(r.source_note ? { paper_note: r.source_note } : {}),
     },
   };
 }
@@ -147,11 +155,12 @@ export async function filterOptions(db: TenantDb, exam: string) {
   return { years, subjects: subjects.sort() };
 }
 
-/** A whole year, in paper order. */
+/** A whole year, in paper order; when a year has more than one paper, the latest exam first. */
 export async function yearQuestions(db: TenantDb, exam: string, year: number, limit: number) {
   const rows = await published(db, exam)
     .select(COLUMNS)
     .where('p.year', '=', year)
+    .orderBy('p.exam_date', 'desc')
     .orderBy('p.paper_code')
     .orderBy('p.session')
     .orderBy('pq.question_number')
