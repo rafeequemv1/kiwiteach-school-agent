@@ -14,7 +14,15 @@ import {
 } from '@kiwiteach/questions/matching';
 import { hasOptionImageUrls, optionImageUrlsAt } from '@kiwiteach/questions/option-images';
 import { Check as CheckIcon, LayoutGrid, X as XIcon } from 'lucide-react';
-import { type Dispatch, type SetStateAction, useEffect, useMemo, useRef } from 'react';
+import {
+  type Dispatch,
+  type ReactNode,
+  type SetStateAction,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { renderWithSmiles } from '../../../../utils/smilesRenderer';
 import type { Question } from '../../types';
 import { QuestionFigureGrid } from '../QuestionFigureGrid';
@@ -95,12 +103,6 @@ export function ExamQuestionCard({
     };
   }, [currentQuestionIndex, displayQuestions]);
 
-  // A new question starts at its top.
-  const scrollRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    scrollRef.current?.scrollTo({ top: 0 });
-  }, [currentQuestionIndex]);
-
   const stemSlots = resolveStemImageSlotsForDisplay(currentQ);
   const figureLayout = resolveFigureLayout(currentQ);
   const hasChoiceFigures = hasOptionImageUrls(
@@ -108,7 +110,10 @@ export function ExamQuestionCard({
   );
   const optionGridClass = hasChoiceFigures
     ? figureGridClassName(resolveFigureGridKind(currentQ.options?.length || 4, figureLayout))
-    : 'grid grid-cols-1 gap-2.5';
+    : currentQ.options.every((o) => (o ?? '').length <= 48 && !(o ?? '').includes('\n'))
+      ? 'grid grid-cols-1 gap-2 sm:grid-cols-2'
+      : 'grid grid-cols-1 gap-2';
+  const explanation = review ? currentQ.explanation?.trim() : '';
   const sectionLabel = resolveExamSectionLabel(currentQ);
   const questionKind = isMatchingQuestionType(currentQ.type)
     ? 'Matching'
@@ -129,13 +134,16 @@ export function ExamQuestionCard({
 
   return (
     <div
-      ref={scrollRef}
-      className={`min-h-0 flex-1 overflow-x-hidden overflow-y-auto custom-scrollbar ${
-        embedded ? 'px-3 pb-3' : 'bg-zinc-50/60 px-4 pb-8 sm:px-6 lg:px-10'
+      className={`flex min-h-0 flex-1 flex-col ${
+        embedded ? 'px-3 pb-3' : 'bg-zinc-50/60 px-4 pb-3 sm:px-6 lg:px-10'
       }`}
     >
-      <div className={`mx-auto w-full min-w-0 max-w-3xl ${embedded ? 'pt-2' : 'pt-5 sm:pt-7'}`}>
-        <div className="mb-4 flex items-center gap-3">
+      <div
+        className={`mx-auto w-full min-w-0 shrink-0 ${explanation ? 'max-w-6xl' : 'max-w-4xl'} ${
+          embedded ? 'pt-2' : 'pt-3 sm:pt-4'
+        }`}
+      >
+        <div className="mb-3 flex items-center gap-3">
           <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-1">
             <h2 className="text-lg font-semibold text-zinc-900 sm:text-xl">
               Question {currentQuestionIndex + 1}
@@ -161,148 +169,246 @@ export function ExamQuestionCard({
             </button>
           )}
         </div>
+      </div>
 
-        <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs sm:p-6">
-          <div className="max-w-full overflow-x-auto text-[15px] leading-7 text-zinc-900 wrap-anywhere sm:text-base">
-            {renderWithSmiles(
-              parseQ(isMatching ? matchingStem : currentQ.text),
-              embedded ? 100 : 140,
-            )}
-          </div>
+      <FitToBox
+        fitKey={`${currentQuestionIndex}:${review}`}
+        className={`mx-auto w-full min-w-0 ${explanation ? 'max-w-6xl' : 'max-w-4xl'}`}
+      >
+        <div className={explanation ? 'lg:grid lg:grid-cols-2 lg:items-start lg:gap-6' : ''}>
+          <div>
+            <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs sm:px-6 sm:py-5">
+              <div className="max-w-full overflow-x-auto text-[15px] leading-7 text-zinc-900 wrap-anywhere sm:text-base">
+                {renderWithSmiles(
+                  parseQ(isMatching ? matchingStem : currentQ.text),
+                  embedded ? 100 : 140,
+                )}
+              </div>
 
-          {stemSlots.length ? (
-            <div className="mt-4 rounded-xl border border-zinc-100 bg-white p-2 sm:p-3">
-              <QuestionFigureGrid
-                slots={stemSlots}
-                layout={figureLayout}
-                variant="cbt"
-                maxHeightClass={
-                  embedded ? 'max-h-52 w-full object-contain' : 'max-h-80 w-full object-contain'
-                }
-              />
-            </div>
-          ) : null}
-
-          {isMatching && columnA && columnB && columnA.length > 0 && (
-            <div className="mt-4 overflow-x-auto">
-              <table className="match-exam-table w-full min-w-[280px] border-collapse text-sm text-zinc-800">
-                <thead>
-                  <tr className="border-b border-zinc-300">
-                    <th className="w-1/2 py-1.5 pr-4 text-left text-xs font-semibold text-zinc-500">
-                      {matchingHeaders.left}
-                    </th>
-                    <th className="w-1/2 py-1.5 pl-1 text-left text-xs font-semibold text-zinc-500">
-                      {matchingHeaders.right}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {Array.from({ length: Math.max(columnA.length, columnB.length) }).map(
-                    (_, index) => (
-                      <tr key={index} className="border-b border-zinc-100 last:border-zinc-300">
-                        <td className="py-2 pr-4 align-top">
-                          {columnA[index] && (
-                            <div className="flex items-start gap-3">
-                              {!matchingCellHasLeadingLabel(columnA[index]) && (
-                                <span className="shrink-0 font-medium text-zinc-500">
-                                  ({matchingColARowLabel(index, colALabelKind)})
-                                </span>
-                              )}
-                              <span>{renderWithSmiles(parseQ(columnA[index]), 90)}</span>
-                            </div>
-                          )}
-                        </td>
-                        <td className="py-2 pl-1 align-top">
-                          {columnB[index] && (
-                            <div className="flex items-start gap-3">
-                              {!matchingCellHasLeadingLabel(columnB[index]) && (
-                                <span className="shrink-0 font-medium text-zinc-500">
-                                  ({matchingColBRowLabel(index, colBLabelKind)})
-                                </span>
-                              )}
-                              <span>{renderWithSmiles(parseQ(columnB[index]), 90)}</span>
-                            </div>
-                          )}
-                        </td>
-                      </tr>
-                    ),
-                  )}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-
-        <div
-          className={`mt-4 ${optionGridClass}`}
-          role="radiogroup"
-          aria-label={`Options for question ${currentQuestionIndex + 1}`}
-        >
-          {currentQ.options.map((opt, idx) => {
-            const isSelected = chosen === idx;
-            const isCorrect = review && keyed && idx === currentQ.correctIndex;
-            const tone = optionTone(review, isSelected, isCorrect);
-            const optionImgs = optionImageUrlsAt(
-              currentQ.optionImageUrls || currentQ.option_image_urls,
-              idx,
-            );
-            return (
-              <label
-                key={idx}
-                className={`group relative flex items-center gap-3 rounded-xl border px-3 py-3 transition-colors sm:px-4 ${
-                  review ? 'cursor-default' : 'cursor-pointer'
-                } ${tone.row}`}
-              >
-                <span
-                  className={`flex size-8 shrink-0 items-center justify-center rounded-full border text-sm font-semibold ${tone.badge}`}
-                >
-                  {alpha(idx)}
-                </span>
-                <input
-                  type="radio"
-                  name={`q-${currentQuestionIndex}`}
-                  checked={isSelected}
-                  disabled={review}
-                  onChange={() => handleOptionSelect(idx)}
-                  className="sr-only"
-                />
-                <div className="min-w-0 flex-1 overflow-x-auto text-[15px] leading-6 text-zinc-800">
-                  {opt?.trim() ? renderWithSmiles(parseQ(opt), embedded ? 72 : 100) : null}
-                  {optionImgs.map((optionImg) => (
-                    <img
-                      key={optionImg}
-                      src={optionImg}
-                      alt={`Option ${alpha(idx)}`}
-                      className="mt-2 max-h-48 w-full rounded-lg bg-white object-contain p-1"
-                    />
-                  ))}
-                </div>
-                {review && isCorrect && (
-                  <CheckIcon
-                    size={18}
-                    className="shrink-0 text-emerald-600"
-                    aria-label="Correct answer"
+              {stemSlots.length ? (
+                <div className="mt-4 rounded-xl border border-zinc-100 bg-white p-2 sm:p-3">
+                  <QuestionFigureGrid
+                    slots={stemSlots}
+                    layout={figureLayout}
+                    variant="cbt"
+                    maxHeightClass={
+                      embedded
+                        ? 'max-h-52 w-full object-contain'
+                        : 'max-h-56 w-full object-contain sm:max-h-72'
+                    }
                   />
-                )}
-                {review && isSelected && !isCorrect && (
-                  <XIcon size={18} className="shrink-0 text-rose-500" aria-label="Your answer" />
-                )}
-                {!review && isSelected && (
-                  <CheckIcon size={18} className="shrink-0 text-zinc-900" aria-hidden />
-                )}
-              </label>
-            );
-          })}
-        </div>
+                </div>
+              ) : null}
 
-        {review && currentQ.explanation?.trim() ? (
-          <section className="mt-5 rounded-2xl border border-zinc-200 bg-white p-4 sm:p-6">
-            <h3 className="mb-2 text-sm font-semibold text-zinc-900">Explanation</h3>
-            <div className="max-w-full overflow-x-auto text-[15px] leading-7 text-zinc-700 wrap-anywhere">
-              {renderWithSmiles(parseQ(currentQ.explanation), 120)}
+              {isMatching && columnA && columnB && columnA.length > 0 && (
+                <div className="mt-4 overflow-x-auto">
+                  <table className="match-exam-table w-full min-w-[280px] border-collapse text-sm text-zinc-800">
+                    <thead>
+                      <tr className="border-b border-zinc-300">
+                        <th className="w-1/2 py-1.5 pr-4 text-left text-xs font-semibold text-zinc-500">
+                          {matchingHeaders.left}
+                        </th>
+                        <th className="w-1/2 py-1.5 pl-1 text-left text-xs font-semibold text-zinc-500">
+                          {matchingHeaders.right}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {Array.from({ length: Math.max(columnA.length, columnB.length) }).map(
+                        (_, index) => (
+                          <tr key={index} className="border-b border-zinc-100 last:border-zinc-300">
+                            <td className="py-2 pr-4 align-top">
+                              {columnA[index] && (
+                                <div className="flex items-start gap-3">
+                                  {!matchingCellHasLeadingLabel(columnA[index]) && (
+                                    <span className="shrink-0 font-medium text-zinc-500">
+                                      ({matchingColARowLabel(index, colALabelKind)})
+                                    </span>
+                                  )}
+                                  <span>{renderWithSmiles(parseQ(columnA[index]), 90)}</span>
+                                </div>
+                              )}
+                            </td>
+                            <td className="py-2 pl-1 align-top">
+                              {columnB[index] && (
+                                <div className="flex items-start gap-3">
+                                  {!matchingCellHasLeadingLabel(columnB[index]) && (
+                                    <span className="shrink-0 font-medium text-zinc-500">
+                                      ({matchingColBRowLabel(index, colBLabelKind)})
+                                    </span>
+                                  )}
+                                  <span>{renderWithSmiles(parseQ(columnB[index]), 90)}</span>
+                                </div>
+                              )}
+                            </td>
+                          </tr>
+                        ),
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
-          </section>
-        ) : null}
+
+            <div
+              className={`mt-3 ${optionGridClass}`}
+              role="radiogroup"
+              aria-label={`Options for question ${currentQuestionIndex + 1}`}
+            >
+              {currentQ.options.map((opt, idx) => {
+                const isSelected = chosen === idx;
+                const isCorrect = review && keyed && idx === currentQ.correctIndex;
+                const tone = optionTone(review, isSelected, isCorrect);
+                const optionImgs = optionImageUrlsAt(
+                  currentQ.optionImageUrls || currentQ.option_image_urls,
+                  idx,
+                );
+                return (
+                  <label
+                    key={idx}
+                    className={`group relative flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors sm:px-4 ${
+                      review ? 'cursor-default' : 'cursor-pointer'
+                    } ${tone.row}`}
+                  >
+                    <span
+                      className={`flex size-8 shrink-0 items-center justify-center rounded-full border text-sm font-semibold ${tone.badge}`}
+                    >
+                      {alpha(idx)}
+                    </span>
+                    <input
+                      type="radio"
+                      name={`q-${currentQuestionIndex}`}
+                      checked={isSelected}
+                      disabled={review}
+                      onChange={() => handleOptionSelect(idx)}
+                      className="sr-only"
+                    />
+                    <div className="min-w-0 flex-1 overflow-x-auto text-[15px] leading-6 text-zinc-800">
+                      {opt?.trim() ? renderWithSmiles(parseQ(opt), embedded ? 72 : 100) : null}
+                      {optionImgs.map((optionImg) => (
+                        <img
+                          key={optionImg}
+                          src={optionImg}
+                          alt={`Option ${alpha(idx)}`}
+                          className="mt-2 max-h-48 w-full rounded-lg bg-white object-contain p-1"
+                        />
+                      ))}
+                    </div>
+                    {review && isCorrect && (
+                      <CheckIcon
+                        size={18}
+                        className="shrink-0 text-emerald-600"
+                        aria-label="Correct answer"
+                      />
+                    )}
+                    {review && isSelected && !isCorrect && (
+                      <XIcon
+                        size={18}
+                        className="shrink-0 text-rose-500"
+                        aria-label="Your answer"
+                      />
+                    )}
+                    {!review && isSelected && (
+                      <CheckIcon size={18} className="shrink-0 text-zinc-900" aria-hidden />
+                    )}
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+          {explanation ? (
+            <section className="mt-4 rounded-2xl border border-zinc-200 bg-white p-4 sm:px-6 sm:py-5 lg:mt-0">
+              <h3 className="mb-2 text-sm font-semibold text-zinc-900">Explanation</h3>
+              <div className="max-w-full overflow-x-auto text-[15px] leading-7 text-zinc-700 wrap-anywhere">
+                {renderWithSmiles(parseQ(explanation), 120)}
+              </div>
+            </section>
+          ) : null}
+        </div>
+      </FitToBox>
+    </div>
+  );
+}
+
+/** Smallest the content may shrink to; below this it scrolls instead (very long items only). */
+const MIN_SCALE = 0.5;
+
+/**
+ * Shows its content whole in the space it has: when the content is taller,
+ * it is scaled down (CSS zoom, so text reflows) just enough to fit, so a
+ * question and all its choices are on screen without scrolling. Refits when
+ * the window, the content or a picture's size changes.
+ */
+function FitToBox({
+  fitKey,
+  className,
+  children,
+}: {
+  fitKey: string;
+  className: string;
+  children: ReactNode;
+}) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
+  const [tooTall, setTooTall] = useState(false);
+
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    const inner = innerRef.current;
+    if (!box || !inner) return;
+    let frame = 0;
+    let last = '';
+    const fits = (s: number) => {
+      inner.style.zoom = String(s);
+      return inner.getBoundingClientRect().height <= box.clientHeight + 0.5;
+    };
+    const fit = () => {
+      const space = box.clientHeight;
+      if (space <= 0) return;
+      let s = 1;
+      if (!fits(1)) {
+        // Binary search the largest scale that fits.
+        let lo = MIN_SCALE;
+        let hi = 1;
+        for (let i = 0; i < 8; i += 1) {
+          const mid = (lo + hi) / 2;
+          if (fits(mid)) lo = mid;
+          else hi = mid;
+        }
+        s = lo;
+      }
+      const over = !fits(s);
+      const state = `${s.toFixed(3)}:${over}`;
+      if (state !== last) {
+        last = state;
+        setTooTall(over);
+      }
+    };
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(fit);
+    };
+    fit();
+    box.scrollTop = 0;
+    const observer = new ResizeObserver(schedule);
+    observer.observe(box);
+    for (const child of Array.from(inner.children)) observer.observe(child);
+    // Pictures and formulas that load late change the height.
+    inner.addEventListener('load', schedule, true);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      inner.removeEventListener('load', schedule, true);
+    };
+  }, [fitKey]);
+
+  return (
+    <div
+      ref={boxRef}
+      className={`min-h-0 flex-1 ${tooTall ? 'overflow-y-auto custom-scrollbar' : 'overflow-hidden'}`}
+    >
+      <div ref={innerRef} className={className}>
+        {children}
       </div>
     </div>
   );

@@ -313,8 +313,11 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
     if (embedded || confirm || questionMapOpen || fullscreenGateOpen || integrityWarning) return;
     if (isSubmitted && !reviewing) return;
     if (e.altKey || e.ctrlKey || e.metaKey) return;
-    const target = e.target as HTMLElement | null;
-    if (target?.closest('input:not([type="radio"]), textarea, select, [contenteditable="true"]'))
+    const target = e.target;
+    if (
+      target instanceof Element &&
+      target.closest('input:not([type="radio"]), textarea, select, [contenteditable="true"]')
+    )
       return;
     if (e.key === 'ArrowRight') {
       e.preventDefault();
