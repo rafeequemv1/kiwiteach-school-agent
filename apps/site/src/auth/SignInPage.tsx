@@ -16,6 +16,7 @@ import { KiwiTeachLogoMark } from '../features/landing/KiwiTeachLogoMark';
 import { pathForAuthMode } from '../features/landing/marketingRoutes';
 import { landingTheme } from '../features/landing/theme';
 import { kiwiApi } from '../lib/kiwiApi';
+import { GoogleButton } from './GoogleButton';
 import { TryDemoButton } from './TryDemoButton';
 import { useGoogleOneTap } from './useGoogleOneTap';
 
@@ -341,12 +342,7 @@ const SignInPage: React.FC<{ initialMode: Mode }> = ({ initialMode }) => {
                   or
                   <span className="h-px flex-1 bg-border" />
                 </div>
-                <a
-                  href={googleHref}
-                  className="flex h-9 w-full items-center justify-center rounded-md border border-zinc-200 bg-white text-sm font-medium text-zinc-800 shadow-xs transition-colors hover:bg-zinc-50"
-                >
-                  Continue with Google
-                </a>
+                <GoogleButton href={googleHref} />
               </>
             )}
           </form>

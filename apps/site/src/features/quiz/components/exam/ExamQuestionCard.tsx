@@ -110,9 +110,8 @@ export function ExamQuestionCard({
   );
   const optionGridClass = hasChoiceFigures
     ? figureGridClassName(resolveFigureGridKind(currentQ.options?.length || 4, figureLayout))
-    : currentQ.options.every((o) => (o ?? '').length <= 48 && !(o ?? '').includes('\n'))
-      ? 'grid grid-cols-1 gap-2 sm:grid-cols-2'
-      : 'grid grid-cols-1 gap-2';
+    : // One choice a row on every screen, so A–D are always in the same place.
+      'grid grid-cols-1 gap-2';
   const explanation = review ? currentQ.explanation?.trim() : '';
   const sectionLabel = resolveExamSectionLabel(currentQ);
   const questionKind = isMatchingQuestionType(currentQ.type)

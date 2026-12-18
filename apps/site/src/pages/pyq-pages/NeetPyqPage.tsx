@@ -1,7 +1,8 @@
-import { ClipboardList, LockKeyhole, Play } from 'lucide-react';
+import { ClipboardList, Play } from 'lucide-react';
 import type React from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
+import { GoogleButton, googleStartHref } from '../../auth/GoogleButton';
 import { LandingCtaButton } from '../../features/landing/LandingCtaButton';
 import { pathForNeetPyqYear } from '../../features/landing/marketingRoutes';
 import { landingTheme } from '../../features/landing/theme';
@@ -139,32 +140,28 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
         key={`${session.year}-${session.paperLabel}-${session.preview}`}
         questions={session.questions}
         topic={`NEET ${session.year} PYQ`}
-        title={`NEET ${session.year}${session.preview ? ' · Free preview' : ''}`}
-        subtitle={`${session.paperLabel} · ${session.questions.length} questions · +4 / −1`}
+        title={`NEET ${session.year}`}
+        subtitle={`${session.paperLabel} · +4 / −1`}
         onExit={() => setSession(null)}
         exitButtonLabel="Back to past papers"
         layout="fullscreen"
         // NEET gives a minute a question (180 questions in 3 hours).
         examDurationSeconds={Math.max(60, session.questions.length * 60)}
-        notice={
-          session.preview ? (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900 sm:px-5">
-              <p className="min-w-0 flex-1">
-                Free preview: the first {session.questions.length} questions. Sign in to attend the
-                full paper.
-              </p>
-              <button
-                type="button"
-                onClick={signIn}
-                className="rounded-lg bg-amber-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-950"
-              >
-                Sign in
-              </button>
-            </div>
-          ) : undefined
+        gate={
+          session.preview
+            ? ({ seeScore, close }) => (
+                <SignInToContinue
+                  year={session.year}
+                  answeredUpTo={session.questions.length}
+                  onEmail={signIn}
+                  onSeeScore={seeScore}
+                  onClose={close}
+                />
+              )
+            : undefined
         }
         resultAction={
-          session.preview ? { label: 'Sign in for the full paper', onClick: signIn } : undefined
+          session.preview ? { label: 'Sign in to continue', onClick: signIn } : undefined
         }
       />
     );
@@ -194,25 +191,18 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-white/75 md:text-lg">
             {pageSubtitle}
           </p>
-          {!isLoggedIn ? (
-            <div className="mx-auto mt-8 max-w-md rounded-2xl border border-white/15 bg-white/10 p-4 text-left text-sm text-white/80 backdrop-blur-sm">
-              <div className="flex gap-3">
-                <LockKeyhole className="mt-0.5 size-5 shrink-0 text-[#f2c44e]" aria-hidden />
-                <div>
-                  <p className="font-semibold text-white">
-                    Try the first 10 questions of any year free.
-                  </p>
-                  <p className="mt-1 text-white/65">
-                    Sign in to attend the full paper. Past papers are free for students with a
-                    KiwiTeach account.
-                  </p>
-                  <LandingCtaButton className="mt-4 h-9! px-5! text-sm!" onClick={onLoginClick}>
-                    Sign in to start
-                  </LandingCtaButton>
-                </div>
-              </div>
-            </div>
-          ) : null}
+          <LandingCtaButton
+            className="mt-8 h-11! px-7! text-base!"
+            onClick={() =>
+              selectedYear && availableYears.includes(selectedYear)
+                ? void startYearTest(selectedYear)
+                : document
+                    .getElementById('pyq-years')
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }
+          >
+            Start test
+          </LandingCtaButton>
         </div>
       </section>
 
@@ -260,7 +250,7 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
                       className="mt-3 inline-flex items-center justify-center gap-2 rounded-full bg-zinc-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-zinc-800"
                     >
                       <Play className="size-3.5" aria-hidden />
-                      {paperChoice.preview ? 'Try 10 free questions' : 'Attend this paper'}
+                      Start test
                     </button>
                   </li>
                 ))}
@@ -317,11 +307,9 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
                     <p className="mt-1.5 flex-1 text-sm leading-relaxed text-zinc-600">
                       {comingSoon
                         ? 'Questions for this year are not uploaded yet. Check back soon.'
-                        : isLoggedIn
-                          ? hasQuestions
-                            ? `${count} uploaded question${count === 1 ? '' : 's'} ready to attend.`
-                            : 'Checking availability…'
-                          : 'Try the first 10 questions free; sign in for the full paper.'}
+                        : hasQuestions
+                          ? `${count} questions · timed like NEET.`
+                          : 'Full paper, timed like NEET.'}
                     </p>
                     {comingSoon ? (
                       <button
@@ -339,11 +327,7 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
                         className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-zinc-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 disabled:cursor-wait disabled:opacity-60"
                       >
                         <Play className="size-3.5" aria-hidden />
-                        {loadingThisYear
-                          ? 'Loading paper...'
-                          : isLoggedIn
-                            ? `Attend ${year} test`
-                            : 'Try 10 free questions'}
+                        {loadingThisYear ? 'Loading paper…' : 'Start test'}
                       </button>
                     )}
                   </li>
@@ -356,5 +340,67 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
     </div>
   );
 };
+
+/** After the first questions: sign in (Google or an email code) to attend the whole paper. */
+function SignInToContinue({
+  year,
+  answeredUpTo,
+  onEmail,
+  onSeeScore,
+  onClose,
+}: {
+  year: number;
+  answeredUpTo: number;
+  onEmail: () => void;
+  onSeeScore: () => void;
+  onClose: () => void;
+}) {
+  return (
+    <div className="fixed inset-0 z-140 flex items-end justify-center p-4 sm:items-center">
+      <button
+        type="button"
+        aria-label="Back to the questions"
+        className="absolute inset-0 animate-fade-in bg-zinc-950/45"
+        onClick={onClose}
+      />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pyq-signin-title"
+        className="relative w-full max-w-sm animate-fade-in rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl"
+      >
+        <h2 id="pyq-signin-title" className="text-lg font-semibold text-zinc-900">
+          Sign in to continue
+        </h2>
+        <p className="mt-2 text-sm text-zinc-600">
+          You have done questions 1 to {answeredUpTo}. Sign in to attend the full NEET {year} paper
+          and keep your results. It is free for students.
+        </p>
+        <div className="mt-5 grid gap-2">
+          <GoogleButton href={googleStartHref(pathForNeetPyqYear(year))} className="h-11" />
+          <button
+            type="button"
+            onClick={onEmail}
+            className="h-11 rounded-md border border-zinc-300 bg-white text-sm font-medium text-zinc-800 hover:bg-zinc-50"
+          >
+            Use an email code
+          </button>
+        </div>
+        <div className="mt-4 flex items-center justify-between text-sm">
+          <button type="button" onClick={onClose} className="text-zinc-500 hover:text-zinc-900">
+            Back to questions
+          </button>
+          <button
+            type="button"
+            onClick={onSeeScore}
+            className="font-medium text-zinc-700 hover:text-zinc-900"
+          >
+            See my score
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default NeetPyqPage;

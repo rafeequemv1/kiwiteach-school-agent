@@ -2,6 +2,7 @@ import { ACCOUNTS_PAGE, type ResponseOf, type routes } from '@kiwiteach/shared';
 import { ChevronDown, ChevronLeft, ChevronRight, RefreshCw, UserX } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
 import { t } from '../../i18n';
+import { GoogleLogo } from '../../ui/google-logo';
 import { failureText } from '../review/errors';
 import { AccountControls, accountDate } from './admin-account';
 import { AdminLoading, Chip, EmptyState, ICON_BUTTON, INPUT, SECONDARY } from './admin-kit';
@@ -168,7 +169,8 @@ function AccountSummary({ account: a, roles }: { account: Account; roles: RoleOp
         <span className="truncate font-medium text-kiwi-text-2">
           {t('adminUi.schoolCount', { count: a.schools.length })}
         </span>
-        <span className="truncate">
+        <span className="flex min-w-0 items-center gap-1 truncate">
+          {a.signIn.includes('google') && <GoogleLogo />}
           {a.signIn.map((m) => t(m === 'google' ? 'people.google' : 'people.email')).join(', ')}
         </span>
       </span>

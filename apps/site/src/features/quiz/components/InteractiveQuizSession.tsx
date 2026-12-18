@@ -52,6 +52,12 @@ interface InteractiveQuizSessionProps {
   notice?: ReactNode;
   /** One more button on the result screen. */
   resultAction?: { label: string; onClick: () => void };
+  /**
+   * A step shown instead of submitting, when the student goes past the last
+   * question or submits (e.g. sign in to continue a preview). It gets a way
+   * to see the score of what was answered and a way to go back.
+   */
+  gate?: (actions: { seeScore: () => void; close: () => void }) => ReactNode;
 }
 
 const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
@@ -72,6 +78,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
   subtitle,
   notice,
   resultAction,
+  gate,
 }) => {
   const embedded = layout === 'embedded';
   const initialSeconds = Math.max(60, examDurationSeconds ?? questions.length * 60);
@@ -225,7 +232,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
   });
 
   const [reviewing, setReviewing] = useState(false);
-  const [confirm, setConfirm] = useState<'submit' | 'quit' | null>(null);
+  const [confirm, setConfirm] = useState<'submit' | 'quit' | 'gate' | null>(null);
   const review = isSubmitted && reviewing;
   const lastIndex = displayQuestions.length - 1;
 
@@ -260,6 +267,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
 
   const handleSaveNext = () => {
     if (currentQuestionIndex < lastIndex) setCurrentQuestionIndex((prev) => prev + 1);
+    else if (gate && !isSubmitted) setConfirm('gate');
   };
 
   const handlePrevious = () => {
@@ -278,7 +286,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
   // The full-screen exam asks first; the embedded card submits straight away.
   const handleSubmit = () => {
     if (embedded) void finalizeSubmit(false);
-    else setConfirm('submit');
+    else setConfirm(gate ? 'gate' : 'submit');
   };
 
   const handleQuit = () => {
@@ -473,7 +481,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
             handleSubmit={handleSubmit}
             handlePrevious={handlePrevious}
             isFirst={currentQuestionIndex === 0}
-            isLast={currentQuestionIndex === lastIndex}
+            isLast={currentQuestionIndex === lastIndex && (review || !gate)}
             review={review}
             onBackToResults={() => setReviewing(false)}
           />
@@ -515,6 +523,15 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
           <ExamCountList items={countsFor(['answered', 'not_answered', 'marked', 'not_visited'])} />
         </ExamConfirmDialog>
       )}
+      {confirm === 'gate' && gate
+        ? gate({
+            seeScore: () => {
+              setConfirm(null);
+              void finalizeSubmit(false);
+            },
+            close: () => setConfirm(null),
+          })
+        : null}
       {confirm === 'quit' && (
         <ExamConfirmDialog
           title="Leave the test?"
