@@ -13,7 +13,7 @@ list=$(printf "'%s'," "${tables[@]}")
 found=$(pnpm exec wrangler d1 execute kiwiteach --remote --json \
   --command "select name from sqlite_master where type = 'table' and name in (${list%,})
     and (name <> 'platform_skills' or exists (select 1 from platform_skills))" |
-  node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{for(const r of JSON.parse(s)[0].results)console.log(r.name)})')
+  node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);if(!Array.isArray(j)){console.error("wrangler d1 execute failed: "+s);process.exit(1)}for(const r of j[0].results)console.log(r.name)})')
 if [ -z "$found" ]; then
   echo "No unused tables left to back up."
   exit 0
