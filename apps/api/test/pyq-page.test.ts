@@ -41,3 +41,29 @@ describe('past-paper page HTML', () => {
     expect(paperSection(2011, [], 10)).toBe('');
   });
 });
+
+describe('past-paper page text', () => {
+  it('keeps labels single and reads arrows and ε', () => {
+    expect(plainText('$X \\xrightarrow{\\alpha} Y$')).toBe('X →(α) Y');
+    expect(plainText('$\\frac{1}{4\\pi\\in_0}$')).toBe('(1)/(4πε0)');
+    const html = paperSection(
+      2024,
+      [
+        {
+          question_text: 'Match',
+          options: ['a', 'b'],
+          correct_index: 0,
+          explanation: null,
+          subject_name: 'physics',
+          image_url: null,
+          column_a: ['A. one', 'B. two'],
+          column_b: ['I. 1', 'II. 2'],
+          metadata: {},
+        },
+      ],
+      0,
+    );
+    expect(html).toContain('List I: A. one; B. two');
+    expect(html).toContain('List II: I. 1; II. 2');
+  });
+});

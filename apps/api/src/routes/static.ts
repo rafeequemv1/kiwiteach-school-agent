@@ -50,7 +50,7 @@ export const staticRoutes = new Hono<AppEnv>()
     const year = Number(c.req.param('year'));
     const cache =
       typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
-    const key = new Request(new URL(`/neet/pyq/${year}?v=1`, c.req.url).toString());
+    const key = new Request(new URL(`/neet/pyq/${year}?v=2`, c.req.url).toString());
     const hit = await cache?.match(key);
     if (hit) return hit;
     let section = '';

@@ -92,6 +92,8 @@ const SYMBOLS: Record<string, string> = {
   perp: '⊥',
   parallel: '∥',
   angle: '∠',
+  // The source writes the permittivity ε₀ as \in_0.
+  in: 'ε',
 };
 
 /** Math and markdown as readable text: "$\mathrm{H_2O}$" → "H2O", "\frac{a}{b}" → "(a)/(b)". */
@@ -106,6 +108,7 @@ export function plainText(raw: string): string {
       )
       .replace(/\\d?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '($1)/($2)')
       .replace(/\\sqrt\s*\{([^{}]*)\}/g, '√($1)')
+      .replace(/\\x(?:right|left)arrow\s*(?:\[[^\]]*\])?\s*\{([^{}]*)\}/g, '→($1)')
       .replace(/\^\{([^{}]*)\}/g, '^$1')
       .replace(/_\{([^{}]*)\}/g, '$1');
   }
@@ -132,6 +135,11 @@ export function escapeHtml(s: string): string {
 }
 
 const text = (raw: string | null | undefined) => escapeHtml(plainText(raw ?? ''));
+
+/** A list item with its label, unless the item already starts with one ("A. ...", "(I) ..."). */
+function labelled(label: string, raw: string): string {
+  return /^\(?[A-Za-z0-9]{1,4}[.)]\s/.test(raw.trim()) ? text(raw) : `${label}. ${text(raw)}`;
+}
 
 /** Paragraphs of a multi-line text, each as plain text. */
 function paragraphs(raw: string): string {
@@ -207,8 +215,8 @@ export function paperSection(year: number, rows: PaperRow[], withAnswers: number
         }
         if (q.column_a?.length && q.column_b?.length) {
           item.push(
-            `<p>List I: ${q.column_a.map((x, i) => `${LETTERS[i]}. ${text(x)}`).join('; ')}</p>`,
-            `<p>List II: ${q.column_b.map((x, i) => `${i + 1}. ${text(x)}`).join('; ')}</p>`,
+            `<p>List I: ${q.column_a.map((x, i) => labelled(LETTERS[i] ?? '', x)).join('; ')}</p>`,
+            `<p>List II: ${q.column_b.map((x, i) => labelled(String(i + 1), x)).join('; ')}</p>`,
           );
         }
         item.push(
