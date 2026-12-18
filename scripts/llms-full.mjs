@@ -115,7 +115,7 @@ Year pages: ${years.map((y) => `${ORIGIN}/neet/pyq/${y}`).join(', ')}.
 
 ## IISER Aptitude Test (IAT) past papers
 
-The IISER hub (${ORIGIN}/iiser) lists IISER Aptitude Test papers from 2017 to 2025 (there was no IAT in 2020) as timed online tests: 60 questions, 15 each in Biology, Chemistry, Mathematics and Physics, 3 hours, +4 / -1. Papers from 2023 to 2025 follow IISER's official answer key; older papers were solved twice independently, and questions with a doubtful answer are left out. Every question has an explanation by KiwiTeach. The first 10 questions of a paper are open to everyone.
+The IISER hub (${ORIGIN}/iiser) lists IISER Aptitude Test papers from 2017 to 2025 (there was no IAT in 2020) as timed online tests: 60 questions, 15 each in Biology, Chemistry, Mathematics and Physics, 3 hours, +4 / -1. Papers from 2023 to 2025 follow IISER's official answer key; older papers were solved twice independently. Every paper is complete; where a question was faulty, its explanation says how the answer was settled. Every question has an explanation by KiwiTeach. The first 10 questions of a paper are open to everyone.
 
 Year pages: ${[2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025].map((y) => `${ORIGIN}/iiser/pyq/${y}`).join(', ')}.
 

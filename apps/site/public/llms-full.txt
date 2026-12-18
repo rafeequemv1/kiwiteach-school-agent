@@ -193,7 +193,7 @@ Year pages: https://www.kiwiteach.com/neet/pyq/2026, https://www.kiwiteach.com/n
 
 ## IISER Aptitude Test (IAT) past papers
 
-The IISER hub (https://www.kiwiteach.com/iiser) lists IISER Aptitude Test papers from 2017 to 2025 (there was no IAT in 2020) as timed online tests: 60 questions, 15 each in Biology, Chemistry, Mathematics and Physics, 3 hours, +4 / -1. Papers from 2023 to 2025 follow IISER's official answer key; older papers were solved twice independently, and questions with a doubtful answer are left out. Every question has an explanation by KiwiTeach. The first 10 questions of a paper are open to everyone.
+The IISER hub (https://www.kiwiteach.com/iiser) lists IISER Aptitude Test papers from 2017 to 2025 (there was no IAT in 2020) as timed online tests: 60 questions, 15 each in Biology, Chemistry, Mathematics and Physics, 3 hours, +4 / -1. Papers from 2023 to 2025 follow IISER's official answer key; older papers were solved twice independently. Every paper is complete; where a question was faulty, its explanation says how the answer was settled. Every question has an explanation by KiwiTeach. The first 10 questions of a paper are open to everyone.
 
 Year pages: https://www.kiwiteach.com/iiser/pyq/2017, https://www.kiwiteach.com/iiser/pyq/2018, https://www.kiwiteach.com/iiser/pyq/2019, https://www.kiwiteach.com/iiser/pyq/2021, https://www.kiwiteach.com/iiser/pyq/2022, https://www.kiwiteach.com/iiser/pyq/2023, https://www.kiwiteach.com/iiser/pyq/2024, https://www.kiwiteach.com/iiser/pyq/2025.
 

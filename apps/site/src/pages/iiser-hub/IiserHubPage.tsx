@@ -11,6 +11,7 @@ import {
 } from '../../features/landing/marketingRoutes';
 import { landingTheme } from '../../features/landing/theme';
 import { apiDatabaseAdapter } from '../../services/databaseAdapter';
+import { PyqPdfButton } from '../pyq-pages/PyqPdfButton';
 import { IISER_PYQ_EXAM, requestPyqTestStart } from '../pyq-pages/pyqExams';
 
 interface IiserHubPageProps {
@@ -167,7 +168,7 @@ const IiserHubPage: React.FC<IiserHubPageProps> = ({ onNavigate }) => {
           <HubCard
             icon={<ListChecks className="size-5" aria-hidden />}
             title="Checked answers"
-            text="2023 to 2025 follow IISER's official answer key; older papers were solved twice on their own. Any question with a doubtful answer is left out."
+            text="2023 to 2025 follow IISER's official answer key; older papers were solved twice on their own. Where a question was faulty, its explanation says how the answer was settled."
             href={pyqHref}
             cta="See the papers"
             onGo={() => onNavigate('iiser')}
@@ -199,23 +200,39 @@ const IiserHubPage: React.FC<IiserHubPageProps> = ({ onNavigate }) => {
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {years.map(([year, count]) => (
-                <HubLink
+                <div
                   key={year}
-                  href={pathForIiserPyqYear(year)}
-                  onGo={() => startTest(year)}
-                  className="group flex flex-col rounded-2xl border border-zinc-200 bg-white p-4 no-underline transition-shadow hover:shadow-md"
+                  className="flex flex-col rounded-2xl border border-zinc-200 bg-white p-4 transition-shadow hover:shadow-md"
                 >
-                  <span className="block font-heading text-2xl font-semibold text-zinc-900">
-                    {year}
-                  </span>
-                  <span className="mt-1 block text-xs text-muted-foreground">
-                    {count} questions
-                  </span>
-                  <span className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-full bg-zinc-900 px-4 py-2 text-xs font-semibold text-white transition-colors group-hover:bg-zinc-700">
-                    <Play className="size-3" aria-hidden />
-                    Start test
-                  </span>
-                </HubLink>
+                  <HubLink
+                    href={pathForIiserPyqYear(year)}
+                    onGo={() => startTest(year)}
+                    className="block no-underline"
+                  >
+                    <span className="block font-heading text-2xl font-semibold text-zinc-900">
+                      {year}
+                    </span>
+                    <span className="mt-1 block text-xs text-muted-foreground">
+                      {count} questions
+                    </span>
+                  </HubLink>
+                  <div className="mt-3 flex gap-2">
+                    <HubLink
+                      href={pathForIiserPyqYear(year)}
+                      onGo={() => startTest(year)}
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-zinc-900 px-3 py-2 text-xs font-semibold text-white no-underline transition-colors hover:bg-zinc-700"
+                    >
+                      <Play className="size-3" aria-hidden />
+                      Start test
+                    </HubLink>
+                    <PyqPdfButton
+                      examSlug="iiser-iat"
+                      examName="IISER IAT"
+                      year={year}
+                      className="px-3"
+                    />
+                  </div>
+                </div>
               ))}
             </div>
           )}

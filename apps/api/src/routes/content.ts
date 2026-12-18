@@ -214,6 +214,25 @@ export const contentRoutes = new Hono<AppEnv>()
     const rows = await asUser(c, (db) => yearQuestions(db, exam, year, limit));
     return c.json(rows);
   })
+  // A whole past paper as a printable PDF (made from the checked copy). Signed-in users only,
+  // like the full paper itself; the files sit outside PUBLIC_BUCKETS so /files never serves them.
+  .get('/api/content/pyq/pdf/:exam/:year', async (c) => {
+    const exam = param(ExamSlug, c.req.param('exam'), 'exam');
+    const year = param(Year, c.req.param('year'), 'year');
+    const object = await c.env.FILES.get(`pyq-pdf/${exam}-${year}.pdf`);
+    if (!object) throw new ApiError(404, 'not_found', 'This paper has no PDF yet.');
+    const name = `${exam === 'iiser-iat' ? 'IISER-IAT' : 'NEET'}-${year}-question-paper-KiwiTeach.pdf`;
+    const download = c.req.query('download') === '1';
+    return new Response(object.body, {
+      headers: {
+        'content-type': 'application/pdf',
+        'content-disposition': `${download ? 'attachment' : 'inline'}; filename="${name}"`,
+        'cache-control': 'private, max-age=3600',
+        etag: object.httpEtag,
+        'x-content-type-options': 'nosniff',
+      },
+    });
+  })
   .get('/api/content/mock-tests/:id/questions', async (c) => {
     const id = param(Uuid, c.req.param('id'), 'test');
     const rows = await asUser(c, async (db) => {

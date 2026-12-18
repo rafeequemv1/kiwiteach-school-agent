@@ -9,6 +9,7 @@ import InteractiveQuizSession from '../../features/quiz/components/InteractiveQu
 import type { Question } from '../../features/quiz/types';
 import { apiDatabaseAdapter } from '../../services/databaseAdapter';
 import { type PyqPaper, pyqRowToQuestion, sortRowsInPaperOrder, splitByPaper } from './neetPyqRows';
+import { PyqPdfButton } from './PyqPdfButton';
 import { NEET_PYQ_EXAM, type PyqExam, takePyqTestStart } from './pyqExams';
 
 interface NeetPyqPageProps {
@@ -339,15 +340,23 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
                         Coming soon
                       </button>
                     ) : (
-                      <button
-                        type="button"
-                        onClick={() => void startYearTest(year)}
-                        disabled={loadingThisYear || startingYear != null}
-                        className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-zinc-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 disabled:cursor-wait disabled:opacity-60"
-                      >
-                        <Play className="size-3.5" aria-hidden />
-                        {loadingThisYear ? 'Loading paper…' : 'Start test'}
-                      </button>
+                      <div className="mt-4 flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => void startYearTest(year)}
+                          disabled={loadingThisYear || startingYear != null}
+                          className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-zinc-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 disabled:cursor-wait disabled:opacity-60"
+                        >
+                          <Play className="size-3.5" aria-hidden />
+                          {loadingThisYear ? 'Loading paper…' : 'Start test'}
+                        </button>
+                        <PyqPdfButton
+                          examSlug={exam.slug}
+                          examName={exam.name}
+                          year={year}
+                          className="px-4 text-sm"
+                        />
+                      </div>
                     )}
                   </li>
                 );
