@@ -42,7 +42,6 @@ export * from './plans';
 export * from './platform-settings';
 export * from './practice';
 export * from './question-bank';
-export * from './question-enrich';
 export * from './question-store';
 export * from './question-table';
 export * from './references';

@@ -1,13 +1,10 @@
 import type { EmbeddingSource, TenantDb } from '@kiwiteach/db';
-import type { EnrichField, EnrichScope } from '@kiwiteach/shared';
 import { embedder } from '../ai/embed';
 import type { Bindings } from '../env';
-import { ApiError } from '../errors';
 import { type FigureTask, runFigureStep } from '../figures/job';
 import { type ForgeTask, runForgeStep } from '../forge/job';
 import { claimJob, releaseJob, runChunk } from '../knowledge/jobs';
 import { backfillBatch } from '../lib/embeddings';
-import { runEnrichBatch } from '../lib/question-enrich';
 import { type PurgeTask, purgeStep } from '../lib/school-files';
 import { asPlatformUserId } from '../lib/tenant';
 import { jobContext } from './context';
@@ -22,14 +19,6 @@ export type Task =
   | { kind: 'gen'; jobId: string; userId: string }
   | { kind: 'embed'; source: EmbeddingSource; userId: string }
   | PurgeTask
-  | {
-      kind: 'enrich';
-      scope: EnrichScope;
-      fields: EnrichField[];
-      runId: string;
-      jobId: string;
-      userId: string;
-    }
   | ForgeTask
   | FigureTask;
 
@@ -93,23 +82,8 @@ export async function runStep(
         remaining: out.remaining,
       };
     }
-    if (task.kind === 'enrich') {
-      try {
-        const out = await runEnrichBatch(c, db, task);
-        return {
-          status: out.remaining === 0 || out.visited === 0 ? 'done' : 'running',
-          done: out.visited,
-          found: out.filled,
-          remaining: out.remaining,
-        };
-      } catch (err) {
-        if (err instanceof ApiError && err.code === 'ai_platform_limit') {
-          return { status: 'paused', done: 0, found: 0, remaining: null };
-        }
-        throw err;
-      }
-    }
-    // A run of a removed job kind (the old quality check) stored before a deploy: stop it.
+    // A run of a removed job kind (the old quality check, bulk AI enrichment)
+    // stored before a deploy: stop it.
     return { status: 'done', done: 0, found: 0, remaining: 0 };
   });
 }

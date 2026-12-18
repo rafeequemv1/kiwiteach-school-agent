@@ -7,7 +7,6 @@ import { bgJobRoutes } from './bg-jobs';
 import { businessOwnerRoutes } from './business-owner';
 import { figureImportRoutes } from './figure-import';
 import { ownQuestionRoutes } from './own-questions';
-import { questionEnrichRoutes } from './question-enrich';
 import { questionTableRoutes } from './question-table';
 import { signupAttributionRoutes } from './signup-attribution';
 import { writtenTestRoutes } from './written-tests';
@@ -21,7 +20,6 @@ export const laterRoutes = {
   ...aiFileRoutes,
   ...ownQuestionRoutes,
   ...questionTableRoutes,
-  ...questionEnrichRoutes,
   ...aiForgeRoutes,
   ...figureImportRoutes,
   ...bankMapRoutes,

@@ -97,11 +97,6 @@ describe('question table', () => {
         method: 'DELETE',
       });
       expect(del.status).toBe(403);
-      const preview = await callAs(actor, '/api/admin/question-enrich/preview', {
-        method: 'POST',
-        body: { scope: { chapterId: chapter }, fields: ['time'] },
-      });
-      expect(preview.status).toBe(403);
     }
   });
 

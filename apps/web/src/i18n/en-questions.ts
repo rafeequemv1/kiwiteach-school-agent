@@ -1,6 +1,6 @@
 /**
- * The school's own questions, the operators' question table, bulk AI
- * enrichment, figure editing, the batch filter and the extra print options.
+ * The school's own questions, the operators' question table, figure
+ * editing, the batch filter and the extra print options.
  * Spread into en.ts.
  */
 export const enQuestions = {
@@ -93,7 +93,6 @@ export const enQuestions = {
   'qtable.timeSeconds': 'Time to solve (seconds)',
   'qtable.moveTo': 'Move to chapter',
   'qtable.keepChapter': 'Keep the current chapter',
-  'qtable.enrich': 'Bulk AI enrich',
   'qtable.print': 'Print / PDF',
   'qtable.printTitle': 'Questions ({count})',
   'qtable.printHint':
@@ -118,31 +117,6 @@ export const enQuestions = {
   'figure.cropFailed':
     'This figure is kept on another site and cannot be cropped here. Upload the image again.',
   'figure.saveFailed': 'The figure could not be saved.',
-
-  'enrich.about':
-    'Fills only blank fields of the questions in this {where} with AI. Values already set are never changed. Runs in the background; AI use counts against the monthly limit.',
-  'enrich.scopeChapter': 'chapter',
-  'enrich.scopeCollection': 'collection',
-  'enrich.fields': 'Fields to fill',
-  'enrich.field.difficulty': 'Difficulty',
-  'enrich.field.topic': 'Topic',
-  'enrich.field.answer': 'Answer',
-  'enrich.field.explanation': 'Explanation',
-  'enrich.field.rating': 'Rating',
-  'enrich.field.time': 'Time to solve',
-  'enrich.preview': 'Preview (dry run)',
-  'enrich.previewing': 'Trying…',
-  'enrich.run': 'Run',
-  'enrich.stop': 'Stop',
-  'enrich.counts': '{total} questions, {todo} with a blank field.',
-  'enrich.nothing': 'Nothing usable',
-  'enrich.progress': '{done} visited, {filled} filled, {left} left',
-  'enrich.status.running': 'Running',
-  'enrich.status.done': 'Done',
-  'enrich.status.cancelled': 'Stopped',
-  'enrich.status.failed': 'Failed',
-  'enrich.status.paused': 'Paused (monthly AI limit)',
-  'enrich.log': 'Log of the last {count} entries',
 
   'batch.label': 'Batch',
   'batch.hint': 'Limit picked questions to the repeater (NEET) or regular +1/+2 bank',

@@ -5,8 +5,7 @@ import { reviewNav } from './review-nav';
  * The school's own questions and the operators' question table: after the
  * AI chat saved own questions (smoke/ai-files.ts), the teacher finds them in
  * Browse > Our questions; the operator pages a collection in the question
- * table and previews bulk enrichment (a dry run, nothing saved), opens the
- * bank map and checks for figures on outside websites; a teacher opens the
+ * table, opens the bank map and checks for figures on outside websites; a teacher opens the
  * bank map of the school's collections.
  */
 export async function questionChecks(ctx: SmokeContext) {
@@ -22,16 +21,13 @@ export async function questionChecks(ctx: SmokeContext) {
     await form.getByRole('button', { name: 'Save changes' }).click();
     await page.getByText('Smoke own: what is').waitFor();
   });
-  await check('an operator pages the question table and previews enrichment', async () => {
+  await check('an operator pages the question table', async () => {
     await page.goto(`${base}/app/admin/question-table`);
     await page.getByLabel('Collection').first().selectOption({ index: 1 });
     await page
       .getByText(/^\d+ questions$/)
       .first()
       .waitFor();
-    await page.getByRole('button', { name: 'Bulk AI enrich' }).click();
-    await page.getByRole('button', { name: 'Preview (dry run)' }).click();
-    await page.getByText(/questions, \d+ with a blank field\./).waitFor();
   });
   await check('an operator opens the bank map and checks outside figures', async () => {
     await page.getByRole('button', { name: 'Bank map' }).click();

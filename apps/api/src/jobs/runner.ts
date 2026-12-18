@@ -6,9 +6,9 @@ import { runStep, type StepResult, type Task } from './steps';
 
 /**
  * One background job (decision: long jobs keep going after the page closes):
- * a knowledge generation job, the embeddings backfill of one source, bulk
- * enrichment, a chapter draft or a deleted school's files. Named after what it works on, so there is
- * one run at a time per job.
+ * a knowledge generation job, the embeddings backfill of one source, a
+ * chapter draft or a deleted school's files. Named after what it works on,
+ * so there is one run at a time per job.
  *
  * Each alarm runs one chunk (jobs/steps.ts) and sets the next alarm until
  * the job is done, cancelled, paused by the platform's monthly AI ceiling,

@@ -1,10 +1,10 @@
-import type { EnrichField, QuestionGap } from '@kiwiteach/shared';
+import type { QuestionGap } from '@kiwiteach/shared';
 import { type RawBuilder, sql } from 'kysely';
 
 /**
  * What a bank question lacks, as SQL conditions on `questions as q`
- * (the operator question table's gap filters and bulk enrichment's "blank"
- * fields). The "chapter" gap needs the chapters join and is handled there.
+ * (the operator question table's gap filters). The "chapter" gap needs the
+ * chapters join and is handled there.
  */
 
 /** visual_type values that mean the question needs a picture (as the old app). */
@@ -31,10 +31,4 @@ const CONDITIONS: Record<Exclude<QuestionGap, 'chapter'>, RawBuilder<boolean>> =
 
 export function gapCondition(gap: Exclude<QuestionGap, 'chapter'>): RawBuilder<boolean> {
   return CONDITIONS[gap];
-}
-
-/** True when any of these enrichment fields is blank on the question. */
-export function anyBlank(fields: readonly EnrichField[]): RawBuilder<boolean> {
-  const parts = fields.map((f) => CONDITIONS[f]);
-  return sql<boolean>`(${sql.join(parts, sql` or `)})`;
 }

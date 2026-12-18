@@ -1,12 +1,11 @@
 import { type QuestionTableRow, routes } from '@kiwiteach/shared';
-import { ImageDown, Network, Printer, Sparkles } from 'lucide-react';
+import { ImageDown, Network, Printer } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
 import { t } from '../../../i18n';
 import { api } from '../../../lib/api';
 import { QuietButton } from '../../../ui';
 import { BankMapView } from '../../bank-map/bank-map-view';
 import { SELECT } from '../../question-bank/chapter-picker';
-import { EnrichPanel } from './enrich-panel';
 import { FigureImportPanel } from './figure-import-panel';
 import { QuestionEditorDialog } from './question-editor';
 import { QuestionViewDialog } from './question-view';
@@ -19,14 +18,12 @@ const SIZES = [25, 50, 100] as const;
 // The old QDB toolbar buttons.
 const TOOL =
   'inline-flex h-7 shrink-0 items-center gap-1 rounded border border-kiwi-border bg-kiwi-surface px-2 text-[11px] text-kiwi-text hover:bg-kiwi-hover disabled:opacity-50';
-const TOOL_PRIMARY =
-  'inline-flex h-7 shrink-0 items-center gap-1 rounded border border-zinc-900 bg-zinc-900 px-2 font-medium text-[11px] text-white hover:bg-zinc-800 disabled:opacity-40 dark:border-white dark:bg-white dark:text-zinc-900';
 
 /**
  * Admin > Libraries > Question table (the old QdbTableKit): browse a
  * collection's questions page by page, filter by what they lack (no
  * explanation, difficulty, topic, chapter, figure…), view, edit, print or
- * save as PDF, and fill blanks in bulk with AI.
+ * save as PDF.
  */
 export function AdminQuestionTable() {
   const [filters, setFilters] = useState<FilterState>(NO_FILTERS);
@@ -35,7 +32,6 @@ export function AdminQuestionTable() {
   const [viewing, setViewing] = useState<QuestionTableRow | null>(null);
   const [editing, setEditing] = useState<QuestionTableRow | null>(null);
   const [printing, setPrinting] = useState(false);
-  const [enriching, setEnriching] = useState(false);
   const [panel, setPanel] = useState<'map' | 'figures' | null>(null);
   const toggle = (p: 'map' | 'figures') => setPanel((cur) => (cur === p ? null : p));
   // A broken figure's question opens in the editor (loaded by id).
@@ -105,26 +101,7 @@ export function AdminQuestionTable() {
           <ImageDown aria-hidden="true" className="size-3.5" />
           {t('figimport.open')}
         </button>
-        <button
-          type="button"
-          className={TOOL_PRIMARY}
-          disabled={!filters.collectionId || orphans}
-          aria-expanded={enriching}
-          onClick={() => setEnriching((v) => !v)}
-        >
-          <Sparkles aria-hidden="true" className="size-3.5" />
-          {t('qtable.enrich')}
-        </button>
       </div>
-      {enriching && filters.collectionId && !orphans && (
-        <EnrichPanel
-          scope={
-            filters.chapterId
-              ? { chapterId: filters.chapterId }
-              : { collectionId: filters.collectionId }
-          }
-        />
-      )}
       {panel === 'map' && (
         <BankMapView
           key={filters.collectionId}
