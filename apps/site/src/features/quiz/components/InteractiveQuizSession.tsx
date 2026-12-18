@@ -58,6 +58,11 @@ interface InteractiveQuizSessionProps {
    * to see the score of what was answered and a way to go back.
    */
   gate?: (actions: { seeScore: () => void; close: () => void }) => ReactNode;
+  /**
+   * Practice papers: a button on each question shows its answer and
+   * explanation during the test. Showing them locks that question's choice.
+   */
+  showExplanations?: boolean;
 }
 
 const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
@@ -79,6 +84,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
   notice,
   resultAction,
   gate,
+  showExplanations = false,
 }) => {
   const embedded = layout === 'embedded';
   const initialSeconds = Math.max(60, examDurationSeconds ?? questions.length * 60);
@@ -234,6 +240,9 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
   const [reviewing, setReviewing] = useState(false);
   const [confirm, setConfirm] = useState<'submit' | 'quit' | 'gate' | null>(null);
   const review = isSubmitted && reviewing;
+  // Questions whose answer and explanation were opened during the test.
+  const [revealed, setRevealed] = useState<Set<number>>(new Set());
+  const isRevealed = (index: number) => showExplanations && revealed.has(index);
   const lastIndex = displayQuestions.length - 1;
 
   const getStatus = useCallback(
@@ -255,11 +264,12 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
   );
 
   const handleOptionSelect = (optIndex: number) => {
-    if (isSubmitted) return;
+    if (isSubmitted || isRevealed(currentQuestionIndex)) return;
     setAnswers((prev) => ({ ...prev, [currentQuestionIndex]: optIndex }));
   };
 
   const handleClearResponse = () => {
+    if (isRevealed(currentQuestionIndex)) return;
     const newAnswers = { ...answers };
     delete newAnswers[currentQuestionIndex];
     setAnswers(newAnswers);
@@ -471,7 +481,12 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
             answers={answers}
             handleOptionSelect={handleOptionSelect}
             setQuestionMapOpen={setQuestionMapOpen}
-            review={review}
+            review={review || isRevealed(currentQuestionIndex)}
+            onShowExplanation={
+              showExplanations && !isSubmitted && !isRevealed(currentQuestionIndex)
+                ? () => setRevealed((prev) => new Set(prev).add(currentQuestionIndex))
+                : undefined
+            }
           />
           <ExamActionBar
             embedded={embedded}

@@ -2,7 +2,9 @@ import { motion } from 'motion/react';
 import { NEET_PYQ_YEAR_LINKS, PUBLIC_BLOG_LINKS, TRUST_PAGE_CONTENT } from './landingContent';
 import { containerVariants, type PushMarketingRoute } from './landingPageShared';
 import {
+  IISER_PYQ_YEARS,
   type LandingMarketingTab,
+  pathForIiserPyqYear,
   pathForMarketingTab,
   pathForNeetPyqYear,
 } from './marketingRoutes';
@@ -20,6 +22,8 @@ export const renderTrustPage = (
     { label: 'NEET hub', tab: 'neet-hub', href: pathForMarketingTab('neet-hub') },
     { label: 'NEET Test Prep', tab: 'test-prep', href: pathForMarketingTab('test-prep') },
     { label: 'NEET PYQ', tab: 'neet', href: pathForMarketingTab('neet') },
+    { label: 'IISER hub', tab: 'iiser-hub', href: pathForMarketingTab('iiser-hub') },
+    { label: 'IISER PYQ', tab: 'iiser', href: pathForMarketingTab('iiser') },
     { label: 'Mock test', tab: 'mock-tests', href: pathForMarketingTab('mock-tests') },
     { label: 'Pricing', tab: 'pricing', href: pathForMarketingTab('pricing') },
     { label: 'Blog', tab: 'blog', href: pathForMarketingTab('blog') },
@@ -133,6 +137,27 @@ export const renderTrustPage = (
                         className="font-semibold text-foreground underline-offset-4 hover:underline"
                       >
                         NEET {year} PYQ
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+              <section>
+                <h2 className="font-heading text-xl font-semibold text-foreground">
+                  IISER PYQ year links
+                </h2>
+                <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {IISER_PYQ_YEARS.map((year) => (
+                    <li key={year}>
+                      <a
+                        href={pathForIiserPyqYear(year)}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          pushMarketingRoute('iiser', null, year);
+                        }}
+                        className="font-semibold text-foreground underline-offset-4 hover:underline"
+                      >
+                        IISER IAT {year} PYQ
                       </a>
                     </li>
                   ))}

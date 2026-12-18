@@ -80,12 +80,18 @@ export async function fetchPyqPracticeQuestions(input: {
   return kiwiApi<PyqPracticeRow[]>(`/api/content/pyq/practice?${params}`);
 }
 
+/** The exam's slug as a query string ('' for NEET, the server's default). */
+function examQuery(exam: string | undefined, joiner: '?' | '&'): string {
+  return exam && exam !== 'neet' ? `${joiner}exam=${encodeURIComponent(exam)}` : '';
+}
+
 export async function fetchPyqYearCounts(
   minYear = 2012,
   maxYear = 2026,
+  exam?: string,
 ): Promise<Record<number, number>> {
   const data = await kiwiApi<PyqYearCount[]>(
-    `/api/public/pyq/year-counts?min=${minYear}&max=${maxYear}`,
+    `/api/public/pyq/year-counts?min=${minYear}&max=${maxYear}${examQuery(exam, '&')}`,
   );
   const out: Record<number, number> = {};
   for (const row of data) {
@@ -98,12 +104,20 @@ export async function fetchPyqYearCounts(
 export async function fetchPyqYearQuestions(
   year: number,
   limit = 300,
+  exam?: string,
 ): Promise<PyqYearQuestionRow[]> {
   const safeLimit = Math.max(1, Math.min(Math.floor(limit) || 300, 500));
-  return kiwiApi<PyqYearQuestionRow[]>(`/api/content/pyq/years/${year}?limit=${safeLimit}`);
+  return kiwiApi<PyqYearQuestionRow[]>(
+    `/api/content/pyq/years/${year}?limit=${safeLimit}${examQuery(exam, '&')}`,
+  );
 }
 
 /** The first questions of a year's paper, open to visitors who have not signed in. */
-export async function fetchPyqYearPreview(year: number): Promise<PyqYearQuestionRow[]> {
-  return kiwiApi<PyqYearQuestionRow[]>(`/api/public/pyq/years/${year}/preview`);
+export async function fetchPyqYearPreview(
+  year: number,
+  exam?: string,
+): Promise<PyqYearQuestionRow[]> {
+  return kiwiApi<PyqYearQuestionRow[]>(
+    `/api/public/pyq/years/${year}/preview${examQuery(exam, '?')}`,
+  );
 }

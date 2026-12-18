@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type PaperRow, paperSection, plainText } from '../src/lib/pyq-page';
+import { IISER_PAPER, type PaperRow, paperSection, plainText } from '../src/lib/pyq-page';
 
 const row = (n: number, subject: string, extra: Partial<PaperRow> = {}): PaperRow => ({
   question_text: `Question ${n} about $\\mathrm{H_2O}$`,
@@ -65,5 +65,12 @@ describe('past-paper page text', () => {
     );
     expect(html).toContain('List I: A. one; B. two');
     expect(html).toContain('List II: I. 1; II. 2');
+  });
+
+  it('names the exam and links to its own year page', () => {
+    const html = paperSection(2023, [row(1, 'Mathematics')], 1, IISER_PAPER);
+    expect(html).toContain('IISER IAT 2023 question paper with answers');
+    expect(html).toContain('href="/iiser/pyq/2023"');
+    expect(html).not.toContain('NEET');
   });
 });

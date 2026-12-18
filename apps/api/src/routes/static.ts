@@ -1,7 +1,13 @@
 import { APP_PATH } from '@kiwiteach/shared';
-import { Hono } from 'hono';
+import { type Context, Hono } from 'hono';
 import type { AppEnv } from '../env';
-import { type PaperRow, paperSection } from '../lib/pyq-page';
+import {
+  IISER_PAPER,
+  NEET_PAPER,
+  type PaperExam,
+  type PaperRow,
+  paperSection,
+} from '../lib/pyq-page';
 import { DEFAULT_EXAM, yearQuestions } from '../lib/pyq-public';
 import { asVisitor } from '../lib/tenant';
 
@@ -44,35 +50,8 @@ export const staticRoutes = new Hono<AppEnv>()
   })
   // A past-paper year page: its pre-rendered HTML with the paper's questions put
   // into the fallback, so crawlers read the questions (lib/pyq-page.ts).
-  .get('/neet/pyq/:year{[0-9]{4}}', async (c) => {
-    const page = await c.env.ASSETS.fetch(new Request(new URL(c.req.path, c.req.url), c.req.raw));
-    if (!page.ok || !page.headers.get('content-type')?.startsWith('text/html')) return page;
-    const year = Number(c.req.param('year'));
-    const cache =
-      typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
-    const key = new Request(new URL(`/neet/pyq/${year}?v=2`, c.req.url).toString());
-    const hit = await cache?.match(key);
-    if (hit) return hit;
-    let section = '';
-    try {
-      const rows = (await asVisitor(c, (db) =>
-        yearQuestions(db, DEFAULT_EXAM, year, 500),
-      )) as unknown as PaperRow[];
-      section = paperSection(year, rows, PAPER_PAGE_ANSWERS);
-    } catch (err) {
-      // Without its questions the page is still the page; never fail it for them.
-      console.error('paper page questions', err);
-      return page;
-    }
-    const html = (await page.text()).replace('</main>', `${section}\n</main>`);
-    const headers = new Headers(page.headers);
-    headers.set('cache-control', PAPER_PAGE_CACHE);
-    headers.delete('content-length');
-    headers.delete('etag');
-    const res = new Response(html, { status: 200, headers });
-    if (cache && section) c.executionCtx.waitUntil(cache.put(key, res.clone()));
-    return res;
-  })
+  .get('/neet/pyq/:year{[0-9]{4}}', (c) => paperPage(c, DEFAULT_EXAM, NEET_PAPER))
+  .get('/iiser/pyq/:year{[0-9]{4}}', (c) => paperPage(c, 'iiser-iat', IISER_PAPER))
   // The old app lived at /dashboard/<section>; the same sections now live at /app/<section>.
   .get('/dashboard', (c) => c.redirect(APP_PATH, 301))
   .get('/dashboard/*', (c) => {
@@ -102,3 +81,34 @@ export const staticRoutes = new Hono<AppEnv>()
     if (!('body' in object)) return new Response(null, { status: 304, headers });
     return new Response(object.body, { headers });
   });
+
+/** A year page of past papers, with that year's questions put into its HTML. */
+async function paperPage(c: Context<AppEnv>, exam: string, paper: PaperExam) {
+  const page = await c.env.ASSETS.fetch(new Request(new URL(c.req.path, c.req.url), c.req.raw));
+  if (!page.ok || !page.headers.get('content-type')?.startsWith('text/html')) return page;
+  const year = Number(c.req.param('year'));
+  const cache =
+    typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
+  const key = new Request(new URL(`${paper.path}/${year}?v=2`, c.req.url).toString());
+  const hit = await cache?.match(key);
+  if (hit) return hit;
+  let section = '';
+  try {
+    const rows = (await asVisitor(c, (db) =>
+      yearQuestions(db, exam, year, 500),
+    )) as unknown as PaperRow[];
+    section = paperSection(year, rows, PAPER_PAGE_ANSWERS, paper);
+  } catch (err) {
+    // Without its questions the page is still the page; never fail it for them.
+    console.error('paper page questions', err);
+    return page;
+  }
+  const html = (await page.text()).replace('</main>', `${section}\n</main>`);
+  const headers = new Headers(page.headers);
+  headers.set('cache-control', PAPER_PAGE_CACHE);
+  headers.delete('content-length');
+  headers.delete('etag');
+  const res = new Response(html, { status: 200, headers });
+  if (cache && section) c.executionCtx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}

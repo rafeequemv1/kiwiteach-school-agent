@@ -12,6 +12,10 @@ export type LandingMarketingTab =
   | 'neet-hub'
   /** /neet/pyq[/<year>], the past papers. */
   | 'neet'
+  /** /iiser, the IISER hub. */
+  | 'iiser-hub'
+  /** /iiser/pyq[/<year>], the IISER Aptitude Test past papers. */
+  | 'iiser'
   | 'test-prep'
   | 'mock-tests'
   | 'pricing'
@@ -63,6 +67,9 @@ export const MARKETING_PATH = {
   neetTestPrep: '/neet/test-prep',
   neetPyq: '/neet/pyq',
   mockTests: '/neet/mock-tests',
+  /** The IISER hub and its past papers (IISER Aptitude Test). */
+  iiserHub: '/iiser',
+  iiserPyq: '/iiser/pyq',
   pricing: '/pricing',
   blog: '/blog',
   privacy: '/privacy',
@@ -80,10 +87,13 @@ export const MARKETING_PATH = {
 
 export const NEET_PYQ_YEAR_START = 2012;
 export const NEET_PYQ_YEAR_END = 2026;
+/** IISER Aptitude Test papers on the site (there was no IAT in 2020). */
+export const IISER_PYQ_YEARS: readonly number[] = [2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025];
 
 export type ParsedMarketingRoute = {
   tab: LandingMarketingTab;
   blogSlug: string | null;
+  /** The past-paper year of the page: NEET on 'neet', IISER on 'iiser'. */
   neetPyqYear: number | null;
   mockDbSlug: string | null;
   mockTestId: string | null;
@@ -138,6 +148,16 @@ export function parseMarketingPath(pathname: string): ParsedMarketingRoute {
     if (section === 'test-prep' && rest.length === 0) return baseRoute('test-prep');
   }
 
+  if (head === 'iiser') {
+    const [, section, ...rest] = segments;
+    if (!section) return baseRoute('iiser-hub');
+    if (section === 'pyq') {
+      const year = rest[0] ? Number.parseInt(rest[0], 10) : null;
+      if (rest.length === 1 && isIiserPyqYear(year)) return baseRoute('iiser', null, year);
+      if (rest.length === 0) return baseRoute('iiser');
+    }
+  }
+
   if (head === 'tools' && toolSlugFromPath(path) !== undefined) return baseRoute('tools');
 
   if (path === MARKETING_PATH.features) return baseRoute('features');
@@ -170,6 +190,12 @@ export function isRecognizedMarketingPath(pathname: string): boolean {
     }
     if (segs[1] === 'mock-tests') return isMockTestsPath(segs.slice(1));
     return segs.length === 2 && segs[1] === 'test-prep';
+  }
+  if (segs[0] === 'iiser') {
+    if (segs.length === 1) return true;
+    if (segs[1] !== 'pyq') return false;
+    if (segs.length === 2) return true;
+    return segs.length === 3 && isIiserPyqYear(Number.parseInt(segs[2], 10));
   }
   if (segs[0] === 'tools') return toolSlugFromPath(p) !== undefined;
   return (
@@ -218,6 +244,14 @@ export function pathForNeetPyqYear(year: number): string {
   return `${MARKETING_PATH.neetPyq}/${year}`;
 }
 
+export function isIiserPyqYear(year: number | null | undefined): year is number {
+  return typeof year === 'number' && IISER_PYQ_YEARS.includes(year);
+}
+
+export function pathForIiserPyqYear(year: number): string {
+  return `${MARKETING_PATH.iiserPyq}/${year}`;
+}
+
 export function pathForMockTests(dbSlug?: string | null, testId?: string | null): string {
   if (dbSlug && testId) {
     return `${MARKETING_PATH.mockTests}/${encodeURIComponent(dbSlug)}/${encodeURIComponent(testId)}`;
@@ -250,6 +284,10 @@ export function pathForMarketingTab(tab: LandingMarketingTab, blogSlug?: string 
       return MARKETING_PATH.neetPyq;
     case 'mock-tests':
       return MARKETING_PATH.mockTests;
+    case 'iiser-hub':
+      return MARKETING_PATH.iiserHub;
+    case 'iiser':
+      return MARKETING_PATH.iiserPyq;
     case 'pricing':
       return MARKETING_PATH.pricing;
     case 'blog':

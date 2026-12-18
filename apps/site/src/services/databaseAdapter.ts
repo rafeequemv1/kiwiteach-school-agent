@@ -28,9 +28,13 @@ export type PyqAccess = {
     subjectName?: string | null;
     limit: number;
   }): Promise<PyqPracticeRow[]>;
-  fetchYearCounts(minYear?: number, maxYear?: number): Promise<Record<number, number>>;
-  fetchYearQuestions(year: number, limit?: number): Promise<PyqYearQuestionRow[]>;
-  fetchYearPreview(year: number): Promise<PyqYearQuestionRow[]>;
+  fetchYearCounts(
+    minYear?: number,
+    maxYear?: number,
+    exam?: string,
+  ): Promise<Record<number, number>>;
+  fetchYearQuestions(year: number, limit?: number, exam?: string): Promise<PyqYearQuestionRow[]>;
+  fetchYearPreview(year: number, exam?: string): Promise<PyqYearQuestionRow[]>;
 };
 
 export type AppDatabaseAdapter = {

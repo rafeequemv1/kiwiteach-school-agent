@@ -30,6 +30,10 @@ export function landingNavIdToHref(id: string): string {
       return pathForMarketingTab('test-prep');
     case 'neet':
       return pathForMarketingTab('neet');
+    case 'iiser-hub':
+      return pathForMarketingTab('iiser-hub');
+    case 'iiser':
+      return pathForMarketingTab('iiser');
     case 'mock-tests':
       return pathForMarketingTab('mock-tests');
     case 'pricing':
@@ -56,6 +60,8 @@ export function footerLinkToMarketing(
     NEET: 'neet-hub',
     'NEET Test Prep': 'test-prep',
     'NEET PYQ': 'neet',
+    IISER: 'iiser-hub',
+    'IISER PYQ': 'iiser',
     'Mock test': 'mock-tests',
     Pricing: 'pricing',
     Blog: 'blog',

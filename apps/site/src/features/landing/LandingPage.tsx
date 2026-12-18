@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import type React from 'react';
 import { lazy, Suspense } from 'react';
 import { Badge } from '@/components/ui/badge';
+import { IISER_PYQ_EXAM } from '../../pages/pyq-pages/pyqExams';
 import { LandingHomePage } from './LandingHomePage';
 import { renderPrivacy, renderTerms } from './LandingLegalPages';
 import { LandingNavDrawer } from './LandingNavDrawer';
@@ -23,6 +24,8 @@ const PricingPage = lazy(() => import('../../pages/PricingPage'));
 const NeetPyqPage = lazy(() => import('../../pages/pyq-pages/NeetPyqPage'));
 
 const NeetHubPage = lazy(() => import('../../pages/neet-hub/NeetHubPage'));
+
+const IiserHubPage = lazy(() => import('../../pages/iiser-hub/IiserHubPage'));
 
 const FeaturesPage = lazy(() => import('./FeaturesPage'));
 
@@ -220,6 +223,40 @@ const LandingPage: React.FC<LandingPageProps> = ({
             </motion.div>
           )}
           {activeTab === 'neet' && renderNeet()}
+          {activeTab === 'iiser-hub' && (
+            <motion.div
+              key="iiser-hub"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -16 }}
+              transition={{ duration: 0.28 }}
+              className="w-full"
+            >
+              <Suspense fallback={<MarketingRouteFallback />}>
+                <IiserHubPage onNavigate={(tab, year) => pushMarketingRoute(tab, null, year)} />
+              </Suspense>
+            </motion.div>
+          )}
+          {activeTab === 'iiser' && (
+            <motion.div
+              key="iiser"
+              initial="hidden"
+              animate="visible"
+              exit={{ opacity: 0, y: -20 }}
+              variants={containerVariants}
+              className="w-full"
+            >
+              <Suspense fallback={<MarketingRouteFallback />}>
+                <NeetPyqPage
+                  exam={IISER_PYQ_EXAM}
+                  isLoggedIn={!!isLoggedIn}
+                  onLoginClick={onLoginClick}
+                  selectedYear={neetPyqYear}
+                  onYearSelect={(year) => pushMarketingRoute('iiser', null, year)}
+                />
+              </Suspense>
+            </motion.div>
+          )}
           {activeTab === 'test-prep' &&
             renderTestPrep({
               isLoggedIn,

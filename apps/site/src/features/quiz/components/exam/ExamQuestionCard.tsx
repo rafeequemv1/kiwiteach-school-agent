@@ -13,7 +13,7 @@ import {
   resolveMatchingPaperColumns,
 } from '@kiwiteach/questions/matching';
 import { hasOptionImageUrls, optionImageUrlsAt } from '@kiwiteach/questions/option-images';
-import { Check as CheckIcon, LayoutGrid, X as XIcon } from 'lucide-react';
+import { Check as CheckIcon, LayoutGrid, Lightbulb, X as XIcon } from 'lucide-react';
 import {
   type Dispatch,
   type ReactNode,
@@ -65,6 +65,7 @@ export function ExamQuestionCard({
   handleOptionSelect,
   setQuestionMapOpen,
   review = false,
+  onShowExplanation,
 }: {
   embedded: boolean;
   displayQuestions: Question[];
@@ -73,6 +74,8 @@ export function ExamQuestionCard({
   handleOptionSelect: (optIndex: number) => void;
   setQuestionMapOpen: Dispatch<SetStateAction<boolean>>;
   review?: boolean;
+  /** When set, a button shows this question's answer and explanation. */
+  onShowExplanation?: () => void;
 }) {
   const {
     currentQ,
@@ -162,6 +165,17 @@ export function ExamQuestionCard({
           {review && (
             <span className={`text-sm font-semibold ${outcome.tone}`}>{outcome.text}</span>
           )}
+          {onShowExplanation && !review ? (
+            <button
+              type="button"
+              onClick={onShowExplanation}
+              className="flex shrink-0 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+              title="Shows the answer and explanation. Your choice for this question is then locked."
+            >
+              <Lightbulb size={15} aria-hidden />
+              Show explanation
+            </button>
+          ) : null}
           {!embedded && (
             <button
               type="button"

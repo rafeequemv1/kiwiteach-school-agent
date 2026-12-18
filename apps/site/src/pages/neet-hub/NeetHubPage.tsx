@@ -1,4 +1,12 @@
-import { ArrowRight, BookOpen, ClipboardList, FileText, GraduationCap, Timer } from 'lucide-react';
+import {
+  ArrowRight,
+  BookOpen,
+  ClipboardList,
+  FileText,
+  GraduationCap,
+  Play,
+  Timer,
+} from 'lucide-react';
 import type React from 'react';
 import { useEffect, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -12,6 +20,7 @@ import {
 } from '../../features/landing/marketingRoutes';
 import { landingTheme } from '../../features/landing/theme';
 import { apiDatabaseAdapter } from '../../services/databaseAdapter';
+import { requestPyqTestStart } from '../pyq-pages/pyqExams';
 
 interface NeetHubPageProps {
   /** In-app navigation (keeps the SPA from reloading); links still carry real hrefs. */
@@ -91,6 +100,11 @@ const NeetHubPage: React.FC<NeetHubPageProps> = ({ onNavigate }) => {
   const latestYear = years[0]?.[0] ?? null;
   const pyqHref = pathForMarketingTab('neet');
   const startHref = latestYear ? pathForNeetPyqYear(latestYear) : pyqHref;
+  /** Open the year's past-papers page with its test already started. */
+  const startTest = (year: number) => {
+    requestPyqTestStart('neet', year);
+    onNavigate('neet', year);
+  };
 
   return (
     <div className="w-full" data-testid="neet-hub">
@@ -123,7 +137,8 @@ const NeetHubPage: React.FC<NeetHubPageProps> = ({ onNavigate }) => {
               className="h-11! px-7! text-base!"
               onClick={(e) => {
                 e.preventDefault();
-                onNavigate('neet', latestYear);
+                if (latestYear) startTest(latestYear);
+                else onNavigate('neet');
                 window.scrollTo({ top: 0 });
               }}
             >
@@ -202,8 +217,8 @@ const NeetHubPage: React.FC<NeetHubPageProps> = ({ onNavigate }) => {
                 <HubLink
                   key={year}
                   href={pathForNeetPyqYear(year)}
-                  onGo={() => onNavigate('neet', year)}
-                  className="group rounded-2xl border border-zinc-200 bg-white p-4 no-underline transition-shadow hover:shadow-md"
+                  onGo={() => startTest(year)}
+                  className="group flex flex-col rounded-2xl border border-zinc-200 bg-white p-4 no-underline transition-shadow hover:shadow-md"
                 >
                   <span className="block font-heading text-2xl font-semibold text-zinc-900">
                     {year}
@@ -211,12 +226,9 @@ const NeetHubPage: React.FC<NeetHubPageProps> = ({ onNavigate }) => {
                   <span className="mt-1 block text-xs text-muted-foreground">
                     {count} questions
                   </span>
-                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-zinc-900">
+                  <span className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-full bg-zinc-900 px-4 py-2 text-xs font-semibold text-white transition-colors group-hover:bg-zinc-700">
+                    <Play className="size-3" aria-hidden />
                     Start test
-                    <ArrowRight
-                      className="size-3.5 transition-transform group-hover:translate-x-0.5"
-                      aria-hidden
-                    />
                   </span>
                 </HubLink>
               ))}

@@ -7,6 +7,7 @@ import {
 } from '../../seo/siteConfig';
 import {
   type LandingMarketingTab,
+  pathForIiserPyqYear,
   pathForMarketingTab,
   pathForMockTests,
   pathForNeetPyqYear,
@@ -90,6 +91,33 @@ export function buildLandingSeoPack(
         keywords: `${HOME_KEYWORDS}, NEET PYQ, previous year questions, medical entrance, botany, zoology, biology, chemistry, physics`,
         canonical: abs(pathForMarketingTab('neet')),
         ogImageAlt: 'KiwiTeach NEET previous-year questions practice for teachers in India',
+      };
+    case 'iiser-hub':
+      return {
+        title: `IISER Aptitude Test hub: IAT past papers 2017-2025 | ${SITE_NAME}`,
+        description:
+          'Attend IISER Aptitude Test (IAT) past papers from 2017 to 2025 as timed online tests with answers and explanations, and check the IAT exam pattern and marking.',
+        keywords: `${HOME_KEYWORDS}, IISER, IISER Aptitude Test, IAT past papers, IISER IAT previous year papers, IAT exam pattern`,
+        canonical: abs(pathForMarketingTab('iiser-hub')),
+        ogImageAlt: 'KiwiTeach IISER hub with IAT past papers',
+      };
+    case 'iiser':
+      if (neetPyqYear) {
+        return {
+          title: `IISER IAT ${neetPyqYear} question paper online test | ${SITE_NAME}`,
+          description: `Attend the IISER Aptitude Test ${neetPyqYear} question paper online, timed like the exam, with answers and explanations on KiwiTeach.`,
+          keywords: `${HOME_KEYWORDS}, IISER IAT ${neetPyqYear}, IAT ${neetPyqYear} question paper, IISER previous year paper, IISER online test`,
+          canonical: abs(pathForIiserPyqYear(neetPyqYear)),
+          ogImageAlt: `KiwiTeach IISER IAT ${neetPyqYear} past paper practice`,
+        };
+      }
+      return {
+        title: `IISER IAT previous year papers 2017-2025 | ${SITE_NAME}`,
+        description:
+          'IISER Aptitude Test (IAT) previous year question papers from 2017 to 2025 as timed online tests, with answers and explanations for Biology, Chemistry, Mathematics and Physics.',
+        keywords: `${HOME_KEYWORDS}, IISER IAT PYQ, IAT previous year papers, IISER question papers, IISER aptitude test practice`,
+        canonical: abs(pathForMarketingTab('iiser')),
+        ogImageAlt: 'KiwiTeach IISER IAT previous year papers',
       };
     case 'test-prep':
       return {

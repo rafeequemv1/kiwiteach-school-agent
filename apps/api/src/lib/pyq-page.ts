@@ -162,10 +162,20 @@ function formatDate(raw: unknown): string | null {
 }
 
 /**
- * The paper section for /neet/pyq/<year>. `withAnswers` questions (counted
- * from the start of each paper) show their answer and explanation.
+ * The paper section for a past-paper year page (/neet/pyq/<year>, /iiser/pyq/<year>).
+ * `withAnswers` questions (counted from the start of each paper) show their
+ * answer and explanation.
  */
-export function paperSection(year: number, rows: PaperRow[], withAnswers: number): string {
+export type PaperExam = { name: string; path: string };
+export const NEET_PAPER: PaperExam = { name: 'NEET', path: '/neet/pyq' };
+export const IISER_PAPER: PaperExam = { name: 'IISER IAT', path: '/iiser/pyq' };
+
+export function paperSection(
+  year: number,
+  rows: PaperRow[],
+  withAnswers: number,
+  exam: PaperExam = NEET_PAPER,
+): string {
   if (rows.length === 0) return '';
   const papers = new Map<string, PaperRow[]>();
   for (const r of rows) {
@@ -184,12 +194,12 @@ export function paperSection(year: number, rows: PaperRow[], withAnswers: number
 
   const parts: string[] = [];
   parts.push(`<section id="paper-questions">`);
-  parts.push(`<h2>NEET ${year} question paper with answers</h2>`);
+  parts.push(`<h2>${exam.name} ${year} question paper with answers</h2>`);
   const counts = [...subjectsOf(rows)].map(([s, list]) => `${s} ${list.length}`).join(', ');
   parts.push(
-    `<p>All ${rows.length} questions of the NEET ${year} paper${papers.size > 1 ? 's' : ''} (${escapeHtml(counts)}). ` +
+    `<p>All ${rows.length} questions of the ${exam.name} ${year} paper${papers.size > 1 ? 's' : ''} (${escapeHtml(counts)}). ` +
       `The first ${withAnswers} questions show the answer and explanation; ` +
-      `<a href="/neet/pyq/${year}">start the test</a> and sign in to attend every question and see every answer.</p>`,
+      `<a href="${exam.path}/${year}">start the test</a> and sign in to attend every question and see every answer.</p>`,
   );
 
   for (const [, list] of papers) {
@@ -197,9 +207,9 @@ export function paperSection(year: number, rows: PaperRow[], withAnswers: number
     const date = formatDate(meta.exam_date);
     if (papers.size > 1) {
       const note = typeof meta.paper_note === 'string' ? ` (${escapeHtml(meta.paper_note)})` : '';
-      parts.push(`<h3>NEET ${year} paper${date ? ` held on ${date}` : ''}${note}</h3>`);
+      parts.push(`<h3>${exam.name} ${year} paper${date ? ` held on ${date}` : ''}${note}</h3>`);
     } else if (date) {
-      parts.push(`<p>NEET ${year} was held on ${date}.</p>`);
+      parts.push(`<p>${exam.name} ${year} was held on ${date}.</p>`);
     }
     let index = 0;
     for (const [subject, qs] of subjectsOf(list)) {
@@ -210,7 +220,7 @@ export function paperSection(year: number, rows: PaperRow[], withAnswers: number
         item.push(paragraphs(q.question_text));
         if (q.image_url) {
           item.push(
-            `<img src="${escapeHtml(q.image_url)}" alt="Figure for NEET ${year} question ${escapeHtml(String(n))}" loading="lazy">`,
+            `<img src="${escapeHtml(q.image_url)}" alt="Figure for ${exam.name} ${year} question ${escapeHtml(String(n))}" loading="lazy">`,
           );
         }
         if (q.column_a?.length && q.column_b?.length) {

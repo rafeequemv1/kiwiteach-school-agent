@@ -2,11 +2,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { HERO_FLOATING_INSIGHTS } from './landingContent';
 import { initialMarketingFromWindow } from './landingRoutes';
 import {
+  isIiserPyqYear,
   isNeetPyqYear,
   isRecognizedMarketingPath,
   type LandingMarketingTab,
   parseAuthPath,
   parseMarketingPath,
+  pathForIiserPyqYear,
   pathForMarketingTab,
   pathForMockTests,
   pathForNeetPyqYear,
@@ -48,7 +50,10 @@ export function useLandingNavigation() {
       nextMockTestId: string | null = null,
     ) => {
       const nextSlug = tab === 'blog-post' ? slug : null;
-      const nextPyqYear = tab === 'neet' && isNeetPyqYear(pyqYear) ? pyqYear : null;
+      const nextPyqYear =
+        (tab === 'neet' && isNeetPyqYear(pyqYear)) || (tab === 'iiser' && isIiserPyqYear(pyqYear))
+          ? pyqYear
+          : null;
       const dbSlug = tab === 'mock-tests' ? nextMockDbSlug : null;
       const testId = tab === 'mock-tests' ? nextMockTestId : null;
       setBlogSlug(nextSlug);
@@ -57,7 +62,9 @@ export function useLandingNavigation() {
       setMockTestId(testId);
       setActiveTab(tab);
       let path = pathForMarketingTab(tab, nextSlug);
-      if (nextPyqYear) path = pathForNeetPyqYear(nextPyqYear);
+      if (nextPyqYear) {
+        path = tab === 'iiser' ? pathForIiserPyqYear(nextPyqYear) : pathForNeetPyqYear(nextPyqYear);
+      }
       if (tab === 'mock-tests') path = pathForMockTests(dbSlug, testId);
       window.history.pushState(null, '', path);
       setNavDrawerOpen(false);
@@ -125,6 +132,8 @@ export function useLandingNavigation() {
     else if (tabId === 'pricing') pushMarketingRoute('pricing');
     else if (tabId === 'neet-hub') pushMarketingRoute('neet-hub');
     else if (tabId === 'neet') pushMarketingRoute('neet');
+    else if (tabId === 'iiser-hub') pushMarketingRoute('iiser-hub');
+    else if (tabId === 'iiser') pushMarketingRoute('iiser');
     else if (tabId === 'mock-tests') pushMarketingRoute('mock-tests');
     else if (tabId === 'kiwiscan') pushMarketingRoute('kiwiscan');
     else if (tabId === 'kiwitable') pushMarketingRoute('kiwitable');
@@ -140,6 +149,7 @@ export function useLandingNavigation() {
     (linkId === 'test-prep' && activeTab === 'test-prep') ||
     (linkId === 'neet' && activeTab === 'neet') ||
     (linkId === 'neet-hub' && activeTab === 'neet-hub') ||
+    (linkId === 'iiser-hub' && (activeTab === 'iiser-hub' || activeTab === 'iiser')) ||
     (linkId === 'mock-tests' && activeTab === 'mock-tests') ||
     (linkId === 'pricing' && activeTab === 'pricing') ||
     (linkId === 'blog' && (activeTab === 'blog' || activeTab === 'blog-post')) ||
@@ -151,6 +161,8 @@ export function useLandingNavigation() {
     activeTab === 'neet-hub' ||
     activeTab === 'test-prep' ||
     activeTab === 'neet' ||
+    activeTab === 'iiser-hub' ||
+    activeTab === 'iiser' ||
     activeTab === 'mock-tests';
   const isProductsDropdownActive = activeTab === 'kiwiscan' || activeTab === 'kiwitable';
 

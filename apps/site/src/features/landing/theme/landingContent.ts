@@ -8,6 +8,8 @@ export const landingNavLinks = [
   { id: 'neet', label: 'NEET past papers' },
   { id: 'mock-tests', label: 'NEET mock tests' },
   { id: 'test-prep', label: 'NEET Test Prep' },
+  /** IISER Aptitude Test: the hub with its past papers. */
+  { id: 'iiser-hub', label: 'IISER' },
   /** Rendered as a dropdown (KiwiScan, KiwiTable) on desktop and a grouped list in the mobile drawer. */
   { id: 'products', label: 'Products' },
   { id: 'tools', label: 'Free tools' },
@@ -130,6 +132,7 @@ export const footerColumns = [
       'NEET',
       'NEET Test Prep',
       'NEET PYQ',
+      'IISER PYQ',
       'Mock test',
       'KiwiScan OMR scanner',
       'KiwiTable timetable',

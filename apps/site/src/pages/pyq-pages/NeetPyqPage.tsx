@@ -4,28 +4,32 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { GoogleButton, googleStartHref } from '../../auth/GoogleButton';
 import { LandingCtaButton } from '../../features/landing/LandingCtaButton';
-import { pathForNeetPyqYear } from '../../features/landing/marketingRoutes';
 import { landingTheme } from '../../features/landing/theme';
 import InteractiveQuizSession from '../../features/quiz/components/InteractiveQuizSession';
 import type { Question } from '../../features/quiz/types';
 import { apiDatabaseAdapter } from '../../services/databaseAdapter';
 import { type PyqPaper, pyqRowToQuestion, sortRowsInPaperOrder, splitByPaper } from './neetPyqRows';
+import { NEET_PYQ_EXAM, type PyqExam, takePyqTestStart } from './pyqExams';
 
 interface NeetPyqPageProps {
   isLoggedIn: boolean;
   onLoginClick: () => void;
   selectedYear?: number | null;
   onYearSelect?: (year: number) => void;
+  /** Whose past papers: NEET unless told otherwise. */
+  exam?: PyqExam;
 }
-
-const PYQ_YEARS = Array.from({ length: 2026 - 2012 + 1 }, (_, i) => 2012 + i);
 
 const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
   isLoggedIn,
   onLoginClick,
   selectedYear = null,
   onYearSelect,
+  exam = NEET_PYQ_EXAM,
 }) => {
+  const PYQ_YEARS = exam.years;
+  const firstYear = PYQ_YEARS[0];
+  const lastYear = PYQ_YEARS[PYQ_YEARS.length - 1];
   const [yearCounts, setYearCounts] = useState<Record<number, number>>({});
   const [loadingCounts, setLoadingCounts] = useState(false);
   const [startingYear, setStartingYear] = useState<number | null>(null);
@@ -48,7 +52,7 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
     (async () => {
       setLoadingCounts(true);
       try {
-        const counts = await apiDatabaseAdapter.pyq.fetchYearCounts(2012, 2026);
+        const counts = await apiDatabaseAdapter.pyq.fetchYearCounts(firstYear, lastYear, exam.slug);
         if (!cancelled) setYearCounts(counts);
       } catch {
         if (!cancelled) setYearCounts({});
@@ -60,7 +64,7 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [firstYear, lastYear, exam.slug]);
 
   useEffect(() => {
     if (paperChoice) {
@@ -70,20 +74,23 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
 
   const availableYears = useMemo(
     () => PYQ_YEARS.filter((year) => (yearCounts[year] || 0) > 0),
-    [yearCounts],
+    [PYQ_YEARS, yearCounts],
   );
 
-  const startPaper = useCallback((year: number, paper: PyqPaper, preview: boolean) => {
-    const questions = sortRowsInPaperOrder(paper.rows)
-      .map(pyqRowToQuestion)
-      .filter((q): q is Question => q != null);
-    if (questions.length === 0) {
-      setError(`No attendable MCQ questions are uploaded for NEET ${year} yet.`);
-      return;
-    }
-    setPaperChoice(null);
-    setSession({ year, questions, preview, paperLabel: paper.label });
-  }, []);
+  const startPaper = useCallback(
+    (year: number, paper: PyqPaper, preview: boolean) => {
+      const questions = sortRowsInPaperOrder(paper.rows)
+        .map(pyqRowToQuestion)
+        .filter((q): q is Question => q != null);
+      if (questions.length === 0) {
+        setError(`No attendable MCQ questions are uploaded for ${exam.name} ${year} yet.`);
+        return;
+      }
+      setPaperChoice(null);
+      setSession({ year, questions, preview, paperLabel: paper.label });
+    },
+    [exam.name],
+  );
 
   const startYearTest = useCallback(
     async (year: number) => {
@@ -100,12 +107,12 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
       try {
         const papers = splitByPaper(
           preview
-            ? await apiDatabaseAdapter.pyq.fetchYearPreview(year)
-            : await apiDatabaseAdapter.pyq.fetchYearQuestions(year, 500),
+            ? await apiDatabaseAdapter.pyq.fetchYearPreview(year, exam.slug)
+            : await apiDatabaseAdapter.pyq.fetchYearQuestions(year, 500, exam.slug),
         );
 
         if (papers.length === 0) {
-          setError(`No attendable MCQ questions are uploaded for NEET ${year} yet.`);
+          setError(`No attendable MCQ questions are uploaded for ${exam.name} ${year} yet.`);
           return;
         }
         if (papers.length > 1) {
@@ -114,21 +121,28 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
         }
         startPaper(year, papers[0], preview);
       } catch (e: unknown) {
-        setError(e instanceof Error ? e.message : `Could not load NEET ${year} PYQ questions.`);
+        setError(
+          e instanceof Error ? e.message : `Could not load ${exam.name} ${year} PYQ questions.`,
+        );
       } finally {
         setStartingYear(null);
       }
     },
-    [isLoggedIn, onYearSelect, startPaper],
+    [exam.name, exam.slug, isLoggedIn, onYearSelect, startPaper],
   );
 
+  // A hub's year card asked for this paper: open the test straight away.
+  useEffect(() => {
+    if (selectedYear && takePyqTestStart(exam.slug, selectedYear)) void startYearTest(selectedYear);
+  }, [exam.slug, selectedYear, startYearTest]);
+
   const pageTitle = selectedYear
-    ? `NEET ${selectedYear} previous year question paper`
-    : 'Attend NEET previous year papers by year';
+    ? `${exam.name} ${selectedYear} previous year question paper`
+    : `Attend ${exam.name} previous year papers by year`;
 
   const pageSubtitle = selectedYear
-    ? `Open the NEET ${selectedYear} PYQ test, practice online, and review answers after submission.`
-    : 'Choose a NEET PYQ year from 2012 to 2026 and attend the paper online.';
+    ? `Open the ${exam.name} ${selectedYear} PYQ test, practice online, and review answers after submission.`
+    : `Choose a year from ${firstYear} to ${lastYear} and attend the ${exam.name} paper online.`;
 
   if (session) {
     const signIn = () => {
@@ -139,18 +153,21 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
       <InteractiveQuizSession
         key={`${session.year}-${session.paperLabel}-${session.preview}`}
         questions={session.questions}
-        topic={`NEET ${session.year} PYQ`}
-        title={`NEET ${session.year}`}
+        topic={`${exam.name} ${session.year} PYQ`}
+        title={`${exam.name} ${session.year}`}
         subtitle={`${session.paperLabel} · +4 / −1`}
         onExit={() => setSession(null)}
         exitButtonLabel="Back to past papers"
         layout="fullscreen"
-        // NEET gives a minute a question (180 questions in 3 hours).
-        examDurationSeconds={Math.max(60, session.questions.length * 60)}
+        showExplanations
+        // The exam's own pace (NEET a minute a question, IAT three).
+        examDurationSeconds={Math.max(60, session.questions.length * exam.secondsPerQuestion)}
         gate={
           session.preview
             ? ({ seeScore, close }) => (
                 <SignInToContinue
+                  examName={exam.name}
+                  yearPath={exam.pathForYear(session.year)}
                   year={session.year}
                   answeredUpTo={session.questions.length}
                   onEmail={signIn}
@@ -183,7 +200,7 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
             variant="outline"
             className="rounded-full border-white/25 bg-white/10 text-[11px] font-semibold uppercase tracking-wider text-indigo-100"
           >
-            NEET PYQ
+            {exam.name} PYQ
           </Badge>
           <h1 className="mt-6 font-heading text-4xl font-semibold tracking-tight text-white md:text-6xl">
             {pageTitle}
@@ -214,7 +231,7 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
                 Breadcrumb years
               </p>
               <h2 className="mt-2 font-heading text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
-                NEET PYQ list from 2012 to 2026
+                {exam.name} PYQ list from {firstYear} to {lastYear}
               </h2>
             </div>
             {isLoggedIn && (
@@ -237,7 +254,7 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
           {paperChoice ? (
             <div className="mb-6 rounded-2xl border border-black bg-white p-5 shadow-xs">
               <p className="font-heading text-lg font-semibold text-black">
-                NEET {paperChoice.year} has {paperChoice.papers.length} papers. Which one?
+                {exam.name} {paperChoice.year} has {paperChoice.papers.length} papers. Which one?
               </p>
               <ul className="mt-4 grid list-none gap-3 p-0 sm:grid-cols-2">
                 {paperChoice.papers.map((paper) => (
@@ -258,7 +275,7 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
             </div>
           ) : null}
 
-          <nav aria-label="NEET PYQ year list">
+          <nav aria-label={`${exam.name} PYQ year list`}>
             <ul className="grid list-none grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {PYQ_YEARS.map((year) => {
                 const count = yearCounts[year] || 0;
@@ -289,10 +306,12 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
                     </div>
                     <h3 className="mt-4 font-heading text-xl font-semibold text-black">
                       {comingSoon ? (
-                        <span>NEET {year} PYQ</span>
+                        <span>
+                          {exam.name} {year} PYQ
+                        </span>
                       ) : (
                         <a
-                          href={pathForNeetPyqYear(year)}
+                          href={exam.pathForYear(year)}
                           onClick={(e) => {
                             e.preventDefault();
                             void startYearTest(year);
@@ -300,7 +319,7 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
                           aria-current={selectedYear === year ? 'page' : undefined}
                           className="no-underline transition-colors hover:text-primary"
                         >
-                          NEET {year} PYQ
+                          {exam.name} {year} PYQ
                         </a>
                       )}
                     </h3>
@@ -308,8 +327,8 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
                       {comingSoon
                         ? 'Questions for this year are not uploaded yet. Check back soon.'
                         : hasQuestions
-                          ? `${count} questions · timed like NEET.`
-                          : 'Full paper, timed like NEET.'}
+                          ? `${count} questions · timed like ${exam.name}.`
+                          : `Full paper, timed like ${exam.name}.`}
                     </p>
                     {comingSoon ? (
                       <button
@@ -343,12 +362,16 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
 
 /** After the first questions: sign in (Google or an email code) to attend the whole paper. */
 function SignInToContinue({
+  examName,
+  yearPath,
   year,
   answeredUpTo,
   onEmail,
   onSeeScore,
   onClose,
 }: {
+  examName: string;
+  yearPath: string;
   year: number;
   answeredUpTo: number;
   onEmail: () => void;
@@ -373,11 +396,11 @@ function SignInToContinue({
           Sign in to continue
         </h2>
         <p className="mt-2 text-sm text-zinc-600">
-          You have done questions 1 to {answeredUpTo}. Sign in to attend the full NEET {year} paper
-          and keep your results. It is free for students.
+          You have done questions 1 to {answeredUpTo}. Sign in to attend the full {examName} {year}{' '}
+          paper and keep your results. It is free for students.
         </p>
         <div className="mt-5 grid gap-2">
-          <GoogleButton href={googleStartHref(pathForNeetPyqYear(year))} className="h-11" />
+          <GoogleButton href={googleStartHref(yearPath)} className="h-11" />
           <button
             type="button"
             onClick={onEmail}
