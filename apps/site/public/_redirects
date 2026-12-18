@@ -1,0 +1,6 @@
+# The NEET pages moved under the /neet hub (December 2026). Old links keep working.
+/neet-pyq /neet/pyq 301
+/neet-pyq/* /neet/pyq/:splat 301
+/neet-test-prep /neet/test-prep 301
+/mock-tests /neet/mock-tests 301
+/mock-tests/* /neet/mock-tests/:splat 301

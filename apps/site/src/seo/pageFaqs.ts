@@ -89,7 +89,29 @@ export const PAGE_ANSWERS: Readonly<Record<string, PageAnswers>> = {
       },
     ],
   },
-  '/neet-test-prep': {
+  '/neet': {
+    faqTitle: 'Questions about NEET on KiwiTeach',
+    definition:
+      'The KiwiTeach NEET hub brings everything for NEET into one place: real NEET past papers from 2012 to 2026 to attend as timed online tests, NEET mock tests, NEET articles, and the exam pattern and marking scheme.',
+    faqs: [
+      {
+        question: 'What is the NEET exam pattern?',
+        answer:
+          'NEET UG has 180 compulsory questions in 3 hours: 45 Physics, 45 Chemistry and 90 Biology (45 Botany and 45 Zoology). A correct answer gets 4 marks and a wrong answer loses 1 mark, for a total of 720 marks.',
+      },
+      {
+        question: 'Can I attend NEET past papers for free?',
+        answer:
+          'Yes. The first 10 questions of every paper open without signing in. Sign in with Google or an email code to attend the rest of the paper and see your score.',
+      },
+      {
+        question: 'Are the past papers timed like the real exam?',
+        answer:
+          'Yes. Each paper runs as a full-screen timed test with a question palette, mark for review and the same +4 / -1 marking, then shows your score by subject and lets you review every answer.',
+      },
+    ],
+  },
+  '/neet/test-prep': {
     faqTitle: 'Questions about NEET test prep on KiwiTeach',
     definition:
       'KiwiTeach NEET test prep is a set of tools for NEET coaching teachers: choose the chapters you have taught, set the Easy / Medium / Hard balance, and generate a NEET-style paper from the question bank, then print it with an answer key and OMR sheet or run it as a timed online exam for your batch.',
@@ -116,10 +138,10 @@ export const PAGE_ANSWERS: Readonly<Record<string, PageAnswers>> = {
       },
     ],
   },
-  '/neet-pyq': {
+  '/neet/pyq': {
     faqTitle: 'Questions about NEET PYQ practice',
     definition:
-      'The KiwiTeach NEET PYQ section has one page for every NEET year from 2011 to 2026. Students and teachers sign in to attend a year’s previous-year question paper online and review the answers; a year whose questions are not uploaded yet says so on its page.',
+      'The KiwiTeach NEET PYQ section has one page for every NEET year from 2011 to 2026. Anyone can attend the first 10 questions of a year’s previous-year question paper online; students and teachers sign in to attend the rest and review the answers. A year whose questions are not uploaded yet says so on its page.',
     faqs: [
       {
         question: 'Which NEET years are available?',
@@ -129,7 +151,7 @@ export const PAGE_ANSWERS: Readonly<Record<string, PageAnswers>> = {
       {
         question: 'How do I attend a NEET PYQ paper online?',
         answer:
-          'Open the year’s page, sign in with an email code or Google, and start the paper. After you submit you can review each question with the correct answer.',
+          'Open the year’s page and press Start test. The first 10 questions open straight away; sign in with Google or an email code to attend the rest. After you submit you can review each question with the correct answer.',
       },
       {
         question: 'Can teachers use the NEET PYQs with their classes?',

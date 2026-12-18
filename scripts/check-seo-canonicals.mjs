@@ -36,9 +36,10 @@ const failures = [];
 const expectedSitemapPaths = [
   '/',
   '/features',
-  '/neet-test-prep',
-  '/neet-pyq',
-  ...Array.from({ length: 16 }, (_, index) => `/neet-pyq/${2011 + index}`),
+  '/neet',
+  '/neet/test-prep',
+  '/neet/pyq',
+  ...Array.from({ length: 16 }, (_, index) => `/neet/pyq/${2011 + index}`),
   '/pricing',
   '/omr-scanner/kiwiscan',
   '/school-timetable/kiwitable',
@@ -51,7 +52,7 @@ const expectedSitemapPaths = [
   '/editorial-guidelines',
   '/sitemap',
   '/blog',
-  '/mock-tests',
+  '/neet/mock-tests',
 ];
 
 async function walk(dir) {
@@ -187,8 +188,8 @@ const llmsPath = path.join(root, 'public', 'llms.txt');
 const llms = await readFile(llmsPath, 'utf8');
 for (const requiredUrl of [
   `${preferredOrigin}/`,
-  `${preferredOrigin}/neet-test-prep`,
-  `${preferredOrigin}/neet-pyq`,
+  `${preferredOrigin}/neet/test-prep`,
+  `${preferredOrigin}/neet/pyq`,
   `${preferredOrigin}/sitemap.xml`,
 ]) {
   if (!llms.includes(requiredUrl)) {
@@ -212,7 +213,7 @@ for (const expectedPath of expectedSitemapPaths) {
 const emptyStates = [
   ['/blog', 'New articles are on the way'],
   ['/tools', 'New free tools are coming soon'],
-  ['/mock-tests', 'New mock tests are coming soon'],
+  ['/neet/mock-tests', 'New mock tests are coming soon'],
 ];
 for (const [indexPath, text] of emptyStates) {
   const file = fileForPublicPath(indexPath);
@@ -226,7 +227,7 @@ for (const [indexPath, text] of emptyStates) {
 for (const file of [sitemapPath, llmsPath, htmlSitemapPath, path.join(root, 'index.html')]) {
   const content = await readFile(file, 'utf8');
   for (const match of content.matchAll(
-    new RegExp(`${preferredOrigin}/(?:blog|tools|mock-tests)/[^\\s"'<)]+`, 'g'),
+    new RegExp(`${preferredOrigin}/(?:blog|tools|neet/mock-tests)/[^\\s"'<)]+`, 'g'),
   )) {
     const linked = match[0].slice(preferredOrigin.length).replace(/\/+$/, '');
     if (!existsSync(fileForPublicPath(linked))) {

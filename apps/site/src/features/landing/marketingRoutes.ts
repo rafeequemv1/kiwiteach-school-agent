@@ -8,6 +8,9 @@ import { isPublicMockDatabase, isPublicMockTest } from './MockTests/publicMockTe
 export type LandingMarketingTab =
   | 'home'
   | 'features'
+  /** /neet, the NEET hub. */
+  | 'neet-hub'
+  /** /neet/pyq[/<year>], the past papers. */
   | 'neet'
   | 'test-prep'
   | 'mock-tests'
@@ -55,9 +58,11 @@ export function pathForAuthMode(mode: AuthPathMode): string {
 export const MARKETING_PATH = {
   home: '/',
   features: '/features',
-  neetTestPrep: '/neet-test-prep',
-  neetPyq: '/neet-pyq',
-  mockTests: '/mock-tests',
+  /** The NEET hub: past papers, mock tests, articles and the school page live under it. */
+  neetHub: '/neet',
+  neetTestPrep: '/neet/test-prep',
+  neetPyq: '/neet/pyq',
+  mockTests: '/neet/mock-tests',
   pricing: '/pricing',
   blog: '/blog',
   privacy: '/privacy',
@@ -117,24 +122,25 @@ export function parseMarketingPath(pathname: string): ParsedMarketingRoute {
     return baseRoute('blog');
   }
 
-  if (head === 'neet-pyq') {
-    const year = segments[1] ? Number.parseInt(segments[1], 10) : null;
-    if (segments.length === 2 && isNeetPyqYear(year)) {
-      return baseRoute('neet', null, year);
+  if (head === 'neet') {
+    const [, section, ...rest] = segments;
+    if (!section) return baseRoute('neet-hub');
+    if (section === 'pyq') {
+      const year = rest[0] ? Number.parseInt(rest[0], 10) : null;
+      if (rest.length === 1 && isNeetPyqYear(year)) return baseRoute('neet', null, year);
+      if (rest.length === 0) return baseRoute('neet');
     }
-    if (segments.length === 1) return baseRoute('neet');
+    if (section === 'mock-tests' && isMockTestsPath(segments.slice(1))) {
+      const dbSlug = rest[0] ? decodeURIComponent(rest[0]) : null;
+      const testId = rest[1] ? decodeURIComponent(rest[1]) : null;
+      return baseRoute('mock-tests', null, null, dbSlug, testId);
+    }
+    if (section === 'test-prep' && rest.length === 0) return baseRoute('test-prep');
   }
 
   if (head === 'tools' && toolSlugFromPath(path) !== undefined) return baseRoute('tools');
 
-  if (head === 'mock-tests' && isMockTestsPath(segments)) {
-    const dbSlug = segments[1] ? decodeURIComponent(segments[1]) : null;
-    const testId = segments[2] ? decodeURIComponent(segments[2]) : null;
-    return baseRoute('mock-tests', null, null, dbSlug, testId);
-  }
-
   if (path === MARKETING_PATH.features) return baseRoute('features');
-  if (path === MARKETING_PATH.neetTestPrep) return baseRoute('test-prep');
   if (path === MARKETING_PATH.pricing) return baseRoute('pricing');
   if (path === MARKETING_PATH.privacy) return baseRoute('privacy');
   if (path === MARKETING_PATH.terms) return baseRoute('terms');
@@ -155,16 +161,19 @@ export function isRecognizedMarketingPath(pathname: string): boolean {
   if (p === '/') return true;
   const segs = p.split('/').filter(Boolean);
   if (segs[0] === 'blog') return true;
-  if (segs[0] === 'neet-pyq') {
+  if (segs[0] === 'neet') {
     if (segs.length === 1) return true;
-    if (segs.length === 2) return isNeetPyqYear(Number.parseInt(segs[1], 10));
-    return false;
+    if (segs[1] === 'pyq') {
+      if (segs.length === 2) return true;
+      if (segs.length === 3) return isNeetPyqYear(Number.parseInt(segs[2], 10));
+      return false;
+    }
+    if (segs[1] === 'mock-tests') return isMockTestsPath(segs.slice(1));
+    return segs.length === 2 && segs[1] === 'test-prep';
   }
-  if (segs[0] === 'mock-tests') return isMockTestsPath(segs);
   if (segs[0] === 'tools') return toolSlugFromPath(p) !== undefined;
   return (
     p === MARKETING_PATH.features ||
-    p === MARKETING_PATH.neetTestPrep ||
     p === MARKETING_PATH.pricing ||
     p === MARKETING_PATH.privacy ||
     p === MARKETING_PATH.terms ||
@@ -179,8 +188,8 @@ export function isRecognizedMarketingPath(pathname: string): boolean {
 }
 
 /**
- * `/mock-tests`, or a database or test the site lists (MockTests/publicMockTests.json).
- * Anything else under /mock-tests is not a page, like an unknown /tools/<slug>.
+ * `/neet/mock-tests`, or a database or test the site lists (MockTests/publicMockTests.json).
+ * Anything else under /neet/mock-tests is not a page, like an unknown /tools/<slug>.
  */
 function isMockTestsPath(segments: string[]): boolean {
   if (segments.length === 1) return true;
@@ -235,6 +244,8 @@ export function pathForMarketingTab(tab: LandingMarketingTab, blogSlug?: string 
       return MARKETING_PATH.features;
     case 'test-prep':
       return MARKETING_PATH.neetTestPrep;
+    case 'neet-hub':
+      return MARKETING_PATH.neetHub;
     case 'neet':
       return MARKETING_PATH.neetPyq;
     case 'mock-tests':

@@ -1,12 +1,12 @@
 import entries from './publicMockTests.json';
 
 /**
- * The mock tests the public site shows at /mock-tests. The tests themselves
+ * The mock tests the public site shows at /neet/mock-tests. The tests themselves
  * live in the database (b2c_mock_tests, shared with the in-app mock tests);
  * a test appears on the site only once it is listed here, by its database
  * slug and its own slug or id, e.g. { "database": "neet", "test": "neet-full-mock-01" }.
- * Empty for now: /mock-tests shows its empty state, and any old
- * /mock-tests/<database>[/<test>] address is not a site page.
+ * Empty for now: /neet/mock-tests shows its empty state, and any old
+ * /neet/mock-tests/<database>[/<test>] address is not a site page.
  */
 export type PublicMockTest = { database: string; test: string };
 

@@ -45,8 +45,8 @@ const PAGES = [
   '/blog',
   '/features',
   '/tools',
-  '/neet-pyq',
-  '/mock-tests',
+  '/neet/pyq',
+  '/neet/mock-tests',
   '/about',
   '/contact',
   '/login',
@@ -166,7 +166,7 @@ async function main() {
     /** Signs in by email code and lands back on the mock tests page. */
     async function signIn(p: Page, email: string) {
       const before = (worker.logs().match(/is your KiwiTeach sign-in code/g) ?? []).length;
-      await p.goto(`${worker.base}/login?return=${encodeURIComponent('/mock-tests')}`);
+      await p.goto(`${worker.base}/login?return=${encodeURIComponent('/neet/mock-tests')}`);
       await p.getByRole('textbox').first().fill(email);
       await p
         .getByRole('button', { name: /continue|send|code/i })
@@ -178,7 +178,7 @@ async function main() {
         .getByRole('button', { name: /verify|sign in|continue/i })
         .first()
         .click();
-      await p.waitForURL(/\/mock-tests$/);
+      await p.waitForURL(/\/neet\/mock-tests$/);
     }
 
     await check('sign in by email code returns to the page', () => signIn(page, EMAIL));

@@ -163,7 +163,7 @@ function MockTestsEmptyState() {
         We are preparing fresh mock tests. Each one will be listed here as soon as it is published.
       </p>
       <a
-        href="/neet-pyq"
+        href="/neet/pyq"
         className="mt-5 inline-flex text-sm font-semibold text-primary underline-offset-4 hover:underline"
       >
         Practise NEET previous year questions meanwhile

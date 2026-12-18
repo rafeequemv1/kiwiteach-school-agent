@@ -32,7 +32,7 @@ export async function seoChecks(ctx: SmokeContext) {
     });
 
     await check('an address that is not a page is a noindex 404', async () => {
-      for (const path of ['/no-such-page', '/neet-pyq/1999', '/features/extra']) {
+      for (const path of ['/no-such-page', '/neet/pyq/1999', '/features/extra']) {
         const res = await get(path);
         const body = await res.text();
         if (res.status() !== 404 || !body.includes('<meta name="robots" content="noindex')) {
@@ -51,8 +51,8 @@ export async function seoChecks(ctx: SmokeContext) {
         for (const path of [
           '/',
           '/features',
-          '/neet-test-prep',
-          '/neet-pyq',
+          '/neet/test-prep',
+          '/neet/pyq',
           '/pricing',
           '/about',
         ]) {

@@ -175,7 +175,7 @@ KiwiTeach remembers which questions a class has already seen, so new mocks avoid
 
 ## NEET previous year questions (PYQ)
 
-The KiwiTeach NEET PYQ section has one page for every NEET year from 2011 to 2026. Students and teachers sign in to attend a year’s previous-year question paper online and review the answers; a year whose questions are not uploaded yet says so on its page.
+The KiwiTeach NEET PYQ section has one page for every NEET year from 2011 to 2026. Anyone can attend the first 10 questions of a year’s previous-year question paper online; students and teachers sign in to attend the rest and review the answers. A year whose questions are not uploaded yet says so on its page.
 
 ### Which NEET years are available?
 
@@ -183,13 +183,13 @@ There is a page for every NEET year from 2011 to 2026. Years whose questions hav
 
 ### How do I attend a NEET PYQ paper online?
 
-Open the year’s page, sign in with an email code or Google, and start the paper. After you submit you can review each question with the correct answer.
+Open the year’s page and press Start test. The first 10 questions open straight away; sign in with Google or an email code to attend the rest. After you submit you can review each question with the correct answer.
 
 ### Can teachers use the NEET PYQs with their classes?
 
 Yes. Teachers and coaching teams use the year pages to plan PYQ sessions, revision assignments and year-wise performance review.
 
-Year pages: https://www.kiwiteach.com/neet-pyq/2026, https://www.kiwiteach.com/neet-pyq/2025, https://www.kiwiteach.com/neet-pyq/2024, https://www.kiwiteach.com/neet-pyq/2023, https://www.kiwiteach.com/neet-pyq/2022, https://www.kiwiteach.com/neet-pyq/2021, https://www.kiwiteach.com/neet-pyq/2020, https://www.kiwiteach.com/neet-pyq/2019, https://www.kiwiteach.com/neet-pyq/2018, https://www.kiwiteach.com/neet-pyq/2017, https://www.kiwiteach.com/neet-pyq/2016, https://www.kiwiteach.com/neet-pyq/2015, https://www.kiwiteach.com/neet-pyq/2014, https://www.kiwiteach.com/neet-pyq/2013, https://www.kiwiteach.com/neet-pyq/2012, https://www.kiwiteach.com/neet-pyq/2011.
+Year pages: https://www.kiwiteach.com/neet/pyq/2026, https://www.kiwiteach.com/neet/pyq/2025, https://www.kiwiteach.com/neet/pyq/2024, https://www.kiwiteach.com/neet/pyq/2023, https://www.kiwiteach.com/neet/pyq/2022, https://www.kiwiteach.com/neet/pyq/2021, https://www.kiwiteach.com/neet/pyq/2020, https://www.kiwiteach.com/neet/pyq/2019, https://www.kiwiteach.com/neet/pyq/2018, https://www.kiwiteach.com/neet/pyq/2017, https://www.kiwiteach.com/neet/pyq/2016, https://www.kiwiteach.com/neet/pyq/2015, https://www.kiwiteach.com/neet/pyq/2014, https://www.kiwiteach.com/neet/pyq/2013, https://www.kiwiteach.com/neet/pyq/2012, https://www.kiwiteach.com/neet/pyq/2011.
 
 ## KiwiScan: OMR scanner app
 
@@ -277,7 +277,7 @@ KiwiTable is part of the KiwiTeach family of school tools. Schools can use it on
 
 ## Journal, free tools and mock tests
 
-There are no published journal articles, free tools or public mock tests at the moment. New ones will be listed on https://www.kiwiteach.com/blog, https://www.kiwiteach.com/tools and https://www.kiwiteach.com/mock-tests when they are published.
+There are no published journal articles, free tools or public mock tests at the moment. New ones will be listed on https://www.kiwiteach.com/blog, https://www.kiwiteach.com/tools and https://www.kiwiteach.com/neet/mock-tests when they are published.
 
 ## Contact
 
@@ -289,8 +289,8 @@ There are no published journal articles, free tools or public mock tests at the 
 
 - https://www.kiwiteach.com/
 - https://www.kiwiteach.com/features
-- https://www.kiwiteach.com/neet-test-prep
-- https://www.kiwiteach.com/neet-pyq
+- https://www.kiwiteach.com/neet/test-prep
+- https://www.kiwiteach.com/neet/pyq
 - https://www.kiwiteach.com/pricing
 - https://www.kiwiteach.com/omr-scanner/kiwiscan
 - https://www.kiwiteach.com/school-timetable/kiwitable

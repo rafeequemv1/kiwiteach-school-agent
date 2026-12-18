@@ -65,6 +65,15 @@ export function buildLandingSeoPack(
   const abs = (path: string) => getAbsoluteSiteUrl(path);
 
   switch (activeTab) {
+    case 'neet-hub':
+      return {
+        title: `NEET 2027 preparation hub: past papers, mock tests | ${SITE_NAME}`,
+        description:
+          'Everything for NEET in one place: attend NEET past papers from 2012 to 2026 as timed online tests, take mock tests, read NEET articles and check the exam pattern and marking.',
+        keywords: `${HOME_KEYWORDS}, NEET, NEET preparation, NEET past papers, NEET mock test, NEET exam pattern`,
+        canonical: abs(pathForMarketingTab('neet-hub')),
+        ogImageAlt: 'KiwiTeach NEET hub with past papers and mock tests',
+      };
     case 'neet':
       if (neetPyqYear) {
         return {

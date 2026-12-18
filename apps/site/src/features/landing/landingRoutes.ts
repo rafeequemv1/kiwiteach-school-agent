@@ -24,6 +24,8 @@ export function landingNavIdToHref(id: string): string {
       return pathForMarketingTab('home');
     case 'features':
       return pathForMarketingTab('features');
+    case 'neet-hub':
+      return pathForMarketingTab('neet-hub');
     case 'test-prep':
       return pathForMarketingTab('test-prep');
     case 'neet':
@@ -51,6 +53,7 @@ export function footerLinkToMarketing(
   const map: Record<string, LandingMarketingTab> = {
     Home: 'home',
     Features: 'features',
+    NEET: 'neet-hub',
     'NEET Test Prep': 'test-prep',
     'NEET PYQ': 'neet',
     'Mock test': 'mock-tests',

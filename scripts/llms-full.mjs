@@ -101,17 +101,17 @@ ${faqs(PAGE_ANSWERS['/pricing'].faqs)}
 
 ## NEET test prep for coaching teachers
 
-${PAGE_ANSWERS['/neet-test-prep'].definition}
+${PAGE_ANSWERS['/neet/test-prep'].definition}
 
-${faqs(PAGE_ANSWERS['/neet-test-prep'].faqs)}
+${faqs(PAGE_ANSWERS['/neet/test-prep'].faqs)}
 
 ## NEET previous year questions (PYQ)
 
-${PAGE_ANSWERS['/neet-pyq'].definition}
+${PAGE_ANSWERS['/neet/pyq'].definition}
 
-${faqs(PAGE_ANSWERS['/neet-pyq'].faqs)}
+${faqs(PAGE_ANSWERS['/neet/pyq'].faqs)}
 
-Year pages: ${years.map((y) => `${ORIGIN}/neet-pyq/${y}`).join(', ')}.
+Year pages: ${years.map((y) => `${ORIGIN}/neet/pyq/${y}`).join(', ')}.
 
 ## KiwiScan: OMR scanner app
 
@@ -127,7 +127,7 @@ ${faqs(KIWITABLE_FAQS)}
 
 ## Journal, free tools and mock tests
 
-There are no published journal articles, free tools or public mock tests at the moment. New ones will be listed on ${ORIGIN}/blog, ${ORIGIN}/tools and ${ORIGIN}/mock-tests when they are published.
+There are no published journal articles, free tools or public mock tests at the moment. New ones will be listed on ${ORIGIN}/blog, ${ORIGIN}/tools and ${ORIGIN}/neet/mock-tests when they are published.
 
 ## Contact
 
@@ -139,8 +139,8 @@ There are no published journal articles, free tools or public mock tests at the 
 
 - ${ORIGIN}/
 - ${ORIGIN}/features
-- ${ORIGIN}/neet-test-prep
-- ${ORIGIN}/neet-pyq
+- ${ORIGIN}/neet/test-prep
+- ${ORIGIN}/neet/pyq
 - ${ORIGIN}/pricing
 - ${ORIGIN}/omr-scanner/kiwiscan
 - ${ORIGIN}/school-timetable/kiwitable

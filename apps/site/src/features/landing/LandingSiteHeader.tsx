@@ -68,7 +68,9 @@ export function LandingSiteHeader({
         <div className="pointer-events-none absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 lg:flex">
           <div className="pointer-events-auto flex items-center gap-4 whitespace-nowrap xl:gap-6">
             {landingNavLinks.map((link) => {
-              if (link.id === 'neet') return null;
+              if (link.id === 'neet' || link.id === 'test-prep' || link.id === 'mock-tests') {
+                return null;
+              }
               if (link.id === 'products') {
                 return (
                   <div key="products-dropdown" className="relative">
@@ -133,7 +135,7 @@ export function LandingSiteHeader({
                   </div>
                 );
               }
-              if (link.id === 'test-prep') {
+              if (link.id === 'neet-hub') {
                 return (
                   <div key="pages-dropdown" className="relative">
                     <button
@@ -164,12 +166,14 @@ export function LandingSiteHeader({
                     {pagesDropdownOpen ? (
                       <div
                         role="menu"
-                        className="absolute left-1/2 top-full mt-3 w-48 -translate-x-1/2 rounded-xl border border-zinc-100 bg-white p-1 shadow-xl shadow-zinc-900/10"
+                        className="absolute left-1/2 top-full mt-3 w-56 -translate-x-1/2 rounded-xl border border-zinc-100 bg-white p-1 shadow-xl shadow-zinc-900/10"
                         onMouseDown={(e) => e.preventDefault()}
                       >
                         {[
-                          { id: 'test-prep', label: 'NEET Test Prep' },
-                          { id: 'neet', label: 'NEET PYQ' },
+                          { id: 'neet-hub', label: 'NEET hub' },
+                          { id: 'neet', label: 'Past papers' },
+                          { id: 'mock-tests', label: 'Mock tests' },
+                          { id: 'test-prep', label: 'For coaching centres' },
                         ].map((item) => {
                           const active = isLandingNavLinkActive(item.id);
                           return (

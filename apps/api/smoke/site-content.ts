@@ -4,7 +4,7 @@ import { seoChecks } from './seo';
 /** A post, a tool and a mock test the site used to have, all removed. */
 const OLD_POST = 'how-to-make-a-question-paper';
 const OLD_TOOL = 'omr-sheet-generator';
-const OLD_MOCKS = '/mock-tests/iiser';
+const OLD_MOCKS = '/neet/mock-tests/iiser';
 
 /**
  * The blog, the free tools and the public mock tests were cleared to start
@@ -35,13 +35,13 @@ export async function siteContentChecks(ctx: SmokeContext) {
     want('/blog', blog, 'New articles are on the way');
     want('/blog', blog, 'https://www.kiwiteach.com/blog/', false);
     const sitemap = await get('/sitemap.xml', 'xml');
-    for (const gone of ['/blog/', '/tools/', '/mock-tests/'])
+    for (const gone of ['/blog/', '/tools/', '/neet/mock-tests/'])
       want('/sitemap.xml', sitemap, gone, false);
     want('/sitemap.xml', sitemap, '/tools</loc>');
 
     await page.goto(`${base}/tools`);
     await page.getByTestId('tools-empty').getByText('New free tools are coming soon').waitFor();
-    await page.goto(`${base}/mock-tests`);
+    await page.goto(`${base}/neet/mock-tests`);
     await page.getByTestId('mock-tests-empty').getByText('New mock tests are on the way').waitFor();
   });
 

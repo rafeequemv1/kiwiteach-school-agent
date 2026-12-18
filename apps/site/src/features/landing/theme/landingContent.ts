@@ -3,9 +3,11 @@ import { SUPPORT_EMAIL } from '@kiwiteach/shared/contact';
 export const landingNavLinks = [
   { id: 'home', label: 'Home' },
   { id: 'features', label: 'Features' },
+  /** The NEET group: a dropdown on desktop, anchored at the hub. */
+  { id: 'neet-hub', label: 'NEET hub' },
+  { id: 'neet', label: 'NEET past papers' },
+  { id: 'mock-tests', label: 'NEET mock tests' },
   { id: 'test-prep', label: 'NEET Test Prep' },
-  { id: 'neet', label: 'NEET PYQ' },
-  { id: 'mock-tests', label: 'Mock test' },
   /** Rendered as a dropdown (KiwiScan, KiwiTable) on desktop and a grouped list in the mobile drawer. */
   { id: 'products', label: 'Products' },
   { id: 'tools', label: 'Free tools' },
@@ -125,6 +127,7 @@ export const footerColumns = [
     links: [
       'Home',
       'Features',
+      'NEET',
       'NEET Test Prep',
       'NEET PYQ',
       'Mock test',

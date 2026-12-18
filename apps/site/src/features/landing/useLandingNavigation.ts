@@ -123,6 +123,7 @@ export function useLandingNavigation() {
     else if (tabId === 'test-prep') pushMarketingRoute('test-prep');
     else if (tabId === 'blog') pushMarketingRoute('blog');
     else if (tabId === 'pricing') pushMarketingRoute('pricing');
+    else if (tabId === 'neet-hub') pushMarketingRoute('neet-hub');
     else if (tabId === 'neet') pushMarketingRoute('neet');
     else if (tabId === 'mock-tests') pushMarketingRoute('mock-tests');
     else if (tabId === 'kiwiscan') pushMarketingRoute('kiwiscan');
@@ -138,6 +139,7 @@ export function useLandingNavigation() {
     (linkId === 'features' && activeTab === 'features') ||
     (linkId === 'test-prep' && activeTab === 'test-prep') ||
     (linkId === 'neet' && activeTab === 'neet') ||
+    (linkId === 'neet-hub' && activeTab === 'neet-hub') ||
     (linkId === 'mock-tests' && activeTab === 'mock-tests') ||
     (linkId === 'pricing' && activeTab === 'pricing') ||
     (linkId === 'blog' && (activeTab === 'blog' || activeTab === 'blog-post')) ||
@@ -145,7 +147,11 @@ export function useLandingNavigation() {
     (linkId === 'kiwitable' && activeTab === 'kiwitable') ||
     (linkId === 'tools' && activeTab === 'tools');
 
-  const isPagesDropdownActive = activeTab === 'test-prep' || activeTab === 'neet';
+  const isPagesDropdownActive =
+    activeTab === 'neet-hub' ||
+    activeTab === 'test-prep' ||
+    activeTab === 'neet' ||
+    activeTab === 'mock-tests';
   const isProductsDropdownActive = activeTab === 'kiwiscan' || activeTab === 'kiwitable';
 
   useEffect(() => {

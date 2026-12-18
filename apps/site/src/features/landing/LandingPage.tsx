@@ -22,6 +22,8 @@ const PricingPage = lazy(() => import('../../pages/PricingPage'));
 
 const NeetPyqPage = lazy(() => import('../../pages/pyq-pages/NeetPyqPage'));
 
+const NeetHubPage = lazy(() => import('../../pages/neet-hub/NeetHubPage'));
+
 const FeaturesPage = lazy(() => import('./FeaturesPage'));
 
 const MockTestsPage = lazy(() => import('./MockTests/MockTestsPage'));
@@ -48,8 +50,9 @@ interface LandingPageProps {
 function faqPathFor(tab: string, neetPyqYear: number | null): string | null {
   if (tab === 'home') return '/';
   if (tab === 'features') return '/features';
-  if (tab === 'test-prep') return '/neet-test-prep';
-  if (tab === 'neet' && !neetPyqYear) return '/neet-pyq';
+  if (tab === 'neet-hub') return '/neet';
+  if (tab === 'test-prep') return '/neet/test-prep';
+  if (tab === 'neet' && !neetPyqYear) return '/neet/pyq';
   if (tab === 'pricing') return '/pricing';
   return null;
 }
@@ -196,6 +199,22 @@ const LandingPage: React.FC<LandingPageProps> = ({
                   onLoginClick={onLoginClick}
                   onDashboardClick={onDashboardClick}
                   isLoggedIn={isLoggedIn}
+                />
+              </Suspense>
+            </motion.div>
+          )}
+          {activeTab === 'neet-hub' && (
+            <motion.div
+              key="neet-hub"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -16 }}
+              transition={{ duration: 0.28 }}
+              className="w-full"
+            >
+              <Suspense fallback={<MarketingRouteFallback />}>
+                <NeetHubPage
+                  onNavigate={(tab, year, slug) => pushMarketingRoute(tab, slug ?? null, year)}
                 />
               </Suspense>
             </motion.div>

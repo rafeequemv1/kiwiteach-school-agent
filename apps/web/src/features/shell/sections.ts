@@ -104,8 +104,8 @@ export const SECTIONS: Record<SectionId, Section> = {
     description: 'section.onlineTests.about',
     icon: 'laptop',
     availableNow: [
-      { label: 'link.neetPyq', href: '/neet-pyq' },
-      { label: 'link.mockTests', href: '/mock-tests' },
+      { label: 'link.neetPyq', href: '/neet/pyq' },
+      { label: 'link.mockTests', href: '/neet/mock-tests' },
     ],
   },
   'mock-tests': {
@@ -113,7 +113,7 @@ export const SECTIONS: Record<SectionId, Section> = {
     title: 'section.mockTests',
     description: 'section.mockTests.about',
     icon: 'flask',
-    availableNow: [{ label: 'link.mockTests', href: '/mock-tests' }],
+    availableNow: [{ label: 'link.mockTests', href: '/neet/mock-tests' }],
   },
 };
 

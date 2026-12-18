@@ -8,13 +8,14 @@ KiwiTeach runs on the web at https://www.kiwiteach.com; students also practise o
 
 - [Home](https://www.kiwiteach.com/): What KiwiTeach is, who it is for, and a short FAQ.
 - [Features](https://www.kiwiteach.com/features): Lesson planning, test creation from the question bank, printable papers with OMR sheets, online exams, student practice, reports and school administration.
-- [NEET test prep](https://www.kiwiteach.com/neet-test-prep): Tools for NEET coaching teachers: choose chapters and difficulty, generate a NEET-style paper, print it or run it online.
+- [NEET hub](https://www.kiwiteach.com/neet): NEET past papers from 2012 to 2026 as timed online tests, NEET mock tests, articles, and the exam pattern and marking.
+- [NEET test prep](https://www.kiwiteach.com/neet/test-prep): Tools for NEET coaching teachers: choose chapters and difficulty, generate a NEET-style paper, print it or run it online.
 - [Pricing](https://www.kiwiteach.com/pricing): Starter (free), Pro (₹1,999 a month or ₹19,999 a year) and Enterprise (price on request).
 
 ## NEET previous year questions
 
-- [NEET PYQ by year](https://www.kiwiteach.com/neet-pyq): One page for every NEET year from 2011 to 2026; sign in to attend a paper online and review answers.
-- [NEET 2026 PYQ](https://www.kiwiteach.com/neet-pyq/2026): The latest year page; every other year from 2011 to 2025 is at https://www.kiwiteach.com/neet-pyq/ followed by the year.
+- [NEET PYQ by year](https://www.kiwiteach.com/neet/pyq): One page for every NEET year from 2011 to 2026; sign in to attend a paper online and review answers.
+- [NEET 2026 PYQ](https://www.kiwiteach.com/neet/pyq/2026): The latest year page; every other year from 2011 to 2025 is at https://www.kiwiteach.com/neet/pyq/ followed by the year.
 
 ## Other products
 
@@ -33,6 +34,6 @@ KiwiTeach runs on the web at https://www.kiwiteach.com; students also practise o
 
 - [Journal](https://www.kiwiteach.com/blog): No articles yet; new guides for teachers are on the way.
 - [Free tools](https://www.kiwiteach.com/tools): No tools yet; new free tools for teachers are coming soon.
-- [Mock tests](https://www.kiwiteach.com/mock-tests): No public mock tests yet; new ones are coming soon.
+- [Mock tests](https://www.kiwiteach.com/neet/mock-tests): No public mock tests yet; new ones are coming soon.
 - [HTML sitemap](https://www.kiwiteach.com/sitemap): Every public page.
 - [XML sitemap](https://www.kiwiteach.com/sitemap.xml): Every public page with its last change date.

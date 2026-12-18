@@ -17,6 +17,7 @@ export const renderTrustPage = (
   const sitemapLinks: Array<{ label: string; tab: LandingMarketingTab; href: string }> = [
     { label: 'Home', tab: 'home', href: pathForMarketingTab('home') },
     { label: 'Features', tab: 'features', href: pathForMarketingTab('features') },
+    { label: 'NEET hub', tab: 'neet-hub', href: pathForMarketingTab('neet-hub') },
     { label: 'NEET Test Prep', tab: 'test-prep', href: pathForMarketingTab('test-prep') },
     { label: 'NEET PYQ', tab: 'neet', href: pathForMarketingTab('neet') },
     { label: 'Mock test', tab: 'mock-tests', href: pathForMarketingTab('mock-tests') },
