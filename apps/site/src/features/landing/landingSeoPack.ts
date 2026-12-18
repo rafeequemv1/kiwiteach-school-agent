@@ -14,7 +14,7 @@ import {
 import { KIWISCAN_SEO, KIWITABLE_SEO } from './products/productContent';
 
 const NEET_DESCRIPTION =
-  'NEET previous year question practice for 2011-2026: choose a PYQ year and attend the paper online with KiwiTeach.';
+  'NEET previous year question practice for 2012-2026: choose a PYQ year and attend the paper online with KiwiTeach.';
 
 const TEST_PREP_DESCRIPTION =
   'For teachers who run test series: pick chapters, balance difficulty, generate papers fast, and run secure online exams or print-ready sets for your NEET batch.';
@@ -85,7 +85,7 @@ export function buildLandingSeoPack(
         };
       }
       return {
-        title: `NEET PYQ 2011-2026 practice | ${SITE_NAME}`,
+        title: `NEET PYQ 2012-2026 practice | ${SITE_NAME}`,
         description: NEET_DESCRIPTION,
         keywords: `${HOME_KEYWORDS}, NEET PYQ, previous year questions, medical entrance, botany, zoology, biology, chemistry, physics`,
         canonical: abs(pathForMarketingTab('neet')),

@@ -73,7 +73,7 @@ This is the long plain-text companion of ${ORIGIN}/llms.txt. Everything here is 
 - Who it is for: ${PAGE_ANSWERS['/'].faqs[1].answer}
 - Sign-in: a one-time code sent by email, or Google; no passwords
 - Plans: ${PLANS.map((p) => `${p.title} ${price(p)}`).join(', ')} (Indian rupees)
-- NEET previous year questions: a page for every NEET year from 2011 to 2026
+- NEET previous year questions: a page for every NEET year from 2012 to 2026
 - Other products: KiwiScan (OMR scanner app) and KiwiTable (school timetable and substitution app)
 - Contact: ${SUPPORT_EMAIL}, ${SUPPORT_PHONE}
 

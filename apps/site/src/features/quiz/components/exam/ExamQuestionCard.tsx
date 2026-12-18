@@ -153,6 +153,11 @@ export function ExamQuestionCard({
             <span className="text-xs text-zinc-500">
               {sectionLabel} · {questionKind}
             </span>
+            {currentQ.syllabusNote ? (
+              <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 ring-1 ring-amber-200">
+                {currentQ.syllabusNote}
+              </span>
+            ) : null}
           </div>
           {review && (
             <span className={`text-sm font-semibold ${outcome.tone}`}>{outcome.text}</span>

@@ -81,7 +81,7 @@ export async function fetchPyqPracticeQuestions(input: {
 }
 
 export async function fetchPyqYearCounts(
-  minYear = 2011,
+  minYear = 2012,
   maxYear = 2026,
 ): Promise<Record<number, number>> {
   const data = await kiwiApi<PyqYearCount[]>(

@@ -72,7 +72,7 @@ const NeetHubPage: React.FC<NeetHubPageProps> = ({ onNavigate }) => {
   useEffect(() => {
     let cancelled = false;
     apiDatabaseAdapter.pyq
-      .fetchYearCounts(2011, 2026)
+      .fetchYearCounts(2012, 2026)
       .then((counts) => !cancelled && setYearCounts(counts))
       .catch(() => !cancelled && setYearCounts({}));
     fetchPublishedPosts()

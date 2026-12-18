@@ -78,7 +78,7 @@ export const MARKETING_PATH = {
   tools: '/tools',
 } as const;
 
-export const NEET_PYQ_YEAR_START = 2011;
+export const NEET_PYQ_YEAR_START = 2012;
 export const NEET_PYQ_YEAR_END = 2026;
 
 export type ParsedMarketingRoute = {

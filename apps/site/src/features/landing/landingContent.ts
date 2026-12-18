@@ -142,7 +142,7 @@ export const TRUST_PAGE_CONTENT: Record<
       },
       {
         title: 'NEET PYQ pages',
-        body: 'Year-wise NEET PYQ pages are available from 2011 to 2026 so students and teachers can open specific previous year question practice pages.',
+        body: 'Year-wise NEET PYQ pages are available from 2012 to 2026 so students and teachers can open specific previous year question practice pages.',
       },
     ],
   },

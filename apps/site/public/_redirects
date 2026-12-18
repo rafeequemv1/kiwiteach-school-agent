@@ -4,3 +4,4 @@
 /neet-test-prep /neet/test-prep 301
 /mock-tests /neet/mock-tests 301
 /mock-tests/* /neet/mock-tests/:splat 301
+/neet/pyq/2011 /neet/pyq 301

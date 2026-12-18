@@ -115,6 +115,8 @@ export function legacyRow(r: Row, tags: readonly string[] = []) {
       // the site tells them apart by code, date and note.
       ...(r.exam_date ? { exam_date: r.exam_date } : {}),
       ...(r.source_note ? { paper_note: r.source_note } : {}),
+      // A question from a chapter that left the syllabus (removed_2024 / outside_ncert).
+      ...syllabusChange(r.meta),
     },
   };
 }
@@ -203,6 +205,16 @@ export async function practiceQuestions(
           .limit(limit - first.length)
           .execute();
   return withTags(db, exam, [...first, ...rest]);
+}
+
+/** `{ syllabus_change }` when the question's chapter is no longer in the syllabus, else nothing. */
+function syllabusChange(meta: string): { syllabus_change?: string } {
+  try {
+    const value = (JSON.parse(meta) as { syllabus_change?: unknown }).syllabus_change;
+    return typeof value === 'string' && value ? { syllabus_change: value } : {};
+  } catch {
+    return {};
+  }
 }
 
 /** The old row's source figure (kept in meta by migration 0094), as an address. */

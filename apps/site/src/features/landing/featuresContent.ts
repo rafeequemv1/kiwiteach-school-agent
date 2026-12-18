@@ -40,7 +40,7 @@ export const FEATURES_WHATS_NEW = [
   {
     title: 'NEET PYQ by year',
     description:
-      'A page for every NEET year from 2011 to 2026: sign in to attend the paper online and review answers.',
+      'A page for every NEET year from 2012 to 2026: sign in to attend the paper online and review answers.',
   },
   {
     title: 'Question-bank review',
@@ -185,7 +185,7 @@ export const FEATURE_CATEGORIES: FeatureCategory[] = [
       {
         title: 'NEET PYQ practice',
         description:
-          'Year-wise previous papers (2011–2026) as cards. Years that are not yet uploaded stay inactive with a Coming soon label.',
+          'Year-wise previous papers (2012–2026) as cards. Years that are not yet uploaded stay inactive with a Coming soon label.',
       },
       {
         title: 'Public mock tests',

@@ -141,12 +141,12 @@ export const PAGE_ANSWERS: Readonly<Record<string, PageAnswers>> = {
   '/neet/pyq': {
     faqTitle: 'Questions about NEET PYQ practice',
     definition:
-      'The KiwiTeach NEET PYQ section has one page for every NEET year from 2011 to 2026. Anyone can attend the first 10 questions of a year’s previous-year question paper online; students and teachers sign in to attend the rest and review the answers. A year whose questions are not uploaded yet says so on its page.',
+      'The KiwiTeach NEET PYQ section has one page for every NEET year from 2012 to 2026. Anyone can attend the first 10 questions of a year’s previous-year question paper online; students and teachers sign in to attend the rest and review the answers. A year whose questions are not uploaded yet says so on its page.',
     faqs: [
       {
         question: 'Which NEET years are available?',
         answer:
-          'There is a page for every NEET year from 2011 to 2026. Years whose questions have not been uploaded yet show a coming-soon note instead of a test.',
+          'There is a page for every NEET year from 2012 to 2026. Years whose questions have not been uploaded yet show a coming-soon note instead of a test.',
       },
       {
         question: 'How do I attend a NEET PYQ paper online?',

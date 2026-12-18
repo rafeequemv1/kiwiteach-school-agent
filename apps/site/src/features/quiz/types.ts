@@ -48,6 +48,8 @@ export interface Question {
   pageNumber?: number | string;
   // Metadata for syllabus alignment
   topic_tag?: string;
+  /** Past-paper questions whose chapter left the syllabus: shown as a small tag on the question. */
+  syllabusNote?: string;
   /** Extra related topic labels (jsonb string[]). First entry mirrors topic_tag. */
   tags?: string[];
   /** How many concepts are needed to answer (1–4; NEET-style). */

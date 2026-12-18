@@ -18,7 +18,7 @@ interface NeetPyqPageProps {
   onYearSelect?: (year: number) => void;
 }
 
-const PYQ_YEARS = Array.from({ length: 2026 - 2011 + 1 }, (_, i) => 2011 + i);
+const PYQ_YEARS = Array.from({ length: 2026 - 2012 + 1 }, (_, i) => 2012 + i);
 
 const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
   isLoggedIn,
@@ -48,7 +48,7 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
     (async () => {
       setLoadingCounts(true);
       try {
-        const counts = await apiDatabaseAdapter.pyq.fetchYearCounts(2011, 2026);
+        const counts = await apiDatabaseAdapter.pyq.fetchYearCounts(2012, 2026);
         if (!cancelled) setYearCounts(counts);
       } catch {
         if (!cancelled) setYearCounts({});
@@ -128,7 +128,7 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
 
   const pageSubtitle = selectedYear
     ? `Open the NEET ${selectedYear} PYQ test, practice online, and review answers after submission.`
-    : 'Choose a NEET PYQ year from 2011 to 2026 and attend the paper online.';
+    : 'Choose a NEET PYQ year from 2012 to 2026 and attend the paper online.';
 
   if (session) {
     const signIn = () => {
@@ -214,7 +214,7 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
                 Breadcrumb years
               </p>
               <h2 className="mt-2 font-heading text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
-                NEET PYQ list from 2011 to 2026
+                NEET PYQ list from 2012 to 2026
               </h2>
             </div>
             {isLoggedIn && (

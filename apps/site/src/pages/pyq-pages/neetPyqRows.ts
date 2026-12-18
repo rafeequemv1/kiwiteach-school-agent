@@ -171,5 +171,12 @@ export function pyqRowToQuestion(row: PyqRow): Question | null {
     sourceChapterName: row.chapter_name || undefined,
     sourceSubjectName: row.subject_name || undefined,
     topic_tag: row.topic_tag || undefined,
+    syllabusNote: SYLLABUS_NOTES[String(row.metadata?.syllabus_change ?? '')],
   };
 }
+
+/** Labels for questions from chapters no longer in the syllabus (metadata.syllabus_change). */
+const SYLLABUS_NOTES: Record<string, string> = {
+  removed_2024: 'Removed from NEET syllabus in 2024',
+  outside_ncert: 'Not in current NCERT book',
+};

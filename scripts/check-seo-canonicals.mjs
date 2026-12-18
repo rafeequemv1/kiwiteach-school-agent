@@ -39,7 +39,7 @@ const expectedSitemapPaths = [
   '/neet',
   '/neet/test-prep',
   '/neet/pyq',
-  ...Array.from({ length: 16 }, (_, index) => `/neet/pyq/${2011 + index}`),
+  ...Array.from({ length: 15 }, (_, index) => `/neet/pyq/${2012 + index}`),
   '/pricing',
   '/omr-scanner/kiwiscan',
   '/school-timetable/kiwitable',

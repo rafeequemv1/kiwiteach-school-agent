@@ -12,7 +12,7 @@ This is the long plain-text companion of https://www.kiwiteach.com/llms.txt. Eve
 - Who it is for: KiwiTeach is built for NEET and board-science teachers in schools and coaching centres in India, the school admins who run them, and their students, who take assigned tests and practise on the web or on the KiwiTeach student app.
 - Sign-in: a one-time code sent by email, or Google; no passwords
 - Plans: Starter free, Pro ₹1,999 a month or ₹19,999 a year, Enterprise price on request (Indian rupees)
-- NEET previous year questions: a page for every NEET year from 2011 to 2026
+- NEET previous year questions: a page for every NEET year from 2012 to 2026
 - Other products: KiwiScan (OMR scanner app) and KiwiTable (school timetable and substitution app)
 - Contact: rafeeque@kiwiteach.com, +91 75599 81999
 
@@ -83,7 +83,7 @@ Schedule timed online exams for your class or run traditional OMR sheets. One pl
 Students practise with multi-chapter mocks and previous-year papers — on the web or on the KiwiTeach student app — with scoring and review built in.
 
 - Multi-chapter mock tests: Students pick subjects and chapters; KiwiTeach pulls balanced questions from the bank for realistic practice.
-- NEET PYQ practice: Year-wise previous papers (2011–2026) as cards. Years that are not yet uploaded stay inactive with a Coming soon label.
+- NEET PYQ practice: Year-wise previous papers (2012–2026) as cards. Years that are not yet uploaded stay inactive with a Coming soon label.
 - Public mock tests: Timed entrance-style mocks with +4/−1 marking and a saved score report. New public mocks are coming soon on the Mock test page.
 - Instant scorecard: See attempted, correct, wrong, and accuracy right after a practice session — no waiting on a teacher to tabulate.
 - Review answers (mobile): After a mock, walk through each question: your pick, the correct option, and explanation when available.
@@ -175,11 +175,11 @@ KiwiTeach remembers which questions a class has already seen, so new mocks avoid
 
 ## NEET previous year questions (PYQ)
 
-The KiwiTeach NEET PYQ section has one page for every NEET year from 2011 to 2026. Anyone can attend the first 10 questions of a year’s previous-year question paper online; students and teachers sign in to attend the rest and review the answers. A year whose questions are not uploaded yet says so on its page.
+The KiwiTeach NEET PYQ section has one page for every NEET year from 2012 to 2026. Anyone can attend the first 10 questions of a year’s previous-year question paper online; students and teachers sign in to attend the rest and review the answers. A year whose questions are not uploaded yet says so on its page.
 
 ### Which NEET years are available?
 
-There is a page for every NEET year from 2011 to 2026. Years whose questions have not been uploaded yet show a coming-soon note instead of a test.
+There is a page for every NEET year from 2012 to 2026. Years whose questions have not been uploaded yet show a coming-soon note instead of a test.
 
 ### How do I attend a NEET PYQ paper online?
 
