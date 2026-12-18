@@ -11,7 +11,95 @@ export type QuestionStatus =
   | 'not_answered'
   | 'answered'
   | 'marked'
-  | 'marked_answered';
+  | 'marked_answered'
+  // After submit, while reviewing answers:
+  | 'correct'
+  | 'wrong'
+  | 'skipped';
+
+/** Palette button and legend colours for each status. */
+export const STATUS_STYLE: Record<
+  QuestionStatus,
+  { button: string; swatch: string; label: string }
+> = {
+  not_visited: {
+    button: 'rounded-lg border border-zinc-200 bg-white text-zinc-600 hover:border-zinc-400',
+    swatch: 'rounded-sm border border-zinc-300 bg-white',
+    label: 'Not visited',
+  },
+  not_answered: {
+    button: 'rounded-lg border border-rose-200 bg-rose-50 text-rose-700',
+    swatch: 'rounded-sm border border-rose-300 bg-rose-100',
+    label: 'Not answered',
+  },
+  answered: {
+    button: 'rounded-lg border border-emerald-600 bg-emerald-600 text-white',
+    swatch: 'rounded-sm bg-emerald-600',
+    label: 'Answered',
+  },
+  marked: {
+    button: 'rounded-full border border-violet-300 bg-violet-100 text-violet-800',
+    swatch: 'rounded-full border border-violet-300 bg-violet-100',
+    label: 'Marked',
+  },
+  marked_answered: {
+    button: 'rounded-full border border-violet-600 bg-violet-600 text-white',
+    swatch: 'rounded-full bg-violet-600',
+    label: 'Answered, marked',
+  },
+  correct: {
+    button: 'rounded-lg border border-emerald-600 bg-emerald-600 text-white',
+    swatch: 'rounded-sm bg-emerald-600',
+    label: 'Correct',
+  },
+  wrong: {
+    button: 'rounded-lg border border-rose-600 bg-rose-600 text-white',
+    swatch: 'rounded-sm bg-rose-600',
+    label: 'Wrong',
+  },
+  skipped: {
+    button: 'rounded-lg border border-zinc-200 bg-white text-zinc-500 hover:border-zinc-400',
+    swatch: 'rounded-sm border border-zinc-300 bg-white',
+    label: 'Not answered',
+  },
+};
+
+/** One subject's result after submit. */
+export interface SectionResult {
+  label: string;
+  total: number;
+  correct: number;
+  wrong: number;
+  skipped: number;
+  marks: number;
+}
+
+/** Results per section (+4 correct, −1 wrong), in paper order. */
+export function sectionResults(
+  questions: Question[],
+  answers: Record<number, number>,
+): SectionResult[] {
+  const out: SectionResult[] = [];
+  questions.forEach((q, idx) => {
+    const label = resolveExamSectionLabel(q);
+    let row = out.find((r) => r.label === label);
+    if (!row) {
+      row = { label, total: 0, correct: 0, wrong: 0, skipped: 0, marks: 0 };
+      out.push(row);
+    }
+    row.total += 1;
+    const a = answers[idx];
+    if (a === undefined || q.correctIndex < 0) row.skipped += 1;
+    else if (a === q.correctIndex) {
+      row.correct += 1;
+      row.marks += 4;
+    } else {
+      row.wrong += 1;
+      row.marks -= 1;
+    }
+  });
+  return out;
+}
 
 export const INTEGRITY_WARNING_AUTO_SUBMIT_LIMIT = 3;
 /** Debounce before persisting answer changes to the server (reduces RPC volume at scale). */

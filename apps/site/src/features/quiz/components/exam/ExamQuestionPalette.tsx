@@ -1,7 +1,11 @@
 import { CheckCheck as CheckCheckIcon, X as XIcon } from 'lucide-react';
 import { type Dispatch, type ReactNode, type SetStateAction, useMemo } from 'react';
 import type { Question } from '../../types';
-import { type QuestionStatus, resolveExamSectionLabel } from './examSessionUtils';
+import { ExamCountList } from './ExamConfirmDialog';
+import { type QuestionStatus, resolveExamSectionLabel, STATUS_STYLE } from './examSessionUtils';
+
+const EXAM_LEGEND: QuestionStatus[] = ['answered', 'not_answered', 'marked', 'not_visited'];
+const REVIEW_LEGEND: QuestionStatus[] = ['correct', 'wrong', 'skipped'];
 
 /** Section buttons, status legend and per-question buttons, shared by the sidebar and the sheet. */
 export function useExamPaletteParts({
@@ -10,12 +14,14 @@ export function useExamPaletteParts({
   getStatus,
   setCurrentQuestionIndex,
   setQuestionMapOpen,
+  review = false,
 }: {
   displayQuestions: Question[];
   currentQuestionIndex: number;
   getStatus: (index: number) => QuestionStatus;
   setCurrentQuestionIndex: Dispatch<SetStateAction<number>>;
   setQuestionMapOpen: Dispatch<SetStateAction<boolean>>;
+  review?: boolean;
 }) {
   const questionSections = useMemo(() => {
     const sections: Array<{ label: string; start: number; end: number; count: number }> = [];
@@ -32,117 +38,93 @@ export function useExamPaletteParts({
     return sections;
   }, [displayQuestions]);
 
-  const questionSectionNav = (
-    <div className="grid grid-cols-2 gap-1.5 xl:grid-cols-4">
-      {questionSections.map((section) => {
-        const active = currentQuestionIndex >= section.start && currentQuestionIndex <= section.end;
-        return (
-          <button
-            key={`${section.label}-${section.start}`}
-            type="button"
-            onClick={() => {
-              setCurrentQuestionIndex(section.start);
-              setQuestionMapOpen(false);
-            }}
-            className={`rounded-sm border px-2 py-1 text-left text-[8px] font-bold uppercase tracking-wider transition-colors ${
-              active
-                ? 'border-blue-950 bg-blue-950 text-white'
-                : 'border-slate-300 bg-white text-slate-600 hover:border-blue-700 hover:bg-blue-50'
-            }`}
-            aria-label={`Go to ${section.label} questions ${section.start + 1} to ${section.end + 1}`}
-          >
-            <span className="block truncate">{section.label}</span>
-            <span
-              className={`block font-mono text-[7px] ${active ? 'text-blue-100' : 'text-slate-400'}`}
+  const go = (idx: number) => {
+    setCurrentQuestionIndex(idx);
+    setQuestionMapOpen(false);
+  };
+
+  const questionSectionNav =
+    questionSections.length > 1 ? (
+      <div className="flex flex-wrap gap-1.5">
+        {questionSections.map((section) => {
+          const active =
+            currentQuestionIndex >= section.start && currentQuestionIndex <= section.end;
+          return (
+            <button
+              key={`${section.label}-${section.start}`}
+              type="button"
+              onClick={() => go(section.start)}
+              aria-pressed={active}
+              className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                active
+                  ? 'border-zinc-900 bg-zinc-900 text-white'
+                  : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-400'
+              }`}
             >
-              Q{section.start + 1}-{section.end + 1}
+              {section.label}
+            </button>
+          );
+        })}
+      </div>
+    ) : null;
+
+  const questionMapButtons = (
+    <div className="space-y-5">
+      {questionSections.map((section) => (
+        <section
+          key={`${section.label}-${section.start}`}
+          aria-label={`${section.label} questions`}
+        >
+          <div className="mb-2 flex items-baseline justify-between">
+            <span className="text-xs font-semibold text-zinc-800">{section.label}</span>
+            <span className="text-[11px] tabular-nums text-zinc-400">
+              {section.start + 1}–{section.end + 1}
             </span>
-          </button>
-        );
-      })}
+          </div>
+          <div className="grid grid-cols-7 gap-1.5 lg:grid-cols-6 xl:grid-cols-7">
+            {displayQuestions.slice(section.start, section.end + 1).map((_, localIdx) => {
+              const idx = section.start + localIdx;
+              const status = getStatus(idx);
+              const current = currentQuestionIndex === idx;
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => go(idx)}
+                  aria-label={`Question ${idx + 1}, ${STATUS_STYLE[status].label}`}
+                  aria-current={current ? 'step' : undefined}
+                  className={`relative flex aspect-square w-full items-center justify-center text-xs font-semibold tabular-nums transition-colors ${
+                    STATUS_STYLE[status].button
+                  } ${current ? 'ring-2 ring-zinc-900 ring-offset-2' : ''}`}
+                >
+                  {idx + 1}
+                  {status === 'marked_answered' && (
+                    <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full border-2 border-white bg-emerald-500" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      ))}
     </div>
   );
 
-  const questionMapButtons = useMemo(
-    () => (
-      <div className="space-y-3">
-        {questionSections.map((section) => (
-          <section
-            key={`${section.label}-${section.start}`}
-            aria-label={`${section.label} question palette`}
-          >
-            <div className="mb-1.5 flex items-center justify-between border-b border-slate-200 pb-1">
-              <span className="text-[8px] font-black uppercase tracking-[0.18em] text-blue-950">
-                {section.label}
-              </span>
-              <span className="font-mono text-[7px] font-semibold text-slate-400">
-                Q{section.start + 1}-{section.end + 1}
-              </span>
-            </div>
-            <div className="grid grid-cols-6 gap-1.5 min-[380px]:grid-cols-7 lg:grid-cols-5 lg:gap-2">
-              {displayQuestions.slice(section.start, section.end + 1).map((_, localIdx) => {
-                const idx = section.start + localIdx;
-                const status = getStatus(idx);
-                let btnClass =
-                  'border border-slate-300 bg-white text-slate-500 hover:border-blue-400';
-                let shapeClass = 'rounded-sm';
-                if (status === 'not_answered')
-                  btnClass = 'border border-red-300 bg-red-50 text-red-700';
-                else if (status === 'answered')
-                  btnClass = 'border border-emerald-700 bg-emerald-600 text-white';
-                else if (status === 'marked') {
-                  btnClass = 'border border-violet-400 bg-violet-100 text-violet-800 rounded-full';
-                  shapeClass = 'rounded-full';
-                } else if (status === 'marked_answered') {
-                  btnClass = 'border border-violet-800 bg-violet-700 text-white';
-                  shapeClass = 'rounded-full';
-                }
-                return (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => {
-                      setCurrentQuestionIndex(idx);
-                      setQuestionMapOpen(false);
-                    }}
-                    className={`relative flex h-8 w-8 items-center justify-center text-[10px] font-bold transition-all duration-200 sm:h-9 sm:w-9 sm:text-[11px] ${shapeClass} ${btnClass} ${currentQuestionIndex === idx ? 'z-10 ring-2 ring-blue-900 ring-offset-1' : ''}`}
-                  >
-                    {idx + 1}
-                    {status === 'marked_answered' && (
-                      <div className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 translate-x-0.5 -translate-y-0.5 rounded-full border border-violet-700 bg-emerald-400" />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        ))}
-      </div>
-    ),
-    [displayQuestions, questionSections, currentQuestionIndex, getStatus],
-  );
-
+  const legend = review ? REVIEW_LEGEND : EXAM_LEGEND;
+  const counts = new Map<QuestionStatus, number>();
+  displayQuestions.forEach((_, idx) => {
+    let s = getStatus(idx);
+    if (s === 'marked_answered') s = 'answered';
+    counts.set(s, (counts.get(s) ?? 0) + 1);
+  });
   const questionMapLegend = (
-    <div className="grid grid-cols-2 gap-1.5 text-[8px] font-semibold uppercase tracking-wider text-slate-600 sm:text-[8.5px]">
-      <div className="flex items-center gap-2">
-        <div className="h-3 w-3 shrink-0 rounded-sm border border-slate-300 bg-white" />
-        Not Visited
-      </div>
-      <div className="flex items-center gap-2">
-        <div className="flex h-3 w-3 shrink-0 items-center justify-center rounded-sm border border-red-300 bg-red-50 text-[8px] text-red-600">
-          !
-        </div>
-        Not Ans
-      </div>
-      <div className="flex items-center gap-2">
-        <div className="h-3 w-3 shrink-0 rounded-sm bg-emerald-600" />
-        Answered
-      </div>
-      <div className="flex items-center gap-2">
-        <div className="h-3 w-3 shrink-0 rounded-full bg-violet-600" />
-        Marked
-      </div>
-    </div>
+    <ExamCountList
+      items={legend.map((s) => ({
+        label: STATUS_STYLE[s].label,
+        count: counts.get(s) ?? 0,
+        swatch: STATUS_STYLE[s].swatch,
+      }))}
+    />
   );
 
   return { questionSectionNav, questionMapButtons, questionMapLegend };
@@ -168,37 +150,64 @@ export function ExamInlineQuestionStrip({
   getStatus: (index: number) => QuestionStatus;
   setCurrentQuestionIndex: Dispatch<SetStateAction<number>>;
 }) {
+  if (!embedded) return null;
   return (
-    <>
-      {embedded && (
-        <div className="shrink-0 overflow-x-auto border-b border-zinc-100 bg-zinc-50/90 px-2 py-1.5">
-          <div className="mx-auto flex w-max max-w-full gap-1">
-            {displayQuestions.map((_, idx) => {
-              const status = getStatus(idx);
-              const on = currentQuestionIndex === idx;
-              return (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => setCurrentQuestionIndex(idx)}
-                  className={`h-7 min-w-7 rounded-md px-1.5 text-[10px] font-bold transition-colors ${
-                    on
-                      ? 'bg-blue-900 text-white'
-                      : status === 'answered'
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : status === 'marked' || status === 'marked_answered'
-                          ? 'bg-violet-100 text-violet-800'
-                          : 'bg-white text-zinc-500 ring-1 ring-zinc-200'
-                  }`}
-                >
-                  {idx + 1}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-    </>
+    <div className="shrink-0 overflow-x-auto border-b border-zinc-100 bg-zinc-50/90 px-2 py-1.5">
+      <div className="mx-auto flex w-max max-w-full gap-1">
+        {displayQuestions.map((_, idx) => {
+          const status = getStatus(idx);
+          const on = currentQuestionIndex === idx;
+          return (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => setCurrentQuestionIndex(idx)}
+              className={`h-7 min-w-7 rounded-md px-1.5 text-[10px] font-bold transition-colors ${
+                on
+                  ? 'bg-blue-900 text-white'
+                  : status === 'answered'
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : status === 'marked' || status === 'marked_answered'
+                      ? 'bg-violet-100 text-violet-800'
+                      : 'bg-white text-zinc-500 ring-1 ring-zinc-200'
+              }`}
+            >
+              {idx + 1}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** The palette's bottom button: submit while attending, back to the result while reviewing. */
+function PaletteFooter({
+  review,
+  handleSubmit,
+  onBackToResults,
+}: {
+  review: boolean;
+  handleSubmit: () => void;
+  onBackToResults: () => void;
+}) {
+  return review ? (
+    <button
+      type="button"
+      onClick={onBackToResults}
+      className="flex w-full items-center justify-center rounded-lg border border-zinc-200 bg-white py-2.5 text-sm font-semibold text-zinc-800 hover:bg-zinc-50"
+    >
+      Back to result
+    </button>
+  ) : (
+    <button
+      type="button"
+      onClick={handleSubmit}
+      className="flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
+    >
+      <CheckCheckIcon size={17} aria-hidden />
+      Submit test
+    </button>
   );
 }
 
@@ -207,41 +216,35 @@ export function ExamPaletteAside({
   embedded,
   parts: { questionSectionNav, questionMapButtons, questionMapLegend },
   handleSubmit,
+  review = false,
+  onBackToResults = () => undefined,
 }: {
   embedded: boolean;
   parts: PaletteParts;
   handleSubmit: () => void;
+  review?: boolean;
+  onBackToResults?: () => void;
 }) {
+  if (embedded) return null;
   return (
-    <aside
-      className={
-        embedded
-          ? 'hidden'
-          : 'hidden min-h-0 w-64 shrink-0 flex-col border-l border-slate-300 bg-slate-50 lg:flex xl:w-72'
-      }
-    >
-      <div className="border-b border-slate-300 bg-white p-3 lg:p-4">
-        <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-slate-500">
-          Candidate Console
-        </p>
-        <h3 className="mb-2 mt-1 text-xs font-black uppercase tracking-widest text-blue-950">
-          Question Palette
-        </h3>
-        <div className="mb-2">{questionSectionNav}</div>
+    <aside className="hidden min-h-0 w-72 shrink-0 flex-col border-l border-zinc-200 bg-white lg:flex xl:w-80">
+      <div className="space-y-3 border-b border-zinc-200 p-4">
+        <h2 className="text-sm font-semibold text-zinc-900">Question palette</h2>
         {questionMapLegend}
+        {questionSectionNav}
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto p-3 custom-scrollbar lg:p-4">
+      <div className="min-h-0 flex-1 overflow-y-auto p-4 custom-scrollbar">
         {questionMapButtons}
       </div>
-      <div className="border-t border-slate-300 bg-white p-3 lg:p-4">
-        <button
-          type="button"
-          onClick={handleSubmit}
-          className="flex w-full items-center justify-center gap-2 rounded-sm bg-emerald-700 py-3 text-[9px] font-black uppercase tracking-[0.18em] text-white shadow-xs transition-all hover:bg-emerald-800 active:scale-95"
-        >
-          <CheckCheckIcon size={18} className="text-lg" aria-hidden />
-          Submit Test
-        </button>
+      <div className="space-y-2 border-t border-zinc-200 p-4">
+        <PaletteFooter
+          review={review}
+          handleSubmit={handleSubmit}
+          onBackToResults={onBackToResults}
+        />
+        {!review && (
+          <p className="text-center text-[11px] text-zinc-400">Keys: A–D to choose · ← → to move</p>
+        )}
       </div>
     </aside>
   );
@@ -255,6 +258,8 @@ export function ExamPaletteSheet({
   setQuestionMapOpen,
   parts: { questionSectionNav, questionMapButtons, questionMapLegend },
   handleSubmit,
+  review = false,
+  onBackToResults = () => undefined,
 }: {
   embedded: boolean;
   isLgExamLayout: boolean;
@@ -262,61 +267,57 @@ export function ExamPaletteSheet({
   setQuestionMapOpen: Dispatch<SetStateAction<boolean>>;
   parts: PaletteParts;
   handleSubmit: () => void;
+  review?: boolean;
+  onBackToResults?: () => void;
 }) {
+  if (embedded || isLgExamLayout || !questionMapOpen) return null;
   return (
     <>
-      {!embedded && !isLgExamLayout && questionMapOpen && (
-        <>
+      <button
+        type="button"
+        aria-label="Close question palette"
+        className="fixed inset-0 z-125 animate-fade-in bg-zinc-950/40"
+        onClick={() => setQuestionMapOpen(false)}
+      />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="exam-map-title"
+        className="animate-slide-up fixed inset-x-0 bottom-0 z-130 flex max-h-[85vh] flex-col rounded-t-2xl bg-white shadow-[0_-12px_48px_rgba(0,0,0,0.15)]"
+        style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+      >
+        <div className="flex justify-center pt-2 pb-1" aria-hidden>
+          <div className="h-1 w-10 rounded-full bg-zinc-300" />
+        </div>
+        <div className="flex shrink-0 items-center justify-between px-4 py-2">
+          <h2 id="exam-map-title" className="text-sm font-semibold text-zinc-900">
+            Question palette
+          </h2>
           <button
             type="button"
-            aria-label="Close question map"
-            className="fixed inset-0 z-125 animate-fade-in bg-slate-900/50"
+            className="rounded-lg p-2 text-zinc-500 hover:bg-zinc-100"
             onClick={() => setQuestionMapOpen(false)}
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="exam-map-title"
-            className="animate-slide-up fixed inset-x-0 bottom-0 z-130 flex max-h-[85vh] flex-col rounded-t-md border border-slate-300 border-b-0 bg-white shadow-[0_-12px_48px_rgba(0,0,0,0.15)]"
-            style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+            aria-label="Close"
           >
-            <div className="flex justify-center pt-2 pb-1" aria-hidden>
-              <div className="h-1 w-10 rounded-full bg-slate-300" />
-            </div>
-            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-4 py-2">
-              <span
-                id="exam-map-title"
-                className="text-xs font-black uppercase tracking-widest text-blue-950"
-              >
-                Question Palette
-              </span>
-              <button
-                type="button"
-                className="rounded-xl p-2 text-slate-500 hover:bg-slate-100"
-                onClick={() => setQuestionMapOpen(false)}
-                aria-label="Close"
-              >
-                <XIcon size={22} aria-hidden />
-              </button>
-            </div>
-            <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
-              <div className="mb-3">{questionSectionNav}</div>
-              <div className="mb-4">{questionMapLegend}</div>
-              {questionMapButtons}
-            </div>
-            <div className="shrink-0 border-t border-slate-200 px-4 pt-3">
-              <button
-                type="button"
-                onClick={handleSubmit}
-                className="flex w-full items-center justify-center gap-2 rounded-sm bg-emerald-700 py-3.5 text-[10px] font-black uppercase tracking-[0.2em] text-white shadow-xs active:scale-[0.99]"
-              >
-                <CheckCheckIcon size={18} className="text-lg" aria-hidden />
-                Submit Test
-              </button>
-            </div>
-          </div>
-        </>
-      )}
+            <XIcon size={20} aria-hidden />
+          </button>
+        </div>
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pb-4">
+          {questionMapLegend}
+          {questionSectionNav}
+          {questionMapButtons}
+        </div>
+        <div className="shrink-0 border-t border-zinc-200 px-4 pt-3">
+          <PaletteFooter
+            review={review}
+            handleSubmit={() => {
+              setQuestionMapOpen(false);
+              handleSubmit();
+            }}
+            onBackToResults={onBackToResults}
+          />
+        </div>
+      </div>
     </>
   );
 }

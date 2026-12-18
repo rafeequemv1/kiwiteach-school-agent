@@ -55,8 +55,8 @@ export function useExamSubmit({
       auto: boolean,
       reason: 'manual' | 'timeout' | 'integrity' = auto ? 'timeout' : 'manual',
     ) => {
+      // A manual submit was already confirmed in the session's dialog.
       if (isSubmittedRef.current) return;
-      if (!auto && !window.confirm('Are you sure you want to submit your test?')) return;
       if (!testId && !attemptId) {
         isSubmittedRef.current = true;
         setIsSubmitted(true);

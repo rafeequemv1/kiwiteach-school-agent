@@ -1,6 +1,6 @@
-import { ArrowLeft, ClipboardList, LockKeyhole, Play } from 'lucide-react';
+import { ClipboardList, LockKeyhole, Play } from 'lucide-react';
 import type React from 'react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { LandingCtaButton } from '../../features/landing/LandingCtaButton';
 import { pathForNeetPyqYear } from '../../features/landing/marketingRoutes';
@@ -33,6 +33,7 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
     year: number;
     questions: Question[];
     preview: boolean;
+    paperLabel: string;
   } | null>(null);
   // A year with more than one paper (a cancelled exam and its re-exam) asks which one first.
   const [paperChoice, setPaperChoice] = useState<{
@@ -40,7 +41,6 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
     preview: boolean;
     papers: PyqPaper[];
   } | null>(null);
-  const practiceRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -62,12 +62,6 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
   }, []);
 
   useEffect(() => {
-    if (session) {
-      practiceRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }, [session]);
-
-  useEffect(() => {
     if (paperChoice) {
       document.getElementById('pyq-years')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -87,7 +81,7 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
       return;
     }
     setPaperChoice(null);
-    setSession({ year, questions, preview });
+    setSession({ year, questions, preview, paperLabel: paper.label });
   }, []);
 
   const startYearTest = useCallback(
@@ -136,42 +130,43 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
     : 'Choose a NEET PYQ year from 2011 to 2026 and attend the paper online.';
 
   if (session) {
+    const signIn = () => {
+      setSession(null);
+      onLoginClick();
+    };
     return (
-      <div ref={practiceRef} className="min-h-screen bg-muted/30 px-3 pb-10 pt-20 md:px-4 md:pt-24">
-        <div className="mx-auto mb-4 flex max-w-7xl items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => setSession(null)}
-            className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-700 shadow-xs transition-colors hover:bg-zinc-50"
-          >
-            <ArrowLeft className="size-3.5" aria-hidden />
-            Back to PYQ years
-          </button>
-          <Badge variant="secondary" className="text-[10px] font-semibold uppercase tracking-wider">
-            NEET {session.year}
-          </Badge>
-        </div>
-        {session.preview ? (
-          <div className="mx-auto mb-4 flex max-w-7xl flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between">
-            <p>
-              <span className="font-semibold">Free preview:</span> the first{' '}
-              {session.questions.length} questions of NEET {session.year}. Sign in to attend the
-              full paper.
-            </p>
-            <LandingCtaButton className="h-9! shrink-0 px-5! text-sm!" onClick={onLoginClick}>
-              Sign in for the full paper
-            </LandingCtaButton>
-          </div>
-        ) : null}
-        <InteractiveQuizSession
-          questions={session.questions}
-          topic={`NEET ${session.year} PYQ`}
-          onExit={() => setSession(null)}
-          exitButtonLabel="Back to NEET PYQ"
-          layout="embedded"
-          examDurationSeconds={Math.max(60, session.questions.length * 72)}
-        />
-      </div>
+      <InteractiveQuizSession
+        key={`${session.year}-${session.paperLabel}-${session.preview}`}
+        questions={session.questions}
+        topic={`NEET ${session.year} PYQ`}
+        title={`NEET ${session.year}${session.preview ? ' · Free preview' : ''}`}
+        subtitle={`${session.paperLabel} · ${session.questions.length} questions · +4 / −1`}
+        onExit={() => setSession(null)}
+        exitButtonLabel="Back to past papers"
+        layout="fullscreen"
+        // NEET gives a minute a question (180 questions in 3 hours).
+        examDurationSeconds={Math.max(60, session.questions.length * 60)}
+        notice={
+          session.preview ? (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900 sm:px-5">
+              <p className="min-w-0 flex-1">
+                Free preview: the first {session.questions.length} questions. Sign in to attend the
+                full paper.
+              </p>
+              <button
+                type="button"
+                onClick={signIn}
+                className="rounded-lg bg-amber-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-950"
+              >
+                Sign in
+              </button>
+            </div>
+          ) : undefined
+        }
+        resultAction={
+          session.preview ? { label: 'Sign in for the full paper', onClick: signIn } : undefined
+        }
+      />
     );
   }
 

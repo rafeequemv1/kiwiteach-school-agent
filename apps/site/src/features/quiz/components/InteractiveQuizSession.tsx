@@ -1,8 +1,9 @@
 import type React from 'react';
-import { useCallback, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SubmitAttemptResult } from '../services/studentTestService';
 import type { Question } from '../types';
 import { ExamActionBar } from './exam/ExamActionBar';
+import { ExamConfirmDialog, ExamCountList } from './exam/ExamConfirmDialog';
 import { ExamHeader } from './exam/ExamHeader';
 import { ExamFullscreenGate, ExamIntegrityWarningDialog } from './exam/ExamIntegrityDialogs';
 import { ExamQuestionCard } from './exam/ExamQuestionCard';
@@ -13,7 +14,7 @@ import {
   useExamPaletteParts,
 } from './exam/ExamQuestionPalette';
 import { ExamSavingScreen, ExamScorecard } from './exam/ExamResultScreen';
-import type { QuestionStatus } from './exam/examSessionUtils';
+import { type QuestionStatus, STATUS_STYLE, sectionResults } from './exam/examSessionUtils';
 import { useExamDraftSync } from './exam/useExamDraftSync';
 import { useExamIntegrity } from './exam/useExamIntegrity';
 import { useExamLifecycle } from './exam/useExamLifecycle';
@@ -44,6 +45,13 @@ interface InteractiveQuizSessionProps {
   exitButtonLabel?: string;
   /** Inline centered card (e.g. NEET landing) instead of full-screen takeover. */
   layout?: 'fullscreen' | 'embedded';
+  /** Title bar text (default: the topic) and a second line under it. */
+  title?: string;
+  subtitle?: string;
+  /** A note under the title bar (e.g. a free preview). */
+  notice?: ReactNode;
+  /** One more button on the result screen. */
+  resultAction?: { label: string; onClick: () => void };
 }
 
 const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
@@ -60,6 +68,10 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
   enableIntegrityWarnings = false,
   exitButtonLabel = 'Return to Dashboard',
   layout = 'fullscreen',
+  title,
+  subtitle,
+  notice,
+  resultAction,
 }) => {
   const embedded = layout === 'embedded';
   const initialSeconds = Math.max(60, examDurationSeconds ?? questions.length * 60);
@@ -212,9 +224,19 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
     blurWarningTimerRef,
   });
 
+  const [reviewing, setReviewing] = useState(false);
+  const [confirm, setConfirm] = useState<'submit' | 'quit' | null>(null);
+  const review = isSubmitted && reviewing;
+  const lastIndex = displayQuestions.length - 1;
+
   const getStatus = useCallback(
     (index: number): QuestionStatus => {
       const hasAnswer = answers[index] !== undefined;
+      if (isSubmitted) {
+        const key = displayQuestions[index]?.correctIndex ?? -1;
+        if (!hasAnswer || key < 0) return 'skipped';
+        return answers[index] === key ? 'correct' : 'wrong';
+      }
       const isMarked = marked.has(index);
       if (hasAnswer && isMarked) return 'marked_answered';
       if (hasAnswer) return 'answered';
@@ -222,10 +244,11 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
       if (visited.has(index)) return 'not_answered';
       return 'not_visited';
     },
-    [answers, visited, marked],
+    [answers, visited, marked, isSubmitted, displayQuestions],
   );
 
   const handleOptionSelect = (optIndex: number) => {
+    if (isSubmitted) return;
     setAnswers((prev) => ({ ...prev, [currentQuestionIndex]: optIndex }));
   };
 
@@ -236,9 +259,11 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
   };
 
   const handleSaveNext = () => {
-    if (currentQuestionIndex < displayQuestions.length - 1) {
-      setCurrentQuestionIndex((prev) => prev + 1);
-    }
+    if (currentQuestionIndex < lastIndex) setCurrentQuestionIndex((prev) => prev + 1);
+  };
+
+  const handlePrevious = () => {
+    if (currentQuestionIndex > 0) setCurrentQuestionIndex((prev) => prev - 1);
   };
 
   const handleMarkReviewNext = () => {
@@ -247,14 +272,74 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
       next.add(currentQuestionIndex);
       return next;
     });
-    if (currentQuestionIndex < displayQuestions.length - 1) {
-      setCurrentQuestionIndex((prev) => prev + 1);
-    }
+    handleSaveNext();
   };
 
+  // The full-screen exam asks first; the embedded card submits straight away.
   const handleSubmit = () => {
-    void finalizeSubmit(false);
+    if (embedded) void finalizeSubmit(false);
+    else setConfirm('submit');
   };
+
+  const handleQuit = () => {
+    if (isSubmitted || Object.keys(answers).length === 0) onExit();
+    else setConfirm('quit');
+  };
+
+  const leaveBrowserFullscreen = useCallback(() => {
+    if (typeof document !== 'undefined' && document.fullscreenElement && !enableIntegrityWarnings) {
+      void document.exitFullscreen().catch(() => undefined);
+    }
+  }, [enableIntegrityWarnings]);
+
+  const exitExam = () => {
+    leaveBrowserFullscreen();
+    onExit();
+  };
+
+  // The page behind the full-screen exam does not scroll.
+  useEffect(() => {
+    if (embedded) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [embedded]);
+
+  // Keys: A–D or 1–4 choose, ← → move between questions.
+  const keyRef = useRef<(e: KeyboardEvent) => void>(() => undefined);
+  keyRef.current = (e: KeyboardEvent) => {
+    if (embedded || confirm || questionMapOpen || fullscreenGateOpen || integrityWarning) return;
+    if (isSubmitted && !reviewing) return;
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('input:not([type="radio"]), textarea, select, [contenteditable="true"]'))
+      return;
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      handleSaveNext();
+      return;
+    }
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      handlePrevious();
+      return;
+    }
+    if (isSubmitted) return;
+    const k = e.key.toLowerCase();
+    const options = displayQuestions[currentQuestionIndex]?.options.length ?? 0;
+    const pick = /^[a-f]$/.test(k) ? k.charCodeAt(0) - 97 : /^[1-6]$/.test(k) ? Number(k) - 1 : -1;
+    if (pick >= 0 && pick < options) {
+      e.preventDefault();
+      handleOptionSelect(pick);
+    }
+  };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => keyRef.current(e);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const calculateScore = () => {
     let score = 0;
@@ -276,39 +361,67 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
     return { score, correct, wrong, attempted };
   };
 
+  const sections = useMemo(
+    () => (isSubmitted ? sectionResults(displayQuestions, answers) : []),
+    [isSubmitted, displayQuestions, answers],
+  );
+
   const paletteParts = useExamPaletteParts({
     displayQuestions,
     currentQuestionIndex,
     getStatus,
     setCurrentQuestionIndex,
     setQuestionMapOpen,
+    review,
   });
+
+  const answeredCount = Object.keys(answers).length;
 
   if (isSavingResult && !isSubmitted) {
     return <ExamSavingScreen embedded={embedded} />;
   }
 
-  if (isSubmitted) {
+  if (isSubmitted && !reviewing) {
     return (
       <ExamScorecard
         embedded={embedded}
-        topic={topic}
+        topic={title ?? topic}
         testId={testId}
         serverSummary={serverSummary}
         local={calculateScore()}
         questionCount={displayQuestions.length}
-        onExit={onExit}
+        sections={sections}
+        onExit={exitExam}
         exitButtonLabel={exitButtonLabel}
+        onReview={
+          embedded
+            ? undefined
+            : () => {
+                setCurrentQuestionIndex(0);
+                setReviewing(true);
+              }
+        }
+        extraAction={resultAction}
       />
     );
   }
+
+  const countsFor = (statuses: QuestionStatus[]) =>
+    statuses.map((s) => ({
+      label: STATUS_STYLE[s].label,
+      count: displayQuestions.filter((_, i) => {
+        const st = getStatus(i);
+        return (st === 'marked_answered' ? 'answered' : st) === s;
+      }).length,
+      swatch: STATUS_STYLE[s].swatch,
+    }));
 
   return (
     <div
       className={
         embedded
           ? 'relative z-10 mx-auto flex w-full max-w-2xl max-h-[min(72vh,640px)] min-h-[280px] flex-col overflow-hidden rounded-xl border border-zinc-200/90 bg-white font-sans shadow-xs'
-          : `fixed inset-0 z-120 flex flex-col overflow-hidden bg-slate-100 font-sans ${
+          : `fixed inset-0 z-120 flex flex-col overflow-hidden bg-white font-sans ${
               enableIntegrityWarnings ? 'select-none' : ''
             }`
       }
@@ -324,7 +437,13 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
         integrityWarningCount={integrityWarningCount}
         currentQuestionIndex={currentQuestionIndex}
         displayQuestions={displayQuestions}
+        title={title ?? topic}
+        subtitle={subtitle}
+        answeredCount={answeredCount}
+        review={review}
+        onQuit={review ? exitExam : handleQuit}
       />
+      {notice && !review ? <div className="shrink-0">{notice}</div> : null}
       <ExamInlineQuestionStrip
         embedded={embedded}
         displayQuestions={displayQuestions}
@@ -341,6 +460,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
             answers={answers}
             handleOptionSelect={handleOptionSelect}
             setQuestionMapOpen={setQuestionMapOpen}
+            review={review}
           />
           <ExamActionBar
             embedded={embedded}
@@ -348,9 +468,20 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
             handleClearResponse={handleClearResponse}
             handleSaveNext={handleSaveNext}
             handleSubmit={handleSubmit}
+            handlePrevious={handlePrevious}
+            isFirst={currentQuestionIndex === 0}
+            isLast={currentQuestionIndex === lastIndex}
+            review={review}
+            onBackToResults={() => setReviewing(false)}
           />
         </div>
-        <ExamPaletteAside embedded={embedded} parts={paletteParts} handleSubmit={handleSubmit} />
+        <ExamPaletteAside
+          embedded={embedded}
+          parts={paletteParts}
+          handleSubmit={handleSubmit}
+          review={review}
+          onBackToResults={() => setReviewing(false)}
+        />
       </div>
 
       <ExamPaletteSheet
@@ -360,7 +491,42 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
         setQuestionMapOpen={setQuestionMapOpen}
         parts={paletteParts}
         handleSubmit={handleSubmit}
+        review={review}
+        onBackToResults={() => {
+          setQuestionMapOpen(false);
+          setReviewing(false);
+        }}
       />
+
+      {confirm === 'submit' && (
+        <ExamConfirmDialog
+          title="Submit the test?"
+          confirmLabel="Submit test"
+          onCancel={() => setConfirm(null)}
+          onConfirm={() => {
+            setConfirm(null);
+            void finalizeSubmit(false);
+          }}
+        >
+          <p className="mb-4">You cannot change your answers after you submit.</p>
+          <ExamCountList items={countsFor(['answered', 'not_answered', 'marked', 'not_visited'])} />
+        </ExamConfirmDialog>
+      )}
+      {confirm === 'quit' && (
+        <ExamConfirmDialog
+          title="Leave the test?"
+          confirmLabel="Leave"
+          tone="danger"
+          onCancel={() => setConfirm(null)}
+          onConfirm={() => {
+            setConfirm(null);
+            exitExam();
+          }}
+        >
+          Your {answeredCount} {answeredCount === 1 ? 'answer' : 'answers'} will not be kept. Submit
+          the test instead to see your score.
+        </ExamConfirmDialog>
+      )}
 
       <ExamFullscreenGate
         embedded={embedded}

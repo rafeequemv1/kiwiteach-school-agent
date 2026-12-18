@@ -1,89 +1,135 @@
 import {
+  ArrowLeft as ArrowLeftIcon,
   ArrowRight as ArrowRightIcon,
   Bookmark as BookmarkIcon,
   CheckCheck as CheckCheckIcon,
 } from 'lucide-react';
 
-/** Mark for review, clear, save & next and submit. */
+const GHOST =
+  'inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:pointer-events-none disabled:opacity-40 sm:px-4';
+const PRIMARY =
+  'inline-flex items-center justify-center gap-1.5 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 disabled:pointer-events-none disabled:opacity-40 sm:px-5';
+
+/** Mark for review, clear, previous, save & next and submit (or, after submit, review moves). */
 export function ExamActionBar({
   embedded,
   handleMarkReviewNext,
   handleClearResponse,
   handleSaveNext,
   handleSubmit,
+  handlePrevious,
+  isFirst,
+  isLast,
+  review,
+  onBackToResults,
 }: {
   embedded: boolean;
   handleMarkReviewNext: () => void;
   handleClearResponse: () => void;
   handleSaveNext: () => void;
   handleSubmit: () => void;
+  handlePrevious: () => void;
+  isFirst: boolean;
+  isLast: boolean;
+  review: boolean;
+  onBackToResults: () => void;
 }) {
-  return (
-    <div
-      className={`z-10 shrink-0 border-t px-3 py-2 ${
-        embedded
-          ? 'border-zinc-200 bg-zinc-50/90 py-2'
-          : 'border-slate-300 bg-white sm:px-4 lg:px-5'
-      }`}
-    >
-      <div className="mx-auto flex w-full max-w-full min-w-0 flex-col gap-2 lg:max-w-none lg:flex-row lg:items-center lg:justify-between lg:gap-3">
-        <div className={`flex flex-wrap ${embedded ? 'gap-1.5' : 'gap-2 sm:gap-3'}`}>
+  if (embedded) {
+    return (
+      <div className="z-10 shrink-0 border-t border-zinc-200 bg-zinc-50/90 px-3 py-2">
+        <div className="flex flex-wrap gap-1.5">
           <button
             type="button"
             onClick={handleMarkReviewNext}
-            className={`flex flex-1 items-center justify-center gap-1 rounded-lg border border-violet-300 bg-white font-semibold uppercase tracking-wide text-violet-800 shadow-xs transition-all hover:bg-violet-50 sm:flex-none ${
-              embedded
-                ? 'px-2 py-1.5 text-[9px]'
-                : 'rounded-sm px-3 py-2 text-[8.5px] font-black tracking-widest sm:px-4 sm:py-2.5 sm:text-[9px]'
-            }`}
+            className="rounded-lg border border-violet-300 bg-white px-2 py-1.5 text-[9px] font-semibold uppercase text-violet-800"
           >
-            <BookmarkIcon size={16} className="text-base text-violet-700 sm:text-lg" aria-hidden />
-            <span className="max-[360px]:sr-only">Mark for Review</span>
-            <span className="hidden max-[360px]:inline">Mark</span>
+            Mark for Review
           </button>
           <button
             type="button"
             onClick={handleClearResponse}
-            className={`border border-slate-200 bg-white text-slate-600 transition-all hover:bg-slate-50 ${
-              embedded
-                ? 'rounded-lg px-3 py-1.5 text-[9px] font-semibold uppercase'
-                : 'rounded-sm px-4 py-2 text-[8.5px] font-black uppercase tracking-widest sm:px-5 sm:py-2.5 sm:text-[9px]'
-            }`}
+            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[9px] font-semibold uppercase text-slate-600"
           >
             Clear
           </button>
-        </div>
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end sm:gap-3 lg:contents">
           <button
             type="button"
             onClick={handleSaveNext}
-            className={`group flex w-full items-center justify-center gap-2 bg-blue-950 text-white transition-all hover:bg-blue-900 active:scale-95 sm:order-0 sm:w-auto lg:ml-auto ${
-              embedded
-                ? 'rounded-lg px-4 py-2 text-[10px] font-semibold uppercase tracking-wide'
-                : 'rounded-sm px-5 py-2.5 text-[9px] font-black uppercase tracking-[0.15em] shadow-xs sm:px-6 sm:py-3 sm:text-[10px] sm:tracking-[0.18em]'
-            }`}
+            className="ml-auto rounded-lg bg-blue-950 px-4 py-2 text-[10px] font-semibold uppercase text-white"
           >
-            Save & Next{' '}
-            <ArrowRightIcon
-              size={18}
-              className="transition-transform group-hover:translate-x-1"
-              aria-hidden
-            />
+            Save & Next
           </button>
           <button
             type="button"
             onClick={handleSubmit}
-            className={`order-2 flex w-full items-center justify-center gap-2 bg-emerald-700 text-white transition-all hover:bg-emerald-800 active:scale-95 ${
-              embedded ? '' : 'lg:hidden'
-            } ${
-              embedded
-                ? 'rounded-lg py-2 text-[10px] font-semibold uppercase'
-                : 'rounded-sm py-2.5 text-[9px] font-black uppercase tracking-[0.15em] shadow-xs'
-            }`}
+            className="w-full rounded-lg bg-emerald-700 py-2 text-[10px] font-semibold uppercase text-white"
           >
-            <CheckCheckIcon size={16} className="text-base" aria-hidden />
             Submit Test
           </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (review) {
+    return (
+      <div className="z-10 shrink-0 border-t border-zinc-200 bg-white px-3 py-3 sm:px-5">
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={onBackToResults} className={GHOST}>
+            Back to result
+          </button>
+          <div className="ml-auto flex gap-2">
+            <button type="button" onClick={handlePrevious} disabled={isFirst} className={GHOST}>
+              <ArrowLeftIcon size={16} aria-hidden />
+              <span className="hidden sm:inline">Previous</span>
+            </button>
+            <button type="button" onClick={handleSaveNext} disabled={isLast} className={PRIMARY}>
+              Next
+              <ArrowRightIcon size={16} aria-hidden />
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="z-10 shrink-0 border-t border-zinc-200 bg-white px-3 py-3 sm:px-5"
+      style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" onClick={handleMarkReviewNext} className={GHOST}>
+          <BookmarkIcon size={15} aria-hidden className="text-violet-600" />
+          <span className="sm:hidden">Mark</span>
+          <span className="hidden sm:inline">Mark for review & next</span>
+        </button>
+        <button type="button" onClick={handleClearResponse} className={GHOST}>
+          <span className="sm:hidden">Clear</span>
+          <span className="hidden sm:inline">Clear response</span>
+        </button>
+        <div className="ml-auto flex gap-2">
+          <button
+            type="button"
+            onClick={handlePrevious}
+            disabled={isFirst}
+            className={GHOST}
+            aria-label="Previous question"
+          >
+            <ArrowLeftIcon size={16} aria-hidden />
+            <span className="hidden md:inline">Previous</span>
+          </button>
+          {isLast ? (
+            <button type="button" onClick={handleSubmit} className={PRIMARY}>
+              <CheckCheckIcon size={16} aria-hidden />
+              Submit test
+            </button>
+          ) : (
+            <button type="button" onClick={handleSaveNext} className={PRIMARY}>
+              Save & next
+              <ArrowRightIcon size={16} aria-hidden />
+            </button>
+          )}
         </div>
       </div>
     </div>

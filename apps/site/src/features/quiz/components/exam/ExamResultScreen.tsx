@@ -1,24 +1,30 @@
 import type { SubmitAttemptResult } from '../../services/studentTestService';
+import type { SectionResult } from './examSessionUtils';
 
 /** Shown while the attempt is being saved. */
 export function ExamSavingScreen({ embedded }: { embedded: boolean }) {
   return (
     <div
       className={`flex flex-col items-center justify-center p-6 font-sans ${
-        embedded
-          ? 'absolute inset-0 z-20 rounded-xl bg-white/95'
-          : 'fixed inset-0 z-100 bg-slate-50'
+        embedded ? 'absolute inset-0 z-20 rounded-xl bg-white/95' : 'fixed inset-0 z-120 bg-zinc-50'
       }`}
     >
-      <div className="w-12 h-12 border-4 border-blue-100 border-t-blue-900 rounded-full animate-spin mb-4" />
-      <p className="text-sm font-black text-slate-600 uppercase tracking-widest">
-        Saving your result…
-      </p>
+      <div className="mb-4 size-10 animate-spin rounded-full border-4 border-zinc-200 border-t-zinc-900" />
+      <p className="text-sm font-medium text-zinc-600">Saving your result…</p>
     </div>
   );
 }
 
-/** Score summary after submit; prefers the server's scoring when available. */
+function Stat({ label, value, tone }: { label: string; value: string | number; tone: string }) {
+  return (
+    <div className="rounded-xl border border-zinc-200 bg-white p-4">
+      <p className="text-xs text-zinc-500">{label}</p>
+      <p className={`mt-1 text-2xl font-semibold tabular-nums ${tone}`}>{value}</p>
+    </div>
+  );
+}
+
+/** Score summary after submit (the server's scoring when there is one), with marks per section. */
 export function ExamScorecard({
   embedded,
   topic,
@@ -26,8 +32,11 @@ export function ExamScorecard({
   serverSummary,
   local,
   questionCount,
+  sections,
   onExit,
   exitButtonLabel,
+  onReview,
+  extraAction,
 }: {
   embedded: boolean;
   topic: string;
@@ -35,8 +44,11 @@ export function ExamScorecard({
   serverSummary: SubmitAttemptResult | null;
   local: { score: number; correct: number; wrong: number; attempted: number };
   questionCount: number;
+  sections: SectionResult[];
   onExit: () => void;
   exitButtonLabel: string;
+  onReview?: () => void;
+  extraAction?: { label: string; onClick: () => void };
 }) {
   const fromServer = serverSummary;
   const score = fromServer ? fromServer.score : local.score;
@@ -44,112 +56,97 @@ export function ExamScorecard({
   const wrong = fromServer ? fromServer.wrong_count : local.wrong;
   const attempted = fromServer ? fromServer.attempted_count : local.attempted;
   const maxMarks = fromServer ? fromServer.max_score : questionCount * 4;
+  const unanswered = fromServer ? fromServer.unanswered_count : questionCount - attempted;
   const accuracy = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
+
   return (
     <div
-      className={`flex flex-col items-center justify-center p-4 font-sans overflow-y-auto ${
+      className={`font-sans ${
         embedded
-          ? 'relative w-full max-w-md mx-auto min-h-[200px]'
-          : 'fixed inset-0 z-100 bg-slate-50'
+          ? 'relative mx-auto w-full max-w-md'
+          : 'fixed inset-0 z-120 overflow-y-auto bg-zinc-50'
       }`}
     >
-      <div
-        className={`bg-white w-full overflow-hidden animate-fade-in border border-zinc-200/80 ${
-          embedded ? 'rounded-xl shadow-xs' : 'max-w-4xl rounded-md shadow-xl border-slate-200'
-        }`}
-      >
-        <div
-          className={`bg-blue-950 text-white flex justify-between items-center relative overflow-hidden ${
-            embedded ? 'p-4' : 'p-8'
-          }`}
-        >
-          <div className="relative z-10">
-            <h1
-              className={`font-black uppercase tracking-tight ${embedded ? 'text-lg' : 'text-3xl'}`}
-            >
-              Exam Scorecard
-            </h1>
-            <p className={`text-blue-100 font-medium mt-1 ${embedded ? 'text-xs' : 'text-sm'}`}>
-              {topic}
-            </p>
-            {testId && fromServer && (
-              <p className="text-[9px] font-bold text-blue-100/90 mt-2 uppercase tracking-widest">
-                Saved to your record
-              </p>
-            )}
-          </div>
-          <div className="relative z-10 text-right">
-            <p className={`font-black ${embedded ? 'text-2xl' : 'text-4xl'}`}>
-              {score}{' '}
-              <span className={`font-medium text-blue-100 ${embedded ? 'text-sm' : 'text-xl'}`}>
-                / {maxMarks}
-              </span>
-            </p>
-            <p className="text-[10px] uppercase font-bold text-blue-100 tracking-[0.2em]">
-              Total Marks
+      <div className={`mx-auto w-full max-w-3xl ${embedded ? 'p-2' : 'px-4 py-10 sm:py-14'}`}>
+        <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">Result</p>
+        <h1 className="mt-1 text-2xl font-semibold text-zinc-900">{topic}</h1>
+        {testId && fromServer ? (
+          <p className="mt-1 text-sm text-emerald-700">Saved to your record</p>
+        ) : null}
+
+        <div className="mt-6 flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-zinc-200 bg-white p-6">
+          <div>
+            <p className="text-sm text-zinc-500">Total marks</p>
+            <p className="mt-1 text-5xl font-semibold tabular-nums text-zinc-900">
+              {score}
+              <span className="ml-2 text-xl font-normal text-zinc-400">/ {maxMarks}</span>
             </p>
           </div>
+          <p className="text-sm text-zinc-500">+4 for a correct answer, −1 for a wrong one</p>
         </div>
-        <div className={embedded ? 'p-4' : 'p-8'}>
-          <div
-            className={`grid grid-cols-2 md:grid-cols-4 ${embedded ? 'gap-2 mb-4' : 'gap-6 mb-10'}`}
-          >
-            <div
-              className={`bg-slate-50 rounded-xl border border-slate-100 text-center ${embedded ? 'p-3' : 'p-5 rounded-2xl'}`}
-            >
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
-                Attempted
-              </p>
-              <p className={`font-black text-slate-700 ${embedded ? 'text-xl' : 'text-3xl'}`}>
-                {attempted}
-              </p>
-            </div>
-            <div
-              className={`bg-emerald-50 border border-emerald-100 text-center ${embedded ? 'p-3 rounded-xl' : 'p-5 rounded-2xl'}`}
-            >
-              <p className="text-[10px] font-black text-emerald-600 uppercase tracking-widest mb-1">
-                Correct
-              </p>
-              <p className={`font-black text-emerald-700 ${embedded ? 'text-xl' : 'text-3xl'}`}>
-                {correct}
-              </p>
-            </div>
-            <div
-              className={`bg-rose-50 border border-rose-100 text-center ${embedded ? 'p-3 rounded-xl' : 'p-5 rounded-2xl'}`}
-            >
-              <p className="text-[10px] font-black text-rose-600 uppercase tracking-widest mb-1">
-                Wrong
-              </p>
-              <p className={`font-black text-rose-700 ${embedded ? 'text-xl' : 'text-3xl'}`}>
-                {wrong}
-              </p>
-            </div>
-            <div
-              className={`bg-blue-50 border border-blue-100 text-center ${embedded ? 'p-3 rounded-xl' : 'p-5 rounded-2xl'}`}
-            >
-              <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest mb-1">
-                Accuracy
-              </p>
-              <p className={`font-black text-blue-700 ${embedded ? 'text-xl' : 'text-3xl'}`}>
-                {accuracy}%
-              </p>
-            </div>
-          </div>
-          {fromServer && fromServer.unanswered_count > 0 && (
-            <p className="text-center text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-              Unanswered: {fromServer.unanswered_count}
-            </p>
-          )}
+
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <Stat label="Attempted" value={attempted} tone="text-zinc-900" />
+          <Stat label="Correct" value={correct} tone="text-emerald-700" />
+          <Stat label="Wrong" value={wrong} tone="text-rose-700" />
+          <Stat label="Accuracy" value={`${accuracy}%`} tone="text-zinc-900" />
         </div>
-        <div
-          className={`bg-slate-50 border-t border-slate-200 flex justify-center ${embedded ? 'p-3' : 'p-6'}`}
-        >
+        {unanswered > 0 ? (
+          <p className="mt-3 text-sm text-zinc-500">{unanswered} not answered</p>
+        ) : null}
+
+        {!fromServer && sections.length > 1 ? (
+          <div className="mt-6 overflow-x-auto rounded-2xl border border-zinc-200 bg-white">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-zinc-200 text-left text-xs text-zinc-500">
+                  <th className="px-4 py-3 font-medium">Subject</th>
+                  <th className="px-4 py-3 text-right font-medium">Correct</th>
+                  <th className="px-4 py-3 text-right font-medium">Wrong</th>
+                  <th className="px-4 py-3 text-right font-medium">Not answered</th>
+                  <th className="px-4 py-3 text-right font-medium">Marks</th>
+                </tr>
+              </thead>
+              <tbody className="tabular-nums">
+                {sections.map((s) => (
+                  <tr key={s.label} className="border-b border-zinc-100 last:border-0">
+                    <td className="px-4 py-3 font-medium text-zinc-900">{s.label}</td>
+                    <td className="px-4 py-3 text-right text-emerald-700">{s.correct}</td>
+                    <td className="px-4 py-3 text-right text-rose-700">{s.wrong}</td>
+                    <td className="px-4 py-3 text-right text-zinc-500">{s.skipped}</td>
+                    <td className="px-4 py-3 text-right font-semibold text-zinc-900">
+                      {s.marks} <span className="font-normal text-zinc-400">/ {s.total * 4}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : null}
+
+        <div className="mt-8 flex flex-wrap gap-3">
+          {onReview ? (
+            <button
+              type="button"
+              onClick={onReview}
+              className="rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-zinc-800"
+            >
+              Review answers
+            </button>
+          ) : null}
+          {extraAction ? (
+            <button
+              type="button"
+              onClick={extraAction.onClick}
+              className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+            >
+              {extraAction.label}
+            </button>
+          ) : null}
           <button
             type="button"
             onClick={onExit}
-            className={`bg-blue-950 text-white rounded-lg font-black uppercase tracking-[0.2em] hover:bg-blue-900 transition-colors shadow-lg shadow-slate-900/10 text-xs ${
-              embedded ? 'px-6 py-2.5' : 'px-8 py-4 rounded-sm'
-            }`}
+            className="rounded-lg border border-zinc-200 bg-white px-5 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
           >
             {exitButtonLabel}
           </button>
