@@ -177,7 +177,7 @@ export function ExamQuestionCard({
         <div className={explanation ? 'lg:grid lg:grid-cols-2 lg:items-start lg:gap-6' : ''}>
           <div>
             <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs sm:px-6 sm:py-5">
-              <div className="max-w-full overflow-x-auto text-[15px] leading-7 text-zinc-900 wrap-anywhere sm:text-base">
+              <div className="max-w-full overflow-x-auto overflow-y-hidden py-0.5 text-[15px] leading-7 text-zinc-900 wrap-anywhere sm:text-base">
                 {renderWithSmiles(
                   parseQ(isMatching ? matchingStem : currentQ.text),
                   embedded ? 100 : 140,
@@ -282,7 +282,7 @@ export function ExamQuestionCard({
                       onChange={() => handleOptionSelect(idx)}
                       className="sr-only"
                     />
-                    <div className="min-w-0 flex-1 overflow-x-auto text-[15px] leading-6 text-zinc-800">
+                    <div className="min-w-0 flex-1 overflow-x-auto overflow-y-hidden py-0.5 text-[15px] leading-6 text-zinc-800">
                       {opt?.trim() ? renderWithSmiles(parseQ(opt), embedded ? 72 : 100) : null}
                       {optionImgs.map((optionImg) => (
                         <img
@@ -318,7 +318,7 @@ export function ExamQuestionCard({
           {explanation ? (
             <section className="mt-4 rounded-2xl border border-zinc-200 bg-white p-4 sm:px-6 sm:py-5 lg:mt-0">
               <h3 className="mb-2 text-sm font-semibold text-zinc-900">Explanation</h3>
-              <div className="max-w-full overflow-x-auto text-[15px] leading-7 text-zinc-700 wrap-anywhere">
+              <div className="max-w-full overflow-x-auto overflow-y-hidden py-0.5 text-[15px] leading-7 text-zinc-700 wrap-anywhere">
                 {renderWithSmiles(parseQ(explanation), 120)}
               </div>
             </section>
