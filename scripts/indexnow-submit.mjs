@@ -1,6 +1,7 @@
 // Tells IndexNow (Bing, Yandex, Seznam, Naver and others share it) that the
-// public pages changed, after a deploy. Reads the URLs from the built
-// sitemap (dist/sitemap.xml) and posts them in one request.
+// public pages changed, after a deploy. Reads the URLs from every sitemap the
+// built robots.txt lists (dist/sitemap.xml, dist/sitemap-papers.xml, ...) and
+// posts them in one request.
 //
 //   node scripts/indexnow-submit.mjs
 //
@@ -10,7 +11,7 @@
 // This never fails a deploy: any problem is logged and it exits 0.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HOST = 'www.kiwiteach.com';
 const ENDPOINT = 'https://api.indexnow.org/indexnow';
@@ -19,11 +20,17 @@ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 async function main() {
   // Node 22 loads the .ts module directly (type stripping).
-  const { INDEXNOW_KEY } = await import(path.join(repo, 'packages/shared/src/indexnow.ts'));
-  const sitemap = readFileSync(path.join(repo, 'dist', 'sitemap.xml'), 'utf8');
-  const urlList = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)]
-    .map((m) => m[1].trim())
-    .filter((url) => new URL(url).host === HOST);
+  const { INDEXNOW_KEY } = await import(
+    pathToFileURL(path.join(repo, 'packages/shared/src/indexnow.ts')).href
+  );
+  const robots = readFileSync(path.join(repo, 'dist', 'robots.txt'), 'utf8');
+  const files = [...robots.matchAll(/^Sitemap:\s*(\S+)/gim)].map((m) => new URL(m[1]).pathname);
+  const urls = new Set();
+  for (const file of files.length ? files : ['/sitemap.xml']) {
+    const sitemap = readFileSync(path.join(repo, 'dist', file), 'utf8');
+    for (const m of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) urls.add(m[1].trim());
+  }
+  const urlList = [...urls].filter((url) => new URL(url).host === HOST);
   if (urlList.length === 0) {
     console.log('indexnow: no URLs in the sitemap; nothing to submit');
     return;

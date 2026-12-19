@@ -15,6 +15,7 @@
     "dev:api": "pnpm --filter @kiwiteach/api dev",
     "dev:web": "pnpm --filter @kiwiteach/web dev",
     "dev:site": "pnpm --filter @kiwiteach/site dev",
+    "indexnow": "node scripts/indexnow-submit.mjs",
     "db:migrate:local": "pnpm --filter @kiwiteach/api db:migrate:local"
   },
   "devDependencies": {

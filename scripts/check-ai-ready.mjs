@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { llmsFullPath, llmsFullText } from './llms-full.mjs';
 
 // Keeps the public site ready to be read and cited by search engines and AI
@@ -23,12 +23,16 @@ const failures = [];
 const fail = (file, message) => failures.push(`${path.relative(repo, file)}: ${message}`);
 const read = (file) => readFileSync(file, 'utf8');
 
-const { SUPPORT_EMAIL } = await import(path.join(repo, 'packages/shared/src/contact.ts'));
-const { INDEXNOW_KEY } = await import(path.join(repo, 'packages/shared/src/indexnow.ts'));
-const { PLANS } = await import(path.join(repo, 'packages/shared/src/plans.ts'));
-const { PAGE_ANSWERS } = await import(path.join(site, 'src/seo/pageFaqs.ts'));
+const { SUPPORT_EMAIL } = await import(
+  pathToFileURL(path.join(repo, 'packages/shared/src/contact.ts')).href
+);
+const { INDEXNOW_KEY } = await import(
+  pathToFileURL(path.join(repo, 'packages/shared/src/indexnow.ts')).href
+);
+const { PLANS } = await import(pathToFileURL(path.join(repo, 'packages/shared/src/plans.ts')).href);
+const { PAGE_ANSWERS } = await import(pathToFileURL(path.join(site, 'src/seo/pageFaqs.ts')).href);
 const { KIWISCAN_FAQS, KIWITABLE_FAQS } = await import(
-  path.join(site, 'src/features/landing/products/productContent.ts')
+  pathToFileURL(path.join(site, 'src/features/landing/products/productContent.ts')).href
 );
 
 function pageFile(publicPath) {
@@ -84,7 +88,11 @@ if (/^LLMs:/im.test(robots)) fail(robotsPath, '"LLMs:" is not a robots.txt direc
 
 // llms.txt and llms-full.txt
 const sitemap = read(path.join(site, 'public/sitemap.xml'));
-const sitemapUrls = new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]));
+// Pages in every sitemap: sitemap.xml and the past-paper subject pages (sitemap-papers.xml).
+const papers = read(path.join(site, 'public/sitemap-papers.xml'));
+const sitemapUrls = new Set(
+  [...(sitemap + papers).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]),
+);
 const extraUrls = new Set([
   `${ORIGIN}/sitemap.xml`,
   `${ORIGIN}/llms.txt`,

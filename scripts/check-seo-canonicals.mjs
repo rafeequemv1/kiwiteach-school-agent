@@ -177,6 +177,27 @@ for (const block of urlBlocks) {
 
 const robotsPath = path.join(root, 'public', 'robots.txt');
 const robots = await readFile(robotsPath, 'utf8');
+// Other sitemaps robots.txt lists (sitemap-papers.xml, ...): same address and date rules.
+for (const m of robots.matchAll(/^Sitemap:\s*(\S+)/gim)) {
+  const name = new URL(m[1]).pathname;
+  if (name === '/sitemap.xml') continue;
+  const file = path.join(root, 'public', name);
+  let xml = '';
+  try {
+    xml = await readFile(file, 'utf8');
+  } catch {
+    addFailure(robotsPath, `lists ${m[1]}, but public${name} does not exist`);
+    continue;
+  }
+  for (const block of xml.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+    const loc = block[1].match(/<loc>([^<]+)<\/loc>/)?.[1] ?? 'unknown URL';
+    const lastmod = block[1].match(/<lastmod>([^<]+)<\/lastmod>/)?.[1] ?? '';
+    if (!loc.startsWith(`${preferredOrigin}/`))
+      addFailure(file, `<loc>${loc}</loc> must start with ${preferredOrigin}/`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(lastmod) || lastmod > todayIso)
+      addFailure(file, `${loc} needs a valid lastmod, not in the future`);
+  }
+}
 if (!robots.includes(`Sitemap: ${preferredOrigin}/sitemap.xml`)) {
   addFailure(robotsPath, `Sitemap must point to ${preferredOrigin}/sitemap.xml`);
 }
