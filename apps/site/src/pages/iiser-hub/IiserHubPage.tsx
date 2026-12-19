@@ -13,6 +13,7 @@ import { landingTheme } from '../../features/landing/theme';
 import { apiDatabaseAdapter } from '../../services/databaseAdapter';
 import { PyqPdfButton } from '../pyq-pages/PyqPdfButton';
 import { IISER_PYQ_EXAM, requestPyqTestStart } from '../pyq-pages/pyqExams';
+import { IiserHubFacts } from './IiserHubFacts';
 
 interface IiserHubPageProps {
   /** In-app navigation (keeps the SPA from reloading); links still carry real hrefs. */
@@ -110,11 +111,11 @@ const IiserHubPage: React.FC<IiserHubPageProps> = ({ onNavigate }) => {
             IISER Aptitude Test
           </Badge>
           <h1 className="mt-6 font-heading text-4xl font-semibold tracking-tight text-white md:text-6xl">
-            IISER IAT past papers, as online tests
+            IAT exam: the IISER Aptitude Test, with past papers
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-white/75 md:text-lg">
-            Attend real IISER Aptitude Test papers from 2017 to 2025, timed like the exam, with an
-            answer and an explanation for every question.
+            What the IAT is, the official pattern and syllabus, and real IISER Aptitude Test papers
+            from 2017 to 2025 as timed tests, with an answer and an explanation for every question.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <LandingCtaAnchor
@@ -146,6 +147,8 @@ const IiserHubPage: React.FC<IiserHubPageProps> = ({ onNavigate }) => {
           ) : null}
         </div>
       </section>
+
+      <IiserHubFacts />
 
       <section className="px-4 py-10 md:px-6 md:py-14">
         <div className="mx-auto grid max-w-6xl gap-4 md:grid-cols-3">
@@ -243,7 +246,7 @@ const IiserHubPage: React.FC<IiserHubPageProps> = ({ onNavigate }) => {
         <div className="mx-auto max-w-3xl">
           <h2 className="flex items-center gap-2 font-heading text-2xl font-semibold tracking-tight text-foreground">
             <GraduationCap className="size-6" aria-hidden />
-            IISER Aptitude Test pattern
+            IAT exam pattern
           </h2>
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {PATTERN.map((p) => (
@@ -275,9 +278,16 @@ const IiserHubPage: React.FC<IiserHubPageProps> = ({ onNavigate }) => {
             </tbody>
           </table>
           <p className="mt-3 text-xs text-muted-foreground">
-            The pattern of the IISER Aptitude Test in recent years, set by the IISER Joint Admission
-            Committee. Check the official admission notice for the year you sit the exam. There was
-            no IAT in 2020.
+            From the official IAT 2026 Information Brochure (IISER Joint Admissions Committee). The
+            IAT 2027 brochure is not out yet; see the{' '}
+            <a href="/iiser/exam-pattern" className="underline">
+              full exam pattern
+            </a>{' '}
+            and the{' '}
+            <a href="/iiser/syllabus" className="underline">
+              syllabus
+            </a>
+            .
           </p>
         </div>
       </section>

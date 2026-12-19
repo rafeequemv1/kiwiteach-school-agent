@@ -94,28 +94,28 @@ export function buildLandingSeoPack(
       };
     case 'iiser-hub':
       return {
-        title: `IISER Aptitude Test hub: IAT past papers 2017-2025 | ${SITE_NAME}`,
+        title: `IAT exam 2027: what the IISER Aptitude Test is, pattern, syllabus, past papers | ${SITE_NAME}`,
         description:
-          'Attend IISER Aptitude Test (IAT) past papers from 2017 to 2025 as timed online tests with answers and explanations, and check the IAT exam pattern and marking.',
-        keywords: `${HOME_KEYWORDS}, IISER, IISER Aptitude Test, IAT past papers, IISER IAT previous year papers, IAT exam pattern`,
+          'What the IISER Aptitude Test (IAT) is, which seven IISERs and other institutes admit through it, IAT 2027 date (6 June 2027), the official pattern and syllabus, and IAT past papers 2017–2025 as free tests.',
+        keywords: `${HOME_KEYWORDS}, IAT, IAT exam, IISER exam, IISER Aptitude Test, what is IAT exam, IISER full form, IAT full form, IAT 2027`,
         canonical: abs(pathForMarketingTab('iiser-hub')),
         ogImageAlt: 'KiwiTeach IISER hub with IAT past papers',
       };
     case 'iiser':
       if (neetPyqYear) {
         return {
-          title: `IISER IAT ${neetPyqYear} question paper online test | ${SITE_NAME}`,
-          description: `Attend the IISER Aptitude Test ${neetPyqYear} question paper online, timed like the exam, with answers and explanations on KiwiTeach.`,
-          keywords: `${HOME_KEYWORDS}, IISER IAT ${neetPyqYear}, IAT ${neetPyqYear} question paper, IISER previous year paper, IISER online test`,
+          title: `IAT ${neetPyqYear} question paper with answers and solutions (free test + PDF) | ${SITE_NAME}`,
+          description: `The IISER Aptitude Test (IAT) ${neetPyqYear} question paper: all 60 questions in Biology, Chemistry, Mathematics and Physics with answers and explanations. Attend it as a 3-hour timed test or download the PDF.`,
+          keywords: `${HOME_KEYWORDS}, IAT ${neetPyqYear} question paper, IISER ${neetPyqYear} question paper, IAT ${neetPyqYear} paper, IISER IAT ${neetPyqYear} solutions, IAT ${neetPyqYear} answer key`,
           canonical: abs(pathForIiserPyqYear(neetPyqYear)),
           ogImageAlt: `KiwiTeach IISER IAT ${neetPyqYear} past paper practice`,
         };
       }
       return {
-        title: `IISER IAT previous year papers 2017-2025 | ${SITE_NAME}`,
+        title: `IISER IAT previous year question papers 2017–2025 with solutions (PDF + free test) | ${SITE_NAME}`,
         description:
-          'IISER Aptitude Test (IAT) previous year question papers from 2017 to 2025 as timed online tests, with answers and explanations for Biology, Chemistry, Mathematics and Physics.',
-        keywords: `${HOME_KEYWORDS}, IISER IAT PYQ, IAT previous year papers, IISER question papers, IISER aptitude test practice`,
+          'IISER Aptitude Test (IAT) previous year question papers 2017–2025: 8 full papers, 480 questions with answers and explanations in Biology, Chemistry, Mathematics and Physics. Free timed tests, PDF download, real IISER sample papers.',
+        keywords: `${HOME_KEYWORDS}, IISER previous year question paper, IAT question paper, IISER sample paper, IISER question paper, IAT PYQ PDF, IISER question papers with solution PDF`,
         canonical: abs(pathForMarketingTab('iiser')),
         ogImageAlt: 'KiwiTeach IISER IAT previous year papers',
       };

@@ -137,13 +137,16 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
     if (selectedYear && takePyqTestStart(exam.slug, selectedYear)) void startYearTest(selectedYear);
   }, [exam.slug, selectedYear, startYearTest]);
 
+  const { heading } = exam;
   const pageTitle = selectedYear
-    ? `${exam.name} ${selectedYear} previous year question paper`
-    : `Attend ${exam.name} previous year papers by year`;
+    ? (heading?.year(selectedYear) ?? `${exam.name} ${selectedYear} previous year question paper`)
+    : (heading?.list ?? `Attend ${exam.name} previous year papers by year`);
 
   const pageSubtitle = selectedYear
-    ? `Open the ${exam.name} ${selectedYear} PYQ test, practice online, and review answers after submission.`
-    : `Choose a year from ${firstYear} to ${lastYear} and attend the ${exam.name} paper online.`;
+    ? (heading?.yearLead(selectedYear) ??
+      `Open the ${exam.name} ${selectedYear} PYQ test, practice online, and review answers after submission.`)
+    : (heading?.listLead ??
+      `Choose a year from ${firstYear} to ${lastYear} and attend the ${exam.name} paper online.`);
 
   if (session) {
     const signIn = () => {
@@ -258,6 +261,21 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
               >
                 Pattern
               </a>
+            </nav>
+          ) : exam.guides ? (
+            <nav
+              aria-label={`${exam.name} guides`}
+              className="mx-auto mt-5 flex max-w-2xl flex-wrap items-center justify-center gap-2 text-sm"
+            >
+              {exam.guides.map((g) => (
+                <a
+                  key={g.href}
+                  href={g.href}
+                  className="rounded-full border border-white/25 bg-white/10 px-3 py-1 font-medium text-white no-underline transition-colors hover:bg-white/20"
+                >
+                  {g.label}
+                </a>
+              ))}
             </nav>
           ) : null}
           <LandingCtaButton

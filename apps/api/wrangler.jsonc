@@ -43,7 +43,9 @@
       "/neet/syllabus",
       "/neet/exam-pattern",
       "/neet/eligibility",
-      "/neet/exam-day"
+      "/neet/exam-day",
+      "/iiser/exam-pattern",
+      "/iiser/syllabus"
     ]
   },
 

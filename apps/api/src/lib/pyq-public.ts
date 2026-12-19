@@ -243,6 +243,39 @@ export async function paperCounts(db: TenantDb, exam: string) {
     .execute();
 }
 
+/** Questions per subject (paper section) in each published paper, for the IISER pattern page. */
+export async function subjectCounts(db: TenantDb, exam: string) {
+  return published(db, exam)
+    .select((eb) => [
+      'p.year',
+      sql<string>`coalesce(pq.section, q.subject)`.as('sec'),
+      eb.fn.countAll<number>().as('questions'),
+    ])
+    .groupBy(['p.year', sql`coalesce(pq.section, q.subject)`])
+    .execute();
+}
+
+/**
+ * Questions per chapter name (meta.chapter), subject and year, for the IISER
+ * syllabus page: IAT questions carry a chapter name but no chapter slug yet.
+ * Grouped by the expressions, not the aliases (see chapterIndex).
+ */
+export async function chapterNameCounts(db: TenantDb, exam: string) {
+  return published(db, exam)
+    .select((eb) => [
+      sql<string>`coalesce(pq.section, q.subject)`.as('sec'),
+      sql<string | null>`json_extract(q.meta, '$.chapter')`.as('chapter'),
+      'p.year',
+      eb.fn.countAll<number>().as('questions'),
+    ])
+    .groupBy([
+      sql`coalesce(pq.section, q.subject)`,
+      sql`json_extract(q.meta, '$.chapter')`,
+      'p.year',
+    ])
+    .execute();
+}
+
 /**
  * Questions from chapters the syllabus no longer has (meta.old_chapter with
  * old_chapter_removed), per chapter and year, for the weightage page.

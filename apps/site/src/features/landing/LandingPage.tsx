@@ -56,6 +56,8 @@ function faqPathFor(tab: string, neetPyqYear: number | null): string | null {
   if (tab === 'neet-hub') return '/neet';
   if (tab === 'test-prep') return '/neet/test-prep';
   if (tab === 'neet' && !neetPyqYear) return '/neet/pyq';
+  if (tab === 'iiser-hub') return '/iiser';
+  if (tab === 'iiser' && !neetPyqYear) return '/iiser/pyq';
   if (tab === 'pricing') return '/pricing';
   return null;
 }
