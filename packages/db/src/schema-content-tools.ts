@@ -10,12 +10,41 @@ export interface ChapterTopicsTable {
   created_at: Generated<number>;
 }
 
+/** The concept map of each chapter (migration 0099). */
+export interface ChapterConceptsTable {
+  id: string;
+  chapter_id: string;
+  code: string;
+  section: string | null;
+  concept: string;
+  kind: string | null;
+  weight: Generated<number>;
+  position: number;
+  skipped: Generated<number>;
+  note: string | null;
+  created_at: Generated<number>;
+}
+
 /** Content tools' tables, with study materials and reference questions (decision 0023). */
 export interface ContentToolsDB extends MaterialsDB {
   chapter_topics: ChapterTopicsTable;
+  chapter_concepts: ChapterConceptsTable;
 }
 
 export const CONTENT_TOOL_COLUMNS = {
   chapter_topics: ['id', 'chapter_id', 'name', 'position', 'created_at'],
+  chapter_concepts: [
+    'id',
+    'chapter_id',
+    'code',
+    'section',
+    'concept',
+    'kind',
+    'weight',
+    'position',
+    'skipped',
+    'note',
+    'created_at',
+  ],
   ...MATERIALS_COLUMNS,
 } as const;

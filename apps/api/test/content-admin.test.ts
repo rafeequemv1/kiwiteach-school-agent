@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers';
 import type {
+  ChapterConceptsResponse,
   PyqFacetsResponse,
   PyqListResponse,
   PyqResponse,
@@ -16,6 +17,7 @@ type Facets = z.infer<typeof PyqFacetsResponse> & ErrorJson;
 type List = z.infer<typeof PyqListResponse> & ErrorJson;
 type One = z.infer<typeof PyqResponse> & ErrorJson;
 type Syllabus = z.infer<typeof SyllabusResponse> & ErrorJson;
+type Concepts = z.infer<typeof ChapterConceptsResponse> & ErrorJson;
 type Suggest = z.infer<typeof SuggestResponse> & ErrorJson;
 
 const id = () => crypto.randomUUID();
@@ -210,6 +212,40 @@ describe('syllabus admin', () => {
     await callAs(operator, `/api/admin/content/topics/${topic.body.id}`, { method: 'DELETE' });
     const after = await callAs<Syllabus>(operator, path);
     expect(after.body.chapters[1]?.questionTopics).toEqual(['Thin lenses']);
+  });
+});
+
+describe('concept map', () => {
+  it("lists a chapter's concepts with question counts, operators only", async () => {
+    const ch = id();
+    await env.DB.batch([
+      env.DB.prepare(
+        `insert into chapters (id, subject_id, class_id, kb_id, name, class_name, subject_name, chapter_number, created_at)
+         values (?, 'subj', 'cls', ?, 'Waves', 'Class 11', 'Physics', 9, '2026')`,
+      ).bind(ch, kb),
+      env.DB.prepare(
+        `insert into chapter_concepts (id, chapter_id, code, section, concept, kind, weight, position, skipped, note)
+         values (?, ?, 'K01', '14.2 Transverse waves', 'Wave speed v = f lambda', 'relation', 3, 0, 0, null),
+                (?, ?, 'K02', '14.3 Sound', 'Speed of sound in air', 'fact', 1, 1, 0, null),
+                (?, ?, 'K03', null, 'Historical note', null, 1, 2, 1, 'not in syllabus')`,
+      ).bind(id(), ch, id(), ch, id(), ch),
+    ]);
+    const list = await callAs<Concepts>(operator, `/api/admin/content/chapters/${ch}/concepts`);
+    expect(list.status).toBe(200);
+    expect(list.body.concepts.map((k) => [k.code, k.weight, k.skipped, k.questions.total])).toEqual(
+      [
+        ['K01', 3, false, 0],
+        ['K02', 1, false, 0],
+        ['K03', 1, true, 0],
+      ],
+    );
+    const syllabus = await callAs<Syllabus>(operator, `/api/admin/content/syllabus?kbId=${kb}`);
+    expect(syllabus.body.chapters.find((c) => c.id === ch)?.conceptCount).toBe(2);
+    const teacher = await callAs<Concepts>(
+      seed.users.aOwner,
+      `/api/admin/content/chapters/${ch}/concepts`,
+    );
+    expect(teacher.status).toBe(403);
   });
 });
 

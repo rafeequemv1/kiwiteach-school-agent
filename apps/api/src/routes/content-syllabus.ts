@@ -63,7 +63,7 @@ export const contentSyllabusRoutes = new Hono<AppEnv>()
   .get(routes.syllabus.path, validate('query', SyllabusQuery), async (c) => {
     const { kbId } = c.req.valid('query');
     const chapters = await asPlatform(c, OPERATOR, async (db) => {
-      const [chapters, topics, tags] = await Promise.all([
+      const [chapters, topics, tags, concepts] = await Promise.all([
         db.query
           .selectFrom('chapters as c')
           .leftJoin('questions as q', 'q.chapter_id', 'c.id')
@@ -111,6 +111,14 @@ export const contentSyllabusRoutes = new Hono<AppEnv>()
           .where('q.topic', 'is not', null)
           .where('q.topic', '!=', '')
           .execute(),
+        db.query
+          .selectFrom('chapter_concepts as k')
+          .innerJoin('chapters as c', 'c.id', 'k.chapter_id')
+          .select((eb) => ['k.chapter_id', eb.fn.countAll<number>().as('n')])
+          .where('c.kb_id', '=', kbId)
+          .where('k.skipped', '=', 0)
+          .groupBy('k.chapter_id')
+          .execute(),
       ]);
       return chapters.map((ch) => {
         const mine = topics.filter((t) => t.chapter_id === ch.id);
@@ -124,6 +132,7 @@ export const contentSyllabusRoutes = new Hono<AppEnv>()
           questionCount: Number(ch.live ?? 0),
           retiredCount: Number(ch.retired ?? 0),
           topics: mine.map((t) => ({ id: t.id, name: t.name, position: t.position })),
+          conceptCount: Number(concepts.find((k) => k.chapter_id === ch.id)?.n ?? 0),
           questionTopics: tags
             .filter((t) => t.chapter_id === ch.id && t.topic && !named.has(t.topic))
             .map((t) => t.topic as string)
@@ -132,6 +141,57 @@ export const contentSyllabusRoutes = new Hono<AppEnv>()
       });
     });
     return c.json(routes.syllabus.response.parse({ chapters }));
+  })
+
+  .get(routes.chapterConcepts.path, validate('param', ChapterParams), async (c) => {
+    const { chapterId } = c.req.valid('param');
+    const body = await asPlatform(c, OPERATOR, async (db) => {
+      await chapterOf(db, chapterId);
+      const [concepts, counts] = await Promise.all([
+        db.query
+          .selectFrom('chapter_concepts as k')
+          .select(['k.code', 'k.section', 'k.concept', 'k.kind', 'k.weight', 'k.skipped', 'k.note'])
+          .where('k.chapter_id', '=', chapterId)
+          .orderBy('k.position')
+          .execute(),
+        db.query
+          .selectFrom('questions as q')
+          .select((eb) => [
+            sql<string | null>`json_extract(q.meta, '$.concept')`.as('code'),
+            'q.status',
+            eb.fn.countAll<number>().as('n'),
+          ])
+          .where('q.chapter_id', '=', chapterId)
+          .where('q.status', '!=', 'retired')
+          .groupBy([sql`json_extract(q.meta, '$.concept')`, 'q.status'])
+          .execute(),
+      ]);
+      const codes = new Set(concepts.map((k) => k.code));
+      const count = (code: string, status?: string) =>
+        counts
+          .filter((r) => r.code === code && (!status || r.status === status))
+          .reduce((a, r) => a + Number(r.n), 0);
+      return {
+        concepts: concepts.map((k) => ({
+          code: k.code,
+          section: k.section,
+          concept: k.concept,
+          kind: k.kind,
+          weight: Number(k.weight),
+          skipped: Number(k.skipped) === 1,
+          note: k.note,
+          questions: {
+            total: count(k.code),
+            verified: count(k.code, 'verified'),
+            review: count(k.code, 'review'),
+          },
+        })),
+        untagged: counts
+          .filter((r) => !r.code || !codes.has(r.code))
+          .reduce((a, r) => a + Number(r.n), 0),
+      };
+    });
+    return c.json(routes.chapterConcepts.response.parse(body));
   })
 
   .post(routes.createChapter.path, validate('json', NewChapterBody), async (c) => {

@@ -104,10 +104,29 @@ export const SyllabusChapter = z.object({
   questionCount: z.number(),
   retiredCount: z.number(),
   topics: z.array(SyllabusTopic),
+  /** Concepts in the chapter's concept map (not counting skipped ones). */
+  conceptCount: z.number().default(0),
   /** Topic names on the chapter's questions that are not in `topics` yet. */
   questionTopics: z.array(z.string()),
 });
 export type SyllabusChapter = z.infer<typeof SyllabusChapter>;
+export const ChapterConcept = z.object({
+  code: z.string(),
+  section: z.string().nullable(),
+  concept: z.string(),
+  kind: z.string().nullable(),
+  weight: z.number(),
+  skipped: z.boolean(),
+  note: z.string().nullable(),
+  /** Bank questions that name this concept, by status. */
+  questions: z.object({ total: z.number(), verified: z.number(), review: z.number() }),
+});
+export type ChapterConcept = z.infer<typeof ChapterConcept>;
+export const ChapterConceptsResponse = z.object({
+  concepts: z.array(ChapterConcept),
+  /** Questions in the chapter that name no concept of the map. */
+  untagged: z.number(),
+});
 export const SyllabusQuery = z.object({ kbId: Id });
 export const SyllabusResponse = z.object({ chapters: z.array(SyllabusChapter) });
 
@@ -151,6 +170,11 @@ export const contentAdminRoutes = {
     path: `${BASE}/syllabus`,
     query: SyllabusQuery,
     response: SyllabusResponse,
+  },
+  chapterConcepts: {
+    method: 'GET',
+    path: `${BASE}/chapters/:chapterId/concepts`,
+    response: ChapterConceptsResponse,
   },
   createChapter: {
     method: 'POST',

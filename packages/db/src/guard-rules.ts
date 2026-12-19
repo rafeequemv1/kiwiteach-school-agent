@@ -166,6 +166,11 @@ export const RULES: Readonly<Record<string, Rule>> = {
     platformWrite: ['operator'],
     keys: ['id', 'chapter_id'],
   },
+  chapter_concepts: {
+    ...licensed('chapter_id', 'chapters', 'id'),
+    platformWrite: ['operator'],
+    keys: ['id', 'chapter_id'],
+  },
   // Operators grant and take away staff roles.
   platform_roles: {
     user: ['user_id'],

@@ -5,6 +5,7 @@ import { api } from '../../../lib/api';
 import { Button, CenteredMessage } from '../../../ui';
 import { DARK_BUTTON, LIGHT_BUTTON, Panel } from '../../../workspace';
 import { failureText } from '../../review/errors';
+import { ChapterConcepts } from './syllabus-concepts';
 import { ChapterTopics, Rename } from './syllabus-topics';
 import { moved, SMALL } from './syllabus-util';
 import { useSyllabus, useSyllabusChange } from './use-content';
@@ -94,6 +95,7 @@ function NewChapter({ kbId, chapters }: { kbId: string; chapters: SyllabusChapte
 
 function SubjectChapters({ title, chapters }: { title: string; chapters: SyllabusChapter[] }) {
   const [open, setOpen] = useState<string | null>(null);
+  const [concepts, setConcepts] = useState<string | null>(null);
   const reorder = useSyllabusChange((ids: string[]) =>
     api(routes.reorderChapters, { body: { ids } }),
   );
@@ -144,9 +146,18 @@ function SubjectChapters({ title, chapters }: { title: string; chapters: Syllabu
                 >
                   {t('syllabus.topics', { count: ch.topics.length })}
                 </button>
+                <button
+                  type="button"
+                  className={LIGHT_BUTTON}
+                  aria-expanded={concepts === ch.id}
+                  onClick={() => setConcepts(concepts === ch.id ? null : ch.id)}
+                >
+                  {t('syllabus.concepts', { count: ch.conceptCount })}
+                </button>
               </span>
             </div>
             {open === ch.id && <ChapterTopics chapter={ch} />}
+            {concepts === ch.id && <ChapterConcepts chapter={ch} />}
           </li>
         ))}
       </ol>
