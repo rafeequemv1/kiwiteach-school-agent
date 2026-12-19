@@ -230,14 +230,13 @@ for (const expectedPath of expectedSitemapPaths) {
   }
 }
 
-// The blog, the free tools and the public mock tests were cleared to start
-// again from scratch: their index pages show an empty state, and nothing public
-// may link to a post, tool or mock test page that no longer exists. A new item
+// An index with no items listed must show its empty state, and nothing public
+// may link to a post, tool or mock test page that no longer exists. (The NEET
+// full mocks run on /neet/mock-tests itself, so that index is never empty.) A new item
 // is a data entry plus its pre-rendered page, listed here in the sitemap.
 const emptyStates = [
   ['/blog', 'New articles are on the way'],
   ['/tools', 'New free tools are coming soon'],
-  ['/neet/mock-tests', 'New mock tests are coming soon'],
 ];
 for (const [indexPath, text] of emptyStates) {
   const file = fileForPublicPath(indexPath);
