@@ -88,10 +88,12 @@ if (/^LLMs:/im.test(robots)) fail(robotsPath, '"LLMs:" is not a robots.txt direc
 
 // llms.txt and llms-full.txt
 const sitemap = read(path.join(site, 'public/sitemap.xml'));
-// Pages in every sitemap: sitemap.xml and the past-paper subject pages (sitemap-papers.xml).
+// Pages in every sitemap: sitemap.xml, the past-paper subject pages (sitemap-papers.xml),
+// the NEET chapter pages (sitemap-chapters.xml) and the IISER guides (sitemap-iiser.xml).
 const papers =
   read(path.join(site, 'public/sitemap-papers.xml')) +
-  read(path.join(site, 'public/sitemap-chapters.xml'));
+  read(path.join(site, 'public/sitemap-chapters.xml')) +
+  read(path.join(site, 'public/sitemap-iiser.xml'));
 const sitemapUrls = new Set(
   [...(sitemap + papers).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]),
 );

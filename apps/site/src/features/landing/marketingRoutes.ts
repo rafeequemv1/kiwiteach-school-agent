@@ -87,7 +87,7 @@ export const MARKETING_PATH = {
 
 export const NEET_PYQ_YEAR_START = 2012;
 export const NEET_PYQ_YEAR_END = 2026;
-/** IISER Aptitude Test papers on the site (there was no IAT in 2020). */
+/** IISER Aptitude Test papers on the site (there is no 2020 paper). */
 export const IISER_PYQ_YEARS: readonly number[] = [2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025];
 
 export type ParsedMarketingRoute = {

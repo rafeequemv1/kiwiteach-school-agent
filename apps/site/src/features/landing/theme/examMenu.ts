@@ -27,6 +27,10 @@ export const EXAM_MENU: ExamMenuGroup[] = [
     title: 'IISER IAT',
     hint: 'IISER aptitude test',
     hub: { label: 'IISER hub', href: '/iiser', tab: 'iiser-hub' },
-    items: [{ label: 'Past papers 2017–2025', href: '/iiser/pyq', tab: 'iiser' }],
+    items: [
+      { label: 'Past papers 2017–2025', href: '/iiser/pyq', tab: 'iiser' },
+      { label: 'Syllabus', href: '/iiser/syllabus' },
+      { label: 'Exam pattern', href: '/iiser/exam-pattern' },
+    ],
   },
 ];

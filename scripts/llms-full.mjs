@@ -120,12 +120,21 @@ NEET (UG) 2026 exam pattern, from NTA's Information Bulletin: 180 compulsory MCQ
 NEET (UG) 2026 eligibility: minimum age 17 by 31 December 2026, no upper age limit, Class 12 with Physics, Chemistry, Biology/Biotechnology and English; qualifying percentile 50th (40th for SC/ST/OBC-NCL): ${ORIGIN}/neet/eligibility. Exam day: last entry 1:30 pm, test 2:00-5:00 pm, admit card plus photos and photo ID only: ${ORIGIN}/neet/exam-day.
 NEET (UG) 2027 date: not yet notified; NTA's schedule puts the exam on the first Sunday of May 2027 (2 May) with registration in February–March 2027: ${ORIGIN}/neet/exam-date. The 2026 exam (3 May) was followed by an NTA re-examination on 21 June 2026: ${ORIGIN}/neet/2026-re-exam. Application form, admit card, answer key, result and an overview: ${ORIGIN}/neet/application-form, ${ORIGIN}/neet/admit-card, ${ORIGIN}/neet/answer-key, ${ORIGIN}/neet/result, ${ORIGIN}/neet/what-is-neet.
 
-## IISER Aptitude Test (IAT) past papers
+## IISER Aptitude Test (IAT): exam guide and past papers
 
-The IISER hub (${ORIGIN}/iiser) lists IISER Aptitude Test papers from 2017 to 2025 (there was no IAT in 2020) as timed online tests: 60 questions, 15 each in Biology, Chemistry, Mathematics and Physics, 3 hours, +4 / -1. Papers from 2023 to 2025 follow IISER's official answer key; older papers were solved twice independently. Every paper is complete; where a question was faulty, its explanation says how the answer was settled. Every question has an explanation by KiwiTeach. The first 10 questions of a paper are open to everyone.
+${PAGE_ANSWERS['/iiser'].definition}
+
+${faqs(PAGE_ANSWERS['/iiser'].faqs)}
+
+${PAGE_ANSWERS['/iiser/pyq'].definition}
+
+${faqs(PAGE_ANSWERS['/iiser/pyq'].faqs)}
+
+The past papers (${ORIGIN}/iiser/pyq) are 2017, 2018, 2019 and 2021 to 2025 as timed online tests: 60 questions, 15 each in Biology, Chemistry, Mathematics and Physics, 3 hours, +4 / -1. Papers from 2023 to 2025 follow IISER's official answer key; older papers were solved twice independently. Every paper is complete; where a question was faulty, its explanation says how the answer was settled. Every question has an explanation by KiwiTeach. The first 10 questions of a paper are open to everyone.
 
 Year pages: ${[2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025].map((y) => `${ORIGIN}/iiser/pyq/${y}`).join(', ')}.
 Each year also has one page per subject: ${ORIGIN}/iiser/pyq/<year>/biology, /chemistry, /mathematics and /physics.
+IAT exam pattern from the official IAT 2026 brochure (60 MCQs, 15 per subject, 240 marks, 180 minutes, +4 / −1 / 0, computer-based, English and Hindi) with the subject split of every paper: ${ORIGIN}/iiser/exam-pattern. The official IAT 2026 syllabus chapter by chapter, with questions per chapter from our papers: ${ORIGIN}/iiser/syllabus. The IAT 2027 brochure, pattern and syllabus are not out yet; IAT 2027 is on Sunday, 6 June 2027 (iiseradmission.in).
 
 ## KiwiScan: OMR scanner app
 
@@ -159,6 +168,8 @@ ${faqs(KIWITABLE_FAQS)}
 - ${ORIGIN}/neet/pyq
 - ${ORIGIN}/iiser
 - ${ORIGIN}/iiser/pyq
+- ${ORIGIN}/iiser/exam-pattern
+- ${ORIGIN}/iiser/syllabus
 - ${ORIGIN}/pricing
 - ${ORIGIN}/omr-scanner/kiwiscan
 - ${ORIGIN}/school-timetable/kiwitable

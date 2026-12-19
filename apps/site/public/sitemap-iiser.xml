@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- IISER (IAT) guide pages written by the server: apps/api/src/lib/iiser-pattern-page.ts and iiser-syllabus-page.ts. The hub and past papers are in sitemap.xml, the subject pages in sitemap-papers.xml. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://www.kiwiteach.com/iiser/exam-pattern</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kiwiteach.com/iiser/syllabus</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+</urlset>

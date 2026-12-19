@@ -18,6 +18,15 @@ export type PyqExam = {
   secondsPerQuestion: number;
   /** Subjects with their own page per year (/neet/pyq/2024/physics), written by the server. */
   subjects: readonly string[];
+  /** The page's heading and lead when the exam words them its own way. */
+  heading?: {
+    list: string;
+    listLead: string;
+    year: (year: number) => string;
+    yearLead: (year: number) => string;
+  };
+  /** Guide pages linked under the heading of the year list (pattern, syllabus). */
+  guides?: readonly { label: string; href: string }[];
 };
 
 export const NEET_PYQ_EXAM: PyqExam = {
@@ -39,6 +48,19 @@ export const IISER_PYQ_EXAM: PyqExam = {
   pathForYear: pathForIiserPyqYear,
   secondsPerQuestion: 180,
   subjects: ['biology', 'chemistry', 'mathematics', 'physics'],
+  heading: {
+    list: 'IISER IAT previous year question papers 2017–2025 with solutions',
+    listLead:
+      'Eight real IISER Aptitude Test papers, 60 questions each, with the answer and an explanation for every question. Attend any paper as a free 3-hour test or download it as a PDF.',
+    year: (year) => `IAT ${year} question paper with answers and solutions`,
+    yearLead: (year) =>
+      `All 60 questions of the IISER Aptitude Test ${year} (Biology, Chemistry, Mathematics, Physics) with answers and explanations. Attend it timed like the exam.`,
+  },
+  guides: [
+    { label: 'IISER hub', href: '/iiser' },
+    { label: 'Exam pattern', href: '/iiser/exam-pattern' },
+    { label: 'Syllabus', href: '/iiser/syllabus' },
+  ],
 };
 
 /**

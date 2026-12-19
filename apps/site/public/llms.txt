@@ -30,8 +30,10 @@ KiwiTeach runs on the web at https://www.kiwiteach.com; students also practise o
 - [NEET answer key](https://www.kiwiteach.com/neet/answer-key): Provisional key, paid online challenge per question, expert review, final key; OMR response challenge.
 - [NEET result](https://www.kiwiteach.com/neet/result): Score card, All India Rank, qualifying percentile, no re-evaluation, tie-break order, counselling.
 - [What is NEET](https://www.kiwiteach.com/neet/what-is-neet): Full form, conducting body, courses, pattern, eligibility, languages, result, in one page.
-- [IISER hub](https://www.kiwiteach.com/iiser): IISER Aptitude Test (IAT) past papers and the exam pattern.
-- [IISER IAT PYQ by year](https://www.kiwiteach.com/iiser/pyq): IAT papers from 2017 to 2025 (no IAT in 2020) as timed online tests with answers and explanations; each year is at https://www.kiwiteach.com/iiser/pyq/ followed by the year.
+- [IISER hub](https://www.kiwiteach.com/iiser): What the IISER Aptitude Test (IAT) is, the seven IISERs and other institutes that admit through it, key facts (IAT 2027 on Sunday, 6 June 2027, computer-based; the IAT 2027 brochure is not out yet), and full forms of IISER and IAT.
+- [IISER IAT previous year question papers](https://www.kiwiteach.com/iiser/pyq): IAT papers 2017, 2018, 2019 and 2021–2025 (8 papers, 480 questions) as timed online tests with answers and explanations; answers to 2023–2025 follow the official IISER key. Each year is at https://www.kiwiteach.com/iiser/pyq/ followed by the year.
+- [IAT exam pattern](https://www.kiwiteach.com/iiser/exam-pattern): From the official IAT 2026 brochure: 60 MCQs, 15 each in Biology, Chemistry, Mathematics and Physics, 240 marks, 180 minutes, +4 / −1 / 0, computer-based, English and Hindi; plus the subject split of every IAT paper 2017–2025.
+- [IAT syllabus](https://www.kiwiteach.com/iiser/syllabus): The official IAT 2026 syllabus chapter by chapter for Biology, Chemistry, Mathematics and Physics (Class 11–12, NCERT chapter names), with how many questions each chapter got in our IAT papers. No IAT 2027 syllabus yet.
 
 ## Other products
 

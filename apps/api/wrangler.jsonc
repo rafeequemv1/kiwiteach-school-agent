@@ -50,7 +50,9 @@
       "/neet/admit-card",
       "/neet/answer-key",
       "/neet/result",
-      "/neet/what-is-neet"
+      "/neet/what-is-neet",
+      "/iiser/exam-pattern",
+      "/iiser/syllabus"
     ]
   },
 

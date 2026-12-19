@@ -5,7 +5,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./plans": "./src/plans.ts",
-    "./contact": "./src/contact.ts"
+    "./contact": "./src/contact.ts",
+    "./iat": "./src/iat.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

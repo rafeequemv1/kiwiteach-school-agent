@@ -1,4 +1,5 @@
 import { SUPPORT_EMAIL, SUPPORT_PHONE } from '@kiwiteach/shared/contact';
+import { BROCHURE, IAT_CHECKED, IAT_PAPER_YEARS, NEXT_IAT } from '@kiwiteach/shared/iat';
 
 /**
  * Answer-ready copy for the key public pages: a one-paragraph definition near
@@ -30,6 +31,79 @@ export const KIWITEACH_DEFINITION =
 
 const PRICES =
   'Starter is free for individual teachers getting started with a single class. Pro costs ₹1,999 a month or ₹19,999 a year and is for institutes running online exams, student rosters and test series. Enterprise is priced on request for large chains that need a custom rollout and dedicated support.';
+
+/*
+ * The IISER hub and the IAT past-papers page. Exam facts come from
+ * @kiwiteach/shared/iat (the official IAT 2026 brochure and
+ * iiseradmission.in); paper facts are our own papers.
+ */
+const IAT = BROCHURE;
+const IAT_TOTAL = IAT.questionsPerSubject * IAT.subjects.length;
+const IAT_MARKS = IAT_TOTAL * IAT.marks.correct;
+const andList = (xs: readonly string[]) => `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
+const IAT_FIRST = IAT_PAPER_YEARS[0];
+const IAT_LAST = IAT_PAPER_YEARS[IAT_PAPER_YEARS.length - 1];
+
+export const IISER_ANSWERS: Readonly<Record<string, PageAnswers>> = {
+  '/iiser': {
+    faqTitle: 'Questions about IISER and the IAT exam',
+    definition: `The IISER Aptitude Test (IAT) is the entrance exam for the BS-MS, BS and B.Tech programmes of the seven Indian Institutes of Science Education and Research (IISERs): ${andList(IAT.institutes)}. IAT ${IAT.year} had ${IAT_TOTAL} multiple-choice questions, ${IAT.questionsPerSubject} each in ${andList(IAT.subjects)}, in 3 hours, for ${IAT_MARKS} marks. IAT ${NEXT_IAT.year} is on ${NEXT_IAT.examDate}. KiwiTeach has the IAT papers from ${IAT_FIRST} to ${IAT_LAST} as timed online tests with answers and explanations.`,
+    faqs: [
+      {
+        question: 'What is the full form of IISER?',
+        answer: `IISER stands for Indian Institute of Science Education and Research. There are seven IISERs, at ${andList(IAT.institutes)}, set up by the Government of India to combine science education with research.`,
+      },
+      {
+        question: 'What is the full form of IAT?',
+        answer:
+          'IAT stands for IISER Aptitude Test, the entrance exam that the IISERs’ Joint Admissions Committee holds each year.',
+      },
+      {
+        question: 'What is the IAT exam for?',
+        answer: `Admission to the IISERs’ 5-year BS-MS (Dual Degree), 4-year BS and 4-year B.Tech programmes; for ${IAT.year} it was the only way into an IISER. The IAT ${IAT.year} rank was also used by IISc Bengaluru (BS Research), IIT Madras (BS), IIT Guwahati (BS in Biomedical Science and Engineering), IACS Kolkata (BS-MS) and IIEST Shibpur (BS-MS), which candidates apply to separately.`,
+      },
+      {
+        question: `When is IAT ${NEXT_IAT.year}?`,
+        answer: `On ${NEXT_IAT.examDate}, as a computer-based test, according to iiseradmission.in. The IAT ${NEXT_IAT.year} brochure, with the registration dates, is not out yet (checked ${IAT_CHECKED}).`,
+      },
+      {
+        question: 'Who can take the IAT?',
+        answer: `Under the IAT ${IAT.year} rules: ${IAT.eligibility}`,
+      },
+    ],
+  },
+  '/iiser/pyq': {
+    faqTitle: 'Questions about IISER IAT previous year papers',
+    definition:
+      'KiwiTeach has the IISER Aptitude Test (IAT) previous year question papers for 2017, 2018, 2019 and 2021 to 2025: eight full papers of 60 questions each (480 questions), every question with its answer and an explanation. Anyone can attend the first 10 questions of a paper online; sign in free to attend the whole paper as a timed test, see every answer and download the paper as a PDF.',
+    faqs: [
+      {
+        question: 'What does the IAT question paper look like?',
+        answer: `${IAT_TOTAL} multiple-choice questions with one correct answer each, ${IAT.questionsPerSubject} in each of ${andList(IAT.subjects)}, to be done in 3 hours: +${IAT.marks.correct} for a correct answer, −${Math.abs(IAT.marks.wrong)} for a wrong one, 0 if left blank, ${IAT_MARKS} marks in all. Every paper we have, ${IAT_FIRST} to ${IAT_LAST}, has this four-subject split.`,
+      },
+      {
+        question: 'Whose answers and explanations are these?',
+        answer:
+          'The explanations are written by KiwiTeach. Answers to the 2023, 2024 and 2025 papers follow the official IISER answer key; for older papers, where no key was published, every question was solved twice independently. Where a question was faulty, its explanation starts with a note saying how the answer was settled.',
+      },
+      {
+        question: 'Which years are available?',
+        answer:
+          '2017, 2018, 2019, 2021, 2022, 2023, 2024 and 2025. We do not have a 2020 paper, and the 2026 paper is not on the site yet.',
+      },
+      {
+        question: 'Can I use these as IISER sample papers?',
+        answer:
+          'Yes. They are the real IAT papers of earlier years, with the same 60-question, four-subject split as IAT 2026, so they work as full sample papers. Each one runs as a 3-hour timed test with +4 / −1 marking and a score at the end.',
+      },
+      {
+        question: 'Can I download the IAT question papers as PDF?',
+        answer:
+          'Yes. Sign in (free for students) and use the PDF button beside Start test to view or download each year’s paper.',
+      },
+    ],
+  },
+};
 
 export const PAGE_ANSWERS: Readonly<Record<string, PageAnswers>> = {
   '/': {
@@ -160,6 +234,7 @@ export const PAGE_ANSWERS: Readonly<Record<string, PageAnswers>> = {
       },
     ],
   },
+  ...IISER_ANSWERS,
   '/pricing': {
     faqTitle: 'Questions about KiwiTeach pricing',
     definition: `KiwiTeach has three plans, priced in Indian rupees. ${PRICES}`,

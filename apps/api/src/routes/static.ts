@@ -10,6 +10,8 @@ import {
   resultPage,
   whatIsNeetPage,
 } from '../lib/neet-cycle-pages';
+import { iiserPatternPage, type SubjectCount } from '../lib/iiser-pattern-page';
+import { type ChapterNameCount, iiserSyllabusPage } from '../lib/iiser-syllabus-page';
 import { eligibilityPage, examDayPage } from '../lib/neet-fact-pages';
 import {
   CHAPTER_SUBJECTS,
@@ -28,10 +30,12 @@ import {
 import { type PaperCount, patternPage } from '../lib/pyq-pattern-page';
 import {
   chapterIndex,
+  chapterNameCounts,
   chapterRows,
   DEFAULT_EXAM,
   paperCounts,
   removedChapterIndex,
+  subjectCounts,
   yearCounts,
   yearQuestions,
   yearRows,
@@ -107,6 +111,10 @@ export const staticRoutes = new Hono<AppEnv>()
   .get('/neet/answer-key', () => htmlPage(answerKeyPage()))
   .get('/neet/result', () => htmlPage(resultPage()))
   .get('/neet/what-is-neet', () => htmlPage(whatIsNeetPage()))
+  // IISER guide pages: the official IAT pattern and syllabus with what our papers show
+  // (lib/iiser-pattern-page.ts, lib/iiser-syllabus-page.ts).
+  .get('/iiser/exam-pattern', (c) => iiserSite(c, 'exam-pattern'))
+  .get('/iiser/syllabus', (c) => iiserSite(c, 'syllabus'))
   // One subject of a year's paper, written in full here (lib/pyq-subject-page.ts).
   .get('/neet/pyq/:year{[0-9]{4}}/:subject{[a-z]+}', (c) =>
     subjectPaperPage(c, DEFAULT_EXAM, NEET_SUBJECTS),
@@ -327,4 +335,30 @@ function htmlPage(html: string) {
   return new Response(html, {
     headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': PAPER_PAGE_CACHE },
   });
+}
+
+/** An IISER guide page (exam pattern, syllabus), counted from the published IAT papers. */
+async function iiserSite(c: Context<AppEnv>, page: 'exam-pattern' | 'syllabus') {
+  const cache =
+    typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
+  const key = new Request(new URL(`/iiser/${page}?v=1`, c.req.url).toString());
+  const hit = await cache?.match(key);
+  if (hit) return hit;
+  const html =
+    page === 'exam-pattern'
+      ? iiserPatternPage({
+          counts: (await asVisitor(c, (db) =>
+            subjectCounts(db, 'iiser-iat'),
+          )) as unknown as SubjectCount[],
+        })
+      : iiserSyllabusPage({
+          counts: (await asVisitor(c, (db) =>
+            chapterNameCounts(db, 'iiser-iat'),
+          )) as unknown as ChapterNameCount[],
+        });
+  const res = new Response(html, {
+    headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': PAPER_PAGE_CACHE },
+  });
+  if (cache) c.executionCtx.waitUntil(cache.put(key, res.clone()));
+  return res;
 }
