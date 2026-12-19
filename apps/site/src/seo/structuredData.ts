@@ -1,4 +1,5 @@
 import { SUPPORT_EMAIL, SUPPORT_PHONE_SCHEMA } from '@kiwiteach/shared/contact';
+import { FOUNDER_REFS } from '@kiwiteach/shared/founders';
 import { PLANS } from '@kiwiteach/shared/plans';
 import {
   KIWISCAN_FAQS,
@@ -7,6 +8,7 @@ import {
   KIWITABLE_SEO,
   type ProductSeoPack,
 } from '../features/landing/products/productContent';
+
 import { KIWITEACH_DEFINITION, PAGE_ANSWERS, type PageFaq } from './pageFaqs';
 
 /**
@@ -47,6 +49,7 @@ export function organizationNode(): Node {
     address: { '@type': 'PostalAddress', addressRegion: 'Kerala', addressCountry: 'IN' },
     areaServed: { '@type': 'Country', name: 'India' },
     sameAs: SOCIAL_PROFILES,
+    founder: FOUNDER_REFS,
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'customer support',

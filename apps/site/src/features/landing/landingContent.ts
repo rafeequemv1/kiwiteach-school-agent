@@ -58,7 +58,7 @@ export const TRUST_PAGE_CONTENT: Record<
     label: 'About Us',
     title: 'About KiwiTeach',
     description:
-      'KiwiTeach Learning builds practical AI tools for teachers, schools, and coaching centres that need faster lesson planning, better assessments, and clearer student feedback.',
+      'KiwiTeach helps students prepare for NEET and the IISER Aptitude Test with every real past paper, answers and explanations, and gives teachers, schools and coaching centres the tools to build and run tests. It was founded by two IISER graduates.',
     sections: [
       {
         title: 'Parent Company',
@@ -102,11 +102,11 @@ export const TRUST_PAGE_CONTENT: Record<
     label: 'Authors and Team',
     title: 'KiwiTeach Team',
     description:
-      'Meet the team building KiwiTeach and writing practical guidance for teachers using AI in assessment and lesson workflows.',
+      'The people behind KiwiTeach: founded by IISER alumni Rafeeque Mavoor and Favaz Kozhikkoden, building NEET and IISER exam prep for students and test tools for teachers.',
     sections: [
       {
-        title: 'Founders',
-        body: 'KiwiTeach is led by educators and builders focused on reducing teacher workload while preserving teacher judgment in classroom and exam preparation.',
+        title: 'Who writes and checks our content',
+        body: 'KiwiTeach was founded by Rafeeque Mavoor (IISER Thiruvananthapuram) and Favaz Kozhikkoden (IISER Pune). Exam facts on the site come only from official sources such as NTA, NMC, MCC and the IISER admissions site, each linked with the date it was checked.',
       },
       {
         title: 'Authors',

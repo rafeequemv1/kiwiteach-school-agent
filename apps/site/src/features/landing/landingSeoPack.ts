@@ -33,13 +33,13 @@ const TERMS_DESCRIPTION =
   'Terms of use for the KiwiTeach teaching, assessment, and exam platform. Draft terms — replace with counsel-approved text before relying on them.';
 
 const ABOUT_DESCRIPTION =
-  'Learn about KiwiTeach, the AI teaching platform for lesson planning, assessments, NEET practice, and student feedback.';
+  'KiwiTeach helps students prepare for NEET and the IISER Aptitude Test with real past papers, answers and explanations, and gives teachers test tools. Founded by IISER alumni.';
 
 const CONTACT_DESCRIPTION =
   'Contact KiwiTeach for product support, school onboarding, partnerships, billing, and institute enquiries.';
 
 const TEAM_DESCRIPTION =
-  'Meet the KiwiTeach team and authors behind practical AI teaching, assessment, and NEET preparation resources.';
+  'The people behind KiwiTeach: founders Rafeeque Mavoor (IISER Thiruvananthapuram) and Favaz Kozhikkoden (IISER Pune), and how our NEET and IISER content is written and checked.';
 
 const EDITORIAL_DESCRIPTION =
   'KiwiTeach editorial guidelines for accurate, useful, human-reviewed education content and AI-assisted teaching resources.';
@@ -181,7 +181,7 @@ export function buildLandingSeoPack(
       };
     case 'about':
       return {
-        title: `About Us | ${SITE_NAME}`,
+        title: 'About KiwiTeach: NEET and IISER prep by IISER alumni',
         description: ABOUT_DESCRIPTION,
         keywords: `${HOME_KEYWORDS}, about KiwiTeach, education company, AI for teachers`,
         canonical: abs(pathForMarketingTab('about')),
@@ -197,7 +197,7 @@ export function buildLandingSeoPack(
       };
     case 'team':
       return {
-        title: `Authors and Team | ${SITE_NAME}`,
+        title: 'KiwiTeach team and founders: IISER alumni',
         description: TEAM_DESCRIPTION,
         keywords: `${HOME_KEYWORDS}, KiwiTeach team, education authors, teacher resources`,
         canonical: abs(pathForMarketingTab('team')),

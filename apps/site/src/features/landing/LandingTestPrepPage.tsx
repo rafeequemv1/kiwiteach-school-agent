@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import type { Dispatch, SetStateAction } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
+import { FoundersSection } from './FoundersSection';
 import { LandingCtaButton, LandingKeywordLine } from './LandingCtaButton';
 import { LandingHowItWorksSection } from './LandingHowItWorksSection';
 import { HERO_FLOATING_INSIGHTS } from './landingContent';
@@ -221,60 +222,8 @@ export const renderTestPrep = ({
           </h2>
         </div>
 
-        <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2 md:gap-8">
-          <Card className="border-border/80 text-center shadow-xs">
-            <CardContent className="space-y-6 p-8 md:p-10">
-              <div className="mx-auto h-32 w-32 overflow-hidden rounded-full border border-border bg-muted">
-                <img
-                  src="https://picsum.photos/seed/rafeeque/200/200"
-                  alt="Rafeeque Mavoor, CEO and co-founder of KiwiTeach"
-                  className="h-full w-full object-cover"
-                  width={200}
-                  height={200}
-                  loading="lazy"
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                />
-              </div>
-              <div>
-                <h4 className="font-heading text-xl font-semibold text-foreground">
-                  Rafeeque Mavoor
-                </h4>
-                <p className="mt-1 text-sm font-medium text-primary">CEO &amp; Co-founder</p>
-              </div>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                IISER Thiruvananthapuram alumni. Building KiwiTeach so teachers spend less time
-                inventing questions and more time moving students forward.
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="border-border/80 text-center shadow-xs">
-            <CardContent className="space-y-6 p-8 md:p-10">
-              <div className="mx-auto h-32 w-32 overflow-hidden rounded-full border border-border bg-muted">
-                <img
-                  src="https://picsum.photos/seed/favaz/200/200"
-                  alt="Favaz Ahammed, CTO and co-founder of KiwiTeach"
-                  className="h-full w-full object-cover"
-                  width={200}
-                  height={200}
-                  loading="lazy"
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                />
-              </div>
-              <div>
-                <h4 className="font-heading text-xl font-semibold text-foreground">
-                  Favaz Ahammed
-                </h4>
-                <p className="mt-1 text-sm font-medium text-primary">CTO &amp; Co-founder</p>
-              </div>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                IISER Pune alumni. Focused on reliable AI workflows so faculty can trust what ships
-                to the classroom.
-              </p>
-            </CardContent>
-          </Card>
+        <div className="mx-auto max-w-4xl">
+          <FoundersSection heading="" />
         </div>
       </div>
     </section>

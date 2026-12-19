@@ -1,4 +1,5 @@
 import { motion } from 'motion/react';
+import { FoundersSection } from './FoundersSection';
 import { NEET_PYQ_YEAR_LINKS, PUBLIC_BLOG_LINKS, TRUST_PAGE_CONTENT } from './landingContent';
 import { containerVariants, type PushMarketingRoute } from './landingPageShared';
 import {
@@ -97,6 +98,12 @@ export const renderTrustPage = (
               </p>
             </section>
           ))}
+
+          {tab === 'about' ? (
+            <FoundersSection />
+          ) : tab === 'team' ? (
+            <FoundersSection heading="Our founders" />
+          ) : null}
 
           {tab === 'html-sitemap' ? (
             <>

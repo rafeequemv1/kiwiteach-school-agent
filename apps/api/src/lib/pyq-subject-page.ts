@@ -7,6 +7,7 @@
  */
 import katex from 'katex';
 import 'katex/contrib/mhchem';
+import { FOUNDER_REFS, founderNodes } from '@kiwiteach/shared/founders';
 import { escapeHtml, plainText } from './pyq-page';
 import { answerIndex, imageKeys, imageUrl, storedOptions } from './question-store';
 
@@ -96,7 +97,9 @@ const SITE_NODES = [
       'https://www.instagram.com/kiwiteach',
       'https://github.com/kiwiteach',
     ],
+    founder: FOUNDER_REFS,
   },
+  ...founderNodes(),
   {
     '@type': 'WebSite',
     '@id': `${ORIGIN}/#website`,
@@ -545,8 +548,8 @@ export function pageShell(o: {
   const brandMark =
     '<svg class="mark" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#18181b"/><path d="M18 20h28v4H35v20h-6V24H18z" fill="#fff"/><circle cx="49" cy="15" r="6" fill="#4f46e5"/></svg>';
   const byline = hi
-    ? `<p class="updated">अपडेट: <time datetime="${updated}">${longDate(updated, 'hi')}</time> · KiwiTeach टीम द्वारा · <a href="/editorial-guidelines">हम सामग्री कैसे जाँचते हैं</a></p>`
-    : `<p class="updated">Updated <time datetime="${updated}">${longDate(updated)}</time> · By the KiwiTeach team · <a href="/editorial-guidelines">How we check our content</a></p>`;
+    ? `<p class="updated">अपडेट: <time datetime="${updated}">${longDate(updated, 'hi')}</time> · <a href="/about">KiwiTeach टीम</a> द्वारा, IISER पूर्व छात्रों द्वारा स्थापित · <a href="/editorial-guidelines">हम सामग्री कैसे जाँचते हैं</a></p>`
+    : `<p class="updated">Updated <time datetime="${updated}">${longDate(updated)}</time> · By the <a href="/about">KiwiTeach team</a>, founded by IISER alumni · <a href="/editorial-guidelines">How we check our content</a></p>`;
   return `<!DOCTYPE html>
 <html lang="${hi ? 'hi-IN' : 'en-IN'}">
 <head>

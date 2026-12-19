@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { LandingCtaButton } from './LandingCtaButton';
 import { LandingHomeDemoModal } from './LandingHomeDemoModal';
+import { LandingHomeExamPrep } from './LandingHomeExamPrep';
 import {
   LandingHomeClosingSection,
   LandingHomeIntelligenceSection,
@@ -161,6 +162,8 @@ export function LandingHomePage({ onPrimaryCta }: LandingHomePageProps) {
           </div>
         </div>
       </section>
+
+      <LandingHomeExamPrep />
 
       <section
         id="command-centre"

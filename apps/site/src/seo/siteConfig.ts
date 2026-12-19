@@ -26,7 +26,7 @@ export const SITE_TAGLINE = 'Education, with context';
 
 /** Default meta description (home / app shell). Broader positioning; NEET/test prep lives on Test Prep. */
 export const HOME_DESCRIPTION =
-  "KiwiTeach understands the exam, syllabus, class and students you're working with — then turns that context into lesson plans, tests, and feedback.";
+  'Free NEET and IISER past papers as timed tests with answers and explanations, and AI tools for teachers to plan lessons, build tests and give feedback.';
 
 export const HOME_KEYWORDS =
   'KiwiTeach, online exam software, NEET test generator, teacher quiz tool, paper test maker, question bank, OMR, institute exams, India, formative assessment, AI for teachers';
