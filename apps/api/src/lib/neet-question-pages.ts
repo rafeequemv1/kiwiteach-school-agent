@@ -24,7 +24,8 @@ import {
   subjectSlug,
 } from './pyq-subject-page';
 
-export type QuestionPage = { id: string; slug: string; chapter: string };
+/** `from` is the page's earlier slug, which now redirects here. */
+export type QuestionPage = { id: string; slug: string; chapter: string; from?: string };
 
 export const QUESTION_PAGES = pages as QuestionPage[];
 
@@ -33,6 +34,13 @@ const BY_ID = new Map(QUESTION_PAGES.map((p) => [p.id, p]));
 
 export function questionPageBySlug(slug: string): QuestionPage | undefined {
   return BY_SLUG.get(slug);
+}
+
+const BY_OLD_SLUG = new Map(QUESTION_PAGES.flatMap((p) => (p.from ? [[p.from, p] as const] : [])));
+
+/** The page an earlier slug of a question page now lives at. */
+export function questionPageByOldSlug(slug: string): QuestionPage | undefined {
+  return BY_OLD_SLUG.get(slug);
 }
 
 /** Up to `n` other pages from the same chapter, nearest in the list first. */
@@ -105,6 +113,13 @@ export function questionHeading(stem: string, max = 120): string {
 }
 
 const title = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** Short session names for titles. */
+const SESSION_SHORT: Record<string, string> = {
+  're-exam': 'Re-exam',
+  'phase-2': 'Phase 2',
+  'aipmt-mains': 'Mains',
+  'aipmt-prelims': 'Prelims',
+};
 
 function webPage(url: string, name: string, description: string) {
   return {
@@ -170,10 +185,21 @@ export function questionPage(opts: {
   const seconds = r.time_to_solve ?? null;
 
   const short = heading.length > 62 ? `${heading.slice(0, 60).replace(/\s+\S*$/, '')}…` : heading;
-  const pageTitle = `${short} | NEET ${r.year} ${Subject} question with answer`;
-  const description =
-    `NEET ${r.year}${session} ${Subject} question${chapter ? ` on ${chapter}` : ''}, with the answer, a step-by-step explanation` +
-    `${r.ncert_source ? ' and the NCERT section it comes from' : ''}.`;
+  // The title keeps to about 65 characters: the stem, then the paper and question number,
+  // which also tells apart two questions that start alike.
+  const tag = ` | NEET ${r.year}${r.session && r.session !== 'main' ? ` ${SESSION_SHORT[r.session] ?? title(r.session)}` : ''} ${Subject} Q${r.question_number}`;
+  const room = 66 - tag.length;
+  const titleStem =
+    heading.length > room ? `${heading.slice(0, room - 1).replace(/\s+\S*$/, '')}…` : heading;
+  const pageTitle = `${titleStem}${tag}`;
+  const lead = `NEET ${r.year}${session} ${Subject}${chapter ? `, ${chapter}` : ''}: `;
+  const tail = ' Answer and step-by-step explanation.';
+  const quoteRoom = 158 - lead.length - tail.length;
+  const quote =
+    heading.length > quoteRoom
+      ? `${heading.slice(0, quoteRoom - 1).replace(/\s+\S*$/, '')}…`
+      : heading;
+  const description = `${lead}${quote}${tail}`;
   const crumbs = [...BASE_CRUMBS, { name: short, item: url }];
 
   const block = questionItem(r, {
@@ -280,8 +306,7 @@ export function questionHubPage(rows: QuestionPageRow[]): string {
       )
       .join('')}`;
   }).join('');
-  const pageTitle =
-    'NEET questions and answers: past-paper question bank with explanations | KiwiTeach';
+  const pageTitle = 'NEET questions and answers with explanations | KiwiTeach';
   const description = `${count} NEET questions from the official 2012–2026 papers, each on its own page with the answer, a step-by-step explanation and the NCERT section it comes from. Sorted by subject and chapter.`;
   const crumbs = BASE_CRUMBS;
   return pageShell({

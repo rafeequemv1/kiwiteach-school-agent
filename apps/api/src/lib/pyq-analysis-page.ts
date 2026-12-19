@@ -308,7 +308,7 @@ export function analysisPage(opts: {
   const first = papers[0] as Paper;
   const st = stats(first.rows);
   const url = `${ORIGIN}/neet/pyq/${year}/analysis`;
-  const pageTitle = `NEET ${year} paper analysis: difficulty, chapter-wise questions, Class 11 vs 12 | KiwiTeach`;
+  const pageTitle = `NEET ${year} paper analysis: chapters, difficulty | KiwiTeach`;
   const description = `NEET ${year} question paper analysis from the official paper: ${pct(st.easy, st.n)}% easy questions by our rating, ${st.c11} Class 11 and ${st.c12} Class 12 questions, the most asked chapters, NCERT coverage, the hardest questions with solutions and what changed from the year before.`;
   const crumbs = [
     { name: 'Home', item: `${ORIGIN}/` },
@@ -316,6 +316,22 @@ export function analysisPage(opts: {
     { name: 'Past papers', item: `${ORIGIN}/neet/pyq` },
     { name: String(year), item: `${ORIGIN}/neet/pyq/${year}` },
     { name: 'Analysis', item: url },
+  ];
+  const label = many ? `the ${paperName(first, true)}` : `the NEET ${year} paper`;
+  const top3 = [...st.chapters.values()].sort((a, b) => b.n - a.n).slice(0, 3);
+  const faqs = [
+    {
+      q: `Was NEET ${year} easy or hard?`,
+      a: `By KiwiTeach's rating of each question, ${label} had ${st.easy} easy (${pct(st.easy, st.n)}%), ${st.medium} medium and ${st.hard} hard questions out of ${st.n}.`,
+    },
+    {
+      q: `How many NEET ${year} questions were from Class 11 and Class 12?`,
+      a: `${label.charAt(0).toUpperCase()}${label.slice(1)} had ${st.c11} questions from Class 11 chapters and ${st.c12} from Class 12 chapters, by the NCERT chapter each question is tagged to.`,
+    },
+    {
+      q: `Which chapters had the most questions in NEET ${year}?`,
+      a: `In ${label}: ${top3.map((c) => `${c.name} (${c.n})`).join(', ')}.`,
+    },
   ];
   const sections = papers
     .map((p) => paperSectionHtml(p, all[all.indexOf(p) - 1], many, opts.hidden))
@@ -336,6 +352,8 @@ ${sections}
 <h2>More on NEET ${year}</h2>
 <p><a href="/neet/pyq/${year}/physics">Physics questions</a> · <a href="/neet/pyq/${year}/chemistry">Chemistry questions</a> · <a href="/neet/pyq/${year}/biology">Biology questions</a> · <a href="/neet/chapter-weightage">Chapter-wise weightage across all years</a></p>
 <p>${prevYear ? `<a href="/neet/pyq/${prevYear}/analysis">← NEET ${prevYear} analysis</a>` : ''}${prevYear && nextYear ? ' · ' : ''}${nextYear ? `<a href="/neet/pyq/${nextYear}/analysis">NEET ${nextYear} analysis →</a>` : ''}</p>
+<h2>Questions about the NEET ${year} paper</h2>
+${faqs.map((f) => `<h3 style="text-transform:none;letter-spacing:0;font-size:1rem;color:#18181b">${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p>`).join('\n')}
 <p class="tag">How we count: every question of the official paper is tagged by KiwiTeach with its NCERT chapter and class, a difficulty rating (easy, medium or hard), the time a well-prepared student needs, and the NCERT section it comes from. "Straight from NCERT" means the tag names a section whose content the question asks directly; the rest apply an NCERT idea. Chapters follow the current NCERT books; questions on chapters since removed are named as such. See our <a href="/editorial-guidelines">editorial guidelines</a>.</p>
 `;
   return pageShell({
@@ -352,6 +370,15 @@ ${sections}
         description,
         inLanguage: 'en-IN',
         isPartOf: { '@id': `${ORIGIN}/#website` },
+        about: { '@type': 'Thing', name: `NEET ${year} question paper` },
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a },
+        })),
       },
       {
         '@type': 'BreadcrumbList',

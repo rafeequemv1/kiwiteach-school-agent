@@ -102,9 +102,9 @@ export const KIWISCAN_FAQS: readonly ProductFaq[] = [
 ];
 
 export const KIWISCAN_SEO: ProductSeoPack = {
-  title: 'KiwiScan — OMR scanner app for teachers & schools',
+  title: 'KiwiScan: OMR scanner app for teachers',
   description:
-    'KiwiScan is a mobile OMR answer-sheet scanner: print bubble sheets, scan them with your phone camera, and grade a class set offline in minutes. Negative marking, batch scanning, roll-number matching, CSV/Excel export, and sync with KiwiTeach.',
+    'KiwiScan is a mobile OMR scanner: print bubble sheets, scan them with your phone and grade a class set offline in minutes, with negative marking and Excel export.',
   keywords:
     'OMR scanner app, OMR sheet scanner mobile, OMR answer sheet checker, MCQ grading app, bubble sheet scanner Android, NEET OMR evaluation app, exam sheet scanner for teachers, KiwiScan, KiwiTeach, offline OMR scanner India',
   ogImageAlt: 'KiwiScan OMR scanner app grading a bubble sheet with a phone camera',
@@ -228,9 +228,9 @@ export const KIWITABLE_FAQS: readonly ProductFaq[] = [
 ];
 
 export const KIWITABLE_SEO: ProductSeoPack = {
-  title: 'KiwiTable — school timetable & substitution management app',
+  title: 'KiwiTable: school timetable and substitution app',
   description:
-    'KiwiTable generates a clash-free school timetable, manages daily teacher substitutions fairly, and gives every teacher a personal schedule. Classes, subjects, allotments, engagement blocks, CSV import, and Excel/print exports — end-to-end school scheduling.',
+    'KiwiTable builds a clash-free school timetable, assigns daily substitutions fairly and gives each teacher a personal schedule, with CSV import and Excel export.',
   keywords:
     'school timetable software, timetable generator for schools, teacher substitution app, substitution management school, class timetable maker, teacher schedule app India, school management scheduling, KiwiTable, KiwiTeach',
   ogImageAlt: 'KiwiTable school timetable with an automatic substitution being assigned',

@@ -95,7 +95,7 @@ ${
 }`;
   }).join('\n');
 
-  const title = `IAT syllabus ${BROCHURE.year} (and ${NEXT_IAT.year}): IISER Aptitude Test chapters for Biology, Chemistry, Maths, Physics | KiwiTeach`;
+  const title = `IAT syllabus ${BROCHURE.year} (and ${NEXT_IAT.year}): all four subjects | KiwiTeach`;
   const description = `The official IISER Aptitude Test (IAT) syllabus from the ${BROCHURE.year} brochure: every Biology, Chemistry, Mathematics and Physics chapter (Class 11–12, NCERT chapter names), with how many questions each chapter got in IAT ${span || 'past papers'}. No ${NEXT_IAT.year} syllabus yet.`;
 
   const body = `<h1>IISER IAT syllabus: Biology, Chemistry, Mathematics and Physics chapters</h1>

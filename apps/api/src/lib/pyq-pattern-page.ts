@@ -74,7 +74,7 @@ export function patternPage(opts: { index: ChapterYear[]; papers: PaperCount[] }
   );
 
   const url = `${ORIGIN}/neet/exam-pattern`;
-  const pageTitle = `NEET exam pattern ${P.year}: ${total} questions, ${marks} marks, 3 hours, marking scheme | KiwiTeach`;
+  const pageTitle = `NEET exam pattern ${P.year}: ${total} questions, ${marks} marks | KiwiTeach`;
   const description = `NEET (UG) ${P.year} pattern from the NTA bulletin: ${total} compulsory MCQs (Physics 45, Chemistry 45, Biology 90), ${marks} marks, 180 minutes, +4 for a correct answer and −1 for a wrong one, pen and paper, 13 languages.`;
   const crumbs = [
     { name: 'Home', item: `${ORIGIN}/` },

@@ -70,6 +70,99 @@ export const IISER_SUBJECTS: SubjectExam = {
 };
 
 export const ORIGIN = 'https://www.kiwiteach.com';
+
+/**
+ * When the question data and the pages built from it last changed. Bump it when
+ * the papers, answers, explanations or page text change: it is shown on every
+ * page and written as dateModified.
+ */
+export const CONTENT_UPDATED = '2026-12-19';
+
+/** The site's own Organization and WebSite, as the pre-rendered pages describe them. */
+const SITE_NODES = [
+  {
+    '@type': ['Organization', 'EducationalOrganization'],
+    '@id': `${ORIGIN}/#organization`,
+    name: 'KiwiTeach',
+    legalName: 'KiwiTeach Learning',
+    url: `${ORIGIN}/`,
+    logo: { '@type': 'ImageObject', url: `${ORIGIN}/pwa-512.png`, width: 512, height: 512 },
+    address: { '@type': 'PostalAddress', addressRegion: 'Kerala', addressCountry: 'IN' },
+    sameAs: [
+      'https://x.com/kiwiteach',
+      'https://www.linkedin.com/company/kiwiteach',
+      'https://www.instagram.com/kiwiteach',
+      'https://github.com/kiwiteach',
+    ],
+  },
+  {
+    '@type': 'WebSite',
+    '@id': `${ORIGIN}/#website`,
+    url: `${ORIGIN}/`,
+    name: 'KiwiTeach',
+    inLanguage: 'en-IN',
+    publisher: { '@id': `${ORIGIN}/#organization` },
+  },
+];
+
+const MONTHS_EN = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+const MONTHS_HI = [
+  'जनवरी',
+  'फ़रवरी',
+  'मार्च',
+  'अप्रैल',
+  'मई',
+  'जून',
+  'जुलाई',
+  'अगस्त',
+  'सितंबर',
+  'अक्टूबर',
+  'नवंबर',
+  'दिसंबर',
+];
+/** "19 December 2026" from "2026-12-19". */
+export function longDate(iso: string, lang: 'en' | 'hi' = 'en'): string {
+  const [y, m = 1, d] = iso.split('-').map(Number);
+  return `${d} ${(lang === 'hi' ? MONTHS_HI : MONTHS_EN)[m - 1]} ${y}`;
+}
+
+/**
+ * A meta description search results show whole: up to 160 characters, ending at a
+ * full sentence when one fits, otherwise at a word. The page's own text keeps the rest.
+ */
+export function fitDescription(d: string, max = 160): string {
+  const t = d.replace(/\s+/g, ' ').trim();
+  if (t.length <= max) return t;
+  const head = t.slice(0, max);
+  const stop = Math.max(
+    head.lastIndexOf('. '),
+    head.lastIndexOf('? '),
+    head.endsWith('.') ? head.length - 1 : -1,
+  );
+  if (stop >= 70) return head.slice(0, stop + 1);
+  return `${head.slice(0, max - 1).replace(/[\s,;:–-]+\S*$/, '')}…`;
+}
+
+const isWebPage = (n: unknown): n is Record<string, unknown> => {
+  if (!n || typeof n !== 'object') return false;
+  const t = (n as { '@type'?: unknown })['@type'];
+  return Array.isArray(t)
+    ? t.some((x) => String(x).endsWith('Page'))
+    : typeof t === 'string' && t.endsWith('Page') && t !== 'FAQPage';
+};
 export const SESSION_NAMES: Record<string, string> = {
   main: 'Main exam',
   're-exam': 'Re-exam',
@@ -373,6 +466,8 @@ export function pageShell(o: {
   lang?: 'en' | 'hi';
   /** The page in each language, when it has a translation: written as hreflang links. */
   alternates?: { en: string; hi: string };
+  /** When this page's content last changed (YYYY-MM-DD); CONTENT_UPDATED by default. */
+  updated?: string;
 }): string {
   const { crumbs } = o;
   const hi = o.lang === 'hi';
@@ -400,19 +495,36 @@ export function pageShell(o: {
   const alternates = o.alternates
     ? `\n<link rel="alternate" hreflang="en-IN" href="${o.alternates.en}">\n<link rel="alternate" hreflang="hi-IN" href="${o.alternates.hi}">\n<link rel="alternate" hreflang="x-default" href="${o.alternates.en}">`
     : '';
-  const ld = { '@context': 'https://schema.org', '@graph': o.ld };
+  const updated = o.updated ?? CONTENT_UPDATED;
+  const metaDescription = fitDescription(o.description);
+  const inLanguage = hi ? 'hi-IN' : 'en-IN';
+  const graph = o.ld.map((n) =>
+    isWebPage(n)
+      ? {
+          inLanguage,
+          isPartOf: { '@id': `${ORIGIN}/#website` },
+          publisher: { '@id': `${ORIGIN}/#organization` },
+          ...n,
+          dateModified: (n as { dateModified?: string }).dateModified ?? updated,
+        }
+      : n,
+  );
+  const ld = { '@context': 'https://schema.org', '@graph': [...graph, ...SITE_NODES] };
+  const byline = hi
+    ? `<p class="updated">अपडेट: <time datetime="${updated}">${longDate(updated, 'hi')}</time> · KiwiTeach टीम द्वारा · <a href="/editorial-guidelines">हम सामग्री कैसे जाँचते हैं</a></p>`
+    : `<p class="updated">Updated <time datetime="${updated}">${longDate(updated)}</time> · By the KiwiTeach team · <a href="/editorial-guidelines">How we check our content</a></p>`;
   return `<!DOCTYPE html>
 <html lang="${hi ? 'hi-IN' : 'en-IN'}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${escapeHtml(o.title)}</title>
-<meta name="description" content="${escapeHtml(o.description)}">
+<meta name="description" content="${escapeHtml(metaDescription)}">
 <link rel="canonical" href="${o.url}">${alternates}
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta property="og:site_name" content="KiwiTeach">
 <meta property="og:title" content="${escapeHtml(o.title)}">
-<meta property="og:description" content="${escapeHtml(o.description)}">
+<meta property="og:description" content="${escapeHtml(metaDescription)}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="${o.url}">
 <meta property="og:image" content="${ORIGIN}/og-default.png">
@@ -461,6 +573,7 @@ footer{border-top:1px solid #e4e4e7;margin-top:40px;font-size:.88rem;color:#7171
 .src{margin:0 0 4px;font-size:.8rem;color:#71717a}.src a{color:#52525b}
 .bars td{padding:3px 4px;border-bottom:1px solid #f0f0f2}.bars td:first-child{width:56px;color:#52525b}.bars td:last-child{width:40px;text-align:right}
 .bar{display:block;height:10px;border-radius:5px;background:#18181b;min-width:2px}
+.updated{margin:36px 0 0;font-size:.85rem;color:#71717a}.updated a{color:#52525b}
 .chap a{text-decoration:none}.chap a:hover{text-decoration:underline}
 </style>
 </head>
@@ -480,7 +593,9 @@ footer{border-top:1px solid #e4e4e7;margin-top:40px;font-size:.88rem;color:#7171
         : `<a href="${c.item}">${escapeHtml(c.name)}</a>`,
     )
     .join(' › ')}</nav>
-${o.main}</main>
+${o.main}
+${byline}
+</main>
 <footer><div class="wrap">
 <a href="/privacy">${words.privacy}</a> · <a href="/terms">${words.terms}</a> · <a href="/editorial-guidelines">${words.editorial}</a> · <a href="/sitemap">${words.sitemap}</a>
 <p>© 2026 KiwiTeach Learning.</p>

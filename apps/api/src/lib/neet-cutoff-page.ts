@@ -86,7 +86,7 @@ ${sourceList(
   return shell({
     path: '/neet/cutoff',
     crumb: 'Cutoff',
-    title: `NEET cutoff ${latest?.year ?? ''}: official qualifying percentile and marks by category | KiwiTeach`,
+    title: `NEET cutoff ${latest?.year ?? ''}: qualifying marks by category | KiwiTeach`,
     description: `Official NEET (UG) qualifying cutoffs from NTA: percentile and cutoff marks for UR/EWS, OBC, SC, ST and PwBD, ${years[years.length - 1]?.year ?? ''}–${latest?.year ?? ''}, with candidates qualified and the source for each year.`,
     main,
     faqs: [

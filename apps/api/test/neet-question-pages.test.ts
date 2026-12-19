@@ -40,7 +40,18 @@ describe('NEET question pages', () => {
     const mocks = new Set(NEET_MOCKS.flatMap((m) => m.ids));
     expect(QUESTION_PAGES.filter((p) => mocks.has(p.id))).toEqual([]);
     expect(new Set(QUESTION_PAGES.map((p) => p.slug)).size).toBe(QUESTION_PAGES.length);
-    for (const p of QUESTION_PAGES) expect(p.slug.startsWith(p.id.slice(0, 8))).toBe(true);
+    for (const p of QUESTION_PAGES) {
+      expect(p.slug).toMatch(new RegExp(`^[a-z0-9-]+-neet-20\\d\\d-${p.id.slice(0, 8)}$`));
+      expect(p.slug.length).toBeLessThanOrEqual(75);
+    }
+  });
+
+  it('moves an earlier slug to the page for good', async () => {
+    const moved = QUESTION_PAGES.find((p) => p.from);
+    if (!moved?.from) throw new Error('no moved page');
+    const res = await call(`/neet/questions/${moved.from}`);
+    expect(res.status).toBe(301);
+    expect(res.headers.get('location')).toBe(`/neet/questions/${moved.slug}`);
   });
 
   it('heads a page with the question in plain words', () => {

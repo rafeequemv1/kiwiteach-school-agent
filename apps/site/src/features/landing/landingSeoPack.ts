@@ -15,7 +15,7 @@ import {
 import { KIWISCAN_SEO, KIWITABLE_SEO } from './products/productContent';
 
 const NEET_DESCRIPTION =
-  'NEET previous year question practice for 2012-2026: choose a PYQ year and attend the paper online with KiwiTeach.';
+  'Every NEET previous year paper from 2012 to 2026: 3,100 questions with answers and explanations, by year and by chapter. Free timed tests and PDFs.';
 
 const TEST_PREP_DESCRIPTION =
   'For teachers who run test series: pick chapters, balance difficulty, generate papers fast, and run secure online exams or print-ready sets for your NEET batch.';
@@ -48,7 +48,7 @@ const FEATURES_DESCRIPTION =
   'See what KiwiTeach does for teachers, students, and schools: lesson planning, test creation, online exams, mock practice, OMR, and student mobile app — in plain language.';
 
 const MOCK_TESTS_DESCRIPTION =
-  'Free NEET full mock tests online: 180 real NEET questions from 2012–2026 in the current pattern (45 each in Physics, Chemistry, Botany, Zoology), 3 hours, +4/−1 marking, answers and explanations.';
+  'Free NEET mock tests online: 180 real NEET questions from 2012–2026 in the current pattern, 3 hours, +4/−1 marking, with answers and explanations.';
 
 const HTML_SITEMAP_DESCRIPTION =
   'Browse the public KiwiTeach HTML sitemap for product, NEET PYQ, company, policy, and editorial pages.';
@@ -70,7 +70,7 @@ export function buildLandingSeoPack(
       return {
         title: `NEET 2027 preparation hub: past papers, mock tests | ${SITE_NAME}`,
         description:
-          'Everything for NEET in one place: attend NEET past papers from 2012 to 2026 as timed online tests, take mock tests, read NEET articles and check the exam pattern and marking.',
+          'Everything for NEET in one place: past papers from 2012 to 2026 as timed tests, mock tests, chapter-wise questions, syllabus, pattern and cutoff.',
         keywords: `${HOME_KEYWORDS}, NEET, NEET preparation, NEET past papers, NEET mock test, NEET exam pattern`,
         canonical: abs(pathForMarketingTab('neet-hub')),
         ogImageAlt: 'KiwiTeach NEET hub with past papers and mock tests',
@@ -86,7 +86,7 @@ export function buildLandingSeoPack(
         };
       }
       return {
-        title: `NEET PYQ 2012-2026 practice | ${SITE_NAME}`,
+        title: `NEET PYQ 2012–2026: all papers with answers | ${SITE_NAME}`,
         description: NEET_DESCRIPTION,
         keywords: `${HOME_KEYWORDS}, NEET PYQ, previous year questions, medical entrance, botany, zoology, biology, chemistry, physics`,
         canonical: abs(pathForMarketingTab('neet')),
@@ -94,9 +94,9 @@ export function buildLandingSeoPack(
       };
     case 'iiser-hub':
       return {
-        title: `IAT exam 2027: what the IISER Aptitude Test is, pattern, syllabus, past papers | ${SITE_NAME}`,
+        title: `IAT 2027: IISER Aptitude Test, pattern, syllabus | ${SITE_NAME}`,
         description:
-          'What the IISER Aptitude Test (IAT) is, which seven IISERs and other institutes admit through it, IAT 2027 date (6 June 2027), the official pattern and syllabus, and IAT past papers 2017–2025 as free tests.',
+          'What the IISER Aptitude Test (IAT) is, who admits through it, the IAT 2027 date (6 June 2027), the official pattern and syllabus, and past papers as free tests.',
         keywords: `${HOME_KEYWORDS}, IAT, IAT exam, IISER exam, IISER Aptitude Test, what is IAT exam, IISER full form, IAT full form, IAT 2027`,
         canonical: abs(pathForMarketingTab('iiser-hub')),
         ogImageAlt: 'KiwiTeach IISER hub with IAT past papers',
@@ -104,17 +104,17 @@ export function buildLandingSeoPack(
     case 'iiser':
       if (neetPyqYear) {
         return {
-          title: `IAT ${neetPyqYear} question paper with answers and solutions (free test + PDF) | ${SITE_NAME}`,
-          description: `The IISER Aptitude Test (IAT) ${neetPyqYear} question paper: all 60 questions in Biology, Chemistry, Mathematics and Physics with answers and explanations. Attend it as a 3-hour timed test or download the PDF.`,
+          title: `IAT ${neetPyqYear} question paper with solutions (PDF + test) | ${SITE_NAME}`,
+          description: `The IAT ${neetPyqYear} question paper: all 60 questions in Biology, Chemistry, Mathematics and Physics with answers and explanations, as a timed test or PDF.`,
           keywords: `${HOME_KEYWORDS}, IAT ${neetPyqYear} question paper, IISER ${neetPyqYear} question paper, IAT ${neetPyqYear} paper, IISER IAT ${neetPyqYear} solutions, IAT ${neetPyqYear} answer key`,
           canonical: abs(pathForIiserPyqYear(neetPyqYear)),
           ogImageAlt: `KiwiTeach IISER IAT ${neetPyqYear} past paper practice`,
         };
       }
       return {
-        title: `IISER IAT previous year question papers 2017–2025 with solutions (PDF + free test) | ${SITE_NAME}`,
+        title: `IISER IAT past papers 2017–2025 with solutions | ${SITE_NAME}`,
         description:
-          'IISER Aptitude Test (IAT) previous year question papers 2017–2025: 8 full papers, 480 questions with answers and explanations in Biology, Chemistry, Mathematics and Physics. Free timed tests, PDF download, real IISER sample papers.',
+          'IISER IAT previous year papers 2017–2025: 8 full papers, 480 questions with answers and explanations. Free timed tests and PDF downloads.',
         keywords: `${HOME_KEYWORDS}, IISER previous year question paper, IAT question paper, IISER sample paper, IISER question paper, IAT PYQ PDF, IISER question papers with solution PDF`,
         canonical: abs(pathForMarketingTab('iiser')),
         ogImageAlt: 'KiwiTeach IISER IAT previous year papers',
@@ -133,7 +133,7 @@ export function buildLandingSeoPack(
           ? `${mockDbSlug?.toUpperCase() ?? 'Mock'} · ${mockTestId.replace(/-/g, ' ')} | ${SITE_NAME}`
           : mockDbSlug
             ? `${mockDbSlug.toUpperCase()} mock tests free online | ${SITE_NAME}`
-            : `Free NEET mock tests online: full 180-question papers | ${SITE_NAME}`,
+            : `Free NEET mock tests: 180-question papers online | ${SITE_NAME}`,
         description: MOCK_TESTS_DESCRIPTION,
         keywords: `${HOME_KEYWORDS}, free mock test India, online entrance exam practice, KiwiTeach mock tests`,
         canonical: abs(pathForMockTests(mockDbSlug, mockTestId)),

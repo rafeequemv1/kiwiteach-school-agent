@@ -69,7 +69,7 @@ export function iiserPatternPage(opts: { counts: SubjectCount[] }): string {
   const y0 = years[0];
   const y1 = years[years.length - 1];
 
-  const title = `IAT exam pattern ${B.year}: ${IAT_TOTAL} questions, ${IAT_MAX_MARKS} marks, 3 hours, marking scheme | KiwiTeach`;
+  const title = `IAT exam pattern ${B.year}: ${IAT_TOTAL} questions, ${IAT_MAX_MARKS} marks | KiwiTeach`;
   const description = `IISER Aptitude Test (IAT) pattern from the official ${B.year} brochure: ${IAT_TOTAL} MCQs (${B.questionsPerSubject} each in Biology, Chemistry, Mathematics, Physics), ${IAT_MAX_MARKS} total marks, 180 minutes, +4 / −1, computer-based, English and Hindi. IAT ${NEXT_IAT.year} status and every past paper's subject split.`;
 
   const body = `<h1>IISER IAT exam pattern: ${IAT_TOTAL} questions, ${IAT_MAX_MARKS} marks, 3 hours</h1>

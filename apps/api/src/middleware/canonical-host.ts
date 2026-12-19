@@ -23,6 +23,11 @@ export const canonicalHost = createMiddleware<AppEnv>(async (c, next) => {
     if (oldHost(url.host, app.host)) {
       return c.redirect(`${app.origin}${url.pathname}${url.search}`, 301);
     }
+    // Page addresses have no trailing slash (/neet/pyq, not /neet/pyq/): a slash
+    // moves for good to the page, rather than missing the page's route.
+    if (url.pathname.length > 1 && url.pathname.endsWith('/')) {
+      return c.redirect(`${url.pathname.replace(/\/+$/, '') || '/'}${url.search}`, 301);
+    }
   }
   await next();
 });

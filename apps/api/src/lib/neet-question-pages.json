@@ -1,1502 +1,1802 @@
 [
   {
     "id": "21b69d00-4f13-59af-a73e-e3a22aa73abd",
-    "slug": "21b69d00-power-dissipated-circuit-figure-watts-value-r",
-    "chapter": "physics/current-electricity"
+    "slug": "power-dissipated-circuit-figure-watts-value-neet-2012-21b69d00",
+    "chapter": "physics/current-electricity",
+    "from": "21b69d00-power-dissipated-circuit-figure-watts-value-r"
   },
   {
     "id": "9610fe68-8787-5619-ad3a-470c35504fec",
-    "slug": "9610fe68-ideal-gas-goes-state-state-b-via",
-    "chapter": "physics/thermodynamics"
+    "slug": "ideal-gas-goes-state-via-neet-2012-9610fe68",
+    "chapter": "physics/thermodynamics",
+    "from": "9610fe68-ideal-gas-goes-state-state-b-via"
   },
   {
     "id": "d6e0ed39-e9d6-589f-a3bb-5d43fb352fdf",
-    "slug": "d6e0ed39-moment-inertia-uniform-circular-disc-maximum-about",
-    "chapter": "physics/systems-of-particles-and-rotational-motion"
+    "slug": "moment-inertia-uniform-circular-disc-maximum-neet-2012-d6e0ed39",
+    "chapter": "physics/systems-of-particles-and-rotational-motion",
+    "from": "d6e0ed39-moment-inertia-uniform-circular-disc-maximum-about"
   },
   {
     "id": "cc76165a-08aa-5829-a6b0-c0d2a5a770cc",
-    "slug": "cc76165a-red-precipitate-obtained-ethanol-solution-dimethylglyoxime-added",
-    "chapter": "chemistry/coordination-compounds"
+    "slug": "red-precipitate-obtained-ethanol-solution-neet-2012-cc76165a",
+    "chapter": "chemistry/coordination-compounds",
+    "from": "cc76165a-red-precipitate-obtained-ethanol-solution-dimethylglyoxime-added"
   },
   {
     "id": "fab38240-5522-547a-a9b9-7b073f58a46a",
-    "slug": "fab38240-consider-reaction",
-    "chapter": "chemistry/aldehydes-and-ketones"
+    "slug": "aldehydes-ketones-reaction-neet-2012-fab38240",
+    "chapter": "chemistry/aldehydes-and-ketones",
+    "from": "fab38240-consider-reaction"
   },
   {
     "id": "ae02cca2-804c-5c5a-adeb-3ee8ae1b1e05",
-    "slug": "ae02cca2-represented-inheritance-pattern-certain-type-traits-humans",
-    "chapter": "zoology/principles-of-inheritance-and-variation"
+    "slug": "represented-inheritance-pattern-certain-type-traits-neet-2012-ae02cca2",
+    "chapter": "zoology/principles-of-inheritance-and-variation",
+    "from": "ae02cca2-represented-inheritance-pattern-certain-type-traits-humans"
   },
   {
     "id": "29e155d7-1af1-5caa-ab3c-016417384e3b",
-    "slug": "29e155d7-diagrammatic-sketch-certain-type-connective-tissue-identify",
-    "chapter": "zoology/structural-organisation-in-animals"
+    "slug": "diagrammatic-sketch-certain-type-connective-tissue-neet-2012-29e155d7",
+    "chapter": "zoology/structural-organisation-in-animals",
+    "from": "29e155d7-diagrammatic-sketch-certain-type-connective-tissue-identify"
   },
   {
     "id": "2a8200da-3f4c-5840-a04b-e90c3b5edd98",
-    "slug": "2a8200da-sketches-b-c-d-represent-different-types",
-    "chapter": "zoology/structural-organisation-in-animals"
+    "slug": "sketches-represent-different-types-animal-tissues-neet-2012-2a8200da",
+    "chapter": "zoology/structural-organisation-in-animals",
+    "from": "2a8200da-sketches-b-c-d-represent-different-types"
   },
   {
     "id": "e39a1456-56f9-5336-a098-1cd31d6c8fd2",
-    "slug": "e39a1456-identify-human-development-stage-well-related-right",
-    "chapter": "zoology/human-reproduction"
+    "slug": "human-development-stage-well-related-right-neet-2012-e39a1456",
+    "chapter": "zoology/human-reproduction",
+    "from": "e39a1456-identify-human-development-stage-well-related-right"
   },
   {
     "id": "42d46bf0-dba7-51d5-a465-1c0a09937d66",
-    "slug": "42d46bf0-identify-likely-organisms-b-c-d-food",
-    "chapter": "botany/ecosystem"
+    "slug": "likely-organisms-food-web-neet-2012-42d46bf0",
+    "chapter": "botany/ecosystem",
+    "from": "42d46bf0-identify-likely-organisms-b-c-d-food"
   },
   {
     "id": "77b426cf-f3d8-5587-a161-60fcb3086028",
-    "slug": "77b426cf-figure-shows-steps-b-c-polymerase-chain",
-    "chapter": "botany/biotechnology-principles-and-processes"
+    "slug": "figure-shows-steps-polymerase-chain-reaction-neet-2012-77b426cf",
+    "chapter": "botany/biotechnology-principles-and-processes",
+    "from": "77b426cf-figure-shows-steps-b-c-polymerase-chain"
   },
   {
     "id": "9cb1afe3-4c33-5f06-a9be-559c85a95452",
-    "slug": "9cb1afe3-reaction",
-    "chapter": "chemistry/hydrocarbons"
+    "slug": "hydrocarbons-reaction-neet-2012-9cb1afe3",
+    "chapter": "chemistry/hydrocarbons",
+    "from": "9cb1afe3-reaction"
   },
   {
     "id": "868039c9-5cb3-5bff-a0f8-3caf5602589d",
-    "slug": "868039c9-predict-products-reaction",
-    "chapter": "chemistry/aldehydes-and-ketones"
+    "slug": "predict-products-reaction-neet-2012-868039c9",
+    "chapter": "chemistry/aldehydes-and-ketones",
+    "from": "868039c9-predict-products-reaction"
   },
   {
     "id": "7a21fbcd-46ba-5b05-aa4a-c43d7a0d2ad8",
-    "slug": "7a21fbcd-representation-certain-event-particular-stage-type-cell",
-    "chapter": "botany/cell-cycle-and-cell-division"
+    "slug": "representation-certain-event-particular-stage-type-neet-2012-7a21fbcd",
+    "chapter": "botany/cell-cycle-and-cell-division",
+    "from": "7a21fbcd-representation-certain-event-particular-stage-type-cell"
   },
   {
     "id": "266d3f59-f26e-58d9-a380-da916ee8cac5",
-    "slug": "266d3f59-out-d-correctly-represents-structural-formula-basic",
-    "chapter": "zoology/biomolecules"
+    "slug": "out-correctly-represents-structural-formula-basic-neet-2012-266d3f59",
+    "chapter": "zoology/biomolecules",
+    "from": "266d3f59-out-d-correctly-represents-structural-formula-basic"
   },
   {
     "id": "7c62b5ad-b3fb-505f-a09b-a90ae238cf75",
-    "slug": "7c62b5ad-imaginary-pyramid-numbers-possibilities-about-certain-organisms",
-    "chapter": "botany/ecosystem"
+    "slug": "imaginary-pyramid-numbers-possibilities-about-neet-2012-7c62b5ad",
+    "chapter": "botany/ecosystem",
+    "from": "7c62b5ad-imaginary-pyramid-numbers-possibilities-about-certain-organisms"
   },
   {
     "id": "630be063-e377-503d-a0cc-6a0d337aaa99",
-    "slug": "630be063-ideal-diodes-connected-battery-circuit-current-supplied",
-    "chapter": "physics/semiconductor-electronics"
+    "slug": "ideal-diodes-connected-battery-circuit-current-neet-2012-630be063",
+    "chapter": "physics/semiconductor-electronics",
+    "from": "630be063-ideal-diodes-connected-battery-circuit-current-supplied"
   },
   {
     "id": "dfa0e823-9d53-52c6-a595-486dfc54a75e",
-    "slug": "dfa0e823-ring-made-wire-having-resistance-find-points",
-    "chapter": "physics/current-electricity"
+    "slug": "ring-made-wire-having-resistance-points-neet-2012-dfa0e823",
+    "chapter": "physics/current-electricity",
+    "from": "dfa0e823-ring-made-wire-having-resistance-find-points"
   },
   {
     "id": "bb6764b6-ee11-580c-a1e1-ade1bb87ebd5",
-    "slug": "bb6764b6-abc-equilateral-triangle-o-centre-represent-forces",
-    "chapter": "physics/systems-of-particles-and-rotational-motion"
+    "slug": "abc-equilateral-triangle-centre-represent-forces-neet-2012-bb6764b6",
+    "chapter": "physics/systems-of-particles-and-rotational-motion",
+    "from": "bb6764b6-abc-equilateral-triangle-o-centre-represent-forces"
   },
   {
     "id": "8367b898-5c81-56ef-a824-db146d6fc14a",
-    "slug": "8367b898-figure-shows-logic-circuit-inputs-b-output",
-    "chapter": "physics/semiconductor-electronics"
+    "slug": "figure-shows-logic-circuit-inputs-output-neet-2012-8367b898",
+    "chapter": "physics/semiconductor-electronics",
+    "from": "8367b898-figure-shows-logic-circuit-inputs-b-output"
   },
   {
     "id": "f7330115-5a49-5915-aed6-2783015991c1",
-    "slug": "f7330115-thermodynamic-system-taken-through-cycle-abcd-figure",
-    "chapter": "physics/thermodynamics"
+    "slug": "thermodynamic-system-taken-through-cycle-abcd-neet-2012-f7330115",
+    "chapter": "physics/thermodynamics",
+    "from": "f7330115-thermodynamic-system-taken-through-cycle-abcd-figure"
   },
   {
     "id": "fdb90003-6c66-5a18-a855-80900e379466",
-    "slug": "fdb90003-velocity-projectile-initial-point-m-s-velocity",
-    "chapter": "physics/motion-in-a-plane"
+    "slug": "velocity-projectile-initial-point-neet-2013-fdb90003",
+    "chapter": "physics/motion-in-a-plane",
+    "from": "fdb90003-velocity-projectile-initial-point-m-s-velocity"
   },
   {
     "id": "3f193060-8455-5522-a6cb-a9c86c016d23",
-    "slug": "3f193060-blocks-masses-m-2m-3m-connected-strings",
-    "chapter": "physics/laws-of-motion"
+    "slug": "blocks-masses-2m-3m-connected-strings-neet-2013-3f193060",
+    "chapter": "physics/laws-of-motion",
+    "from": "3f193060-blocks-masses-m-2m-3m-connected-strings"
   },
   {
     "id": "e6a605f0-6f27-56bc-a02b-81b4cee8bfd0",
-    "slug": "e6a605f0-gas-taken-through-cycle-b-c-net",
-    "chapter": "physics/thermodynamics"
+    "slug": "gas-taken-through-cycle-net-work-neet-2013-e6a605f0",
+    "chapter": "physics/thermodynamics",
+    "from": "e6a605f0-gas-taken-through-cycle-b-c-net"
   },
   {
     "id": "42c7b1cf-f05b-5f07-a388-b826ba96589e",
-    "slug": "42c7b1cf-v-t-diagram-relation-between-pressures",
-    "chapter": "physics/kinetic-theory"
+    "slug": "diagram-relation-between-pressures-neet-2013-42c7b1cf",
+    "chapter": "physics/kinetic-theory",
+    "from": "42c7b1cf-v-t-diagram-relation-between-pressures"
   },
   {
     "id": "6a7a5237-cd33-5347-ad41-c4145e0cd65b",
-    "slug": "6a7a5237-bar-magnet-length-l-magnetic-dipole-moment",
-    "chapter": "physics/magnetism-and-matter"
+    "slug": "bar-magnet-length-magnetic-dipole-moment-neet-2013-6a7a5237",
+    "chapter": "physics/magnetism-and-matter",
+    "from": "6a7a5237-bar-magnet-length-l-magnetic-dipole-moment"
   },
   {
     "id": "ab5f9e91-301c-5949-a027-772908663df3",
-    "slug": "ab5f9e91-output-x-logic-circuit-figure",
-    "chapter": "physics/semiconductor-electronics"
+    "slug": "output-logic-circuit-figure-neet-2013-ab5f9e91",
+    "chapter": "physics/semiconductor-electronics",
+    "from": "ab5f9e91-output-x-logic-circuit-figure"
   },
   {
     "id": "e88299e0-9175-5a17-a874-0ebf36b9674e",
-    "slug": "e88299e0-radical",
-    "chapter": "chemistry/hydrocarbons"
+    "slug": "hydrocarbons-radical-neet-2013-e88299e0",
+    "chapter": "chemistry/hydrocarbons",
+    "from": "e88299e0-radical"
   },
   {
     "id": "11da2fe7-d711-5f75-aab0-9e82b24bab26",
-    "slug": "11da2fe7-boxes-diagram-represent-major-biosynthetic-pathways-aerobic",
-    "chapter": "botany/respiration-in-plants"
+    "slug": "boxes-diagram-represent-major-biosynthetic-pathways-neet-2013-11da2fe7",
+    "chapter": "botany/respiration-in-plants",
+    "from": "11da2fe7-boxes-diagram-represent-major-biosynthetic-pathways-aerobic"
   },
   {
     "id": "f28da75c-836a-548e-a098-0d060924aa00",
-    "slug": "f28da75c-figure-shows-schematic-plan-blood-circulation-humans",
-    "chapter": "zoology/body-fluids-and-circulation"
+    "slug": "figure-shows-schematic-plan-blood-circulation-neet-2013-f28da75c",
+    "chapter": "zoology/body-fluids-and-circulation",
+    "from": "f28da75c-figure-shows-schematic-plan-blood-circulation-humans"
   },
   {
     "id": "bdd20bcb-bdb0-527d-a1a1-d3739d16b477",
-    "slug": "bdd20bcb-figure-shows-human-urinary-system-structures-labelled",
-    "chapter": "zoology/excretory-products-and-their-elimination"
+    "slug": "figure-shows-human-urinary-system-structures-neet-2013-bdd20bcb",
+    "chapter": "zoology/excretory-products-and-their-elimination",
+    "from": "bdd20bcb-figure-shows-human-urinary-system-structures-labelled"
   },
   {
     "id": "10b65804-fdc7-56ab-a5a5-b2640ad16019",
-    "slug": "10b65804-compounds-undergo-racemisation-solution-koh-hydrolyses",
-    "chapter": "chemistry/haloalkanes-and-haloarenes"
+    "slug": "compounds-undergo-racemisation-solution-koh-neet-2014-10b65804",
+    "chapter": "chemistry/haloalkanes-and-haloarenes",
+    "from": "10b65804-compounds-undergo-racemisation-solution-koh-hydrolyses"
   },
   {
     "id": "a7d8281f-d2e4-5e75-a062-a1cfbbb6c8e7",
-    "slug": "a7d8281f-products-formed-compound-treated-presence",
-    "chapter": "chemistry/hydrocarbons"
+    "slug": "products-formed-compound-treated-presence-neet-2014-a7d8281f",
+    "chapter": "chemistry/hydrocarbons",
+    "from": "a7d8281f-products-formed-compound-treated-presence"
   },
   {
     "id": "19e9a907-2c99-5a12-a79b-9a2354526362",
-    "slug": "19e9a907-reaction-product",
-    "chapter": "chemistry/amines"
+    "slug": "amines-reaction-product-neet-2014-19e9a907",
+    "chapter": "chemistry/amines",
+    "from": "19e9a907-reaction-product"
   },
   {
     "id": "1002b54d-bc25-5976-af3f-6e16dadcf655",
-    "slug": "1002b54d-representation-extent-global-diversity-invertebrates-groups-portions",
-    "chapter": "zoology/biodiversity-and-conservation"
+    "slug": "representation-extent-global-diversity-invertebrates-neet-2014-1002b54d",
+    "chapter": "zoology/biodiversity-and-conservation",
+    "from": "1002b54d-representation-extent-global-diversity-invertebrates-groups-portions"
   },
   {
     "id": "44d16614-6b84-58da-ae6e-3d8190c513a5",
-    "slug": "44d16614-thermodynamic-system-undergoes-cyclic-process-abcda-fig",
-    "chapter": "physics/thermodynamics"
+    "slug": "thermodynamic-system-undergoes-cyclic-process-abcda-neet-2014-44d16614",
+    "chapter": "physics/thermodynamics",
+    "from": "44d16614-thermodynamic-system-undergoes-cyclic-process-abcda-fig"
   },
   {
     "id": "bb4a05bd-9e22-5a9a-a93c-50903641a722",
-    "slug": "bb4a05bd-resistances-arms-meter-bridge-r-respectively-resistance",
-    "chapter": "physics/current-electricity"
+    "slug": "resistances-arms-meter-bridge-respectively-neet-2014-bb4a05bd",
+    "chapter": "physics/current-electricity",
+    "from": "bb4a05bd-resistances-arms-meter-bridge-r-respectively-resistance"
   },
   {
     "id": "120db6c3-0eac-5ea4-a5aa-2fbc80519e68",
-    "slug": "120db6c3-thin-semicircular-conducting-ring-pqr-radius-r",
-    "chapter": "physics/electromagnetic-induction"
+    "slug": "thin-semicircular-conducting-ring-pqr-radius-neet-2014-120db6c3",
+    "chapter": "physics/electromagnetic-induction",
+    "from": "120db6c3-thin-semicircular-conducting-ring-pqr-radius-r"
   },
   {
     "id": "5924f911-eaf7-50cd-a7fb-d2a89f933c33",
-    "slug": "5924f911-system-consists-masses-connected-string-passing-over",
-    "chapter": "physics/laws-of-motion"
+    "slug": "system-consists-masses-connected-string-passing-neet-2014-5924f911",
+    "chapter": "physics/laws-of-motion",
+    "from": "5924f911-system-consists-masses-connected-string-passing-over"
   },
   {
     "id": "0279d9b6-47bf-5d95-a1f8-abbb624ad20c",
-    "slug": "0279d9b6-graph-represents-v-i-characteristic-semiconductor-device",
-    "chapter": "physics/semiconductor-electronics"
+    "slug": "graph-represents-characteristic-semiconductor-device-neet-2014-0279d9b6",
+    "chapter": "physics/semiconductor-electronics",
+    "from": "0279d9b6-graph-represents-v-i-characteristic-semiconductor-device"
   },
   {
     "id": "f0ae805d-d13b-588f-aa88-24a57dd3e36b",
-    "slug": "f0ae805d-force-f-acting-particle-mass-m-indicated",
-    "chapter": "physics/laws-of-motion"
+    "slug": "force-acting-particle-mass-indicated-neet-2014-f0ae805d",
+    "chapter": "physics/laws-of-motion",
+    "from": "f0ae805d-force-f-acting-particle-mass-m-indicated"
   },
   {
     "id": "109ff0f9-e66d-594a-a013-1273dc5dfa6a",
-    "slug": "109ff0f9-reaction",
-    "chapter": "chemistry/amines"
+    "slug": "amines-reaction-neet-2015-109ff0f9",
+    "chapter": "chemistry/amines",
+    "from": "109ff0f9-reaction"
   },
   {
     "id": "5859bab1-9cfb-5585-adac-9dd1d1281494",
-    "slug": "5859bab1-human-pedigree-filled-symbols-represent-affected-individuals",
-    "chapter": "zoology/principles-of-inheritance-and-variation"
+    "slug": "human-pedigree-filled-symbols-represent-affected-neet-2015-5859bab1",
+    "chapter": "zoology/principles-of-inheritance-and-variation",
+    "from": "5859bab1-human-pedigree-filled-symbols-represent-affected-individuals"
   },
   {
     "id": "759187c0-22ac-5cc9-a99d-af19efb8dbbb",
-    "slug": "759187c0-electron-moves-straight-line-path-xy-abcd",
-    "chapter": "physics/electromagnetic-induction"
+    "slug": "electron-moves-straight-line-path-xy-neet-2015-759187c0",
+    "chapter": "physics/electromagnetic-induction",
+    "from": "759187c0-electron-moves-straight-line-path-xy-abcd"
   },
   {
     "id": "4b46b60b-6710-5c26-ab67-3cfd24316b89",
-    "slug": "4b46b60b-figure-diode-d-connected-external-resistance-e",
-    "chapter": "physics/semiconductor-electronics"
+    "slug": "figure-diode-connected-external-resistance-barrier-neet-2015-4b46b60b",
+    "chapter": "physics/semiconductor-electronics",
+    "from": "4b46b60b-figure-diode-d-connected-external-resistance-e"
   },
   {
     "id": "b1d4583b-dddc-5348-a38c-297dbc2a52a6",
-    "slug": "b1d4583b-point-masses-placed-opposite-ends-rigid-rod",
-    "chapter": "physics/systems-of-particles-and-rotational-motion"
+    "slug": "point-masses-placed-opposite-ends-rigid-neet-2015-b1d4583b",
+    "chapter": "physics/systems-of-particles-and-rotational-motion",
+    "from": "b1d4583b-point-masses-placed-opposite-ends-rigid-rod"
   },
   {
     "id": "5cae664b-ce1a-5b4d-ab69-88a2e2ed9323",
-    "slug": "5cae664b-plank-box-end-gradually-raised-about-other",
-    "chapter": "physics/laws-of-motion"
+    "slug": "plank-box-end-gradually-raised-about-neet-2015-5cae664b",
+    "chapter": "physics/laws-of-motion",
+    "from": "5cae664b-plank-box-end-gradually-raised-about-other"
   },
   {
     "id": "d6613612-e27c-59f2-ae7e-6bec33f95f1b",
-    "slug": "d6613612-beam-light-consisting-red-green-blue-colours",
-    "chapter": "physics/ray-optics-and-optical-instruments"
+    "slug": "beam-light-consisting-red-green-blue-neet-2015-d6613612",
+    "chapter": "physics/ray-optics-and-optical-instruments",
+    "from": "d6613612-beam-light-consisting-red-green-blue-colours"
   },
   {
     "id": "5a647887-b1d5-5123-aec6-3de7d870532b",
-    "slug": "5a647887-figure-represents-total-acceleration-particle-moving-clockwise",
-    "chapter": "physics/motion-in-a-plane"
+    "slug": "figure-represents-total-acceleration-particle-moving-neet-2016-5a647887",
+    "chapter": "physics/motion-in-a-plane",
+    "from": "5a647887-figure-represents-total-acceleration-particle-moving-clockwise"
   },
   {
     "id": "c68e0c75-e549-5e0f-ae02-8c324812a6f8",
-    "slug": "c68e0c75-output-circuit-inputs-first",
-    "chapter": "physics/semiconductor-electronics"
+    "slug": "output-circuit-inputs-first-neet-2016-c68e0c75",
+    "chapter": "physics/semiconductor-electronics",
+    "from": "c68e0c75-output-circuit-inputs-first"
   },
   {
     "id": "1e53bf1d-a744-56bd-a585-df99e7ef96da",
-    "slug": "1e53bf1d-corresponding-order-names-aldoses-configuration",
-    "chapter": "chemistry/biomolecules"
+    "slug": "corresponding-order-names-aldoses-configuration-neet-2016-1e53bf1d",
+    "chapter": "chemistry/biomolecules",
+    "from": "1e53bf1d-corresponding-order-names-aldoses-configuration"
   },
   {
     "id": "6d30f204-5eb2-52d7-adb0-179727805a9b",
-    "slug": "6d30f204-reaction",
-    "chapter": "chemistry/hydrocarbons"
+    "slug": "hydrocarbons-reaction-neet-2016-6d30f204",
+    "chapter": "chemistry/hydrocarbons",
+    "from": "6d30f204-reaction"
   },
   {
     "id": "ece5bf42-dbb9-5ca3-a9fa-ec831c7829ff",
-    "slug": "ece5bf42-structure-product-formed-reaction",
-    "chapter": "chemistry/hydrocarbons"
+    "slug": "structure-product-formed-reaction-neet-2016-ece5bf42",
+    "chapter": "chemistry/hydrocarbons",
+    "from": "ece5bf42-structure-product-formed-reaction"
   },
   {
     "id": "01ad4772-bb9b-5632-a2f2-f8b29d2c784b",
-    "slug": "01ad4772-among-molecules-exhibit-tautomerism",
-    "chapter": "chemistry/organic-chemistry-some-basic-principles-and-techniques"
+    "slug": "molecules-exhibit-tautomerism-neet-2016-01ad4772",
+    "chapter": "chemistry/organic-chemistry-some-basic-principles-and-techniques",
+    "from": "01ad4772-among-molecules-exhibit-tautomerism"
   },
   {
     "id": "a0254a19-94c2-559a-a9e0-52b4a1a76c43",
-    "slug": "a0254a19-order-strengths-carboxylic-acids",
-    "chapter": "chemistry/aldehydes-and-ketones"
+    "slug": "order-strengths-carboxylic-acids-neet-2016-a0254a19",
+    "chapter": "chemistry/aldehydes-and-ketones",
+    "from": "a0254a19-order-strengths-carboxylic-acids"
   },
   {
     "id": "a1a164ed-9d15-55d0-ab91-800358880fa9",
-    "slug": "a1a164ed-u-tube-both-ends-open-atmosphere-partially",
-    "chapter": "physics/mechanical-properties-of-fluids"
+    "slug": "tube-both-ends-open-atmosphere-partially-neet-2017-a1a164ed",
+    "chapter": "physics/mechanical-properties-of-fluids",
+    "from": "a1a164ed-u-tube-both-ends-open-atmosphere-partially"
   },
   {
     "id": "fe88756f-927a-5157-a8f1-9095ccdd1b94",
-    "slug": "fe88756f-figure-shows-circuit-contains-identical-resistors-resistance",
-    "chapter": "physics/electromagnetic-induction"
+    "slug": "figure-shows-circuit-contains-identical-resistors-neet-2017-fe88756f",
+    "chapter": "physics/electromagnetic-induction",
+    "from": "fe88756f-figure-shows-circuit-contains-identical-resistors-resistance"
   },
   {
     "id": "e8c31c90-9f32-507c-a76d-a1db6050167c",
-    "slug": "e8c31c90-rods-b-different-materials-welded-together-figure",
-    "chapter": "physics/thermal-properties-of-matter"
+    "slug": "rods-different-materials-welded-together-figure-neet-2017-e8c31c90",
+    "chapter": "physics/thermal-properties-of-matter",
+    "from": "e8c31c90-rods-b-different-materials-welded-together-figure"
   },
   {
     "id": "b4de0e18-fb0d-506a-ab00-27cce3c6f16f",
-    "slug": "b4de0e18-diagrams-show-regions-equipotentials",
-    "chapter": "physics/electrostatic-potential-and-capacitance"
+    "slug": "diagrams-show-regions-equipotentials-neet-2017-b4de0e18",
+    "chapter": "physics/electrostatic-potential-and-capacitance",
+    "from": "b4de0e18-diagrams-show-regions-equipotentials"
   },
   {
     "id": "afaac57f-a715-5119-a3a6-72f72be78dc3",
-    "slug": "afaac57f-thermodynamic-processes-indicated-diagram",
-    "chapter": "physics/thermodynamics"
+    "slug": "thermodynamic-processes-indicated-diagram-neet-2017-afaac57f",
+    "chapter": "physics/thermodynamics",
+    "from": "afaac57f-thermodynamic-processes-indicated-diagram"
   },
   {
     "id": "966a4a86-6dfd-541a-aea6-2595e78ae978",
-    "slug": "966a4a86-arrangement-parallel-straight-wires-placed-perpendicular-plane",
-    "chapter": "physics/moving-charges-and-magnetism"
+    "slug": "arrangement-parallel-straight-wires-placed-neet-2017-966a4a86",
+    "chapter": "physics/moving-charges-and-magnetism",
+    "from": "966a4a86-arrangement-parallel-straight-wires-placed-perpendicular-plane"
   },
   {
     "id": "7fcd864e-b0ac-59d2-ad18-b636e012aac6",
-    "slug": "7fcd864e-blocks-b-masses-3m-m-respectively-connected",
-    "chapter": "physics/laws-of-motion"
+    "slug": "blocks-masses-3m-respectively-connected-massless-neet-2017-7fcd864e",
+    "chapter": "physics/laws-of-motion",
+    "from": "7fcd864e-blocks-b-masses-3m-m-respectively-connected"
   },
   {
     "id": "79773f09-60a5-53f7-ad4b-4250ed7c5b6a",
-    "slug": "79773f09-increasing-order-basic-strength-compounds",
-    "chapter": "chemistry/amines"
+    "slug": "increasing-order-basic-strength-compounds-neet-2017-79773f09",
+    "chapter": "chemistry/amines",
+    "from": "79773f09-increasing-order-basic-strength-compounds"
   },
   {
     "id": "06184055-0197-540a-a26f-c9a7118de7c0",
-    "slug": "06184055-identify-predict-type-reaction",
-    "chapter": "chemistry/haloalkanes-and-haloarenes"
+    "slug": "predict-type-reaction-neet-2017-06184055",
+    "chapter": "chemistry/haloalkanes-and-haloarenes",
+    "from": "06184055-identify-predict-type-reaction"
   },
   {
     "id": "94ae8327-2470-5269-a7bd-d500cb370321",
-    "slug": "94ae8327-iupac-name-compound",
-    "chapter": "chemistry/organic-chemistry-some-basic-principles-and-techniques"
+    "slug": "iupac-name-compound-neet-2017-94ae8327",
+    "chapter": "chemistry/organic-chemistry-some-basic-principles-and-techniques",
+    "from": "94ae8327-iupac-name-compound"
   },
   {
     "id": "536cb16a-cec9-5359-a88b-f05928beb5d5",
-    "slug": "536cb16a-combination-gates-output-y-written-terms-inputs",
-    "chapter": "physics/semiconductor-electronics"
+    "slug": "combination-gates-output-written-terms-inputs-neet-2018-536cb16a",
+    "chapter": "physics/semiconductor-electronics",
+    "from": "536cb16a-combination-gates-output-y-written-terms-inputs"
   },
   {
     "id": "918d2705-0cf7-5ced-a7af-7cc16fee2651",
-    "slug": "918d2705-kinetic-energies-planet-elliptical-orbit-about-sun",
-    "chapter": "physics/gravitation"
+    "slug": "kinetic-energies-planet-elliptical-orbit-about-neet-2018-918d2705",
+    "chapter": "physics/gravitation",
+    "from": "918d2705-kinetic-energies-planet-elliptical-orbit-about-sun"
   },
   {
     "id": "f6bc283a-d071-5bf0-a27a-c2f25e794f0d",
-    "slug": "f6bc283a-volume-v-monatomic-gas-varies-temperature-t",
-    "chapter": "physics/thermodynamics"
+    "slug": "volume-monatomic-gas-varies-temperature-graph-neet-2018-f6bc283a",
+    "chapter": "physics/thermodynamics",
+    "from": "f6bc283a-volume-v-monatomic-gas-varies-temperature-t"
   },
   {
     "id": "af83a23a-b7c9-50b7-a0f5-065d84ff7cb1",
-    "slug": "af83a23a-body-initially-rest-sliding-along-frictionless-track",
-    "chapter": "physics/work-energy-and-power"
+    "slug": "body-initially-rest-sliding-along-frictionless-neet-2018-af83a23a",
+    "chapter": "physics/work-energy-and-power",
+    "from": "af83a23a-body-initially-rest-sliding-along-frictionless-track"
   },
   {
     "id": "cde92f79-d1bf-5326-a11a-866f2ccb9120",
-    "slug": "cde92f79-block-mass-m-placed-smooth-inclined-wedge",
-    "chapter": "physics/laws-of-motion"
+    "slug": "block-mass-placed-smooth-inclined-wedge-neet-2018-cde92f79",
+    "chapter": "physics/laws-of-motion",
+    "from": "cde92f79-block-mass-m-placed-smooth-inclined-wedge"
   },
   {
     "id": "a6011187-da4f-53b7-a7e4-4d0bd17aa5f5",
-    "slug": "a6011187-reaction",
-    "chapter": "chemistry/alcohols-phenols-and-ethers"
+    "slug": "alcohols-phenols-ethers-reaction-neet-2018-a6011187",
+    "chapter": "chemistry/alcohols-phenols-and-ethers",
+    "from": "a6011187-reaction"
   },
   {
     "id": "30912c0e-9bdf-56ca-ad00-9b6d299cdf84",
-    "slug": "30912c0e-identify-major-products-p-q-r-sequence",
-    "chapter": "chemistry/alcohols-phenols-and-ethers"
+    "slug": "major-products-sequence-reactions-neet-2018-30912c0e",
+    "chapter": "chemistry/alcohols-phenols-and-ethers",
+    "from": "30912c0e-identify-major-products-p-q-r-sequence"
   },
   {
     "id": "96d8d8c8-ebd1-54d9-a9ed-0fd6086c6c32",
-    "slug": "96d8d8c8-six-similar-bulbs-connected-figure-dc-source",
-    "chapter": "physics/current-electricity"
+    "slug": "six-similar-bulbs-connected-figure-dc-neet-2019-96d8d8c8",
+    "chapter": "physics/current-electricity",
+    "from": "96d8d8c8-six-similar-bulbs-connected-figure-dc-source"
   },
   {
     "id": "e677180c-3c80-5636-adec-4fd2564763b1",
-    "slug": "e677180c-particle-moving-velocity-acted-forces-vector-triangle",
-    "chapter": "physics/laws-of-motion"
+    "slug": "particle-moving-velocity-acted-forces-vector-neet-2019-e677180c",
+    "chapter": "physics/laws-of-motion",
+    "from": "e677180c-particle-moving-velocity-acted-forces-vector-triangle"
   },
   {
     "id": "6bc4e1e0-0cf4-5d9b-a87b-140d172820f3",
-    "slug": "6bc4e1e0-boolean-operation-represented-circuit-diagram-drawn",
-    "chapter": "physics/semiconductor-electronics"
+    "slug": "boolean-operation-represented-circuit-diagram-drawn-neet-2019-6bc4e1e0",
+    "chapter": "physics/semiconductor-electronics",
+    "from": "6bc4e1e0-boolean-operation-represented-circuit-diagram-drawn"
   },
   {
     "id": "83856ba8-d70f-5c88-a649-d051e34211ec",
-    "slug": "83856ba8-radius-circle-period-revolution-initial-position-sense",
-    "chapter": "physics/oscillations"
+    "slug": "radius-circle-period-revolution-initial-position-neet-2019-83856ba8",
+    "chapter": "physics/oscillations",
+    "from": "83856ba8-radius-circle-period-revolution-initial-position-sense"
   },
   {
     "id": "d9c6d6af-c925-5d43-abfa-55e8c4903a83",
-    "slug": "d9c6d6af-structure-intermediate-reaction",
-    "chapter": "chemistry/alcohols-phenols-and-ethers"
+    "slug": "structure-intermediate-reaction-neet-2019-d9c6d6af",
+    "chapter": "chemistry/alcohols-phenols-and-ethers",
+    "from": "d9c6d6af-structure-intermediate-reaction"
   },
   {
     "id": "4039120a-d172-5e8d-afc7-9e6627186471",
-    "slug": "4039120a-most-suitable-reagent-conversion",
-    "chapter": "chemistry/hydrocarbons"
+    "slug": "suitable-reagent-conversion-neet-2019-4039120a",
+    "chapter": "chemistry/hydrocarbons",
+    "from": "4039120a-most-suitable-reagent-conversion"
   },
   {
     "id": "2d6c820c-8678-5af9-af16-5464a6e8da29",
-    "slug": "2d6c820c-identify-compound-x-sequence-reactions",
-    "chapter": "chemistry/aldehydes-and-ketones"
+    "slug": "compound-sequence-reactions-neet-2020-2d6c820c",
+    "chapter": "chemistry/aldehydes-and-ketones",
+    "from": "2d6c820c-identify-compound-x-sequence-reactions"
   },
   {
     "id": "0ab22ab9-55a5-53f2-a3ce-027c4be99859",
-    "slug": "0ab22ab9-logic-circuit-truth-table",
-    "chapter": "physics/semiconductor-electronics"
+    "slug": "logic-circuit-truth-table-neet-2020-0ab22ab9",
+    "chapter": "physics/semiconductor-electronics",
+    "from": "0ab22ab9-logic-circuit-truth-table"
   },
   {
     "id": "a504e0c0-5af5-5087-acae-0d3f871171a2",
-    "slug": "a504e0c0-infinitely-long-straight-conductor-carries-current-electron",
-    "chapter": "physics/moving-charges-and-magnetism"
+    "slug": "infinitely-long-straight-conductor-carries-current-neet-2021-a504e0c0",
+    "chapter": "physics/moving-charges-and-magnetism",
+    "from": "a504e0c0-infinitely-long-straight-conductor-carries-current-electron"
   },
   {
     "id": "71c0f9e1-9772-5d27-a4aa-aa32996313e4",
-    "slug": "71c0f9e1-dipole-placed-electric-field-direction-move",
-    "chapter": "physics/electric-charges-and-fields"
+    "slug": "dipole-placed-electric-field-direction-move-neet-2021-71c0f9e1",
+    "chapter": "physics/electric-charges-and-fields",
+    "from": "71c0f9e1-dipole-placed-electric-field-direction-move"
   },
   {
     "id": "4ec42123-44d3-52ef-ac3c-423f72099818",
-    "slug": "4ec42123-find-value-angle-emergence-prism-refractive-index",
-    "chapter": "physics/ray-optics-and-optical-instruments"
+    "slug": "value-angle-emergence-prism-refractive-index-neet-2021-4ec42123",
+    "chapter": "physics/ray-optics-and-optical-instruments",
+    "from": "4ec42123-find-value-angle-emergence-prism-refractive-index"
   },
   {
     "id": "ff99286e-5828-5fa0-a90a-14c7711d9643",
-    "slug": "ff99286e-equivalent-capacitance-combination-figure",
-    "chapter": "physics/electrostatic-potential-and-capacitance"
+    "slug": "equivalent-capacitance-combination-figure-neet-2021-ff99286e",
+    "chapter": "physics/electrostatic-potential-and-capacitance",
+    "from": "ff99286e-equivalent-capacitance-combination-figure"
   },
   {
     "id": "8c49055b-f003-5cfb-a156-bcebb0435c1a",
-    "slug": "8c49055b-inductor-inductance-l-capacitor-capacitance-c-resistor",
-    "chapter": "physics/alternating-current"
+    "slug": "inductor-inductance-capacitor-capacitance-resistor-neet-2021-8c49055b",
+    "chapter": "physics/alternating-current",
+    "from": "8c49055b-inductor-inductance-l-capacitor-capacitance-c-resistor"
   },
   {
     "id": "3657a625-281c-5413-ad21-b0077eb487c5",
-    "slug": "3657a625-circuit-input-digital-signals-applied-terminals-b",
-    "chapter": "physics/semiconductor-electronics"
+    "slug": "circuit-input-digital-signals-applied-terminals-neet-2021-3657a625",
+    "chapter": "physics/semiconductor-electronics",
+    "from": "3657a625-circuit-input-digital-signals-applied-terminals-b"
   },
   {
     "id": "9433946e-ad84-5bfe-aab4-14484c82f89f",
-    "slug": "9433946e-major-product-chemical-reaction",
-    "chapter": "chemistry/hydrocarbons"
+    "slug": "major-product-chemical-reaction-neet-2021-9433946e",
+    "chapter": "chemistry/hydrocarbons",
+    "from": "9433946e-major-product-chemical-reaction"
   },
   {
     "id": "831014e8-358c-516c-a4f3-6e48430105bf",
-    "slug": "831014e8-intermediate-compound-x-chemical-reaction",
-    "chapter": "chemistry/aldehydes-and-ketones"
+    "slug": "intermediate-compound-chemical-reaction-neet-2021-831014e8",
+    "chapter": "chemistry/aldehydes-and-ketones",
+    "from": "831014e8-intermediate-compound-x-chemical-reaction"
   },
   {
     "id": "1b167bef-85f2-542e-a780-939db35090af",
-    "slug": "1b167bef-match-list-i-list-ii",
-    "chapter": "chemistry/aldehydes-and-ketones"
+    "slug": "aldehydes-ketones-ii-neet-2021-1b167bef",
+    "chapter": "chemistry/aldehydes-and-ketones",
+    "from": "1b167bef-match-list-i-list-ii"
   },
   {
     "id": "ad59106a-e57a-5846-a265-815683c22b66",
-    "slug": "ad59106a-complete-flow-chart-central-dogma",
-    "chapter": "zoology/molecular-basis-of-inheritance"
+    "slug": "complete-flow-chart-central-dogma-neet-2021-ad59106a",
+    "chapter": "zoology/molecular-basis-of-inheritance",
+    "from": "ad59106a-complete-flow-chart-central-dogma"
   },
   {
     "id": "fe7530a8-b1cd-5223-aa4f-4a69581b4129",
-    "slug": "fe7530a8-match-column-i-column-ii",
-    "chapter": "botany/morphology-of-flowering-plants"
+    "slug": "morphology-flowering-plants-ii-neet-2021-fe7530a8",
+    "chapter": "botany/morphology-of-flowering-plants",
+    "from": "fe7530a8-match-column-i-column-ii"
   },
   {
     "id": "27807933-b2c1-519d-a820-84a2ad74e025",
-    "slug": "27807933-spherical-ball-dropped-long-column-highly-viscous",
-    "chapter": "physics/mechanical-properties-of-fluids"
+    "slug": "spherical-ball-dropped-long-highly-viscous-neet-2022-27807933",
+    "chapter": "physics/mechanical-properties-of-fluids",
+    "from": "27807933-spherical-ball-dropped-long-column-highly-viscous"
   },
   {
     "id": "2d51e1ad-4809-5021-ae9a-21d536c854f2",
-    "slug": "2d51e1ad-displacement-time-graphs-moving-particles-make-angles",
-    "chapter": "physics/motion-in-a-straight-line"
+    "slug": "displacement-time-graphs-moving-particles-make-neet-2022-2d51e1ad",
+    "chapter": "physics/motion-in-a-straight-line",
+    "from": "2d51e1ad-displacement-time-graphs-moving-particles-make-angles"
   },
   {
     "id": "3e4be25d-a24a-59c5-af55-dacbb4b60731",
-    "slug": "3e4be25d-truth-table-logic-circuit",
-    "chapter": "physics/semiconductor-electronics"
+    "slug": "truth-table-logic-circuit-neet-2022-3e4be25d",
+    "chapter": "physics/semiconductor-electronics",
+    "from": "3e4be25d-truth-table-logic-circuit"
   },
   {
     "id": "eb44ed27-b033-5f08-a894-16e824b9e4e2",
-    "slug": "eb44ed27-wheatstone-bridge-used-determine-value-unknown-resistance",
-    "chapter": "physics/current-electricity"
+    "slug": "wheatstone-bridge-used-determine-value-unknown-neet-2022-eb44ed27",
+    "chapter": "physics/current-electricity",
+    "from": "eb44ed27-wheatstone-bridge-used-determine-value-unknown-resistance"
   },
   {
     "id": "1ab58bab-fb67-570c-a60a-62ae009f98c2",
-    "slug": "1ab58bab-point-charges-placed-distance-l-figure",
-    "chapter": "physics/electric-charges-and-fields"
+    "slug": "point-charges-placed-distance-figure-neet-2022-1ab58bab",
+    "chapter": "physics/electric-charges-and-fields",
+    "from": "1ab58bab-point-charges-placed-distance-l-figure"
   },
   {
     "id": "14d69f7d-edbc-5640-a88d-7dbd28be957e",
-    "slug": "14d69f7d-capacitor-capacitance-c-pf-charged-fully-v",
-    "chapter": "physics/electrostatic-potential-and-capacitance"
+    "slug": "capacitor-capacitance-pf-charged-fully-battery-neet-2022-14d69f7d",
+    "chapter": "physics/electrostatic-potential-and-capacitance",
+    "from": "14d69f7d-capacitor-capacitance-c-pf-charged-fully-v"
   },
   {
     "id": "50a1b78e-069a-51de-a18a-b6e15981925c",
-    "slug": "50a1b78e-graph-representation-kinetics-reaction",
-    "chapter": "chemistry/chemical-kinetics"
+    "slug": "graph-representation-kinetics-reaction-neet-2022-50a1b78e",
+    "chapter": "chemistry/chemical-kinetics",
+    "from": "50a1b78e-graph-representation-kinetics-reaction"
   },
   {
     "id": "77e6fdd8-e56b-5889-a226-6e6906fbbb23",
-    "slug": "77e6fdd8-iupac-name-compound",
-    "chapter": "chemistry/organic-chemistry-some-basic-principles-and-techniques"
+    "slug": "iupac-name-compound-neet-2022-77e6fdd8",
+    "chapter": "chemistry/organic-chemistry-some-basic-principles-and-techniques",
+    "from": "77e6fdd8-iupac-name-compound"
   },
   {
     "id": "ab7fa2b0-c5e9-597d-a8fb-ab66e72bb024",
-    "slug": "ab7fa2b0-product-formed-reaction-sequence",
-    "chapter": "chemistry/amines"
+    "slug": "product-formed-reaction-sequence-neet-2022-ab7fa2b0",
+    "chapter": "chemistry/amines",
+    "from": "ab7fa2b0-product-formed-reaction-sequence"
   },
   {
     "id": "ca9350ab-9053-5b35-aa28-52c3cf403ecf",
-    "slug": "ca9350ab-magnitude-direction-current-circuit",
-    "chapter": "physics/current-electricity"
+    "slug": "magnitude-direction-current-circuit-neet-2023-ca9350ab",
+    "chapter": "physics/current-electricity",
+    "from": "ca9350ab-magnitude-direction-current-circuit"
   },
   {
     "id": "ce998b1e-3e4a-5a8f-a724-71f8dd103f57",
-    "slug": "ce998b1e-galvanometer-show-deflection-circuit-value",
-    "chapter": "physics/current-electricity"
+    "slug": "galvanometer-show-deflection-circuit-value-neet-2023-ce998b1e",
+    "chapter": "physics/current-electricity",
+    "from": "ce998b1e-galvanometer-show-deflection-circuit-value"
   },
   {
     "id": "367ca53f-74ea-5aa4-a318-377f159f545c",
-    "slug": "367ca53f-logic-circuit-truth-table",
-    "chapter": "physics/semiconductor-electronics"
+    "slug": "logic-circuit-truth-table-neet-2023-367ca53f",
+    "chapter": "physics/semiconductor-electronics",
+    "from": "367ca53f-logic-circuit-truth-table"
   },
   {
     "id": "53f6a766-58d6-51eb-a142-d56d8a586555",
-    "slug": "53f6a766-net-impedance-circuit-figure",
-    "chapter": "physics/alternating-current"
+    "slug": "net-impedance-circuit-figure-neet-2023-53f6a766",
+    "chapter": "physics/alternating-current",
+    "from": "53f6a766-net-impedance-circuit-figure"
   },
   {
     "id": "4982627d-0f1c-5d31-a18a-d8ad533a4e5f",
-    "slug": "4982627d-graph-particle-performing-simple-harmonic-motion-figure",
-    "chapter": "physics/oscillations"
+    "slug": "graph-particle-performing-simple-harmonic-motion-neet-2023-4982627d",
+    "chapter": "physics/oscillations",
+    "from": "4982627d-graph-particle-performing-simple-harmonic-motion-figure"
   },
   {
     "id": "e6c0e6f8-9a42-56f5-aa6a-813bb0a978a9",
-    "slug": "e6c0e6f8-very-long-conducting-wire-bent-semi-circular",
-    "chapter": "physics/moving-charges-and-magnetism"
+    "slug": "very-long-conducting-wire-bent-semi-neet-2023-e6c0e6f8",
+    "chapter": "physics/moving-charges-and-magnetism",
+    "from": "e6c0e6f8-very-long-conducting-wire-bent-semi-circular"
   },
   {
     "id": "cf3c6832-b81c-5863-a7f3-23ca2d95f8f2",
-    "slug": "cf3c6832-electric-dipole-placed-figure",
-    "chapter": "physics/electrostatic-potential-and-capacitance"
+    "slug": "electric-dipole-placed-figure-neet-2023-cf3c6832",
+    "chapter": "physics/electrostatic-potential-and-capacitance",
+    "from": "cf3c6832-electric-dipole-placed-figure"
   },
   {
     "id": "9c02c190-a213-54d2-af80-2715ac0e759f",
-    "slug": "9c02c190-compound",
-    "chapter": "chemistry/haloalkanes-and-haloarenes"
+    "slug": "haloalkanes-haloarenes-compound-neet-2023-9c02c190",
+    "chapter": "chemistry/haloalkanes-and-haloarenes",
+    "from": "9c02c190-compound"
   },
   {
     "id": "1661d1b7-19bc-5897-a67a-fcf3fe482398",
-    "slug": "1661d1b7-complete-reaction",
-    "chapter": "chemistry/aldehydes-and-ketones"
+    "slug": "aldehydes-ketones-complete-reaction-neet-2023-1661d1b7",
+    "chapter": "chemistry/aldehydes-and-ketones",
+    "from": "1661d1b7-complete-reaction"
   },
   {
     "id": "2dde59aa-d6c2-5bb2-a86d-56d76e3f7bf7",
-    "slug": "2dde59aa-identify-product-reaction",
-    "chapter": "chemistry/aldehydes-and-ketones"
+    "slug": "aldehydes-ketones-product-reaction-neet-2023-2dde59aa",
+    "chapter": "chemistry/aldehydes-and-ketones",
+    "from": "2dde59aa-identify-product-reaction"
   },
   {
     "id": "01d43e5a-28ad-526e-a757-0705e754c858",
-    "slug": "01d43e5a-identify-final-product-d-obtained-sequence-reactions",
-    "chapter": "chemistry/haloalkanes-and-haloarenes"
+    "slug": "final-product-obtained-sequence-reactions-neet-2023-01d43e5a",
+    "chapter": "chemistry/haloalkanes-and-haloarenes",
+    "from": "01d43e5a-identify-final-product-d-obtained-sequence-reactions"
   },
   {
     "id": "81a71be0-d22e-5036-a856-31ef0cfabbdc",
-    "slug": "81a71be0-consider-reaction",
-    "chapter": "chemistry/alcohols-phenols-and-ethers"
+    "slug": "alcohols-phenols-ethers-reaction-neet-2023-81a71be0",
+    "chapter": "chemistry/alcohols-phenols-and-ethers",
+    "from": "81a71be0-consider-reaction"
   },
   {
     "id": "ef473d03-e53e-52df-a56a-fb3e7ede3d71",
-    "slug": "ef473d03-wheel-bullock-cart-rolling-level-road-figure",
-    "chapter": "physics/systems-of-particles-and-rotational-motion"
+    "slug": "wheel-bullock-cart-rolling-level-road-neet-2024-ef473d03",
+    "chapter": "physics/systems-of-particles-and-rotational-motion",
+    "from": "ef473d03-wheel-bullock-cart-rolling-level-road-figure"
   },
   {
     "id": "bef8a9fa-1e4a-5c60-affd-71919d440963",
-    "slug": "bef8a9fa-thermodynamic-system-taken-through-cycle-work-done",
-    "chapter": "physics/thermodynamics"
+    "slug": "thermodynamic-system-taken-through-cycle-work-neet-2024-bef8a9fa",
+    "chapter": "physics/thermodynamics",
+    "from": "bef8a9fa-thermodynamic-system-taken-through-cycle-work-done"
   },
   {
     "id": "07ce5699-34e5-54aa-a7b3-26811d37e62f",
-    "slug": "07ce5699-terminal-voltage-battery-emf-internal-resistance-connected",
-    "chapter": "physics/current-electricity"
+    "slug": "terminal-voltage-battery-emf-internal-resistance-neet-2024-07ce5699",
+    "chapter": "physics/current-electricity",
+    "from": "07ce5699-terminal-voltage-battery-emf-internal-resistance-connected"
   },
   {
     "id": "8b04da74-b57d-5ac8-a5e7-e5a87aa933c5",
-    "slug": "8b04da74-light-ray-enters-through-right-angled-prism",
-    "chapter": "physics/ray-optics-and-optical-instruments"
+    "slug": "light-ray-enters-through-right-angled-neet-2024-8b04da74",
+    "chapter": "physics/ray-optics-and-optical-instruments",
+    "from": "8b04da74-light-ray-enters-through-right-angled-prism"
   },
   {
     "id": "ca8f71d4-6ec8-5790-a7af-372abadbe5d0",
-    "slug": "ca8f71d4-uniform-magnetic-field-t-magnetic-needle-performs",
-    "chapter": "physics/magnetism-and-matter"
+    "slug": "uniform-magnetic-field-needle-performs-neet-2024-ca8f71d4",
+    "chapter": "physics/magnetism-and-matter",
+    "from": "ca8f71d4-uniform-magnetic-field-t-magnetic-needle-performs"
   },
   {
     "id": "24af6120-c15c-515f-a8f3-36b78b7da081",
-    "slug": "24af6120-circuit-equivalent-capacitance-between-terminal-terminal",
-    "chapter": "physics/electrostatic-potential-and-capacitance"
+    "slug": "circuit-equivalent-capacitance-between-terminal-neet-2024-24af6120",
+    "chapter": "physics/electrostatic-potential-and-capacitance",
+    "from": "24af6120-circuit-equivalent-capacitance-between-terminal-terminal"
   },
   {
     "id": "4c7c74b9-f65e-54fb-a004-a25e372fe4e0",
-    "slug": "4c7c74b9-horizontal-force-applied-block-figure-mass-blocks",
-    "chapter": "physics/laws-of-motion"
+    "slug": "horizontal-force-applied-block-figure-mass-neet-2024-4c7c74b9",
+    "chapter": "physics/laws-of-motion",
+    "from": "4c7c74b9-horizontal-force-applied-block-figure-mass-blocks"
   },
   {
     "id": "d07d91d0-89fc-51e7-a671-68c4b6551f61",
-    "slug": "d07d91d0-diagram-strong-bar-magnet-moving-towards-solenoid",
-    "chapter": "physics/electromagnetic-induction"
+    "slug": "diagram-strong-bar-magnet-moving-towards-neet-2024-d07d91d0",
+    "chapter": "physics/electromagnetic-induction",
+    "from": "d07d91d0-diagram-strong-bar-magnet-moving-towards-solenoid"
   },
   {
     "id": "e3d1b47d-5b2b-5b48-a810-6755f2967d97",
-    "slug": "e3d1b47d-output-logic-gate-similar-output",
-    "chapter": "physics/semiconductor-electronics"
+    "slug": "output-logic-gate-similar-neet-2024-e3d1b47d",
+    "chapter": "physics/semiconductor-electronics",
+    "from": "e3d1b47d-output-logic-gate-similar-output"
   },
   {
     "id": "c4e105b5-5603-5fa8-a231-77dda7dc41ce",
-    "slug": "c4e105b5-thin-spherical-shell-charged-some-source-potential",
-    "chapter": "physics/electrostatic-potential-and-capacitance"
+    "slug": "thin-spherical-shell-charged-some-source-neet-2024-c4e105b5",
+    "chapter": "physics/electrostatic-potential-and-capacitance",
+    "from": "c4e105b5-thin-spherical-shell-charged-some-source-potential"
   },
   {
     "id": "9b156942-589d-5370-a69e-5ce67d8a60e7",
-    "slug": "9b156942-graph-represents-t-v-curves-ideal-gas",
-    "chapter": "physics/kinetic-theory"
+    "slug": "graph-represents-curves-ideal-gas-temperature-neet-2024-9b156942",
+    "chapter": "physics/kinetic-theory",
+    "from": "9b156942-graph-represents-t-v-curves-ideal-gas"
   },
   {
     "id": "65d95e90-a961-587c-a44e-fa3b3e7d1294",
-    "slug": "65d95e90-identify-reagents-bring-about-transformation",
-    "chapter": "chemistry/hydrocarbons"
+    "slug": "reagents-bring-about-transformation-neet-2024-65d95e90",
+    "chapter": "chemistry/hydrocarbons",
+    "from": "65d95e90-identify-reagents-bring-about-transformation"
   },
   {
     "id": "e1c4bf15-fc88-5909-a12b-f15b1f8347e5",
-    "slug": "e1c4bf15-reaction",
-    "chapter": "chemistry/hydrocarbons"
+    "slug": "hydrocarbons-reaction-neet-2024-e1c4bf15",
+    "chapter": "chemistry/hydrocarbons",
+    "from": "e1c4bf15-reaction"
   },
   {
     "id": "2bdbea8e-1201-5912-a919-faa4e15ce1a0",
-    "slug": "2bdbea8e-figure-component-thin-outer-walls-highly-thickened",
-    "chapter": "botany/anatomy-of-flowering-plants"
+    "slug": "figure-component-thin-outer-walls-highly-neet-2024-2bdbea8e",
+    "chapter": "botany/anatomy-of-flowering-plants",
+    "from": "2bdbea8e-figure-component-thin-outer-walls-highly-thickened"
   },
   {
     "id": "ad8b33c3-9890-54b1-a18d-4aa096756b7a",
-    "slug": "ad8b33c3-identify-part-seed-figure-destined-form-root",
-    "chapter": "botany/morphology-of-flowering-plants"
+    "slug": "part-seed-figure-destined-form-root-neet-2024-ad8b33c3",
+    "chapter": "botany/morphology-of-flowering-plants",
+    "from": "ad8b33c3-identify-part-seed-figure-destined-form-root"
   },
   {
     "id": "0ed9e5f1-9953-55cb-aba4-99340a5f14fb",
-    "slug": "0ed9e5f1-types-muscles-b-c-identify-matching-pair",
-    "chapter": "zoology/structural-organisation-in-animals"
+    "slug": "types-muscles-matching-pair-along-location-neet-2024-0ed9e5f1",
+    "chapter": "zoology/structural-organisation-in-animals",
+    "from": "0ed9e5f1-types-muscles-b-c-identify-matching-pair"
   },
   {
     "id": "4c49e7fb-31d4-5707-ad1e-84d8045a89f2",
-    "slug": "4c49e7fb-diagram-showing-restriction-sites-e-coli-cloning",
-    "chapter": "botany/biotechnology-principles-and-processes"
+    "slug": "diagram-showing-restriction-sites-coli-cloning-neet-2024-4c49e7fb",
+    "chapter": "botany/biotechnology-principles-and-processes",
+    "from": "4c49e7fb-diagram-showing-restriction-sites-e-coli-cloning"
   },
   {
     "id": "bc0694c3-02b6-59c8-ae65-068ec06eb014",
-    "slug": "bc0694c3-current-passing-through-battery-circuit",
-    "chapter": "physics/current-electricity"
+    "slug": "current-passing-through-battery-circuit-neet-2025-bc0694c3",
+    "chapter": "physics/current-electricity",
+    "from": "bc0694c3-current-passing-through-battery-circuit"
   },
   {
     "id": "8779fd5d-ac89-5474-ac19-4bc7feba7bb9",
-    "slug": "8779fd5d-output-y-logic-implementation-similar-output-gate",
-    "chapter": "physics/semiconductor-electronics"
+    "slug": "output-logic-implementation-similar-gate-neet-2025-8779fd5d",
+    "chapter": "physics/semiconductor-electronics",
+    "from": "8779fd5d-output-y-logic-implementation-similar-output-gate"
   },
   {
     "id": "006c86cf-b3e8-5519-ae6f-de15d1733674",
-    "slug": "006c86cf-options-represent-variation-photoelectric-current-property-light",
-    "chapter": "physics/dual-nature-of-radiation-and-matter"
+    "slug": "represent-variation-photoelectric-current-property-neet-2025-006c86cf",
+    "chapter": "physics/dual-nature-of-radiation-and-matter",
+    "from": "006c86cf-options-represent-variation-photoelectric-current-property-light"
   },
   {
     "id": "02c02f89-ac24-578b-a59b-4073d001a3f3",
-    "slug": "02c02f89-full-wave-rectifier-circuit-diodes-figure-input",
-    "chapter": "physics/semiconductor-electronics"
+    "slug": "full-wave-rectifier-circuit-diodes-figure-neet-2025-02c02f89",
+    "chapter": "physics/semiconductor-electronics",
+    "from": "02c02f89-full-wave-rectifier-circuit-diodes-figure-input"
   },
   {
     "id": "deeac499-92f1-535f-ae50-5adbf8600700",
-    "slug": "deeac499-major-product-reaction",
-    "chapter": "chemistry/aldehydes-and-ketones"
+    "slug": "major-product-reaction-neet-2025-deeac499",
+    "chapter": "chemistry/aldehydes-and-ketones",
+    "from": "deeac499-major-product-reaction"
   },
   {
     "id": "477a33b5-991e-5e3d-adff-188b018f2dd5",
-    "slug": "477a33b5-identify-suitable-reagent-conversion",
-    "chapter": "chemistry/aldehydes-and-ketones"
+    "slug": "suitable-reagent-conversion-neet-2025-477a33b5",
+    "chapter": "chemistry/aldehydes-and-ketones",
+    "from": "477a33b5-identify-suitable-reagent-conversion"
   },
   {
     "id": "9950a0a4-e152-5e5a-a368-5645315be5f3",
-    "slug": "9950a0a4-how-many-products-including-stereoisomers-expected-monochlorination",
-    "chapter": "chemistry/hydrocarbons"
+    "slug": "how-many-products-including-stereoisomers-expected-neet-2025-9950a0a4",
+    "chapter": "chemistry/hydrocarbons",
+    "from": "9950a0a4-how-many-products-including-stereoisomers-expected-monochlorination"
   },
   {
     "id": "14e0a2e5-a104-53d1-a8c0-52faa87f06a1",
-    "slug": "14e0a2e5-predict-major-product-p-sequence-reactions",
-    "chapter": "chemistry/hydrocarbons"
+    "slug": "predict-major-product-sequence-reactions-neet-2025-14e0a2e5",
+    "chapter": "chemistry/hydrocarbons",
+    "from": "14e0a2e5-predict-major-product-p-sequence-reactions"
   },
   {
     "id": "3f0d12b0-af43-5453-ab13-b3de62edcb13",
-    "slug": "3f0d12b0-help-pedigree-find-out-probability-birth-child",
-    "chapter": "zoology/principles-of-inheritance-and-variation"
+    "slug": "help-pedigree-out-probability-birth-child-neet-2025-3f0d12b0",
+    "chapter": "zoology/principles-of-inheritance-and-variation",
+    "from": "3f0d12b0-help-pedigree-find-out-probability-birth-child"
   },
   {
     "id": "b473fbd1-47c1-5832-ae07-1e918533dda8",
-    "slug": "b473fbd1-identify-part-bio-reactor-used-foam-braker",
-    "chapter": "botany/biotechnology-principles-and-processes"
+    "slug": "part-bio-reactor-used-foam-braker-neet-2025-b473fbd1",
+    "chapter": "botany/biotechnology-principles-and-processes",
+    "from": "b473fbd1-identify-part-bio-reactor-used-foam-braker"
   },
   {
     "id": "30464dca-6aaf-5f6a-ae4d-b4d1d59246d3",
-    "slug": "30464dca-represented-plasmid-alien-piece-dna-inserted-ecori",
-    "chapter": "botany/biotechnology-principles-and-processes"
+    "slug": "represented-plasmid-alien-piece-dna-inserted-neet-2025-30464dca",
+    "chapter": "botany/biotechnology-principles-and-processes",
+    "from": "30464dca-represented-plasmid-alien-piece-dna-inserted-ecori"
   },
   {
     "id": "4146f9f5-181a-5a46-a7f0-6ec4470b1e63",
-    "slug": "4146f9f5-current-i-circuit",
-    "chapter": "physics/semiconductor-electronics"
+    "slug": "semiconductor-electronics-current-circuit-neet-2026-4146f9f5",
+    "chapter": "physics/semiconductor-electronics",
+    "from": "4146f9f5-current-i-circuit"
   },
   {
     "id": "4aa4966c-adc2-53fb-ab43-f64e8471b5a0",
-    "slug": "4aa4966c-ray-monochromatic-light-passing-through-equilateral-prism",
-    "chapter": "physics/ray-optics-and-optical-instruments"
+    "slug": "ray-monochromatic-light-passing-through-equilateral-neet-2026-4aa4966c",
+    "chapter": "physics/ray-optics-and-optical-instruments",
+    "from": "4aa4966c-ray-monochromatic-light-passing-through-equilateral-prism"
   },
   {
     "id": "369839be-01e9-5d6e-a080-a342f33b2bc5",
-    "slug": "369839be-plots-show-variation-velocity-v-time-t",
-    "chapter": "physics/motion-in-a-straight-line"
+    "slug": "plots-show-variation-velocity-time-ball-neet-2026-369839be",
+    "chapter": "physics/motion-in-a-straight-line",
+    "from": "369839be-plots-show-variation-velocity-v-time-t"
   },
   {
     "id": "1e979993-230d-5a37-a066-67c70ce8e740",
-    "slug": "1e979993-uniform-metallic-wire-having-resistance-bent-form",
-    "chapter": "physics/current-electricity"
+    "slug": "uniform-metallic-wire-having-resistance-bent-neet-2026-1e979993",
+    "chapter": "physics/current-electricity",
+    "from": "1e979993-uniform-metallic-wire-having-resistance-bent-form"
   },
   {
     "id": "cd3fd3e7-cdc8-5bc9-a80e-9468c609bed0",
-    "slug": "cd3fd3e7-figure-shows-long-straight-solid-wire-circular",
-    "chapter": "physics/moving-charges-and-magnetism"
+    "slug": "figure-shows-long-straight-solid-wire-neet-2026-cd3fd3e7",
+    "chapter": "physics/moving-charges-and-magnetism",
+    "from": "cd3fd3e7-figure-shows-long-straight-solid-wire-circular"
   },
   {
     "id": "a11c4ea2-e094-58a1-ac1f-c237d9227ae0",
-    "slug": "a11c4ea2-match-list-i-list-ii",
-    "chapter": "chemistry/alcohols-phenols-and-ethers"
+    "slug": "alcohols-phenols-ethers-ii-neet-2026-a11c4ea2",
+    "chapter": "chemistry/alcohols-phenols-and-ethers",
+    "from": "a11c4ea2-match-list-i-list-ii"
   },
   {
     "id": "55afdd48-0fbd-52f3-a87a-2a739a75cb6b",
-    "slug": "55afdd48-reaction-sequence-x-z-respectively",
-    "chapter": "chemistry/hydrocarbons"
+    "slug": "reaction-sequence-respectively-neet-2026-55afdd48",
+    "chapter": "chemistry/hydrocarbons",
+    "from": "55afdd48-reaction-sequence-x-z-respectively"
   },
   {
     "id": "7fd6ef62-751e-53e0-a69e-130ad36c2e05",
-    "slug": "7fd6ef62-products-x-y-formed-reaction-sequence",
-    "chapter": "chemistry/organic-chemistry-some-basic-principles-and-techniques"
+    "slug": "products-formed-reaction-sequence-neet-2026-7fd6ef62",
+    "chapter": "chemistry/organic-chemistry-some-basic-principles-and-techniques",
+    "from": "7fd6ef62-products-x-y-formed-reaction-sequence"
   },
   {
     "id": "e4ecab27-5b46-5f33-ac01-cb222675562d",
-    "slug": "e4ecab27-certain-reaction-product-plot-concentration-r-vs",
-    "chapter": "chemistry/chemical-kinetics"
+    "slug": "certain-reaction-product-plot-concentration-vs-neet-2026-e4ecab27",
+    "chapter": "chemistry/chemical-kinetics",
+    "from": "e4ecab27-certain-reaction-product-plot-concentration-r-vs"
   },
   {
     "id": "b74637c0-25d0-53cb-af7e-bf3055278a0c",
-    "slug": "b74637c0-reaction-depicts-activity-particular-class-enzymes",
-    "chapter": "zoology/biomolecules"
+    "slug": "reaction-depicts-activity-particular-class-enzymes-neet-2026-b74637c0",
+    "chapter": "zoology/biomolecules",
+    "from": "b74637c0-reaction-depicts-activity-particular-class-enzymes"
   },
   {
     "id": "b1ed70c6-c007-5c30-a543-d3a51fdd8506",
-    "slug": "b1ed70c6-identical-inductors-connected-different-configurations-time-varying",
-    "chapter": "physics/electromagnetic-induction"
+    "slug": "identical-inductors-connected-different-neet-2026-b1ed70c6",
+    "chapter": "physics/electromagnetic-induction",
+    "from": "b1ed70c6-identical-inductors-connected-different-configurations-time-varying"
   },
   {
     "id": "97ca1257-377e-537b-a22c-c0de9a8535ae",
-    "slug": "97ca1257-identical-capacitors-capacitance-connected-battery-voltage-figure",
-    "chapter": "physics/electrostatic-potential-and-capacitance"
+    "slug": "identical-capacitors-capacitance-connected-battery-neet-2026-97ca1257",
+    "chapter": "physics/electrostatic-potential-and-capacitance",
+    "from": "97ca1257-identical-capacitors-capacitance-connected-battery-voltage-figure"
   },
   {
     "id": "610c00a3-9eff-5ac3-a002-0e3bc7934629",
-    "slug": "610c00a3-water-flows-streamline-motion-through-horizontal-pipe",
-    "chapter": "physics/mechanical-properties-of-fluids"
+    "slug": "water-flows-streamline-motion-through-horizontal-neet-2026-610c00a3",
+    "chapter": "physics/mechanical-properties-of-fluids",
+    "from": "610c00a3-water-flows-streamline-motion-through-horizontal-pipe"
   },
   {
     "id": "1c058123-100b-56c7-a7de-7b0af82444c5",
-    "slug": "1c058123-current-flows-through-metallic-circular-loop-radius",
-    "chapter": "physics/moving-charges-and-magnetism"
+    "slug": "current-flows-through-metallic-circular-loop-neet-2026-1c058123",
+    "chapter": "physics/moving-charges-and-magnetism",
+    "from": "1c058123-current-flows-through-metallic-circular-loop-radius"
   },
   {
     "id": "126ccb86-1a56-535e-a466-3d22f78e2cb8",
-    "slug": "126ccb86-consider-media-refractive-indices-respectively-medium-having",
-    "chapter": "physics/ray-optics-and-optical-instruments"
+    "slug": "media-refractive-indices-respectively-medium-having-neet-2026-126ccb86",
+    "chapter": "physics/ray-optics-and-optical-instruments",
+    "from": "126ccb86-consider-media-refractive-indices-respectively-medium-having"
   },
   {
     "id": "c2cc7cd0-fff3-5a19-aa76-ea6e895b35ef",
-    "slug": "c2cc7cd0-lens-combination-figure-consists-lenses-focal-lengths",
-    "chapter": "physics/ray-optics-and-optical-instruments"
+    "slug": "lens-combination-figure-consists-lenses-focal-neet-2026-c2cc7cd0",
+    "chapter": "physics/ray-optics-and-optical-instruments",
+    "from": "c2cc7cd0-lens-combination-figure-consists-lenses-focal-lengths"
   },
   {
     "id": "6d121c53-4395-56a4-afbf-8902a52af9be",
-    "slug": "6d121c53-thin-horizontal-disc-rotating-about-vertical-axis",
-    "chapter": "physics/systems-of-particles-and-rotational-motion"
+    "slug": "thin-horizontal-disc-rotating-about-vertical-neet-2026-6d121c53",
+    "chapter": "physics/systems-of-particles-and-rotational-motion",
+    "from": "6d121c53-thin-horizontal-disc-rotating-about-vertical-axis"
   },
   {
     "id": "59fe3464-5942-56b5-a9b8-530ae07ad8cd",
-    "slug": "59fe3464-point-charge-placed-inside-cavity-within-solid",
-    "chapter": "physics/electric-charges-and-fields"
+    "slug": "point-charge-placed-inside-cavity-within-neet-2026-59fe3464",
+    "chapter": "physics/electric-charges-and-fields",
+    "from": "59fe3464-point-charge-placed-inside-cavity-within-solid"
   },
   {
     "id": "6dcf6f1e-fb99-57f5-aa2e-d7356786c7ca",
-    "slug": "6dcf6f1e-mole-ideal-monatomic-gas-undergoes-cyclic-process",
-    "chapter": "physics/thermodynamics"
+    "slug": "mole-ideal-monatomic-gas-undergoes-cyclic-neet-2026-6dcf6f1e",
+    "chapter": "physics/thermodynamics",
+    "from": "6dcf6f1e-mole-ideal-monatomic-gas-undergoes-cyclic-process"
   },
   {
     "id": "5f05c0ba-91fc-5779-abda-29f79b9b2b53",
-    "slug": "5f05c0ba-identical-p-n-junction-diodes-connected-across",
-    "chapter": "physics/semiconductor-electronics"
+    "slug": "identical-junction-diodes-connected-across-battery-neet-2026-5f05c0ba",
+    "chapter": "physics/semiconductor-electronics",
+    "from": "5f05c0ba-identical-p-n-junction-diodes-connected-across"
   },
   {
     "id": "7754e066-e686-5574-a96d-692ebe838226",
-    "slug": "7754e066-bob-mass-rest-hanging-vertically-ceiling-via",
-    "chapter": "physics/work-energy-and-power"
+    "slug": "bob-mass-rest-hanging-vertically-ceiling-neet-2026-7754e066",
+    "chapter": "physics/work-energy-and-power",
+    "from": "7754e066-bob-mass-rest-hanging-vertically-ceiling-via"
   },
   {
     "id": "9a933c9e-5885-595f-a1e0-bb7c53c997f3",
-    "slug": "9a933c9e-reaction-sequence-choose-option",
-    "chapter": "chemistry/aldehydes-and-ketones"
+    "slug": "aldehydes-ketones-reaction-sequence-neet-2026-9a933c9e",
+    "chapter": "chemistry/aldehydes-and-ketones",
+    "from": "9a933c9e-reaction-sequence-choose-option"
   },
   {
     "id": "e63355e4-7c32-5c73-a8b1-02af649546b7",
-    "slug": "e63355e4-carbocation-stabilized-interaction-empty-orbital",
-    "chapter": "chemistry/organic-chemistry-some-basic-principles-and-techniques"
+    "slug": "carbocation-stabilized-interaction-empty-orbital-neet-2026-e63355e4",
+    "chapter": "chemistry/organic-chemistry-some-basic-principles-and-techniques",
+    "from": "e63355e4-carbocation-stabilized-interaction-empty-orbital"
   },
   {
     "id": "11e36fca-2442-5d99-a593-d17dbf28e1c9",
-    "slug": "11e36fca-elementary-chemical-reaction-arrhenius-plot",
-    "chapter": "chemistry/chemical-kinetics"
+    "slug": "elementary-chemical-reaction-arrhenius-plot-neet-2026-11e36fca",
+    "chapter": "chemistry/chemical-kinetics",
+    "from": "11e36fca-elementary-chemical-reaction-arrhenius-plot"
   },
   {
     "id": "5d6de44d-9339-54f0-a480-73fba2d9ff88",
-    "slug": "5d6de44d-consider-reversible-processes-mol-ideal-gas-figure",
-    "chapter": "chemistry/thermodynamics"
+    "slug": "reversible-processes-mol-ideal-gas-figure-neet-2026-5d6de44d",
+    "chapter": "chemistry/thermodynamics",
+    "from": "5d6de44d-consider-reversible-processes-mol-ideal-gas-figure"
   },
   {
     "id": "6bf2fb7b-b757-5b3b-ab50-90418cd9d888",
-    "slug": "6bf2fb7b-products-formed-reaction",
-    "chapter": "chemistry/aldehydes-and-ketones"
+    "slug": "products-formed-reaction-neet-2026-6bf2fb7b",
+    "chapter": "chemistry/aldehydes-and-ketones",
+    "from": "6bf2fb7b-products-formed-reaction"
   },
   {
     "id": "27725d1d-3dd9-5d03-a7a2-69ea56457ec4",
-    "slug": "27725d1d-neet-question",
-    "chapter": "chemistry/hydrocarbons"
+    "slug": "hydrocarbons-neet-2026-27725d1d",
+    "chapter": "chemistry/hydrocarbons",
+    "from": "27725d1d-neet-question"
   },
   {
     "id": "1976e073-8e9f-5d5d-a576-5acaeb6bd7eb",
-    "slug": "1976e073-consider-reaction-sequences-choose-option",
-    "chapter": "chemistry/hydrocarbons"
+    "slug": "hydrocarbons-reaction-sequences-neet-2026-1976e073",
+    "chapter": "chemistry/hydrocarbons",
+    "from": "1976e073-consider-reaction-sequences-choose-option"
   },
   {
     "id": "58006c45-41a2-5328-ae41-0d495f4dd69c",
-    "slug": "58006c45-identify-reactions-give-aniline-major-product",
-    "chapter": "chemistry/amines"
+    "slug": "reactions-give-aniline-major-product-neet-2026-58006c45",
+    "chapter": "chemistry/amines",
+    "from": "58006c45-identify-reactions-give-aniline-major-product"
   },
   {
     "id": "f3ddae32-8967-53f7-aafd-96a2af360293",
-    "slug": "f3ddae32-compound-cannot-obtained-aldol-condensation-reaction",
-    "chapter": "chemistry/aldehydes-and-ketones"
+    "slug": "compound-cannot-obtained-aldol-condensation-reaction-neet-2026-f3ddae32",
+    "chapter": "chemistry/aldehydes-and-ketones",
+    "from": "f3ddae32-compound-cannot-obtained-aldol-condensation-reaction"
   },
   {
     "id": "9e41c6c3-5433-528d-a3af-b6b0c0049dad",
-    "slug": "9e41c6c3-consider-reaction-choose-option",
-    "chapter": "chemistry/aldehydes-and-ketones"
+    "slug": "aldehydes-ketones-reaction-neet-2026-9e41c6c3",
+    "chapter": "chemistry/aldehydes-and-ketones",
+    "from": "9e41c6c3-consider-reaction-choose-option"
   },
   {
     "id": "7233d4a0-7eff-59c0-aad8-0d68eca37e92",
-    "slug": "7233d4a0-consider-schematic-plots-orbital-wavefunction-against-distance",
-    "chapter": "chemistry/structure-of-atom"
+    "slug": "schematic-plots-orbital-wavefunction-against-neet-2026-7233d4a0",
+    "chapter": "chemistry/structure-of-atom",
+    "from": "7233d4a0-consider-schematic-plots-orbital-wavefunction-against-distance"
   },
   {
     "id": "9581afd3-9567-5bba-a517-8ece35e51a89",
-    "slug": "9581afd3-room-heater-rated-w-v-supply-voltage",
-    "chapter": "physics/current-electricity"
+    "slug": "room-heater-rated-supply-voltage-drops-neet-2026-9581afd3",
+    "chapter": "physics/current-electricity",
+    "from": "9581afd3-room-heater-rated-w-v-supply-voltage"
   },
   {
     "id": "9f594801-1ceb-5725-a646-a1f158485f6d",
-    "slug": "9f594801-angular-speed-flywheel-increased-rpm-rpm-s",
-    "chapter": "physics/systems-of-particles-and-rotational-motion"
+    "slug": "angular-speed-flywheel-increased-rpm-neet-2026-9f594801",
+    "chapter": "physics/systems-of-particles-and-rotational-motion",
+    "from": "9f594801-angular-speed-flywheel-increased-rpm-rpm-s"
   },
   {
     "id": "fd6b0c11-0bee-5af4-a40f-68a5ef405b3b",
-    "slug": "fd6b0c11-measurements-require-index-correction",
-    "chapter": "physics/ray-optics-and-optical-instruments"
+    "slug": "measurements-require-index-correction-neet-2026-fd6b0c11",
+    "chapter": "physics/ray-optics-and-optical-instruments",
+    "from": "fd6b0c11-measurements-require-index-correction"
   },
   {
     "id": "f37befaf-3d26-5a77-a0b1-ab0b98bcab3a",
-    "slug": "f37befaf-neet-question",
-    "chapter": "physics/semiconductor-electronics"
+    "slug": "semiconductor-electronics-neet-2026-f37befaf",
+    "chapter": "physics/semiconductor-electronics",
+    "from": "f37befaf-neet-question"
   },
   {
     "id": "0a55b8ef-1f78-520d-af27-698593a7a2c8",
-    "slug": "0a55b8ef-consider-uncharged-capacitors-equal-capacitance-pf-charged",
-    "chapter": "physics/electrostatic-potential-and-capacitance"
+    "slug": "uncharged-capacitors-equal-capacitance-pf-charged-neet-2026-0a55b8ef",
+    "chapter": "physics/electrostatic-potential-and-capacitance",
+    "from": "0a55b8ef-consider-uncharged-capacitors-equal-capacitance-pf-charged"
   },
   {
     "id": "a5898712-d30f-5d57-a158-923875e48b06",
-    "slug": "a5898712-infinitely-long-parallel-conducting-wires-carry-currents",
-    "chapter": "physics/moving-charges-and-magnetism"
+    "slug": "infinitely-long-parallel-conducting-wires-carry-neet-2026-a5898712",
+    "chapter": "physics/moving-charges-and-magnetism",
+    "from": "a5898712-infinitely-long-parallel-conducting-wires-carry-currents"
   },
   {
     "id": "219b78dd-8ccd-5bb8-afa6-a965fe0c9648",
-    "slug": "219b78dd-photon-electron-ev-energy-move-free-space",
-    "chapter": "physics/dual-nature-of-radiation-and-matter"
+    "slug": "photon-electron-ev-energy-move-free-neet-2026-219b78dd",
+    "chapter": "physics/dual-nature-of-radiation-and-matter",
+    "from": "219b78dd-photon-electron-ev-energy-move-free-space"
   },
   {
     "id": "13484ede-307b-5b17-a67b-92dfff2f8fe9",
-    "slug": "13484ede-car-travels-circular-racetrack-radius-m-banked",
-    "chapter": "physics/laws-of-motion"
+    "slug": "car-travels-circular-racetrack-radius-banked-neet-2026-13484ede",
+    "chapter": "physics/laws-of-motion",
+    "from": "13484ede-car-travels-circular-racetrack-radius-m-banked"
   },
   {
     "id": "3f5a6a86-9906-5cb5-ad7a-2254d6139e48",
-    "slug": "3f5a6a86-vernier-callipers-vsd-coincide-msd-division-length",
-    "chapter": "physics/units-and-measurements"
+    "slug": "vernier-callipers-vsd-coincide-msd-division-neet-2026-3f5a6a86",
+    "chapter": "physics/units-and-measurements",
+    "from": "3f5a6a86-vernier-callipers-vsd-coincide-msd-division-length"
   },
   {
     "id": "611012d3-92df-54ad-a679-42d3db7292f5",
-    "slug": "611012d3-amount-work-done-raise-mass-m-surface",
-    "chapter": "physics/gravitation"
+    "slug": "amount-work-done-raise-mass-surface-neet-2026-611012d3",
+    "chapter": "physics/gravitation",
+    "from": "611012d3-amount-work-done-raise-mass-m-surface"
   },
   {
     "id": "f5aaf49b-3647-5f6a-a278-ef38560fcfc4",
-    "slug": "f5aaf49b-power-crane-lifts-mass-kg-height-m",
-    "chapter": "physics/work-energy-and-power"
+    "slug": "power-crane-lifts-mass-kg-height-neet-2026-f5aaf49b",
+    "chapter": "physics/work-energy-and-power",
+    "from": "f5aaf49b-power-crane-lifts-mass-kg-height-m"
   },
   {
     "id": "1770279a-7ecc-5785-ade9-11ad825e5b66",
-    "slug": "1770279a-ac-circuit-contains-resistance-capacitor-inductor-mh",
-    "chapter": "physics/alternating-current"
+    "slug": "ac-circuit-contains-resistance-capacitor-inductor-neet-2026-1770279a",
+    "chapter": "physics/alternating-current",
+    "from": "1770279a-ac-circuit-contains-resistance-capacitor-inductor-mh"
   },
   {
     "id": "779799b6-75c6-5a99-a36d-eacb5e14bd27",
-    "slug": "779799b6-electromagnetic-wave-travelling-lossless-dielectric-medium-having",
-    "chapter": "physics/electromagnetic-waves"
+    "slug": "electromagnetic-wave-travelling-lossless-dielectric-neet-2026-779799b6",
+    "chapter": "physics/electromagnetic-waves",
+    "from": "779799b6-electromagnetic-wave-travelling-lossless-dielectric-medium-having"
   },
   {
     "id": "2a069ba9-2ee8-526d-abcd-e1882377a593",
-    "slug": "2a069ba9-sum-kinetic-energy-potential-energy-simple-pendulum",
-    "chapter": "physics/oscillations"
+    "slug": "sum-kinetic-energy-potential-simple-neet-2026-2a069ba9",
+    "chapter": "physics/oscillations",
+    "from": "2a069ba9-sum-kinetic-energy-potential-energy-simple-pendulum"
   },
   {
     "id": "9d109e68-7048-5e55-a6cd-1a4de58acef5",
-    "slug": "9d109e68-interference-diffraction-light-energy-redistributed-reduces-region",
-    "chapter": "physics/wave-optics"
+    "slug": "interference-diffraction-light-energy-redistributed-neet-2026-9d109e68",
+    "chapter": "physics/wave-optics",
+    "from": "9d109e68-interference-diffraction-light-energy-redistributed-reduces-region"
   },
   {
     "id": "be98fab0-d344-54f9-adcd-e1b34aa6b8ef",
-    "slug": "be98fab0-ideal-gas-made-polyatomic-molecules-molecules-translational",
-    "chapter": "physics/kinetic-theory"
+    "slug": "ideal-gas-made-polyatomic-molecules-neet-2026-be98fab0",
+    "chapter": "physics/kinetic-theory",
+    "from": "be98fab0-ideal-gas-made-polyatomic-molecules-molecules-translational"
   },
   {
     "id": "4f5c9061-e33f-53da-aa6e-2b300b5dd5e7",
-    "slug": "4f5c9061-conducting-loop-finite-resistance-lies-plane-constant",
-    "chapter": "physics/electromagnetic-induction"
+    "slug": "conducting-loop-finite-resistance-lies-plane-neet-2026-4f5c9061",
+    "chapter": "physics/electromagnetic-induction",
+    "from": "4f5c9061-conducting-loop-finite-resistance-lies-plane-constant"
   },
   {
     "id": "47026b59-3c1f-50c7-a10c-035741ea4235",
-    "slug": "47026b59-submarine-designed-withstand-absolute-pressure-atm-how",
-    "chapter": "physics/mechanical-properties-of-fluids"
+    "slug": "submarine-designed-withstand-absolute-pressure-atm-neet-2026-47026b59",
+    "chapter": "physics/mechanical-properties-of-fluids",
+    "from": "47026b59-submarine-designed-withstand-absolute-pressure-atm-how"
   },
   {
     "id": "06486040-bd8f-5758-aca2-ed8115f728f1",
-    "slug": "06486040-adiabatic-expansion-temperature-mole-ideal-monatomic-gas",
-    "chapter": "physics/thermodynamics"
+    "slug": "adiabatic-expansion-temperature-mole-ideal-monatomic-neet-2026-06486040",
+    "chapter": "physics/thermodynamics",
+    "from": "06486040-adiabatic-expansion-temperature-mole-ideal-monatomic-gas"
   },
   {
     "id": "ce28c077-1945-5c4c-aa23-0cdffff12e29",
-    "slug": "ce28c077-travelling-harmonic-wave",
-    "chapter": "physics/waves"
+    "slug": "travelling-harmonic-wave-neet-2026-ce28c077",
+    "chapter": "physics/waves",
+    "from": "ce28c077-travelling-harmonic-wave"
   },
   {
     "id": "d649ed77-d620-5c04-a3b6-d177b0e3ea7c",
-    "slug": "d649ed77-first-excited-state-hydrogen-atom-energy-electron",
-    "chapter": "physics/atoms"
+    "slug": "first-excited-state-hydrogen-atom-energy-neet-2026-d649ed77",
+    "chapter": "physics/atoms",
+    "from": "d649ed77-first-excited-state-hydrogen-atom-energy-electron"
   },
   {
     "id": "19270a92-b0fd-5dd5-aeb5-9e4502f6d0ab",
-    "slug": "19270a92-ruler-falls-vertically-different-persons-catch-different",
-    "chapter": "physics/motion-in-a-straight-line"
+    "slug": "ruler-falls-vertically-different-persons-catch-neet-2026-19270a92",
+    "chapter": "physics/motion-in-a-straight-line",
+    "from": "19270a92-ruler-falls-vertically-different-persons-catch-different"
   },
   {
     "id": "a7eac5ac-76f4-5ba1-a208-3247def441bf",
-    "slug": "a7eac5ac-ball-projected-velocity-angle-vertical-direction-speed",
-    "chapter": "physics/motion-in-a-plane"
+    "slug": "ball-projected-velocity-angle-vertical-direction-neet-2022-a7eac5ac",
+    "chapter": "physics/motion-in-a-plane",
+    "from": "a7eac5ac-ball-projected-velocity-angle-vertical-direction-speed"
   },
   {
     "id": "61db994f-aaa4-5fd1-ab62-5ed1d76f8c8a",
-    "slug": "61db994f-electric-dipole-placed-angle-electric-field-intensity",
-    "chapter": "physics/electric-charges-and-fields"
+    "slug": "electric-dipole-placed-angle-field-neet-2023-61db994f",
+    "chapter": "physics/electric-charges-and-fields",
+    "from": "61db994f-electric-dipole-placed-angle-electric-field-intensity"
   },
   {
     "id": "4dba7baa-abfa-57ca-a0aa-0ce8d86105c2",
-    "slug": "4dba7baa-temperature-metallic-sphere-radius-increased-small-amount",
-    "chapter": "physics/thermal-properties-of-matter"
+    "slug": "temperature-metallic-sphere-radius-increased-small-neet-2026-4dba7baa",
+    "chapter": "physics/thermal-properties-of-matter",
+    "from": "4dba7baa-temperature-metallic-sphere-radius-increased-small-amount"
   },
   {
     "id": "49933b6f-83ee-5702-a958-507064886d8d",
-    "slug": "49933b6f-unknown-nucleus-nuclear-density-mass-kg-mass",
-    "chapter": "physics/nuclei"
+    "slug": "unknown-nucleus-nuclear-density-mass-kg-neet-2026-49933b6f",
+    "chapter": "physics/nuclei",
+    "from": "49933b6f-unknown-nucleus-nuclear-density-mass-kg-mass"
   },
   {
     "id": "06dbe6ee-5f33-50dc-adc3-11972870e1f4",
-    "slug": "06dbe6ee-iron-bar-length-l-magnetic-moment-m",
-    "chapter": "physics/magnetism-and-matter"
+    "slug": "iron-bar-length-magnetic-moment-bent-neet-2024-06dbe6ee",
+    "chapter": "physics/magnetism-and-matter",
+    "from": "06dbe6ee-iron-bar-length-l-magnetic-moment-m"
   },
   {
     "id": "1be5e7e1-8f2c-57a6-af25-02f0fb48c756",
-    "slug": "1be5e7e1-maximum-elongation-steel-wire-m-length-elastic",
-    "chapter": "physics/mechanical-properties-of-solids"
+    "slug": "maximum-elongation-steel-wire-length-elastic-neet-2024-1be5e7e1",
+    "chapter": "physics/mechanical-properties-of-solids",
+    "from": "1be5e7e1-maximum-elongation-steel-wire-m-length-elastic"
   },
   {
     "id": "dd012b15-1628-52b6-a69c-77140c5e117e",
-    "slug": "dd012b15-resistor-connected-battery-v-emf-internal-resistance",
-    "chapter": "physics/current-electricity"
+    "slug": "resistor-connected-battery-emf-internal-resistance-neet-2026-dd012b15",
+    "chapter": "physics/current-electricity",
+    "from": "dd012b15-resistor-connected-battery-v-emf-internal-resistance"
   },
   {
     "id": "0984b276-98dd-5a78-a85d-928b5762a77c",
-    "slug": "0984b276-sun-rotates-around-centre-once-days-period",
-    "chapter": "physics/systems-of-particles-and-rotational-motion"
+    "slug": "sun-rotates-around-centre-once-days-neet-2025-0984b276",
+    "chapter": "physics/systems-of-particles-and-rotational-motion",
+    "from": "0984b276-sun-rotates-around-centre-once-days-period"
   },
   {
     "id": "3990b563-1e8f-5e6a-abaf-715009a6ed17",
-    "slug": "3990b563-microscope-objective-focal-length-cm-eyepiece-focal",
-    "chapter": "physics/ray-optics-and-optical-instruments"
+    "slug": "microscope-objective-focal-length-cm-eyepiece-neet-2025-3990b563",
+    "chapter": "physics/ray-optics-and-optical-instruments",
+    "from": "3990b563-microscope-objective-focal-length-cm-eyepiece-focal"
   },
   {
     "id": "f20cd523-a944-5fdc-a771-13568385761b",
-    "slug": "f20cd523-logic-circuit-provides-output-per-truth-table",
-    "chapter": "physics/semiconductor-electronics"
+    "slug": "logic-circuit-provides-output-per-truth-neet-2024-f20cd523",
+    "chapter": "physics/semiconductor-electronics",
+    "from": "f20cd523-logic-circuit-provides-output-per-truth-table"
   },
   {
     "id": "effe91fd-a88a-5823-a1ee-a22843eac84c",
-    "slug": "effe91fd-match-species-list-i-geometry-list-ii",
-    "chapter": "chemistry/chemical-bonding-and-molecular-structure"
+    "slug": "species-geometry-ii-neet-2026-effe91fd",
+    "chapter": "chemistry/chemical-bonding-and-molecular-structure",
+    "from": "effe91fd-match-species-list-i-geometry-list-ii"
   },
   {
     "id": "a1a765e1-a317-5ae3-aef3-2fd5b3c59b99",
-    "slug": "a1a765e1-potash-alum-ratio-ions",
-    "chapter": "chemistry/the-p-block-elements"
+    "slug": "potash-alum-ratio-ions-neet-2026-a1a765e1",
+    "chapter": "chemistry/the-p-block-elements",
+    "from": "a1a765e1-potash-alum-ratio-ions"
   },
   {
     "id": "1ebc828a-8688-5acc-ab86-d9492a0c31b4",
-    "slug": "1ebc828a-test-tube-containing-salt-few-drops-dilute",
-    "chapter": "chemistry/equilibrium"
+    "slug": "test-tube-containing-salt-few-drops-neet-2026-1ebc828a",
+    "chapter": "chemistry/equilibrium",
+    "from": "1ebc828a-test-tube-containing-salt-few-drops-dilute"
   },
   {
     "id": "c5c39cdb-83c7-5e1e-a70a-a420de1ec506",
-    "slug": "c5c39cdb-methane-reacts-steam-k-presence-nickel-catalyst",
-    "chapter": "chemistry/hydrocarbons"
+    "slug": "methane-reacts-steam-presence-nickel-catalyst-neet-2026-c5c39cdb",
+    "chapter": "chemistry/hydrocarbons",
+    "from": "c5c39cdb-methane-reacts-steam-k-presence-nickel-catalyst"
   },
   {
     "id": "82f165dc-9f88-559f-abc6-b0e0b4e583ae",
-    "slug": "82f165dc-arrange-compounds-increasing-order-polarity",
-    "chapter": "chemistry/aldehydes-and-ketones"
+    "slug": "arrange-compounds-increasing-order-polarity-neet-2026-82f165dc",
+    "chapter": "chemistry/aldehydes-and-ketones",
+    "from": "82f165dc-arrange-compounds-increasing-order-polarity"
   },
   {
     "id": "2820d453-01fc-54ec-a5ba-9da48ec4d9ca",
-    "slug": "2820d453-electrolyte-aqueous-solution",
-    "chapter": "chemistry/coordination-compounds"
+    "slug": "electrolyte-aqueous-solution-neet-2026-2820d453",
+    "chapter": "chemistry/coordination-compounds",
+    "from": "2820d453-electrolyte-aqueous-solution"
   },
   {
     "id": "314e8787-9fb7-53f6-aeff-2aa776e4c386",
-    "slug": "314e8787-during-lassaigne-s-test-elements-present-organic",
-    "chapter": "chemistry/organic-chemistry-some-basic-principles-and-techniques"
+    "slug": "during-lassaigne-test-elements-present-organic-neet-2026-314e8787",
+    "chapter": "chemistry/organic-chemistry-some-basic-principles-and-techniques",
+    "from": "314e8787-during-lassaigne-s-test-elements-present-organic"
   },
   {
     "id": "079397d9-ee5c-5778-a36c-035b907d95d8",
-    "slug": "079397d9-although-oxidation-state-most-common-lanthanoids-cerium",
-    "chapter": "chemistry/the-d-and-f-block-elements"
+    "slug": "although-oxidation-state-common-lanthanoids-cerium-neet-2026-079397d9",
+    "chapter": "chemistry/the-d-and-f-block-elements",
+    "from": "079397d9-although-oxidation-state-most-common-lanthanoids-cerium"
   },
   {
     "id": "c9dc4d54-575f-55b1-ac78-c410c06d6fca",
-    "slug": "c9dc4d54-calculate-emf-half-cell",
-    "chapter": "chemistry/electrochemistry"
+    "slug": "calculate-emf-half-cell-neet-2026-c9dc4d54",
+    "chapter": "chemistry/electrochemistry",
+    "from": "c9dc4d54-calculate-emf-half-cell"
   },
   {
     "id": "dc4f84c6-736a-5209-a50a-ed0eecfb9fa5",
-    "slug": "dc4f84c6-half-life-first-order-reaction-minute-time",
-    "chapter": "chemistry/chemical-kinetics"
+    "slug": "half-life-first-order-reaction-minute-neet-2025-dc4f84c6",
+    "chapter": "chemistry/chemical-kinetics",
+    "from": "dc4f84c6-half-life-first-order-reaction-minute-time"
   },
   {
     "id": "200327a7-c193-590e-abbf-1b10922404b0",
-    "slug": "200327a7-moles-ideal-gas-undergo-free-expansion-l",
-    "chapter": "chemistry/thermodynamics"
+    "slug": "moles-ideal-gas-undergo-free-expansion-neet-2026-200327a7",
+    "chapter": "chemistry/thermodynamics",
+    "from": "200327a7-moles-ideal-gas-undergo-free-expansion-l"
   },
   {
     "id": "dab9c8d7-4c6a-546a-ac95-915a89df89a5",
-    "slug": "dab9c8d7-assertion-ideal-solution-formed-mixing-liquids-p",
-    "chapter": "chemistry/solutions"
+    "slug": "assertion-ideal-solution-formed-mixing-liquids-neet-2026-dab9c8d7",
+    "chapter": "chemistry/solutions",
+    "from": "dab9c8d7-assertion-ideal-solution-formed-mixing-liquids-p"
   },
   {
     "id": "b915833c-1303-5485-a936-757540521fcc",
-    "slug": "b915833c-ratio-wavelengths-light-absorbed-hydrogen-atom-undergoes",
-    "chapter": "chemistry/structure-of-atom"
+    "slug": "ratio-wavelengths-light-absorbed-hydrogen-atom-neet-2025-b915833c",
+    "chapter": "chemistry/structure-of-atom",
+    "from": "b915833c-ratio-wavelengths-light-absorbed-hydrogen-atom-undergoes"
   },
   {
     "id": "7192aeff-431b-5984-a392-ecc1ea72f821",
-    "slug": "7192aeff-number-hydrogen-atoms-present-g-urea",
-    "chapter": "chemistry/some-basic-concepts-of-chemistry"
+    "slug": "number-hydrogen-atoms-present-urea-neet-2026-7192aeff",
+    "chapter": "chemistry/some-basic-concepts-of-chemistry",
+    "from": "7192aeff-number-hydrogen-atoms-present-g-urea"
   },
   {
     "id": "1ce16aab-f2f3-5a5c-ad26-70f88a7eb037",
-    "slug": "1ce16aab-select-reagents-reduce-nitriles-primary-amines",
-    "chapter": "chemistry/amines"
+    "slug": "reagents-reduce-nitriles-primary-amines-neet-2026-1ce16aab",
+    "chapter": "chemistry/amines",
+    "from": "1ce16aab-select-reagents-reduce-nitriles-primary-amines"
   },
   {
     "id": "de9c59cd-3446-5555-ab3d-644b4ff37458",
-    "slug": "de9c59cd-match-vitamins-list-i-sources-list-ii",
-    "chapter": "chemistry/biomolecules"
+    "slug": "vitamins-sources-ii-neet-2026-de9c59cd",
+    "chapter": "chemistry/biomolecules",
+    "from": "de9c59cd-match-vitamins-list-i-sources-list-ii"
   },
   {
     "id": "1684f1d7-d920-521c-a5a6-7672b89cc3f5",
-    "slug": "1684f1d7-products-b-obtained-reactions-respectively",
-    "chapter": "chemistry/alcohols-phenols-and-ethers"
+    "slug": "products-obtained-reactions-respectively-neet-2024-1684f1d7",
+    "chapter": "chemistry/alcohols-phenols-and-ethers",
+    "from": "1684f1d7-products-b-obtained-reactions-respectively"
   },
   {
     "id": "4196f881-b371-5537-a41f-507de097f5cd",
-    "slug": "4196f881-identify-incorrect",
-    "chapter": "chemistry/classification-of-elements-and-periodicity-in-properties"
+    "slug": "classification-elements-periodicity-properties-neet-2026-4196f881",
+    "chapter": "chemistry/classification-of-elements-and-periodicity-in-properties",
+    "from": "4196f881-identify-incorrect"
   },
   {
     "id": "93b5e135-a824-5e13-ae9d-e14df07d6b16",
-    "slug": "93b5e135-acidic-medium-ml-m-oxalic-acid-titrated",
-    "chapter": "chemistry/redox-reactions"
+    "slug": "acidic-medium-ml-oxalic-acid-titrated-neet-2026-93b5e135",
+    "chapter": "chemistry/redox-reactions",
+    "from": "93b5e135-acidic-medium-ml-m-oxalic-acid-titrated"
   },
   {
     "id": "6542a848-de1b-50af-aea6-8fb1951359bc",
-    "slug": "6542a848-compound-undergo-reaction-fastest-rate",
-    "chapter": "chemistry/haloalkanes-and-haloarenes"
+    "slug": "compound-undergo-reaction-fastest-rate-neet-2024-6542a848",
+    "chapter": "chemistry/haloalkanes-and-haloarenes",
+    "from": "6542a848-compound-undergo-reaction-fastest-rate"
   },
   {
     "id": "0e55c2f7-61fb-575f-a45c-83e80fc5959e",
-    "slug": "0e55c2f7-match-list-i-list-ii",
-    "chapter": "chemistry/chemical-bonding-and-molecular-structure"
+    "slug": "chemical-bonding-molecular-structure-ii-neet-2025-0e55c2f7",
+    "chapter": "chemistry/chemical-bonding-and-molecular-structure",
+    "from": "0e55c2f7-match-list-i-list-ii"
   },
   {
     "id": "fbdb42e7-48bd-5154-a9ca-0f0b564cc7e6",
-    "slug": "fbdb42e7-identify-incorrect",
-    "chapter": "chemistry/the-p-block-elements"
+    "slug": "p-block-elements-neet-2026-fbdb42e7",
+    "chapter": "chemistry/the-p-block-elements",
+    "from": "fbdb42e7-identify-incorrect"
   },
   {
     "id": "57fd01be-9635-51b5-acb6-afeac5f5ae43",
-    "slug": "57fd01be-qualitative-analysis-detected-appearance-precipitate-calculate-ph",
-    "chapter": "chemistry/equilibrium"
+    "slug": "qualitative-analysis-detected-appearance-precipitate-neet-2026-57fd01be",
+    "chapter": "chemistry/equilibrium",
+    "from": "57fd01be-qualitative-analysis-detected-appearance-precipitate-calculate-ph"
   },
   {
     "id": "14971372-05be-5187-a195-ce36cbaf1db0",
-    "slug": "14971372-weight-g-moles-organic-compound-obtained-heating",
-    "chapter": "chemistry/hydrocarbons"
+    "slug": "weight-moles-organic-compound-obtained-heating-neet-2023-14971372",
+    "chapter": "chemistry/hydrocarbons",
+    "from": "14971372-weight-g-moles-organic-compound-obtained-heating"
   },
   {
     "id": "97774d0f-04d7-5f36-ab7f-ef0e290a8690",
-    "slug": "97774d0f-formed-acetone-reacts-pentanone-presence-dilute-naoh",
-    "chapter": "chemistry/aldehydes-and-ketones"
+    "slug": "formed-acetone-reacts-pentanone-presence-dilute-neet-2022-97774d0f",
+    "chapter": "chemistry/aldehydes-and-ketones",
+    "from": "97774d0f-formed-acetone-reacts-pentanone-presence-dilute-naoh"
   },
   {
     "id": "55740fad-a2cf-5c0b-a153-d26befb1544d",
-    "slug": "55740fad-among-species-spin-only-magnetic-moment-highest",
-    "chapter": "chemistry/coordination-compounds"
+    "slug": "species-spin-only-magnetic-moment-highest-neet-2026-55740fad",
+    "chapter": "chemistry/coordination-compounds",
+    "from": "55740fad-among-species-spin-only-magnetic-moment-highest"
   },
   {
     "id": "40466c0c-ba7b-51c4-ac75-681e6890d2c4",
-    "slug": "40466c0c-functional-group-identified-through-phthalein-dye-test",
-    "chapter": "chemistry/organic-chemistry-some-basic-principles-and-techniques"
+    "slug": "functional-group-identified-through-phthalein-dye-neet-2026-40466c0c",
+    "chapter": "chemistry/organic-chemistry-some-basic-principles-and-techniques",
+    "from": "40466c0c-functional-group-identified-through-phthalein-dye-test"
   },
   {
     "id": "6e141fc7-181f-5732-abba-42d8823a6c7f",
-    "slug": "6e141fc7-lanthanide-ion-having-unpaired-electrons",
-    "chapter": "chemistry/the-d-and-f-block-elements"
+    "slug": "lanthanide-ion-having-unpaired-electrons-neet-2026-6e141fc7",
+    "chapter": "chemistry/the-d-and-f-block-elements",
+    "from": "6e141fc7-lanthanide-ion-having-unpaired-electrons"
   },
   {
     "id": "d40bb155-1798-5f5c-a6e6-7d99b529ec26",
-    "slug": "d40bb155-solution-copper-sulphate-electrolysed-minutes-current-amperes",
-    "chapter": "chemistry/electrochemistry"
+    "slug": "solution-copper-sulphate-electrolysed-minutes-neet-2026-d40bb155",
+    "chapter": "chemistry/electrochemistry",
+    "from": "d40bb155-solution-copper-sulphate-electrolysed-minutes-current-amperes"
   },
   {
     "id": "014dfc9d-2b70-57f5-ae32-615190b52f9d",
-    "slug": "014dfc9d-activation-energy-chemical-reaction-calculated-knows-value",
-    "chapter": "chemistry/chemical-kinetics"
+    "slug": "activation-energy-chemical-reaction-calculated-knows-neet-2024-014dfc9d",
+    "chapter": "chemistry/chemical-kinetics",
+    "from": "014dfc9d-activation-energy-chemical-reaction-calculated-knows-value"
   },
   {
     "id": "4250332e-08d6-5f48-a0e5-b5a7c72db1dd",
-    "slug": "4250332e-certain-temperature-t-k-during-process-j",
-    "chapter": "chemistry/thermodynamics"
+    "slug": "certain-temperature-during-process-absorbed-system-neet-2026-4250332e",
+    "chapter": "chemistry/thermodynamics",
+    "from": "4250332e-certain-temperature-t-k-during-process-j"
   },
   {
     "id": "3fa29e06-5777-56d9-aba7-b3efc1db8256",
-    "slug": "3fa29e06-moles-liquid-x-moles-liquid-y-make",
-    "chapter": "chemistry/solutions"
+    "slug": "moles-liquid-make-solution-neet-2025-3fa29e06",
+    "chapter": "chemistry/solutions",
+    "from": "3fa29e06-moles-liquid-x-moles-liquid-y-make"
   },
   {
     "id": "004357c6-fe09-503b-a0f7-efd43f568d85",
-    "slug": "004357c6-identify-sequence-steps-cycle-polymerase-chain-reaction",
-    "chapter": "botany/biotechnology-principles-and-processes"
+    "slug": "sequence-steps-cycle-polymerase-chain-reaction-neet-2026-004357c6",
+    "chapter": "botany/biotechnology-principles-and-processes",
+    "from": "004357c6-identify-sequence-steps-cycle-polymerase-chain-reaction"
   },
   {
     "id": "2c1358be-f5cf-53ff-aa00-f4f0c3fe56bb",
-    "slug": "2c1358be-mitochondrial-inner-membrane-encloses",
-    "chapter": "botany/cell-the-unit-of-life"
+    "slug": "mitochondrial-inner-membrane-encloses-neet-2026-2c1358be",
+    "chapter": "botany/cell-the-unit-of-life",
+    "from": "2c1358be-mitochondrial-inner-membrane-encloses"
   },
   {
     "id": "87daf5b4-6b7f-576c-aaa1-341157987575",
-    "slug": "87daf5b4-how-many-theca-present-lobe-typical-bilobed",
-    "chapter": "botany/sexual-reproduction-in-flowering-plants"
+    "slug": "how-many-theca-present-lobe-typical-neet-2026-87daf5b4",
+    "chapter": "botany/sexual-reproduction-in-flowering-plants",
+    "from": "87daf5b4-how-many-theca-present-lobe-typical-bilobed"
   },
   {
     "id": "53bedd70-43f5-5d60-a509-79865aab356c",
-    "slug": "53bedd70-characteristic-features-solanaceae-family",
-    "chapter": "botany/morphology-of-flowering-plants"
+    "slug": "characteristic-features-solanaceae-family-neet-2026-53bedd70",
+    "chapter": "botany/morphology-of-flowering-plants",
+    "from": "53bedd70-characteristic-features-solanaceae-family"
   },
   {
     "id": "52806765-a05b-55ec-af71-dbf1462df3ce",
-    "slug": "52806765-match-list-i-list-ii",
-    "chapter": "botany/biological-classification"
+    "slug": "biological-classification-ii-neet-2026-52806765",
+    "chapter": "botany/biological-classification",
+    "from": "52806765-match-list-i-list-ii"
   },
   {
     "id": "15bbb47c-b080-503f-a39f-dd6087fee48b",
-    "slug": "15bbb47c-sequence-events-life-cycle-bryophytes",
-    "chapter": "botany/plant-kingdom"
+    "slug": "sequence-events-life-cycle-bryophytes-neet-2025-15bbb47c",
+    "chapter": "botany/plant-kingdom",
+    "from": "15bbb47c-sequence-events-life-cycle-bryophytes"
   },
   {
     "id": "045276d7-0889-55b5-a1a1-44af80332d09",
-    "slug": "045276d7-stages-cell-division",
-    "chapter": "botany/cell-cycle-and-cell-division"
+    "slug": "stages-cell-division-neet-2024-045276d7",
+    "chapter": "botany/cell-cycle-and-cell-division",
+    "from": "045276d7-stages-cell-division"
   },
   {
     "id": "59f81d6d-97be-5dc7-aae5-02fc84cd33c8",
-    "slug": "59f81d6d-appropriate-example-sexual-deceit",
-    "chapter": "botany/organisms-and-populations"
+    "slug": "appropriate-example-sexual-deceit-neet-2026-59f81d6d",
+    "chapter": "botany/organisms-and-populations",
+    "from": "59f81d6d-appropriate-example-sexual-deceit"
   },
   {
     "id": "008a3976-1307-5688-a38e-1530af19bc63",
-    "slug": "008a3976-regarding-photorespiration",
-    "chapter": "botany/photosynthesis-in-higher-plants"
+    "slug": "photosynthesis-higher-plants-photorespiration-neet-2026-008a3976",
+    "chapter": "botany/photosynthesis-in-higher-plants",
+    "from": "008a3976-regarding-photorespiration"
   },
   {
     "id": "e6f7122a-d5d3-54e7-a1e9-235a1d28e038",
-    "slug": "e6f7122a-neet-question",
-    "chapter": "botany/ecosystem"
+    "slug": "ecosystem-neet-2026-e6f7122a",
+    "chapter": "botany/ecosystem",
+    "from": "e6f7122a-neet-question"
   },
   {
     "id": "133e33b1-4adc-534f-a586-0e36d0009e1c",
-    "slug": "133e33b1-plant-growth-regulators-used-herbicide",
-    "chapter": "botany/plant-growth-and-development"
+    "slug": "plant-growth-regulators-used-herbicide-neet-2026-133e33b1",
+    "chapter": "botany/plant-growth-and-development",
+    "from": "133e33b1-plant-growth-regulators-used-herbicide"
   },
   {
     "id": "387e1ea5-816b-5df8-a88c-9857a3236932",
-    "slug": "387e1ea5-toxin-proteins-isolated-bacillus-thuringiensis-coded-genes",
-    "chapter": "botany/biotechnology-and-its-applications"
+    "slug": "toxin-proteins-isolated-bacillus-thuringiensis-coded-neet-2026-387e1ea5",
+    "chapter": "botany/biotechnology-and-its-applications",
+    "from": "387e1ea5-toxin-proteins-isolated-bacillus-thuringiensis-coded-genes"
   },
   {
     "id": "26984274-e6ae-59c0-a75d-a192a0eba7d9",
-    "slug": "26984274-bulliform-cells-responsible",
-    "chapter": "botany/anatomy-of-flowering-plants"
+    "slug": "bulliform-cells-responsible-neet-2024-26984274",
+    "chapter": "botany/anatomy-of-flowering-plants",
+    "from": "26984274-bulliform-cells-responsible"
   },
   {
     "id": "4a295de2-df01-5689-adcb-bff3b76d0579",
-    "slug": "4a295de2-identify-step-tricarboxylic-acid-cycle-involve-oxidation",
-    "chapter": "botany/respiration-in-plants"
+    "slug": "step-tricarboxylic-acid-cycle-involve-oxidation-neet-2024-4a295de2",
+    "chapter": "botany/respiration-in-plants",
+    "from": "4a295de2-identify-step-tricarboxylic-acid-cycle-involve-oxidation"
   },
   {
     "id": "4a731b58-ef7a-515b-af04-f21a87277532",
-    "slug": "4a731b58-match-list-i-list-ii",
-    "chapter": "botany/living-world"
+    "slug": "living-world-ii-neet-2026-4a731b58",
+    "chapter": "botany/living-world",
+    "from": "4a731b58-match-list-i-list-ii"
   },
   {
     "id": "0e9d60a6-1f75-5e0a-a8bf-a64da93c50ed",
-    "slug": "0e9d60a6-true-regarding-restriction-endonucleases",
-    "chapter": "botany/biotechnology-principles-and-processes"
+    "slug": "biotechnology-principles-processes-restriction-neet-2026-0e9d60a6",
+    "chapter": "botany/biotechnology-principles-and-processes",
+    "from": "0e9d60a6-true-regarding-restriction-endonucleases"
   },
   {
     "id": "44fe9a08-8291-5772-afa9-88b2be00038d",
-    "slug": "44fe9a08-characteristics-prokaryotic-cells",
-    "chapter": "botany/cell-the-unit-of-life"
+    "slug": "characteristics-prokaryotic-cells-neet-2026-44fe9a08",
+    "chapter": "botany/cell-the-unit-of-life",
+    "from": "44fe9a08-characteristics-prokaryotic-cells"
   },
   {
     "id": "96ebe2f8-7532-5a31-a651-aacda0f6e5e2",
-    "slug": "96ebe2f8-arrange-developmental-sequence-related-microsporogenesis",
-    "chapter": "botany/sexual-reproduction-in-flowering-plants"
+    "slug": "arrange-developmental-sequence-related-neet-2026-96ebe2f8",
+    "chapter": "botany/sexual-reproduction-in-flowering-plants",
+    "from": "96ebe2f8-arrange-developmental-sequence-related-microsporogenesis"
   },
   {
     "id": "6bf9d7ac-cff1-5a17-a9dc-0bad2d6f08c4",
-    "slug": "6bf9d7ac-floral-formula-floral-formula-solanaceae-family",
-    "chapter": "botany/morphology-of-flowering-plants"
+    "slug": "floral-formula-solanaceae-family-neet-2026-6bf9d7ac",
+    "chapter": "botany/morphology-of-flowering-plants",
+    "from": "6bf9d7ac-floral-formula-floral-formula-solanaceae-family"
   },
   {
     "id": "6cf2b0f2-a524-5869-a237-b26301288709",
-    "slug": "6cf2b0f2-symbiotic-association-between-fungi-algae-called",
-    "chapter": "botany/biological-classification"
+    "slug": "symbiotic-association-between-fungi-algae-called-neet-2026-6cf2b0f2",
+    "chapter": "botany/biological-classification",
+    "from": "6cf2b0f2-symbiotic-association-between-fungi-algae-called"
   },
   {
     "id": "599157bd-dd3e-5835-af46-662eaa00169e",
-    "slug": "599157bd-bryophytes-gemmae-help",
-    "chapter": "botany/plant-kingdom"
+    "slug": "bryophytes-gemmae-help-neet-2025-599157bd",
+    "chapter": "botany/plant-kingdom",
+    "from": "599157bd-bryophytes-gemmae-help"
   },
   {
     "id": "e90a8d16-9fd1-512d-a1da-5825ce1d7a24",
-    "slug": "e90a8d16-spindle-fibers-attach-kinetochores-chromosomes-during",
-    "chapter": "botany/cell-cycle-and-cell-division"
+    "slug": "spindle-fibers-attach-kinetochores-chromosomes-neet-2024-e90a8d16",
+    "chapter": "botany/cell-cycle-and-cell-division",
+    "from": "e90a8d16-spindle-fibers-attach-kinetochores-chromosomes-during"
   },
   {
     "id": "cafa60fa-b9c7-57eb-a802-a2a2c1df44dd",
-    "slug": "cafa60fa-equations-depicts-verhulst-pearl-logistic-population-growth",
-    "chapter": "botany/organisms-and-populations"
+    "slug": "equations-depicts-verhulst-pearl-logistic-population-neet-2026-cafa60fa",
+    "chapter": "botany/organisms-and-populations",
+    "from": "cafa60fa-equations-depicts-verhulst-pearl-logistic-population-growth"
   },
   {
     "id": "11f5b65e-cf67-5da6-a4b7-01e3fc90159b",
-    "slug": "11f5b65e-enzyme-required-carboxylation-calvin-cycle",
-    "chapter": "botany/photosynthesis-in-higher-plants"
+    "slug": "enzyme-required-carboxylation-calvin-cycle-neet-2026-11f5b65e",
+    "chapter": "botany/photosynthesis-in-higher-plants",
+    "from": "11f5b65e-enzyme-required-carboxylation-calvin-cycle"
   },
   {
     "id": "d756329c-de9a-58e5-ac1a-449baa0dcfbb",
-    "slug": "d756329c-unit-productivity-ecosystem",
-    "chapter": "botany/ecosystem"
+    "slug": "unit-productivity-ecosystem-neet-2025-d756329c",
+    "chapter": "botany/ecosystem",
+    "from": "d756329c-unit-productivity-ecosystem"
   },
   {
     "id": "1c680f17-fa76-5bef-a5f5-e6177eaeb39a",
-    "slug": "1c680f17-plant-growth-regulators-promotes-internode-elongation-prior",
-    "chapter": "botany/plant-growth-and-development"
+    "slug": "plant-growth-regulators-promotes-internode-neet-2026-1c680f17",
+    "chapter": "botany/plant-growth-and-development",
+    "from": "1c680f17-plant-growth-regulators-promotes-internode-elongation-prior"
   },
   {
     "id": "9faf63a8-d3da-55e8-ae9c-7a475853dfeb",
-    "slug": "9faf63a8-human-protein-named-antitrypsin-obtained-transgenic-animals",
-    "chapter": "botany/biotechnology-and-its-applications"
+    "slug": "human-protein-named-antitrypsin-obtained-transgenic-neet-2026-9faf63a8",
+    "chapter": "botany/biotechnology-and-its-applications",
+    "from": "9faf63a8-human-protein-named-antitrypsin-obtained-transgenic-animals"
   },
   {
     "id": "d6ae74b4-d81e-5606-a01a-364943cbcff1",
-    "slug": "d6ae74b4-transverse-section-plant-shows-anatomical-features",
-    "chapter": "botany/anatomy-of-flowering-plants"
+    "slug": "transverse-section-plant-shows-anatomical-features-neet-2020-d6ae74b4",
+    "chapter": "botany/anatomy-of-flowering-plants",
+    "from": "d6ae74b4-transverse-section-plant-shows-anatomical-features"
   },
   {
     "id": "10e455aa-df91-5ccd-aff4-c7ed63796eed",
-    "slug": "10e455aa-amount-energy-released-glucose-during-lactic-acid",
-    "chapter": "botany/respiration-in-plants"
+    "slug": "amount-energy-released-glucose-during-lactic-neet-2022-10e455aa",
+    "chapter": "botany/respiration-in-plants",
+    "from": "10e455aa-amount-energy-released-glucose-during-lactic-acid"
   },
   {
     "id": "56a511c2-f5bd-527a-ac87-ca88709894dc",
-    "slug": "56a511c2-arrange-taxonomic-categories-ascending-order",
-    "chapter": "botany/living-world"
+    "slug": "arrange-taxonomic-categories-ascending-order-neet-2026-56a511c2",
+    "chapter": "botany/living-world",
+    "from": "56a511c2-arrange-taxonomic-categories-ascending-order"
   },
   {
     "id": "856c5922-dac7-541e-a7ce-2f8354e65286",
-    "slug": "856c5922-respect-dna-separation-isolation-visualization",
-    "chapter": "botany/biotechnology-principles-and-processes"
+    "slug": "respect-dna-separation-isolation-visualization-neet-2026-856c5922",
+    "chapter": "botany/biotechnology-principles-and-processes",
+    "from": "856c5922-respect-dna-separation-isolation-visualization"
   },
   {
     "id": "60e342b9-ffe4-5889-a357-84d9321b0d11",
-    "slug": "60e342b9-site-active-ribosomal-rna-synthesis",
-    "chapter": "botany/cell-the-unit-of-life"
+    "slug": "site-active-ribosomal-rna-synthesis-neet-2026-60e342b9",
+    "chapter": "botany/cell-the-unit-of-life",
+    "from": "60e342b9-site-active-ribosomal-rna-synthesis"
   },
   {
     "id": "3edc39f5-4c57-5e11-a0d2-6f2315614a27",
-    "slug": "3edc39f5-lac-operon-z-gene-codes",
-    "chapter": "zoology/molecular-basis-of-inheritance"
+    "slug": "lac-operon-gene-codes-neet-2026-3edc39f5",
+    "chapter": "zoology/molecular-basis-of-inheritance",
+    "from": "3edc39f5-lac-operon-z-gene-codes"
   },
   {
     "id": "000d312b-ec89-5384-a91a-35c002816249",
-    "slug": "000d312b-animal-haploid-cells-divide-mitotically-produce-gametes",
-    "chapter": "zoology/principles-of-inheritance-and-variation"
+    "slug": "animal-haploid-cells-divide-mitotically-produce-neet-2026-000d312b",
+    "chapter": "zoology/principles-of-inheritance-and-variation",
+    "from": "000d312b-animal-haploid-cells-divide-mitotically-produce-gametes"
   },
   {
     "id": "2a4cfbe6-329d-5ab3-a15e-e23c8c879d21",
-    "slug": "2a4cfbe6-arrange-cell-layers-structures-around-female-gamete",
-    "chapter": "zoology/human-reproduction"
+    "slug": "arrange-cell-layers-structures-around-female-neet-2026-2a4cfbe6",
+    "chapter": "zoology/human-reproduction",
+    "from": "2a4cfbe6-arrange-cell-layers-structures-around-female-gamete"
   },
   {
     "id": "34a5b4b0-c169-5d5a-a06f-f85ee50bbc34",
-    "slug": "34a5b4b0-arrange-elements-descending-order-contribution-percentage-weight",
-    "chapter": "zoology/biomolecules"
+    "slug": "arrange-elements-descending-order-contribution-neet-2026-34a5b4b0",
+    "chapter": "zoology/biomolecules",
+    "from": "34a5b4b0-arrange-elements-descending-order-contribution-percentage-weight"
   },
   {
     "id": "03cb8620-e586-5341-afc3-88845ef051bd",
-    "slug": "03cb8620-group-researchers-procured-some-fish-like-animals",
-    "chapter": "zoology/animal-kingdom"
+    "slug": "group-researchers-procured-some-fish-like-neet-2026-03cb8620",
+    "chapter": "zoology/animal-kingdom",
+    "from": "03cb8620-group-researchers-procured-some-fish-like-animals"
   },
   {
     "id": "17d60d32-80e7-573e-aebe-feeafcf0fcdd",
-    "slug": "17d60d32-secondary-lymphoid-organs",
-    "chapter": "zoology/human-health-and-disease"
+    "slug": "secondary-lymphoid-organs-neet-2026-17d60d32",
+    "chapter": "zoology/human-health-and-disease",
+    "from": "17d60d32-secondary-lymphoid-organs"
   },
   {
     "id": "73b3fd30-93e6-5bca-a7b1-6e8fda622dd7",
-    "slug": "73b3fd30-example-convergent-evolution",
-    "chapter": "zoology/evolution"
+    "slug": "example-convergent-evolution-neet-2026-73b3fd30",
+    "chapter": "zoology/evolution",
+    "from": "73b3fd30-example-convergent-evolution"
   },
   {
     "id": "5446aa91-a0a6-5715-a5b4-cba0a38e1fa2",
-    "slug": "5446aa91-evil-quartet-biodiversity-loss-includes",
-    "chapter": "zoology/biodiversity-and-conservation"
+    "slug": "evil-quartet-biodiversity-loss-includes-neet-2026-5446aa91",
+    "chapter": "zoology/biodiversity-and-conservation",
+    "from": "5446aa91-evil-quartet-biodiversity-loss-includes"
   },
   {
     "id": "3e201b39-2ee7-5499-aa55-07825f89c810",
-    "slug": "3e201b39-water-frogs-respire-using",
-    "chapter": "zoology/structural-organisation-in-animals"
+    "slug": "water-frogs-respire-using-neet-2026-3e201b39",
+    "chapter": "zoology/structural-organisation-in-animals",
+    "from": "3e201b39-water-frogs-respire-using"
   },
   {
     "id": "42990f3c-2e7c-5227-a94b-ccc62da3f574",
-    "slug": "42990f3c-reason-behind-production-large-holes-swiss-cheese",
-    "chapter": "zoology/microbes-in-human-welfare"
+    "slug": "reason-behind-production-large-holes-swiss-neet-2026-42990f3c",
+    "chapter": "zoology/microbes-in-human-welfare",
+    "from": "42990f3c-reason-behind-production-large-holes-swiss-cheese"
   },
   {
     "id": "70411955-0a61-5baa-a09a-ec28aac228a1",
-    "slug": "70411955-method-directly-injecting-sperm-ovum-assisted-reproductive",
-    "chapter": "zoology/reproductive-health"
+    "slug": "method-directly-injecting-sperm-ovum-assisted-neet-2026-70411955",
+    "chapter": "zoology/reproductive-health",
+    "from": "70411955-method-directly-injecting-sperm-ovum-assisted-reproductive"
   },
   {
     "id": "6f00e205-c824-51b0-afb1-9b2f231a080c",
-    "slug": "6f00e205-incorrect",
-    "chapter": "zoology/chemical-coordination-and-integration"
+    "slug": "chemical-coordination-integration-neet-2026-6f00e205",
+    "chapter": "zoology/chemical-coordination-and-integration",
+    "from": "6f00e205-incorrect"
   },
   {
     "id": "30cc59ad-cd71-5017-a25f-17b85c3e60a3",
-    "slug": "30cc59ad-number-action-potentials-generated-sino-arterial-node",
-    "chapter": "zoology/body-fluids-and-circulation"
+    "slug": "number-action-potentials-generated-sino-arterial-neet-2026-30cc59ad",
+    "chapter": "zoology/body-fluids-and-circulation",
+    "from": "30cc59ad-number-action-potentials-generated-sino-arterial-node"
   },
   {
     "id": "042e54a7-7150-5eda-a9b6-c2143e310d10",
-    "slug": "042e54a7-reference-human-endoskeleton",
-    "chapter": "zoology/locomotion-and-movement"
+    "slug": "reference-human-endoskeleton-neet-2026-042e54a7",
+    "chapter": "zoology/locomotion-and-movement",
+    "from": "042e54a7-reference-human-endoskeleton"
   },
   {
     "id": "52f44e25-d6fb-5088-a4d7-e5444ddf804b",
-    "slug": "52f44e25-about-reabsorption-process-henle-s-loop",
-    "chapter": "zoology/excretory-products-and-their-elimination"
+    "slug": "about-reabsorption-process-henle-loop-neet-2026-52f44e25",
+    "chapter": "zoology/excretory-products-and-their-elimination",
+    "from": "52f44e25-about-reabsorption-process-henle-s-loop"
   },
   {
     "id": "d2f37409-8290-50f7-ab84-ac33dcf0438f",
-    "slug": "d2f37409-sponges-exchange",
-    "chapter": "zoology/breathing-and-exchange-of-gases"
+    "slug": "breathing-exchange-gases-sponges-neet-2026-d2f37409",
+    "chapter": "zoology/breathing-and-exchange-of-gases",
+    "from": "d2f37409-sponges-exchange"
   },
   {
     "id": "06e4358b-a12b-5515-a2cb-5d52e0c74a43",
-    "slug": "06e4358b-part-human-central-neural-system",
-    "chapter": "zoology/neural-control-and-coordination"
+    "slug": "part-human-central-neural-system-neet-2026-06e4358b",
+    "chapter": "zoology/neural-control-and-coordination",
+    "from": "06e4358b-part-human-central-neural-system"
   },
   {
     "id": "7b5acc40-4403-57da-a6cc-1479af969dde",
-    "slug": "7b5acc40-enzymes-synthesizes-precursor-mrna",
-    "chapter": "zoology/molecular-basis-of-inheritance"
+    "slug": "enzymes-synthesizes-precursor-mrna-neet-2026-7b5acc40",
+    "chapter": "zoology/molecular-basis-of-inheritance",
+    "from": "7b5acc40-enzymes-synthesizes-precursor-mrna"
   },
   {
     "id": "311ae29e-6216-5621-af3b-ea865f2e8f6e",
-    "slug": "311ae29e-person-blood-group-o-possible-combination-parents",
-    "chapter": "zoology/principles-of-inheritance-and-variation"
+    "slug": "person-blood-group-possible-combination-parents-neet-2026-311ae29e",
+    "chapter": "zoology/principles-of-inheritance-and-variation",
+    "from": "311ae29e-person-blood-group-o-possible-combination-parents"
   },
   {
     "id": "64cb9467-c0f5-56ea-afd3-93c04c1eb349",
-    "slug": "64cb9467-hormone-secreted-human-placenta",
-    "chapter": "zoology/human-reproduction"
+    "slug": "hormone-secreted-human-placenta-neet-2026-64cb9467",
+    "chapter": "zoology/human-reproduction",
+    "from": "64cb9467-hormone-secreted-human-placenta"
   },
   {
     "id": "711d6c9f-d7ff-58d0-a907-6ace5a4e8286",
-    "slug": "711d6c9f-alpha-helix-found-level-protein-structure",
-    "chapter": "zoology/biomolecules"
+    "slug": "alpha-helix-found-level-protein-structure-neet-2026-711d6c9f",
+    "chapter": "zoology/biomolecules",
+    "from": "711d6c9f-alpha-helix-found-level-protein-structure"
   },
   {
     "id": "253af975-f3a6-5ced-aa7f-7b129df594e3",
-    "slug": "253af975-select-incorrect",
-    "chapter": "zoology/animal-kingdom"
+    "slug": "animal-kingdom-neet-2026-253af975",
+    "chapter": "zoology/animal-kingdom",
+    "from": "253af975-select-incorrect"
   },
   {
     "id": "71eb787c-3767-58b8-acc3-0d919fcc8eea",
-    "slug": "71eb787c-colostrum-secreted-mother-during-initial-days-lactation",
-    "chapter": "zoology/human-health-and-disease"
+    "slug": "colostrum-secreted-mother-during-initial-days-neet-2026-71eb787c",
+    "chapter": "zoology/human-health-and-disease",
+    "from": "71eb787c-colostrum-secreted-mother-during-initial-days-lactation"
   },
   {
     "id": "82649cab-e5df-52a7-a771-016676188db3",
-    "slug": "82649cab-natural-selection-lead",
-    "chapter": "zoology/evolution"
+    "slug": "natural-selection-lead-neet-2026-82649cab",
+    "chapter": "zoology/evolution",
+    "from": "82649cab-natural-selection-lead"
   },
   {
     "id": "62bff40b-75f9-52d6-acab-e4fa90165f73",
-    "slug": "62bff40b-since-origin-diversification-life-earth-five-episodes",
-    "chapter": "zoology/biodiversity-and-conservation"
+    "slug": "since-origin-diversification-life-earth-five-neet-2026-62bff40b",
+    "chapter": "zoology/biodiversity-and-conservation",
+    "from": "62bff40b-since-origin-diversification-life-earth-five-episodes"
   },
   {
     "id": "c1dbda03-8fe9-56a7-a9ac-c1a6921e6b9c",
-    "slug": "c1dbda03-frogs-number-pairs-cranial-nerves-arising-brain",
-    "chapter": "zoology/structural-organisation-in-animals"
+    "slug": "frogs-number-pairs-cranial-nerves-arising-neet-2026-c1dbda03",
+    "chapter": "zoology/structural-organisation-in-animals",
+    "from": "c1dbda03-frogs-number-pairs-cranial-nerves-arising-brain"
   },
   {
     "id": "a669061e-180c-5628-aae3-7d5319547ef7",
-    "slug": "a669061e-organisms-cannot-fix-nitrogen",
-    "chapter": "zoology/microbes-in-human-welfare"
+    "slug": "organisms-cannot-fix-nitrogen-neet-2025-a669061e",
+    "chapter": "zoology/microbes-in-human-welfare",
+    "from": "a669061e-organisms-cannot-fix-nitrogen"
   },
   {
     "id": "c1ea78c1-a930-53a0-a93b-5cc6e8d7f3ab",
-    "slug": "c1ea78c1-common-sexually-transmitted-diseases-completely-curable-detected",
-    "chapter": "zoology/reproductive-health"
+    "slug": "common-sexually-transmitted-diseases-completely-neet-2023-c1ea78c1",
+    "chapter": "zoology/reproductive-health",
+    "from": "c1ea78c1-common-sexually-transmitted-diseases-completely-curable-detected"
   },
   {
     "id": "fb776c3b-24ba-5e6c-a1ee-465e6aa73d3c",
-    "slug": "fb776c3b-related-pituitary-gland",
-    "chapter": "zoology/chemical-coordination-and-integration"
+    "slug": "related-pituitary-gland-neet-2026-fb776c3b",
+    "chapter": "zoology/chemical-coordination-and-integration",
+    "from": "fb776c3b-related-pituitary-gland"
   },
   {
     "id": "81e1baf3-2e2f-590e-ab8b-5bfe347519cb",
-    "slug": "81e1baf3-opening-between-right-atrium-right-ventricle-guarded",
-    "chapter": "zoology/body-fluids-and-circulation"
+    "slug": "opening-between-right-atrium-ventricle-neet-2026-81e1baf3",
+    "chapter": "zoology/body-fluids-and-circulation",
+    "from": "81e1baf3-opening-between-right-atrium-right-ventricle-guarded"
   },
   {
     "id": "05e3cdb9-f30c-544c-aa08-aed68afb8f64",
-    "slug": "05e3cdb9-muscle-contraction-initiated-signal-sent-central-nervous",
-    "chapter": "zoology/locomotion-and-movement"
+    "slug": "muscle-contraction-initiated-signal-sent-central-neet-2026-05e3cdb9",
+    "chapter": "zoology/locomotion-and-movement",
+    "from": "05e3cdb9-muscle-contraction-initiated-signal-sent-central-nervous"
   },
   {
     "id": "9b0e8db2-0b57-57f0-a256-7a67f63f5df7",
-    "slug": "9b0e8db2-jga-juxta-glomerular-apparatus-special-sensitive-region",
-    "chapter": "zoology/excretory-products-and-their-elimination"
+    "slug": "jga-juxta-glomerular-apparatus-special-sensitive-neet-2026-9b0e8db2",
+    "chapter": "zoology/excretory-products-and-their-elimination",
+    "from": "9b0e8db2-jga-juxta-glomerular-apparatus-special-sensitive-region"
   }
 ]

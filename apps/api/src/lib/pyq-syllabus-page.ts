@@ -28,7 +28,7 @@ export function syllabusPage(opts: { index: ChapterYear[] }): string {
     .slice(0, 5);
 
   const url = `${ORIGIN}/neet/syllabus`;
-  const pageTitle = `NEET syllabus ${S.year} (and 2027): all ${unitCount} units with chapter weightage | KiwiTeach`;
+  const pageTitle = `NEET syllabus ${S.year} (and 2027) with weightage | KiwiTeach`;
   const description = `The official NEET (UG) ${S.year} syllabus from NMC: ${counts} units, the NCERT chapters for each, and how many questions every unit got in NEET ${y0}–${y1}. No 2027 syllabus yet (checked ${S.checked}).`;
   const crumbs = [
     { name: 'Home', item: `${ORIGIN}/` },

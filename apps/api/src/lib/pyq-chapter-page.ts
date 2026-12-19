@@ -6,9 +6,9 @@
  * server, in the same shell as the subject pages (lib/pyq-subject-page.ts).
  */
 
-import { ncertSectionsTable } from './neet-ncert-sections';
+import { mostRepeated, ncertSectionsTable, span } from './neet-ncert-sections';
 import { questionPageById } from './neet-question-pages';
-import { chapterTest, testHref } from './neet-tests';
+import { chapterTest, NEET_TESTS, testHref } from './neet-tests';
 import { escapeHtml } from './pyq-page';
 import {
   NEET_SUBJECTS,
@@ -48,6 +48,13 @@ type Chapter = {
 };
 
 const title = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** The site name after a title, when it still fits in a search result (about 65 characters). */
+const shortTitle = (t: string) => (t.length <= 53 ? `${t} | KiwiTeach` : t);
+/** A chapter page's title: chapter, subject (two subjects share Biomolecules and Thermodynamics) and years. */
+const chapterTitle = (name: string, subject: string, years: string) => {
+  const full = `${name} NEET ${subject} PYQ ${years} with answers`;
+  return full.length <= 66 ? shortTitle(full) : `${name} NEET ${subject} PYQ ${years}`;
+};
 const hubCrumbs = (subject: string) => [
   { name: 'Home', item: `${ORIGIN}/` },
   { name: 'NEET', item: `${ORIGIN}/neet` },
@@ -144,7 +151,7 @@ export function chapterPage(opts: {
     .map(([t]) => t)
     .join(', ');
 
-  const pageTitle = `${ch.name} NEET previous year questions (${Subject}, ${y0}–${y1}) | KiwiTeach`;
+  const pageTitle = chapterTitle(ch.name, Subject, `${y0}–${y1}`);
   const description =
     `All ${n} NEET questions on ${ch.name} (Class ${ch.cls} ${Subject}) from ${y0} to ${y1}, with answers` +
     `${top3 ? `. Most asked: ${top3}` : ''}. Year-wise count and explanations for the first ${explained}.`;
@@ -264,7 +271,7 @@ export function subjectHubPage(opts: {
   const top5 = chapters.slice(0, 5);
   const share = Math.round((top5.reduce((s, c) => s + c.total, 0) / total) * 100);
 
-  const pageTitle = `NEET ${Subject} chapter-wise previous year questions ${y0}–${y1} | KiwiTeach`;
+  const pageTitle = `NEET ${Subject} PYQ chapter-wise ${y0}–${y1} | KiwiTeach`;
   const description = `${total} NEET ${Subject} questions from ${y0} to ${y1}, sorted into ${chapters.length} NCERT chapters and ranked by how often each is asked. Most asked: ${top5
     .slice(0, 3)
     .map((c) => c.name)
@@ -286,6 +293,38 @@ export function subjectHubPage(opts: {
       : table(chapters);
 
   const yearSlug = subject === 'botany' || subject === 'zoology' ? 'biology' : subject;
+  const class11 = chapters.filter((c) => c.cls === 11).reduce((s, c) => s + c.total, 0);
+  const class12 = total - class11;
+  const pct = (n: number) => Math.round((n / total) * 100);
+  const recentYears = years.slice(0, 3);
+  const recent = [...chapters]
+    .map((c) => ({ c, n: recentYears.reduce((s, y) => s + (c.byYear.get(y) ?? 0), 0) }))
+    .sort((a, b) => b.n - a.n || b.c.total - a.c.total)
+    .slice(0, 5);
+  const sections = mostRepeated(
+    parts.map((p) => `${p}/`),
+    5,
+  );
+  const tests = NEET_TESTS.filter((t) => t.kind === 'subject' && parts.includes(t.subject));
+  const chapterTests = NEET_TESTS.filter(
+    (t) => t.kind === 'chapter' && parts.includes(t.subject),
+  ).length;
+  const faqs = [
+    {
+      q: `Which NEET ${Subject} chapters are asked most?`,
+      a: `From ${y0} to ${y1}, the most asked ${Subject} chapters were ${top5
+        .map((c) => `${c.name} (${c.total})`)
+        .join(', ')}. Together the top 5 carry ${share}% of the ${total} questions.`,
+    },
+    {
+      q: `How many NEET ${Subject} questions come from Class 11 and Class 12?`,
+      a: `Of the ${total} ${Subject} questions from ${y0} to ${y1}, ${class11} (${pct(class11)}%) came from Class 11 chapters and ${class12} (${pct(class12)}%) from Class 12 chapters, by the NCERT chapter each question is tagged to.`,
+    },
+    {
+      q: `Where can I practise NEET ${Subject} previous year questions as a test?`,
+      a: `${tests.length ? `There are ${tests.length} free ${Subject} subject tests of 45 questions in 45 minutes, and ${chapterTests} chapter tests` : `There are ${chapterTests} free chapter tests`}, all made of real NEET questions, on the KiwiTeach mock tests page. Every chapter page also links its own test.`,
+    },
+  ];
   const hubs = HUB_SUBJECTS.map((s) =>
     s === subject
       ? `<span class="chip on">${title(s)}</span>`
@@ -300,6 +339,18 @@ export function subjectHubPage(opts: {
 <h2>Chapters ranked by questions asked</h2>
 ${tables}
 <p><a href="/neet/chapter-weightage">Chapter-wise weightage of all four subjects, with trends →</a> · <a href="/neet/syllabus">NEET syllabus by unit →</a></p>
+<h2>Class 11 and Class 12</h2>
+<p>Class 11 chapters gave <strong>${class11} questions (${pct(class11)}%)</strong> and Class 12 chapters <strong>${class12} (${pct(class12)}%)</strong>, counted by each question's NCERT chapter.</p>
+<h2>Asked most in the last three years</h2>
+<p>Questions in ${recentYears.join(', ')}:</p>
+<ol>${recent.map(({ c, n }) => `<li><a href="/neet/pyq/${c.subject}/${c.slug}">${escapeHtml(c.name)}</a>: ${n} questions</li>`).join('')}</ol>
+<h2>Most repeated NCERT sections</h2>
+<p>The sections of the NCERT books asked in the most NEET years. <a href="/neet/most-repeated-topics">All subjects →</a></p>
+<ol>${sections.map((x) => `<li>${escapeHtml(x.title)} (Class ${x.cls}, section ${escapeHtml(x.section)}): asked in ${x.years.length} years, ${escapeHtml(span(x.years))}</li>`).join('')}</ol>
+<h2>Practise as a test</h2>
+<p>${tests.length ? `${tests.map((t) => `<a href="${testHref(t.slug)}">${escapeHtml(t.title)}</a>`).join(' · ')}: 45 questions in 45 minutes each, with no question repeated between them. ` : ''}Each chapter page links a chapter test of its newest questions. <a href="/neet/mock-tests">All NEET mock tests →</a></p>
+<h2>Questions about NEET ${escapeHtml(Subject)} PYQs</h2>
+${faqs.map((f) => `<h3 style="text-transform:none;letter-spacing:0;font-size:1rem;color:#18181b">${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p>`).join('\n')}
 <p class="label">${escapeHtml(title(yearSlug))} by year</p>
 <div class="row">${years.map((y) => `<a class="chip" href="/neet/pyq/${y}/${yearSlug}">${y}</a>`).join('')}</div>
 `;
@@ -308,7 +359,29 @@ ${tables}
     description,
     url,
     crumbs,
-    ld: [webPage(url, pageTitle, description), crumbLd(crumbs)],
+    ld: [
+      webPage(url, pageTitle, description),
+      crumbLd(crumbs),
+      {
+        '@type': 'ItemList',
+        name: `NEET ${Subject} chapters by questions asked, ${y0}–${y1}`,
+        numberOfItems: chapters.length,
+        itemListElement: chapters.map((c, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: c.name,
+          url: `${ORIGIN}/neet/pyq/${c.subject}/${c.slug}`,
+        })),
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a },
+        })),
+      },
+    ],
     nav: NEET_SUBJECTS,
     main,
   });

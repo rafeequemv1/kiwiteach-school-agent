@@ -63,7 +63,7 @@ ${docFigure(DOCS.datesFees)}
   return shell({
     path: '/neet/exam-date',
     crumb: 'Exam date 2027',
-    title: 'NEET 2027 exam date: expected schedule from NTA, registration, result | KiwiTeach',
+    title: 'NEET 2027 exam date and schedule from NTA | KiwiTeach',
     description:
       'NEET (UG) 2027 exam date status: not yet notified by NTA. NTA’s schedule: bulletin Feb 2027, registration Feb–Mar 2027, exam on the first Sunday of May (2 May 2027), result June 2027. Plus the full 2026 timeline.',
     body,
@@ -126,8 +126,7 @@ ${docFigure(DOCS.answerKey)}
   return shell({
     path: '/neet/2026-re-exam',
     crumb: '2026 re-exam',
-    title:
-      'NEET 2026 re-exam (21 June 2026): timeline, answer key, paper with solutions | KiwiTeach',
+    title: 'NEET 2026 re-exam (21 June): answer key and paper | KiwiTeach',
     description:
       'NEET (UG) 2026 re-exam on 21 June 2026, 2:00–5:15 pm, from NTA’s notices: why and when it was announced, city update, no fee, admit card, answer key and OMR challenge dates, and the paper as a free test.',
     body,
@@ -182,7 +181,7 @@ ${docFigure(DOCS.datesFees)}
   return shell({
     path: '/neet/application-form',
     crumb: 'Application form',
-    title: 'NEET application form 2027: dates, fee, photo size, steps | KiwiTeach',
+    title: 'NEET 2027 application form: dates, fee, steps | KiwiTeach',
     description:
       'NEET (UG) application form from the NTA bulletin: online at neet.nta.nic.in, 2026 window 8 Feb–8 Mar, fee ₹1,700/₹1,600/₹1,000 (₹9,500 abroad), photo and signature sizes, three steps; 2027 expected Feb–Mar.',
     body,
@@ -221,7 +220,7 @@ ${docFigure(DOCS.examDay)}
   return shell({
     path: '/neet/admit-card',
     crumb: 'Admit card',
-    title: 'NEET admit card: release date, download, mistakes, what to bring | KiwiTeach',
+    title: 'NEET admit card: release date and download | KiwiTeach',
     description:
       'NEET (UG) admit card from NTA’s rules: download from neet.nta.nic.in (not posted, no duplicate at the centre), what to check, what to do about a mistake, documents to bring; 2026 re-exam admit card 14 June 2026.',
     body,
@@ -270,7 +269,7 @@ ${docFigure(DOCS.omr)}
   return shell({
     path: '/neet/answer-key',
     crumb: 'Answer key',
-    title: 'NEET answer key: provisional key, how to challenge (₹200), final key | KiwiTeach',
+    title: 'NEET answer key: provisional, challenge, final | KiwiTeach',
     description:
       'How the NEET (UG) answer key works, from NTA’s bulletin and notices: provisional key, ₹200 challenge per question, expert review, final key; OMR response challenge; 2026 re-exam dates. Plus keys for every paper since 2012.',
     body,
@@ -326,7 +325,7 @@ export function resultPage(): string {
   return shell({
     path: '/neet/result',
     crumb: 'Result',
-    title: 'NEET result: score card, All India Rank, qualifying percentile, tie-break | KiwiTeach',
+    title: 'NEET result: score card, rank and percentile | KiwiTeach',
     description:
       'How the NEET (UG) result works, from the NTA bulletin: final key, score card on neet.nta.nic.in, All India Rank, qualifying percentile (50th; 40th reserved; 45th PwBD), no re-evaluation, tie-break order, counselling.',
     body,
@@ -374,7 +373,7 @@ ${docFigure(DOCS.pattern)}
   return shell({
     path: '/neet/what-is-neet',
     crumb: 'What is NEET',
-    title: 'What is NEET? Full form, who conducts it, courses, pattern, eligibility | KiwiTeach',
+    title: 'What is NEET? Full form, pattern, eligibility | KiwiTeach',
     description:
       'NEET (UG) explained from NTA’s bulletin: National Eligibility cum Entrance Test for MBBS, BDS, AYUSH and nursing; conducted by NTA; 180 MCQs in 3 hours, 720 marks; eligibility, syllabus, languages and result.',
     body,

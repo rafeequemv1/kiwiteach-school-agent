@@ -79,7 +79,7 @@ export function weightagePage(opts: {
   const removedTotal = removed.reduce((n, [, e]) => n + e.total, 0);
 
   const url = `${ORIGIN}/neet/chapter-weightage`;
-  const pageTitle = `NEET chapter-wise weightage ${y0}–${y1}: ${total.toLocaleString('en-IN')} questions counted | KiwiTeach`;
+  const pageTitle = `NEET chapter-wise weightage ${y0}–${y1} | KiwiTeach`;
   const description = `How many questions every NCERT chapter got in ${papers} NEET papers, ${y0}–${y1}. Most asked: ${top
     .slice(0, 3)
     .map((c) => `${c.name} (${c.total})`)

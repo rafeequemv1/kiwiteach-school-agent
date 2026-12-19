@@ -66,7 +66,7 @@ export function shell(opts: {
 ${faqs}
 <h2>Official source</h2>
 ${opts.sources ?? `<p>NTA, <a href="${BULLETIN}" rel="nofollow">Information Bulletin NEET (UG)-2026</a>. Updates are posted on <a href="${PATTERN.ntaSite}" rel="nofollow">neet.nta.nic.in</a>. Last checked ${CHECKED}; the 2027 bulletin is not out yet.</p>`}
-<p class="chips"><a class="chip" href="/neet/exam-pattern">Exam pattern</a><a class="chip" href="/neet/syllabus">Syllabus</a><a class="chip" href="/neet/eligibility">Eligibility</a><a class="chip" href="/neet/exam-day">Exam day</a><a class="chip" href="/neet/exam-date">Exam date 2027</a><a class="chip" href="/neet/application-form">Application form</a><a class="chip" href="/neet/admit-card">Admit card</a><a class="chip" href="/neet/answer-key">Answer key</a><a class="chip" href="/neet/result">Result</a><a class="chip" href="/neet/chapter-weightage">Chapter weightage</a></p>
+<p class="chips"><a class="chip" href="/neet/exam-pattern">Exam pattern</a><a class="chip" href="/neet/syllabus">Syllabus</a><a class="chip" href="/neet/eligibility">Eligibility</a><a class="chip" href="/neet/exam-day">Exam day</a><a class="chip" href="/neet/exam-date">Exam date 2027</a><a class="chip" href="/neet/application-form">Application form</a><a class="chip" href="/neet/admit-card">Admit card</a><a class="chip" href="/neet/answer-key">Answer key</a><a class="chip" href="/neet/result">Result</a><a class="chip" href="/neet/cutoff">Cutoff</a><a class="chip" href="/neet/exam-centres">Exam centres</a><a class="chip" href="/neet/courses-after-neet">Courses after NEET</a><a class="chip" href="/neet/preparation-strategy">Preparation strategy</a><a class="chip" href="/neet/chapter-weightage">Chapter weightage</a></p>
 <p style="margin-top:24px"><a class="cta" href="/neet/pyq">Try a real NEET paper as a timed test →</a></p>
 <style>${DOC_CSS}table.chap td:last-child,table.chap th:last-child{text-align:left}.box{background:#f4f4f5;border-radius:12px;padding:4px 16px;margin:8px 0 12px}.n{color:#71717a;font-size:.86rem}</style>
 `;
@@ -149,7 +149,7 @@ ${docFigure(DOCS.datesFees)}`;
   return shell({
     path: '/neet/eligibility',
     crumb: 'Eligibility',
-    title: 'NEET eligibility 2026: age limit, Class 12 subjects, qualifying percentile | KiwiTeach',
+    title: 'NEET eligibility 2026: age limit and subjects | KiwiTeach',
     description:
       'NEET (UG) 2026 eligibility from the NTA bulletin: 17 by 31 Dec 2026 (born on or before 31 Dec 2009), no upper age limit, Class 12 with Physics, Chemistry, Biology and English, 50th percentile (40th reserved) to qualify, fees.',
     body,
@@ -227,8 +227,7 @@ ${docFigure(DOCS.examDay)}
   return shell({
     path: '/neet/exam-day',
     crumb: 'Exam day',
-    title:
-      'NEET exam day guidelines: reporting time, documents, dress code, barred items | KiwiTeach',
+    title: 'NEET exam day rules: timing, documents, dress code | KiwiTeach',
     description:
       'NEET (UG) exam day rules from the NTA 2026 bulletin: entry from 11 am, last entry 1:30 pm, test 2–5 pm; admit card, photos and photo ID to bring; dress code; barred items such as pens, watches and water bottles.',
     body,

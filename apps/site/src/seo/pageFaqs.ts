@@ -215,17 +215,27 @@ export const PAGE_ANSWERS: Readonly<Record<string, PageAnswers>> = {
   '/neet/pyq': {
     faqTitle: 'Questions about NEET PYQ practice',
     definition:
-      'The KiwiTeach NEET PYQ section has one page for every NEET year from 2012 to 2026. Anyone can attend the first 10 questions of a year’s previous-year question paper online; students and teachers sign in to attend the rest and review the answers. A year whose questions are not uploaded yet says so on its page.',
+      'KiwiTeach’s NEET PYQ archive has every NEET (UG) paper from 2012 to 2026 in full: 3,100 questions with answers and explanations, sorted by year and into 80 NCERT chapters. Anyone can attend the first 10 questions of any paper as a timed test; sign in free to attend the rest. The 2026 page has both the 3 May paper, which NTA cancelled, and the 21 June re-examination.',
     faqs: [
       {
         question: 'Which NEET years are available?',
         answer:
-          'There is a page for every NEET year from 2012 to 2026. Years whose questions have not been uploaded yet show a coming-soon note instead of a test.',
+          'Every NEET (UG) paper from 2012 to 2026, in full: 3,100 questions. 2012 has both the AIPMT Preliminary and Mains papers, and 2026 has the 3 May paper (later cancelled by NTA) and the 21 June re-examination.',
       },
       {
         question: 'How do I attend a NEET PYQ paper online?',
         answer:
           'Open the year’s page and press Start test. The first 10 questions open straight away; sign in with Google or an email code to attend the rest. After you submit you can review each question with the correct answer.',
+      },
+      {
+        question: 'Are NEET PYQs available chapter-wise?',
+        answer:
+          'Yes. Physics (737), Chemistry (678), Botany (655) and Zoology (759) questions are sorted into 80 NCERT chapters. Each chapter page lists every question asked on it with answers, and links a timed chapter test. Questions on topics removed from the syllabus in 2024 are listed on the deleted-syllabus page.',
+      },
+      {
+        question: 'Can I download NEET previous year papers as PDF?',
+        answer:
+          'Yes. Every year has a PDF button that opens the paper as a two-column PDF with the answer key, ready to download or print.',
       },
       {
         question: 'Can teachers use the NEET PYQs with their classes?',

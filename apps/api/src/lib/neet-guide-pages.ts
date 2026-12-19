@@ -73,7 +73,7 @@ export function bestBooksPage(opts: { index: ChapterYear[] }): string {
   return shell({
     path: '/neet/best-books',
     crumb: 'Best books',
-    title: `Best books for NEET ${y1 + 1}: NCERT books and how many questions come from each | KiwiTeach`,
+    title: `Best books for NEET ${y1 + 1}: NCERT book by book | KiwiTeach`,
     description: `Which books NEET is set from: the NCERT Class 11 and 12 Physics, Chemistry and Biology books, with how many of the NEET ${y0}–${y1} questions came from each book and chapter, and how to use them.`,
     main,
     faqs: [
@@ -161,7 +161,7 @@ export function preparationPage(opts: { index: ChapterYear[] }): string {
   return shell({
     path: '/neet/preparation-strategy',
     crumb: 'Preparation strategy',
-    title: `NEET preparation strategy ${y1 + 1}: where the marks are, and a plan to the exam | KiwiTeach`,
+    title: `NEET preparation strategy ${y1 + 1}: a data plan | KiwiTeach`,
     description: `How to prepare for NEET from the numbers: Biology is half the paper, ${half} of ${ranked.length} chapters gave half the questions in ${y0}–${y1}, the 10 most-asked chapters, and a three-stage plan with chapter tests, subject tests and full mocks.`,
     main,
     faqs: [
@@ -275,7 +275,7 @@ ${sourceList(sources, CHECKED)}`;
   return shell({
     path: '/neet/exam-centres',
     crumb: 'Exam centres',
-    title: 'NEET exam centres and cities: how many, how to choose, cities abroad | KiwiTeach',
+    title: 'NEET exam centres and cities 2026 | KiwiTeach',
     description:
       'NEET (UG) exam cities from NTA’s documents: 551 cities in India and 14 abroad in 2026, at over 5,432 centres; choose three cities from the state of your permanent or present address; city slip and admit card dates; the 14 cities outside India.',
     main,
@@ -347,7 +347,7 @@ ${sourceList(sources, CHECKED)}`;
   return shell({
     path: '/neet/courses-after-neet',
     crumb: 'Courses after NEET',
-    title: 'Courses after NEET: MBBS, BDS, AYUSH, nursing, veterinary and who admits | KiwiTeach',
+    title: 'Courses after NEET: MBBS, BDS, AYUSH, nursing | KiwiTeach',
     description:
       'Which courses use NEET (UG), from the NTA bulletin and official sources: MBBS, BDS, BAMS, BUMS, BSMS, BHMS, B.Sc. Nursing at central institutes, the 15% veterinary quota (858 seats in 2026-27), and studying medicine abroad; who counsels each.',
     main,

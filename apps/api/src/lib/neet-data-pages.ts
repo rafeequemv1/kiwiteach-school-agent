@@ -75,7 +75,7 @@ export function shell(o: {
   const main = `${o.main}
 <h2>Questions</h2>
 ${o.faqs.map((f) => `<h3>${escapeHtml(f.q)}</h3>\n<p>${escapeHtml(f.a)}</p>`).join('\n')}
-<p class="chips"><a class="chip" href="/neet/chapter-weightage">Chapter weightage</a><a class="chip" href="/neet/syllabus">Syllabus</a><a class="chip" href="/neet/most-repeated-topics">Most repeated topics</a><a class="chip" href="/neet/biology-diagram-questions">Biology diagram questions</a><a class="chip" href="/neet/deleted-syllabus">Deleted syllabus</a><a class="chip" href="/neet/questions">Question bank</a></p>
+<p class="chips"><a class="chip" href="/neet/chapter-weightage">Chapter weightage</a><a class="chip" href="/neet/syllabus">Syllabus</a><a class="chip" href="/neet/most-repeated-topics">Most repeated topics</a><a class="chip" href="/neet/biology-diagram-questions">Biology diagram questions</a><a class="chip" href="/neet/deleted-syllabus">Deleted syllabus</a><a class="chip" href="/neet/questions">Question bank</a><a class="chip" href="/neet/preparation-strategy">Preparation strategy</a><a class="chip" href="/neet/best-books">Best books</a><a class="chip" href="/neet/cutoff">Cutoff</a></p>
 <p style="margin-top:24px"><a class="cta" href="/neet/mock-tests#neet-tests">Take a NEET chapter test →</a></p>
 ${STYLE}`;
   return pageShell({
@@ -144,7 +144,7 @@ ${sections}
   return shell({
     path: '/neet/most-repeated-topics',
     crumb: 'Most repeated topics',
-    title: `Most repeated NEET topics ${y0}–${y1}: NCERT sections asked every year | KiwiTeach`,
+    title: `Most repeated NEET topics ${y0}–${y1} | KiwiTeach`,
     description: `The NCERT sections NEET asks year after year, counted from all ${opts.papers} papers ${y0}–${y1}: the 15 most repeated in Physics, Chemistry and Biology, how many years each was asked and the chapter it is in.`,
     main,
     faqs: [
@@ -212,7 +212,7 @@ export function biologyDiagramsPage(opts: {
   return shell({
     path: '/neet/biology-diagram-questions',
     crumb: 'Biology diagram questions',
-    title: `NEET biology diagram questions with answers (${years[0] ?? ''}–${years[years.length - 1] ?? ''}) | KiwiTeach`,
+    title: 'NEET biology diagram questions with answers | KiwiTeach',
     description: `${n} NEET Botany and Zoology past questions based on a diagram, with the figure, answer and explanation, chapter by chapter.`,
     main,
     faqs: [
@@ -322,7 +322,7 @@ ${outside ? `<p class="n">${outside} other past questions test something outside
   return shell({
     path: '/neet/deleted-syllabus',
     crumb: 'Deleted syllabus',
-    title: 'NEET deleted syllabus: chapters removed in 2024 and their past questions | KiwiTeach',
+    title: 'NEET deleted syllabus: chapters removed in 2024 | KiwiTeach',
     description: `The chapters and topics removed from the NEET (UG) syllabus in 2024, from the official notice, with the ${chTotal + tTotal} past NEET questions that came from them, so you know what to skip.`,
     main,
     faqs: [

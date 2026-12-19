@@ -29,6 +29,7 @@ import {
   type QuestionPageRow,
   questionHubPage,
   questionPage,
+  questionPageByOldSlug,
   questionPageBySlug,
   similarPages,
 } from '../lib/neet-question-pages';
@@ -465,13 +466,15 @@ async function iiserSite(c: Context<AppEnv>, page: 'exam-pattern' | 'syllabus') 
 /** A question page, or the question bank hub when `slug` is null. */
 async function questionSite(c: Context<AppEnv>, slug: string | null) {
   const page = slug === null ? null : questionPageBySlug(slug);
+  const moved = slug !== null && !page ? questionPageByOldSlug(slug) : undefined;
+  if (moved) return c.redirect(`/neet/questions/${moved.slug}`, 301);
   if (slug !== null && !page) {
     const notFound = await c.env.ASSETS.fetch(new Request(new URL('/404.html', c.req.url)));
     return new Response(notFound.body, { status: 404, headers: notFound.headers });
   }
   const cache =
     typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
-  const key = new Request(new URL(`/neet/questions/${slug ?? ''}?v=2`, c.req.url).toString());
+  const key = new Request(new URL(`/neet/questions/${slug ?? ''}?v=3`, c.req.url).toString());
   const hit = await cache?.match(key);
   if (hit) return hit;
   let html: string | null;

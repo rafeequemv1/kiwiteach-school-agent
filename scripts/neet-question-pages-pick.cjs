@@ -48,13 +48,36 @@ function firstLine(stem) {
     .trim();
 }
 
+/** Opening words that say nothing about the topic, left out of slugs. */
+const VAGUE = new Set(
+  'consider identify select choose find pick mark statement statements incorrect correct true false regarding following match list column columns option options question answer best most least amongst among'.split(
+    ' ',
+  ),
+);
+
+/**
+ * The page's slug: the question's topic words first, then the paper and a short id,
+ * e.g. power-dissipated-circuit-figure-neet-2012-21b69d00. When the first line has
+ * fewer than three topic words (a reaction drawn as a figure, "Identify the incorrect
+ * statement"), the chapter's name leads.
+ */
 function slugFor(q) {
   const words = firstLine(q.stem)
     .toLowerCase()
     .replace(/[^a-z0-9 ]+/g, ' ')
     .split(' ')
-    .filter((w) => w && !STOP.has(w) && !/^\d+$/.test(w));
-  return `${q.id.slice(0, 8)}-${words.slice(0, 7).join('-') || 'neet-question'}`;
+    .filter((w) => w.length > 1 && !STOP.has(w) && !VAGUE.has(w) && !/^\d+$/.test(w));
+  const chapter = String(q.ch)
+    .split('-')
+    .filter((w) => !STOP.has(w) && w !== 'some');
+  const lead = words.length >= 3 ? words.slice(0, 6) : [...chapter.slice(0, 4), ...words.slice(0, 3)];
+  const out = [];
+  for (const w of lead) {
+    if (out.includes(w)) continue;
+    if ([...out, w].join('-').length > 52) break;
+    out.push(w);
+  }
+  return `${out.join('-')}-neet-${q.year}-${q.id.slice(0, 8)}`;
 }
 
 const usable = (q) => !mocks.has(q.id) && !keptIds.has(q.id);

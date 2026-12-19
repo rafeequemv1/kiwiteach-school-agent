@@ -252,7 +252,7 @@ ${patternFigure()}
     path: '/hi/neet/what-is-neet',
     englishPath: '/neet/what-is-neet',
     crumb: 'NEET क्या है',
-    title: 'NEET क्या है? फुल फॉर्म, कौन करवाता है, कोर्स, पैटर्न, पात्रता | KiwiTeach',
+    title: 'NEET क्या है? फुल फॉर्म, पैटर्न और पात्रता | KiwiTeach',
     description:
       'NEET (UG) क्या होता है, NTA की सूचना पुस्तिका से: MBBS, BDS, आयुष और नर्सिंग के लिए राष्ट्रीय पात्रता सह प्रवेश परीक्षा; NTA करवाती है; 3 घंटे में 180 प्रश्न, 720 अंक; पात्रता, सिलेबस, भाषाएँ और NEET 2027 की तारीख।',
     body,
@@ -327,7 +327,7 @@ ${patternFigure()}
     path: '/hi/neet/exam-pattern',
     englishPath: '/neet/exam-pattern',
     crumb: 'परीक्षा पैटर्न',
-    title: `NEET परीक्षा पैटर्न ${P.year}: ${total} प्रश्न, ${marks} अंक, 3 घंटे, मार्किंग स्कीम | KiwiTeach`,
+    title: `NEET परीक्षा पैटर्न ${P.year}: ${total} प्रश्न, ${marks} अंक | KiwiTeach`,
     description: `NTA की सूचना पुस्तिका से NEET (UG) ${P.year} का पैटर्न: ${total} अनिवार्य बहुविकल्पीय प्रश्न (भौतिकी 45, रसायन विज्ञान 45, जीव विज्ञान 90), ${marks} अंक, 180 मिनट, सही पर +4 और गलत पर −1, पेन-पेपर मोड, 13 भाषाएँ।`,
     body,
     faqs: [
@@ -415,7 +415,7 @@ ${sections}
     path: '/hi/neet/syllabus',
     englishPath: '/neet/syllabus',
     crumb: 'सिलेबस',
-    title: `NEET सिलेबस ${S.year} हिंदी में (और 2027): सभी ${unitCount} इकाइयाँ, अध्याय और वेटेज | KiwiTeach`,
+    title: `NEET सिलेबस ${S.year} हिंदी में, वेटेज के साथ | KiwiTeach`,
     description: `NMC का आधिकारिक NEET (UG) ${S.year} सिलेबस हिंदी में: ${counts} इकाइयाँ, हर इकाई के NCERT अध्याय और NEET ${y0}–${y1} में हर इकाई से आए प्रश्नों की संख्या। 2027 का सिलेबस अभी नहीं आया है।`,
     body,
     faqs: [
