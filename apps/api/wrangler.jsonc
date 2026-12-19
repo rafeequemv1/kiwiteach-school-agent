@@ -66,6 +66,8 @@
       "/neet/cutoff",
       "/iiser/exam-pattern",
       "/iiser/syllabus",
+      "/iiser/chapter-weightage",
+      "/iiser/mock-test",
       "/neet/questions",
       "/neet/questions/*"
     ]

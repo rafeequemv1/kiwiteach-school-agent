@@ -219,10 +219,10 @@ function img(key: string, alt: string): string {
 }
 
 /** Where a question's chapter has its own page (NEET only): /neet/pyq/physics/current-electricity. */
-export function chapterHref(r: Pick<SubjectRow, 'meta'>): string | null {
+export function chapterHref(r: Pick<SubjectRow, 'meta'>, base = '/neet/pyq'): string | null {
   const m = metaOf(r as SubjectRow) as Meta & { chapter_slug?: unknown; chapter_subject?: unknown };
   if (typeof m.chapter_slug !== 'string' || typeof m.chapter_subject !== 'string') return null;
-  return `/neet/pyq/${m.chapter_subject.toLowerCase()}/${m.chapter_slug}`;
+  return `${base}/${m.chapter_subject.toLowerCase()}/${m.chapter_slug}`;
 }
 
 function question(r: SubjectRow, exam: SubjectExam, subject: string, explain: boolean): string {
@@ -231,6 +231,7 @@ function question(r: SubjectRow, exam: SubjectExam, subject: string, explain: bo
     explain,
     more: 'Sign in and attend the paper to see the explanation for this question.',
     chapterLink: true,
+    chapterBase: exam.path,
   });
 }
 
@@ -247,6 +248,8 @@ export function questionItem(
     more: string;
     source?: string;
     chapterLink?: boolean;
+    /** Where the exam's chapter pages live (/neet/pyq by default). */
+    chapterBase?: string;
     /** The number shown, when not the paper's own (chapter pages number 1, 2, 3...). */
     index?: number;
   },
@@ -294,7 +297,7 @@ export function questionItem(
     parts.push('</details>');
   }
   const chapter = chapterOf(r);
-  const href = o.chapterLink ? chapterHref(r) : null;
+  const href = o.chapterLink ? chapterHref(r, o.chapterBase) : null;
   if (chapter)
     parts.push(
       `<p class="tag">${href ? `<a href="${href}">${escapeHtml(chapter)}</a>` : escapeHtml(chapter)}</p>`,
@@ -336,7 +339,7 @@ export function subjectPage(opts: {
   const chapterLinks = new Map<string, string>();
   for (const r of rows) {
     const c = chapterOf(r);
-    const h = chapterHref(r);
+    const h = chapterHref(r, exam.path);
     if (c && h) chapterLinks.set(c, h);
   }
   const sessions = [...new Set(rows.map((r) => r.session))];

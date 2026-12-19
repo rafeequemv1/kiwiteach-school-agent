@@ -60,6 +60,9 @@ export const IISER_PYQ_EXAM: PyqExam = {
     { label: 'IISER hub', href: '/iiser' },
     { label: 'Exam pattern', href: '/iiser/exam-pattern' },
     { label: 'Syllabus', href: '/iiser/syllabus' },
+    { label: 'Chapter-wise', href: '/iiser/pyq/mathematics' },
+    { label: 'Weightage', href: '/iiser/chapter-weightage' },
+    { label: 'Mock tests', href: '/iiser/mock-test' },
   ],
 };
 

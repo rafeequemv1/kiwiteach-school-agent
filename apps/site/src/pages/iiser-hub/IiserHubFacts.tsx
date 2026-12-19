@@ -60,6 +60,24 @@ const GUIDES = [
     text: 'Every chapter in the four subjects, with questions asked.',
     icon: BookOpen,
   },
+  {
+    href: '/iiser/pyq/mathematics',
+    title: 'Chapter-wise PYQs',
+    text: 'Every IAT question sorted by NCERT chapter, with answers.',
+    icon: BookOpen,
+  },
+  {
+    href: '/iiser/chapter-weightage',
+    title: 'Chapter weightage',
+    text: 'Questions per chapter in every IAT paper, 2017–2025.',
+    icon: FileText,
+  },
+  {
+    href: '/iiser/mock-test',
+    title: 'Mock tests',
+    text: 'The real IAT papers as free 3-hour timed tests.',
+    icon: CalendarDays,
+  },
 ];
 
 export function IiserHubFacts() {

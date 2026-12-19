@@ -44,6 +44,9 @@ KiwiTeach runs on the web at https://www.kiwiteach.com; students also practise o
 - [IISER IAT previous year question papers](https://www.kiwiteach.com/iiser/pyq): IAT papers 2017, 2018, 2019 and 2021–2025 (8 papers, 480 questions) as timed online tests with answers and explanations; answers to 2023–2025 follow the official IISER key. Each year is at https://www.kiwiteach.com/iiser/pyq/ followed by the year.
 - [IAT exam pattern](https://www.kiwiteach.com/iiser/exam-pattern): From the official IAT 2026 brochure: 60 MCQs, 15 each in Biology, Chemistry, Mathematics and Physics, 240 marks, 180 minutes, +4 / −1 / 0, computer-based, English and Hindi; plus the subject split of every IAT paper 2017–2025.
 - [IAT syllabus](https://www.kiwiteach.com/iiser/syllabus): The official IAT 2026 syllabus chapter by chapter for Biology, Chemistry, Mathematics and Physics (Class 11–12, NCERT chapter names), with how many questions each chapter got in our IAT papers. No IAT 2027 syllabus yet.
+- [IAT chapter-wise weightage](https://www.kiwiteach.com/iiser/chapter-weightage): Questions per NCERT chapter in every IAT paper 2017–2025, for Biology, Chemistry, Mathematics and Physics, with the Class 11 and 12 split.
+- [IAT previous year questions chapter-wise](https://www.kiwiteach.com/iiser/pyq/mathematics): One page per subject (biology, chemistry, mathematics, physics) ranking its NCERT chapters, and one page per chapter at https://www.kiwiteach.com/iiser/pyq/<subject>/<chapter> with every IAT question on it and its answer.
+- [Free IAT mock tests](https://www.kiwiteach.com/iiser/mock-test): The 8 real IAT papers (2017–2025) as free full-length timed tests, 60 questions, 3 hours, +4 / −1.
 
 ## Other products
 

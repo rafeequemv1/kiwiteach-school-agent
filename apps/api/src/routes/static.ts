@@ -1,6 +1,13 @@
 import { APP_PATH } from '@kiwiteach/shared';
 import { type Context, Hono } from 'hono';
 import type { AppEnv } from '../env';
+import {
+  IAT_SUBJECTS,
+  iiserChapterPage,
+  iiserMockTestPage,
+  iiserSubjectPage,
+  iiserWeightagePage,
+} from '../lib/iiser-chapter-pages';
 import { iiserPatternPage, type SubjectCount } from '../lib/iiser-pattern-page';
 import { type ChapterNameCount, iiserSyllabusPage } from '../lib/iiser-syllabus-page';
 import { cutoffPage } from '../lib/neet-cutoff-page';
@@ -156,6 +163,11 @@ export const staticRoutes = new Hono<AppEnv>()
   // IISER guide pages: the official IAT pattern and syllabus with what our papers show
   // (lib/iiser-pattern-page.ts, lib/iiser-syllabus-page.ts).
   .get('/iiser/exam-pattern', (c) => iiserSite(c, 'exam-pattern'))
+  // Chapter-wise IAT pages from the tagged papers (lib/iiser-chapter-pages.ts).
+  .get('/iiser/chapter-weightage', (c) => iiserDataSite(c, 'weightage'))
+  .get('/iiser/mock-test', (c) => iiserDataSite(c, 'mock-test'))
+  .get('/iiser/pyq/:subject{[a-z]+}', (c) => iiserDataSite(c, 'subject'))
+  .get('/iiser/pyq/:subject{[a-z]+}/:chapter{[a-z0-9-]+}', (c) => iiserDataSite(c, 'chapter'))
   .get('/iiser/syllabus', (c) => iiserSite(c, 'syllabus'))
   // A year's paper analysis (lib/pyq-analysis-page.ts); before the subject pages, which
   // would otherwise take "analysis" for a subject.
@@ -456,6 +468,71 @@ async function iiserSite(c: Context<AppEnv>, page: 'exam-pattern' | 'syllabus') 
             chapterNameCounts(db, 'iiser-iat'),
           )) as unknown as ChapterNameCount[],
         });
+  const res = new Response(html, {
+    headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': PAPER_PAGE_CACHE },
+  });
+  if (cache) c.executionCtx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
+
+/** The IAT subject hubs, chapter pages, chapter weightage and mock-test page. */
+async function iiserDataSite(
+  c: Context<AppEnv>,
+  page: 'weightage' | 'mock-test' | 'subject' | 'chapter',
+) {
+  const subject = c.req.param('subject') ?? '';
+  const chapter = c.req.param('chapter') ?? '';
+  if (
+    (page === 'subject' || page === 'chapter') &&
+    !(IAT_SUBJECTS as readonly string[]).includes(subject)
+  ) {
+    return c.env.ASSETS.fetch(c.req.raw);
+  }
+  const cache =
+    typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
+  const path =
+    page === 'weightage'
+      ? '/iiser/chapter-weightage'
+      : page === 'mock-test'
+        ? '/iiser/mock-test'
+        : `/iiser/pyq/${subject}${chapter ? `/${chapter}` : ''}`;
+  const key = new Request(new URL(`${path}?v=1`, c.req.url).toString());
+  const hit = await cache?.match(key);
+  if (hit) return hit;
+  const Subject = subject.charAt(0).toUpperCase() + subject.slice(1);
+  const [index, counts, rows] = await asVisitor(c, (db) =>
+    Promise.all([
+      chapterIndex(db, 'iiser-iat'),
+      yearCounts(db, 'iiser-iat', 2000, 2100),
+      page === 'chapter' ? chapterRows(db, 'iiser-iat', Subject, chapter) : Promise.resolve([]),
+    ]),
+  );
+  const years = counts.map((r) => r.year);
+  const idx = index as unknown as ChapterYear[];
+  const html =
+    page === 'weightage'
+      ? iiserWeightagePage({ index: idx, years })
+      : page === 'mock-test'
+        ? iiserMockTestPage({
+            papers: counts.map((r) => ({
+              year: r.year,
+              questions: Number(r.question_count),
+            })),
+          })
+        : page === 'subject'
+          ? iiserSubjectPage({ subject, index: idx, years })
+          : iiserChapterPage({
+              subject,
+              slug: chapter,
+              rows: rows as unknown as SubjectRow[],
+              index: idx,
+              years,
+              explained: PAPER_PAGE_ANSWERS,
+            });
+  if (!html) {
+    const notFound = await c.env.ASSETS.fetch(new Request(new URL('/404.html', c.req.url)));
+    return new Response(notFound.body, { status: 404, headers: notFound.headers });
+  }
   const res = new Response(html, {
     headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': PAPER_PAGE_CACHE },
   });

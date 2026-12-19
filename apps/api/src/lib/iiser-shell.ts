@@ -15,6 +15,9 @@ export const IISER_LINKS = [
   { href: '/iiser/pyq', label: 'Past papers 2017–2025' },
   { href: '/iiser/exam-pattern', label: 'Exam pattern' },
   { href: '/iiser/syllabus', label: 'Syllabus' },
+  { href: '/iiser/chapter-weightage', label: 'Chapter weightage' },
+  { href: '/iiser/pyq/biology', label: 'Chapter-wise PYQs' },
+  { href: '/iiser/mock-test', label: 'Mock tests' },
 ];
 
 /** The official-source paragraph every IISER page ends with. */
