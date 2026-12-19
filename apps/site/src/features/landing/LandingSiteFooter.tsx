@@ -13,7 +13,7 @@ export function LandingSiteFooter({
   return (
     <footer className="border-t border-border bg-background px-4 pb-10 pt-16 text-foreground sm:px-6 sm:pt-24">
       <div className="max-w-7xl mx-auto">
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-14 mb-16">
+        <div className="mb-16 grid gap-10 sm:grid-cols-2 lg:grid-cols-6 lg:gap-8">
           <div className="lg:col-span-2 space-y-6">
             <div className="flex items-center gap-3">
               <KiwiTeachLogoMark decorative className="h-10 w-10" />
@@ -46,7 +46,20 @@ export function LandingSiteFooter({
                 {column.title}
               </p>
               <ul className="space-y-3">
-                {column.links.map((link) => {
+                {column.links.map((entry) => {
+                  if (typeof entry !== 'string') {
+                    return (
+                      <li key={entry.href}>
+                        <a
+                          href={entry.href}
+                          className="text-muted-foreground transition-colors hover:text-foreground no-underline"
+                        >
+                          {entry.label}
+                        </a>
+                      </li>
+                    );
+                  }
+                  const link = entry;
                   const m = footerLinkToMarketing(link);
                   if (m) {
                     return (

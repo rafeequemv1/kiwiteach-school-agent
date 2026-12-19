@@ -3,16 +3,8 @@ import { SUPPORT_EMAIL } from '@kiwiteach/shared/contact';
 export const landingNavLinks = [
   { id: 'home', label: 'Home' },
   { id: 'features', label: 'Features' },
-  /** The NEET group: a dropdown on desktop, anchored at the hub. */
-  { id: 'neet-hub', label: 'NEET hub' },
-  { id: 'neet', label: 'NEET past papers' },
-  { id: 'mock-tests', label: 'NEET mock tests' },
-  { id: 'test-prep', label: 'NEET Test Prep' },
-  /** IISER Aptitude Test: the hub with its past papers. */
-  { id: 'iiser-hub', label: 'IISER' },
-  /** Rendered as a dropdown (KiwiScan, KiwiTable) on desktop and a grouped list in the mobile drawer. */
-  { id: 'products', label: 'Products' },
-  { id: 'tools', label: 'Free tools' },
+  /** Every exam hub in one menu (theme/examMenu.ts): a mega menu on desktop, a grouped list in the drawer. Products and free tools are in the footer only. */
+  { id: 'exams', label: 'Exams' },
   { id: 'pricing', label: 'Pricing' },
   { id: 'blog', label: 'Blog' },
 ];
@@ -123,26 +115,39 @@ export const homePills = [
   'Online mocks + print-ready papers',
 ];
 
-export const footerColumns = [
+/** A footer link: a marketing label (see footerLinkToMarketing) or a plain link. */
+export type FooterLink = string | { label: string; href: string };
+
+export const footerColumns: Array<{ title: string; links: FooterLink[] }> = [
   {
-    title: 'Product',
+    title: 'Exams',
     links: [
-      'Home',
-      'Features',
       'NEET',
-      'NEET Test Prep',
       'NEET PYQ',
-      'IISER PYQ',
       'Mock test',
-      'KiwiScan OMR scanner',
-      'KiwiTable timetable',
+      { label: 'NEET syllabus', href: '/neet/syllabus' },
+      { label: 'NEET exam pattern', href: '/neet/exam-pattern' },
+      'IISER',
+      'IISER PYQ',
+    ],
+  },
+  {
+    title: 'Products',
+    links: ['Features', 'NEET Test Prep', 'KiwiScan OMR scanner', 'KiwiTable timetable', 'Pricing'],
+  },
+  {
+    title: 'Free tools',
+    links: [
       'Free teacher tools',
-      'Pricing',
-      'HTML Sitemap',
+      { label: 'Question paper generator', href: '/tools/question-paper-generator' },
+      { label: 'MCQ quiz maker', href: '/tools/multiple-choice-quiz-maker' },
+      { label: 'OMR sheet generator', href: '/tools/omr-sheet-generator' },
+      { label: 'Lesson plan generator', href: '/tools/lesson-plan-generator' },
+      { label: 'Worksheet generator', href: '/tools/math-worksheet-generator' },
     ],
   },
   {
     title: 'Company',
-    links: ['About Us', 'Our Team', 'Blog', 'Contact Us', 'Editorial Guidelines'],
+    links: ['About Us', 'Our Team', 'Blog', 'Contact Us', 'Editorial Guidelines', 'HTML Sitemap'],
   },
 ];

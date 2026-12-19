@@ -2,19 +2,15 @@ import { ChevronDown, Layout, Menu, X } from 'lucide-react';
 import type { Dispatch, SetStateAction } from 'react';
 import { KiwiTeachLogoMark } from './KiwiTeachLogoMark';
 import { LandingCtaButton } from './LandingCtaButton';
-import { LANDING_PRODUCT_NAV_ITEMS } from './landingContent';
 import type { PushMarketingRoute } from './landingPageShared';
 import { landingNavIdToHref } from './landingRoutes';
 import { type LandingMarketingTab, pathForMarketingTab } from './marketingRoutes';
-import { landingNavLinks } from './theme';
+import { EXAM_MENU, type ExamMenuItem, landingNavLinks } from './theme';
 
 /** Fixed top bar: logo, primary navigation with dropdowns, sign-in and the drawer toggle. */
 export function LandingSiteHeader({
   activeTab,
   pushMarketingRoute,
-  productsDropdownOpen,
-  isProductsDropdownActive,
-  setProductsDropdownOpen,
   isLandingNavLinkActive,
   goToTab,
   pagesDropdownOpen,
@@ -68,76 +64,9 @@ export function LandingSiteHeader({
         <div className="pointer-events-none absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 lg:flex">
           <div className="pointer-events-auto flex items-center gap-4 whitespace-nowrap xl:gap-6">
             {landingNavLinks.map((link) => {
-              if (link.id === 'neet' || link.id === 'test-prep' || link.id === 'mock-tests') {
-                return null;
-              }
-              if (link.id === 'products') {
+              if (link.id === 'exams') {
                 return (
-                  <div key="products-dropdown" className="relative">
-                    <button
-                      type="button"
-                      aria-haspopup="menu"
-                      aria-expanded={productsDropdownOpen}
-                      aria-current={isProductsDropdownActive ? 'page' : undefined}
-                      onClick={() => setProductsDropdownOpen((open) => !open)}
-                      onBlur={(e) => {
-                        if (
-                          !e.currentTarget.parentElement?.contains(e.relatedTarget as Node | null)
-                        ) {
-                          setProductsDropdownOpen(false);
-                        }
-                      }}
-                      className={`inline-flex items-center gap-1.5 border-b-2 px-0.5 py-1 text-[15px] font-semibold transition-colors ${
-                        isProductsDropdownActive
-                          ? 'border-black text-black'
-                          : 'border-transparent text-black hover:text-black'
-                      }`}
-                    >
-                      Products
-                      <ChevronDown
-                        className={`size-3.5 transition-transform ${productsDropdownOpen ? 'rotate-180' : ''}`}
-                        aria-hidden
-                      />
-                    </button>
-                    {productsDropdownOpen ? (
-                      <div
-                        role="menu"
-                        className="absolute left-1/2 top-full mt-3 w-64 -translate-x-1/2 rounded-xl border border-zinc-100 bg-white p-1 shadow-xl shadow-zinc-900/10"
-                        onMouseDown={(e) => e.preventDefault()}
-                      >
-                        {LANDING_PRODUCT_NAV_ITEMS.map((item) => {
-                          const active = isLandingNavLinkActive(item.id);
-                          return (
-                            <a
-                              key={item.id}
-                              role="menuitem"
-                              href={landingNavIdToHref(item.id)}
-                              aria-current={active ? 'page' : undefined}
-                              onClick={(e) => {
-                                e.preventDefault();
-                                goToTab(item.id);
-                              }}
-                              className={`block rounded-lg px-3 py-2.5 no-underline transition-colors ${
-                                active ? 'bg-zinc-100' : 'hover:bg-zinc-50'
-                              }`}
-                            >
-                              <span className="block text-[15px] font-semibold text-black">
-                                {item.label}
-                              </span>
-                              <span className="block text-xs font-medium text-zinc-500">
-                                {item.hint}
-                              </span>
-                            </a>
-                          );
-                        })}
-                      </div>
-                    ) : null}
-                  </div>
-                );
-              }
-              if (link.id === 'neet-hub') {
-                return (
-                  <div key="pages-dropdown" className="relative">
+                  <div key="exams-menu" className="relative">
                     <button
                       type="button"
                       aria-haspopup="menu"
@@ -157,7 +86,7 @@ export function LandingSiteHeader({
                           : 'border-transparent text-black hover:text-black'
                       }`}
                     >
-                      NEET
+                      Exams
                       <ChevronDown
                         className={`size-3.5 transition-transform ${pagesDropdownOpen ? 'rotate-180' : ''}`}
                         aria-hidden
@@ -166,34 +95,26 @@ export function LandingSiteHeader({
                     {pagesDropdownOpen ? (
                       <div
                         role="menu"
-                        className="absolute left-1/2 top-full mt-3 w-56 -translate-x-1/2 rounded-xl border border-zinc-100 bg-white p-1 shadow-xl shadow-zinc-900/10"
+                        className="absolute left-1/2 top-full mt-3 grid w-[34rem] -translate-x-1/2 grid-cols-2 gap-2 rounded-xl border border-zinc-100 bg-white p-3 shadow-xl shadow-zinc-900/10"
                         onMouseDown={(e) => e.preventDefault()}
                       >
-                        {[
-                          { id: 'neet-hub', label: 'NEET hub' },
-                          { id: 'neet', label: 'Past papers' },
-                          { id: 'mock-tests', label: 'Mock tests' },
-                          { id: 'test-prep', label: 'For coaching centres' },
-                        ].map((item) => {
-                          const active = isLandingNavLinkActive(item.id);
-                          return (
-                            <a
-                              key={item.id}
-                              role="menuitem"
-                              href={landingNavIdToHref(item.id)}
-                              aria-current={active ? 'page' : undefined}
-                              onClick={(e) => {
-                                e.preventDefault();
-                                goToTab(item.id);
-                              }}
-                              className={`block rounded-lg px-3 py-2.5 text-[15px] font-semibold no-underline transition-colors ${
-                                active ? 'bg-zinc-100 text-black' : 'text-black hover:bg-zinc-50'
-                              }`}
-                            >
-                              {item.label}
-                            </a>
-                          );
-                        })}
+                        {EXAM_MENU.map((group) => (
+                          <div key={group.title} className="min-w-0">
+                            <p className="px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                              {group.title}
+                            </p>
+                            {[group.hub, ...group.items].map((item, i) => (
+                              <ExamMenuLink
+                                key={item.href}
+                                item={item}
+                                strong={i === 0}
+                                active={item.tab ? isLandingNavLinkActive(item.tab) : false}
+                                goToTab={goToTab}
+                                className="block rounded-lg px-3 py-2 text-[14px] no-underline transition-colors"
+                              />
+                            ))}
+                          </div>
+                        ))}
                       </div>
                     ) : null}
                   </div>
@@ -265,5 +186,38 @@ export function LandingSiteHeader({
         </div>
       </nav>
     </header>
+  );
+}
+
+/** One link of the Exams menu: in-app routes navigate in place; Worker pages load normally. */
+export function ExamMenuLink({
+  item,
+  strong,
+  active,
+  goToTab,
+  className,
+}: {
+  item: ExamMenuItem;
+  strong?: boolean;
+  active: boolean;
+  goToTab: (tabId: string) => void;
+  className: string;
+}) {
+  return (
+    <a
+      role="menuitem"
+      href={item.href}
+      aria-current={active ? 'page' : undefined}
+      onClick={(e) => {
+        if (!item.tab) return;
+        e.preventDefault();
+        goToTab(item.tab);
+      }}
+      className={`${className} ${strong ? 'font-semibold' : 'font-medium'} ${
+        active ? 'bg-zinc-100 text-black' : 'text-zinc-800 hover:bg-zinc-50'
+      }`}
+    >
+      {item.label}
+    </a>
   );
 }

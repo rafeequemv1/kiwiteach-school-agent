@@ -1,9 +1,9 @@
 import { X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { Dispatch, SetStateAction } from 'react';
-import { LANDING_PRODUCT_NAV_ITEMS } from './landingContent';
+import { ExamMenuLink } from './LandingSiteHeader';
 import { landingNavIdToHref } from './landingRoutes';
-import { landingNavLinks } from './theme';
+import { EXAM_MENU, landingNavLinks } from './theme';
 
 /** Mobile navigation drawer. */
 export function LandingNavDrawer({
@@ -57,40 +57,27 @@ export function LandingNavDrawer({
             </div>
             <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-4 pb-10">
               {landingNavLinks.map((link) => {
-                if (link.id === 'products') {
-                  return (
-                    <div key="products-group" className="my-1 border-y border-zinc-100 py-2">
+                if (link.id === 'exams') {
+                  return EXAM_MENU.map((group) => (
+                    <div key={group.title} className="my-1 border-y border-zinc-100 py-2">
                       <p className="px-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
-                        Products
+                        {group.title}
                       </p>
-                      {LANDING_PRODUCT_NAV_ITEMS.map((item) => {
-                        const active = isLandingNavLinkActive(item.id);
-                        return (
-                          <a
-                            key={item.id}
-                            href={landingNavIdToHref(item.id)}
-                            aria-current={active ? 'page' : undefined}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              goToTab(item.id);
-                            }}
-                            className={`block rounded-lg px-4 py-3 text-left no-underline transition-colors ${
-                              active
-                                ? 'bg-primary text-primary-foreground'
-                                : 'text-zinc-900 hover:bg-zinc-100'
-                            }`}
-                          >
-                            <span className="block text-base font-medium">{item.label}</span>
-                            <span
-                              className={`block text-xs ${active ? 'text-primary-foreground/80' : 'text-zinc-500'}`}
-                            >
-                              {item.hint}
-                            </span>
-                          </a>
-                        );
-                      })}
+                      {[group.hub, ...group.items].map((item, i) => (
+                        <ExamMenuLink
+                          key={item.href}
+                          item={item}
+                          strong={i === 0}
+                          active={item.tab ? isLandingNavLinkActive(item.tab) : false}
+                          goToTab={(tab) => {
+                            setNavDrawerOpen(false);
+                            goToTab(tab);
+                          }}
+                          className="block rounded-lg px-4 py-2.5 text-left text-base no-underline transition-colors"
+                        />
+                      ))}
                     </div>
-                  );
+                  ));
                 }
                 const isActive = isLandingNavLinkActive(link.id);
                 return (
