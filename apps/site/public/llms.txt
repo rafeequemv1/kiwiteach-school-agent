@@ -47,6 +47,10 @@ KiwiTeach runs on the web at https://www.kiwiteach.com; students also practise o
 - [IAT chapter-wise weightage](https://www.kiwiteach.com/iiser/chapter-weightage): Questions per NCERT chapter in every IAT paper 2017–2025, for Biology, Chemistry, Mathematics and Physics, with the Class 11 and 12 split.
 - [IAT previous year questions chapter-wise](https://www.kiwiteach.com/iiser/pyq/mathematics): One page per subject (biology, chemistry, mathematics, physics) ranking its NCERT chapters, and one page per chapter at https://www.kiwiteach.com/iiser/pyq/<subject>/<chapter> with every IAT question on it and its answer.
 - [Free IAT mock tests](https://www.kiwiteach.com/iiser/mock-test): The 8 real IAT papers (2017–2025) as free full-length timed tests, 60 questions, 3 hours, +4 / −1.
+- [IAT exam date](https://www.kiwiteach.com/iiser/exam-date): IAT 2027 on 6 June 2027 (computer-based) and the full IAT 2026 schedule from the official brochure and notices; companion pages for [registration](https://www.kiwiteach.com/iiser/registration), [admit card](https://www.kiwiteach.com/iiser/admit-card), [answer key](https://www.kiwiteach.com/iiser/answer-key), [result](https://www.kiwiteach.com/iiser/result) and [counselling](https://www.kiwiteach.com/iiser/counselling) (seat acceptance fee, freeze and float, refunds).
+- [IISER cutoff 2026](https://www.kiwiteach.com/iiser/cutoff): Official IISER closing ranks (overall ranks) for IAT 2026, round 1 and the last published round, for every IISER and programme by category.
+- [IISER seats](https://www.kiwiteach.com/iiser/seats): 2,343 seats through IAT 2026 by institute and programme, 2025 for comparison, and reservation rules.
+- [The seven IISERs](https://www.kiwiteach.com/iiser/institutes): Berhampur, Bhopal, Kolkata, Mohali, Pune, Thiruvananthapuram and Tirupati, each at https://www.kiwiteach.com/iiser/institutes/<city> with founding year, seats, 2026 closing ranks, first-semester fee and scholarships from official notices.
 
 ## Other products
 

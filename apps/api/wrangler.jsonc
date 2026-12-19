@@ -68,6 +68,16 @@
       "/iiser/syllabus",
       "/iiser/chapter-weightage",
       "/iiser/mock-test",
+      "/iiser/exam-date",
+      "/iiser/registration",
+      "/iiser/admit-card",
+      "/iiser/answer-key",
+      "/iiser/result",
+      "/iiser/counselling",
+      "/iiser/seats",
+      "/iiser/cutoff",
+      "/iiser/institutes",
+      "/iiser/institutes/*",
       "/neet/questions",
       "/neet/questions/*"
     ]

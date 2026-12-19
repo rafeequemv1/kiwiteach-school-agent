@@ -1,4 +1,5 @@
 import { APP_PATH } from '@kiwiteach/shared';
+import { IAT_PAPER_YEARS } from '@kiwiteach/shared/iat';
 import { type Context, Hono } from 'hono';
 import type { AppEnv } from '../env';
 import {
@@ -8,6 +9,7 @@ import {
   iiserSubjectPage,
   iiserWeightagePage,
 } from '../lib/iiser-chapter-pages';
+import * as iiserCycle from '../lib/iiser-cycle-pages';
 import { iiserPatternPage, type SubjectCount } from '../lib/iiser-pattern-page';
 import { type ChapterNameCount, iiserSyllabusPage } from '../lib/iiser-syllabus-page';
 import { cutoffPage } from '../lib/neet-cutoff-page';
@@ -169,6 +171,20 @@ export const staticRoutes = new Hono<AppEnv>()
   .get('/iiser/pyq/:subject{[a-z]+}', (c) => iiserDataSite(c, 'subject'))
   .get('/iiser/pyq/:subject{[a-z]+}/:chapter{[a-z0-9-]+}', (c) => iiserDataSite(c, 'chapter'))
   .get('/iiser/syllabus', (c) => iiserSite(c, 'syllabus'))
+  // Admission-cycle and institute pages from official notices (lib/iiser-cycle-pages.ts).
+  .get('/iiser/exam-date', () => htmlPage(iiserCycle.examDatePage()))
+  .get('/iiser/registration', () => htmlPage(iiserCycle.registrationPage()))
+  .get('/iiser/admit-card', () => htmlPage(iiserCycle.admitCardPage()))
+  .get('/iiser/answer-key', () => htmlPage(iiserCycle.answerKeyPage({ years: IAT_PAPER_YEARS })))
+  .get('/iiser/result', () => htmlPage(iiserCycle.resultPage()))
+  .get('/iiser/counselling', () => htmlPage(iiserCycle.counsellingPage()))
+  .get('/iiser/seats', () => htmlPage(iiserCycle.seatsPage()))
+  .get('/iiser/cutoff', () => htmlPage(iiserCycle.cutoffPage()))
+  .get('/iiser/institutes', () => htmlPage(iiserCycle.institutesPage()))
+  .get('/iiser/institutes/:slug{[a-z]+}', (c) => {
+    const html = iiserCycle.institutePage(c.req.param('slug'));
+    return html ? htmlPage(html) : c.notFound();
+  })
   // A year's paper analysis (lib/pyq-analysis-page.ts); before the subject pages, which
   // would otherwise take "analysis" for a subject.
   .get('/neet/pyq/:year{[0-9]{4}}/analysis', (c) => analysisSite(c))

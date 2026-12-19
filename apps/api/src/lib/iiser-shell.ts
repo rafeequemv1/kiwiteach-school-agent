@@ -18,6 +18,15 @@ export const IISER_LINKS = [
   { href: '/iiser/chapter-weightage', label: 'Chapter weightage' },
   { href: '/iiser/pyq/biology', label: 'Chapter-wise PYQs' },
   { href: '/iiser/mock-test', label: 'Mock tests' },
+  { href: '/iiser/exam-date', label: 'Exam date' },
+  { href: '/iiser/registration', label: 'Registration' },
+  { href: '/iiser/admit-card', label: 'Admit card' },
+  { href: '/iiser/answer-key', label: 'Answer key' },
+  { href: '/iiser/result', label: 'Result' },
+  { href: '/iiser/counselling', label: 'Counselling' },
+  { href: '/iiser/seats', label: 'Seats' },
+  { href: '/iiser/cutoff', label: 'Cutoff' },
+  { href: '/iiser/institutes', label: 'The seven IISERs' },
 ];
 
 /** The official-source paragraph every IISER page ends with. */

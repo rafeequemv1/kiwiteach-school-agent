@@ -78,6 +78,24 @@ const GUIDES = [
     text: 'The real IAT papers as free 3-hour timed tests.',
     icon: CalendarDays,
   },
+  {
+    href: '/iiser/exam-date',
+    title: 'Dates and admission',
+    text: 'Exam date, registration, admit card, result and counselling.',
+    icon: CalendarDays,
+  },
+  {
+    href: '/iiser/cutoff',
+    title: 'Cutoff and seats',
+    text: 'Official 2026 closing ranks and seats for every IISER.',
+    icon: FileText,
+  },
+  {
+    href: '/iiser/institutes',
+    title: 'The seven IISERs',
+    text: 'Fees, seats, programmes and closing ranks for each.',
+    icon: BookOpen,
+  },
 ];
 
 export function IiserHubFacts() {
