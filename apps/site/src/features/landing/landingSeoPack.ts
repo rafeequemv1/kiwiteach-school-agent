@@ -33,7 +33,7 @@ const TERMS_DESCRIPTION =
   'Terms of use for the KiwiTeach teaching, assessment, and exam platform. Draft terms — replace with counsel-approved text before relying on them.';
 
 const ABOUT_DESCRIPTION =
-  'KiwiTeach helps students prepare for NEET and the IISER Aptitude Test with real past papers, answers and explanations, and gives teachers test tools. Founded by IISER alumni.';
+  'KiwiTeach is an AI agent for coaching institutes: it creates teaching content, builds test papers and conducts tests. Founded by IISER alumni.';
 
 const CONTACT_DESCRIPTION =
   'Contact KiwiTeach for product support, school onboarding, partnerships, billing, and institute enquiries.';
@@ -181,7 +181,7 @@ export function buildLandingSeoPack(
       };
     case 'about':
       return {
-        title: 'About KiwiTeach: NEET and IISER prep by IISER alumni',
+        title: 'About KiwiTeach: the AI agent for coaching institutes',
         description: ABOUT_DESCRIPTION,
         keywords: `${HOME_KEYWORDS}, about KiwiTeach, education company, AI for teachers`,
         canonical: abs(pathForMarketingTab('about')),

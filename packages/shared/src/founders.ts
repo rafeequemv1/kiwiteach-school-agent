@@ -18,27 +18,27 @@ export type Founder = {
 
 export const FOUNDERS: readonly Founder[] = [
   {
+    id: 'favaz-kozhikkoden',
+    name: 'Favaz Kozhikkoden',
+    role: 'Co-founder and CEO',
+    alumniOf: 'IISER Pune',
+    alumniUrl: 'https://www.iiserpune.ac.in',
+    bio: 'An IISER Pune graduate who leads KiwiTeach.',
+    sameAs: [],
+  },
+  {
     id: 'rafeeque-mavoor',
     name: 'Rafeeque Mavoor',
-    role: 'Co-founder and CEO',
+    role: 'Co-founder and CTO',
     alumniOf: 'IISER Thiruvananthapuram',
     alumniUrl: 'https://www.iisertvm.ac.in',
-    bio: 'An IISER Thiruvananthapuram graduate. He leads KiwiTeach and its exam-prep content: the NEET and IISER past papers, answers and guides on this site.',
+    bio: 'An IISER Thiruvananthapuram graduate. He builds the KiwiTeach platform and its exam-prep content: the test engine, question bank, and the NEET and IISER past papers, answers and guides on this site.',
     url: 'https://rafeeque.com',
     sameAs: [
       { label: 'rafeeque.com', url: 'https://rafeeque.com' },
       { label: 'X (Twitter)', url: 'https://x.com/rafeequemavoor' },
       { label: 'LinkedIn', url: 'https://www.linkedin.com/in/rafeequemavoor' },
     ],
-  },
-  {
-    id: 'favaz-kozhikkoden',
-    name: 'Favaz Kozhikkoden',
-    role: 'Co-founder and CTO',
-    alumniOf: 'IISER Pune',
-    alumniUrl: 'https://www.iiserpune.ac.in',
-    bio: 'An IISER Pune graduate. He builds the KiwiTeach platform: the test engine, question bank and the tools teachers and students use every day.',
-    sameAs: [],
   },
 ];
 

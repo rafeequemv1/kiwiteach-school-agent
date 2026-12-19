@@ -58,27 +58,27 @@ export const TRUST_PAGE_CONTENT: Record<
     label: 'About Us',
     title: 'About KiwiTeach',
     description:
-      'KiwiTeach helps students prepare for NEET and the IISER Aptitude Test with every real past paper, answers and explanations, and gives teachers, schools and coaching centres the tools to build and run tests. It was founded by two IISER graduates.',
+      'KiwiTeach is an AI agent for coaching institutes and schools. Teachers use it mainly to create teaching content, build test papers from a question bank, and conduct tests online or on paper. It was founded by two IISER graduates, Favaz Kozhikkoden and Rafeeque Mavoor.',
     sections: [
       {
-        title: 'Parent Company',
-        body: 'KiwiTeach is operated by KiwiTeach Learning, the business entity behind the education platform for teachers, schools, and coaching centres in India.',
+        title: 'What KiwiTeach does',
+        body: 'KiwiTeach works like an assistant for every teacher in an institute. Ask it for a lesson plan, slides, a mind map or flash cards and it drafts them; ask for a test and it builds the paper from a question bank by chapter, difficulty and pattern, with answer key and OMR sheet; then conduct the test as a timed online exam or print it, and see results by class and student.',
       },
       {
-        title: 'Our Story',
-        body: 'KiwiTeach started from a simple classroom problem: teachers spend too much time preparing materials that should be easier to create, review, and reuse.',
+        title: 'Who it is for',
+        body: 'Coaching institutes and schools in India, from a single teacher to a multi-branch institute, especially those preparing students for NEET and other entrance exams.',
       },
       {
-        title: 'Who We Are',
-        body: 'We are educators, product builders, and AI toolmakers focused on reducing repetitive work for teachers while keeping teacher judgment at the centre.',
+        title: 'Free exam prep for students',
+        body: 'The same platform powers our free NEET and IISER past papers: every paper as a timed test, with an answer and explanation for every question.',
       },
       {
-        title: 'What We Do',
-        body: 'We help educators create lesson plans, quizzes, question papers, NEET-style practice tests, and feedback workflows without repetitive formatting or manual prep.',
+        title: 'Who writes and checks our content',
+        body: 'KiwiTeach was founded by Favaz Kozhikkoden (IISER Pune) and Rafeeque Mavoor (IISER Thiruvananthapuram). Exam facts on the site come only from official sources such as NTA, NMC and the IISER admissions site, each linked with the date it was checked.',
       },
       {
-        title: 'Trusted Source Statement',
-        body: 'KiwiTeach content and product guidance are written to be practical, transparent, and teacher-reviewed for clarity, classroom usefulness, and responsible claims.',
+        title: 'Parent company',
+        body: 'KiwiTeach is operated by KiwiTeach Learning in Kerala, India.',
       },
     ],
   },
@@ -102,11 +102,11 @@ export const TRUST_PAGE_CONTENT: Record<
     label: 'Authors and Team',
     title: 'KiwiTeach Team',
     description:
-      'The people behind KiwiTeach: founded by IISER alumni Rafeeque Mavoor and Favaz Kozhikkoden, building NEET and IISER exam prep for students and test tools for teachers.',
+      'KiwiTeach was founded by IISER alumni Favaz Kozhikkoden and Rafeeque Mavoor. They build KiwiTeach, the AI agent coaching institutes use to create content, build test papers and conduct tests.',
     sections: [
       {
         title: 'Who writes and checks our content',
-        body: 'KiwiTeach was founded by Rafeeque Mavoor (IISER Thiruvananthapuram) and Favaz Kozhikkoden (IISER Pune). Exam facts on the site come only from official sources such as NTA, NMC, MCC and the IISER admissions site, each linked with the date it was checked.',
+        body: 'KiwiTeach was founded by Favaz Kozhikkoden (IISER Pune) and Rafeeque Mavoor (IISER Thiruvananthapuram). Exam facts on the site come only from official sources such as NTA, NMC, MCC and the IISER admissions site, each linked with the date it was checked.',
       },
       {
         title: 'Authors',
