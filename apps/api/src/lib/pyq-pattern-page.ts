@@ -148,6 +148,7 @@ export function patternPage(opts: { index: ChapterYear[]; papers: PaperCount[] }
 <p>Not announced yet (checked ${P.checked}). NTA sets it in the information bulletin for each year; we will update this page when the 2027 bulletin is out.</p>
 <h2>Official source</h2>
 <p>NTA, <a href="${P.bulletin}" rel="nofollow">Information Bulletin NEET (UG)-${P.year}</a> (pattern, marking, mode, duration and medium). Updates are on <a href="${P.ntaSite}" rel="nofollow">neet.nta.nic.in</a>. Last checked ${P.checked}.</p>
+<p>Related: <a href="/neet/eligibility">who can sit NEET</a> and <a href="/neet/exam-day">exam-day rules</a>.</p>
 <p style="margin-top:24px"><a class="cta" href="/neet/pyq">Try a real NEET paper as a timed test →</a></p>
 <style>.box{background:#f4f4f5;border-radius:12px;padding:4px 16px;margin:8px 0 12px}.n{color:#71717a;font-size:.86rem}</style>
 `;

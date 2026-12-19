@@ -117,6 +117,7 @@ Questions by NCERT chapter, 2012–2026: subject hubs ${ORIGIN}/neet/pyq/physics
 Chapter-wise weightage of every NEET paper 2012–2026 (questions per chapter, per paper, share, years asked, trend, removed chapters): ${ORIGIN}/neet/chapter-weightage.
 The official NEET (UG) 2026 syllabus (NMC UGMEB notice of 22 December 2025, confirmed by NTA on 8 January 2026), unit by unit with its NCERT chapters and past-paper question counts: ${ORIGIN}/neet/syllabus. No 2027 syllabus has been published yet.
 NEET (UG) 2026 exam pattern, from NTA's Information Bulletin: 180 compulsory MCQs (Physics 45, Chemistry 45, Biology 90), 720 marks, 3 hours, +4/−1/0 marking, pen and paper, 13 languages: ${ORIGIN}/neet/exam-pattern.
+NEET (UG) 2026 eligibility: minimum age 17 by 31 December 2026, no upper age limit, Class 12 with Physics, Chemistry, Biology/Biotechnology and English; qualifying percentile 50th (40th for SC/ST/OBC-NCL): ${ORIGIN}/neet/eligibility. Exam day: last entry 1:30 pm, test 2:00-5:00 pm, admit card plus photos and photo ID only: ${ORIGIN}/neet/exam-day.
 
 ## IISER Aptitude Test (IAT) past papers
 

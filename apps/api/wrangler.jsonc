@@ -41,7 +41,9 @@
       "/iiser/pyq/*",
       "/neet/chapter-weightage",
       "/neet/syllabus",
-      "/neet/exam-pattern"
+      "/neet/exam-pattern",
+      "/neet/eligibility",
+      "/neet/exam-day"
     ]
   },
 
