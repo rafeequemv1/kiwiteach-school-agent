@@ -3,10 +3,12 @@ import { Hono } from 'hono';
 import * as z from 'zod';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
+import { MOCK_PREVIEW_COUNT, neetMock, neetMockList } from '../lib/neet-mocks';
 import {
   DEFAULT_EXAM,
   filterOptions,
   practiceQuestions,
+  questionsById,
   yearCounts,
   yearQuestions,
 } from '../lib/pyq-public';
@@ -121,6 +123,20 @@ const SubmitBody = z.strictObject({
 
 export const contentRoutes = new Hono<AppEnv>()
   // ---- public ----------------------------------------------------------
+  // NEET full mocks made of past-paper questions (lib/neet-mocks.ts).
+  .get('/api/public/neet-mocks', (c) => {
+    c.header('Cache-Control', PUBLIC_CACHE);
+    return c.json(neetMockList());
+  })
+  .get('/api/public/neet-mocks/:slug/preview', async (c) => {
+    const mock = neetMock(c.req.param('slug'));
+    if (!mock) throw new ApiError(404, 'test_not_available', 'Test not available.');
+    const rows = await asVisitor(c, (db) =>
+      questionsById(db, DEFAULT_EXAM, mock.ids.slice(0, MOCK_PREVIEW_COUNT)),
+    );
+    c.header('Cache-Control', PUBLIC_CACHE);
+    return c.json(rows);
+  })
   .get('/api/public/pyq/year-counts', async (c) => {
     const min = param(Year.catch(2011), c.req.query('min') ?? 2011, 'year');
     const max = param(Year.catch(2026), c.req.query('max') ?? 2026, 'year');
@@ -192,6 +208,11 @@ export const contentRoutes = new Hono<AppEnv>()
     return c.json(rows);
   })
   // ---- signed in ---------------------------------------------------------
+  .get('/api/content/neet-mocks/:slug', async (c) => {
+    const mock = neetMock(c.req.param('slug'));
+    if (!mock) throw new ApiError(404, 'test_not_available', 'Test not available.');
+    return c.json(await asUser(c, (db) => questionsById(db, DEFAULT_EXAM, mock.ids)));
+  })
   .get('/api/content/pyq/filter-options', async (c) => {
     const exam = param(ExamSlug, c.req.query('exam') ?? DEFAULT_EXAM, 'exam');
     const options = await asUser(c, (db) => filterOptions(db, exam));

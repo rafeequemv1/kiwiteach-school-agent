@@ -421,11 +421,12 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
 };
 
 /** After the first questions: sign in (Google or an email code) to attend the whole paper. */
-function SignInToContinue({
+export function SignInToContinue({
   examName,
   yearPath,
   year,
   answeredUpTo,
+  paperName,
   onEmail,
   onSeeScore,
   onClose,
@@ -433,6 +434,8 @@ function SignInToContinue({
   examName: string;
   yearPath: string;
   year: number;
+  /** What the visitor is attending, if not "<exam> <year> paper" (e.g. "NEET full mock test 1"). */
+  paperName?: string;
   answeredUpTo: number;
   onEmail: () => void;
   onSeeScore: () => void;
@@ -456,8 +459,8 @@ function SignInToContinue({
           Sign in to continue
         </h2>
         <p className="mt-2 text-sm text-zinc-600">
-          You have done questions 1 to {answeredUpTo}. Sign in to attend the full {examName} {year}{' '}
-          paper and keep your results. It is free for students.
+          You have done questions 1 to {answeredUpTo}. Sign in to attend the full{' '}
+          {paperName ?? `${examName} ${year} paper`} and keep your results. It is free for students.
         </p>
         <div className="mt-5 grid gap-2">
           <GoogleButton href={googleStartHref(yearPath)} className="h-11" />

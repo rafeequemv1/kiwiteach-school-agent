@@ -50,6 +50,6 @@ KiwiTeach runs on the web at https://www.kiwiteach.com; students also practise o
 
 - [Journal](https://www.kiwiteach.com/blog): No articles yet; new guides for teachers are on the way.
 - [Free tools](https://www.kiwiteach.com/tools): No tools yet; new free tools for teachers are coming soon.
-- [Mock tests](https://www.kiwiteach.com/neet/mock-tests): No public mock tests yet; new ones are coming soon.
+- [NEET mock tests](https://www.kiwiteach.com/neet/mock-tests): Five free full mocks, 180 real NEET questions each in the current pattern, with answers and explanations.
 - [HTML sitemap](https://www.kiwiteach.com/sitemap): Every public page.
 - [XML sitemap](https://www.kiwiteach.com/sitemap.xml): Every public page with its last change date.

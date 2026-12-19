@@ -331,3 +331,40 @@ async function withTags(main: TenantDb, exam: string, rows: Row[]) {
   for (const t of found) tags.set(t.question_id, [...(tags.get(t.question_id) ?? []), t.tag]);
   return rows.map((r) => legacyRow(r, tags.get(r.id) ?? []));
 }
+
+/**
+ * Questions by id from one exam's published papers, in the order given, in the
+ * past-paper row shape. For the NEET full mocks (lib/neet-mocks.ts), which are
+ * sets of past-paper questions: each row says which paper it came from, and its
+ * subject is the chapter's (Physics, Chemistry, Botany, Zoology).
+ */
+export async function questionsById(db: TenantDb, exam: string, ids: readonly string[]) {
+  const rows = await inChunks(ids, (part) =>
+    published(db, exam).select(COLUMNS).where('q.id', 'in', part).execute(),
+  );
+  const byId = new Map<string, Row>(rows.map((r) => [r.id, r]));
+  const ordered: Row[] = [];
+  for (const id of ids) {
+    const r = byId.get(id);
+    if (r) ordered.push(r);
+  }
+  const out = await withTags(db, exam, ordered);
+  return out.map((row, i) => {
+    const r = ordered[i] as Row;
+    let meta: { chapter?: string; chapter_subject?: string } = {};
+    try {
+      meta = JSON.parse(r.meta || '{}');
+    } catch {
+      // Unreadable meta: keep the paper's own section.
+    }
+    return {
+      ...row,
+      // A stem may start with its number in the original paper ("175. An electron..."),
+      // which reads wrongly as question 1 of a mock.
+      question_text: row.question_text.replace(/^\s*(?:Q\.?\s*)?\d{1,3}[.)]\s+/, ''),
+      subject_name: meta.chapter_subject ?? row.subject_name,
+      chapter_name: meta.chapter ?? null,
+      metadata: { ...row.metadata, source_paper: `NEET ${r.year}` },
+    };
+  });
+}

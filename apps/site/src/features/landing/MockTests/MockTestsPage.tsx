@@ -44,7 +44,13 @@ export const MockTestsPage: React.FC<Props> = ({
     );
   }
 
-  return <MockTestsHub onSelectDatabase={(slug) => onNavigate(slug, null)} />;
+  return (
+    <MockTestsHub
+      onSelectDatabase={(slug) => onNavigate(slug, null)}
+      isLoggedIn={Boolean(isLoggedIn)}
+      onLoginClick={onLoginClick}
+    />
+  );
 };
 
 export default MockTestsPage;

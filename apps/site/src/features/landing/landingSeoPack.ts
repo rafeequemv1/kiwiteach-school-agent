@@ -48,7 +48,7 @@ const FEATURES_DESCRIPTION =
   'See what KiwiTeach does for teachers, students, and schools: lesson planning, test creation, online exams, mock practice, OMR, and student mobile app — in plain language.';
 
 const MOCK_TESTS_DESCRIPTION =
-  'Free online mock tests for entrance exam aspirants in India are coming soon on KiwiTeach: timed papers, +4/−1 marking and saved score reports. Practise NEET PYQ meanwhile.';
+  'Free NEET full mock tests online: 180 real NEET questions from 2012–2026 in the current pattern (45 each in Physics, Chemistry, Botany, Zoology), 3 hours, +4/−1 marking, answers and explanations.';
 
 const HTML_SITEMAP_DESCRIPTION =
   'Browse the public KiwiTeach HTML sitemap for product, NEET PYQ, company, policy, and editorial pages.';
@@ -133,7 +133,7 @@ export function buildLandingSeoPack(
           ? `${mockDbSlug?.toUpperCase() ?? 'Mock'} · ${mockTestId.replace(/-/g, ' ')} | ${SITE_NAME}`
           : mockDbSlug
             ? `${mockDbSlug.toUpperCase()} mock tests free online | ${SITE_NAME}`
-            : `Free online mock tests for entrance exams | ${SITE_NAME}`,
+            : `Free NEET mock tests online: full 180-question papers | ${SITE_NAME}`,
         description: MOCK_TESTS_DESCRIPTION,
         keywords: `${HOME_KEYWORDS}, free mock test India, online entrance exam practice, KiwiTeach mock tests`,
         canonical: abs(pathForMockTests(mockDbSlug, mockTestId)),
