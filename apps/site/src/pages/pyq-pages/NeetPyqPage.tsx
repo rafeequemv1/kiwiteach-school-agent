@@ -252,6 +252,12 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
               >
                 Syllabus
               </a>
+              <a
+                href="/neet/exam-pattern"
+                className="rounded-full border border-white/25 bg-white/10 px-3 py-1 font-medium text-white no-underline transition-colors hover:bg-white/20"
+              >
+                Pattern
+              </a>
             </nav>
           ) : null}
           <LandingCtaButton

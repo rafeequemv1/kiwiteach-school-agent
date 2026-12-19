@@ -154,7 +154,7 @@ ${table(rows)}`;
     .map((c) => `${escapeHtml(c.name)} (${c.total})`)
     .join(', ')}. Every chapter below links to all of its questions with answers.</p>
 <p class="label">Jump to</p>
-<div class="row">${SUBJECTS.map((s) => `<a class="chip" href="#${s}">${title(s)}</a>`).join('')}<a class="chip" href="#removed">Removed chapters</a><a class="chip" href="#method">How we counted</a><a class="chip" href="/neet/syllabus">NEET syllabus by unit</a></div>
+<div class="row">${SUBJECTS.map((s) => `<a class="chip" href="#${s}">${title(s)}</a>`).join('')}<a class="chip" href="#removed">Removed chapters</a><a class="chip" href="#method">How we counted</a><a class="chip" href="/neet/syllabus">NEET syllabus by unit</a><a class="chip" href="/neet/exam-pattern">Exam pattern</a></div>
 <h2>Top 10 chapters overall</h2>
 <table class="chap"><thead><tr><th>Chapter</th><th>Subject</th><th>Questions</th><th>Per paper</th></tr></thead><tbody>${top
     .map(

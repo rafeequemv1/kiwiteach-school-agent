@@ -116,6 +116,7 @@ Each year also has one page per subject with every question, the answer key and 
 Questions by NCERT chapter, 2012–2026: subject hubs ${ORIGIN}/neet/pyq/physics, /chemistry, /biology, /botany and /zoology rank the chapters by questions asked; each chapter has its own page, such as ${ORIGIN}/neet/pyq/physics/current-electricity, with every question, its answer, the count per year and the most-asked topics.
 Chapter-wise weightage of every NEET paper 2012–2026 (questions per chapter, per paper, share, years asked, trend, removed chapters): ${ORIGIN}/neet/chapter-weightage.
 The official NEET (UG) 2026 syllabus (NMC UGMEB notice of 22 December 2025, confirmed by NTA on 8 January 2026), unit by unit with its NCERT chapters and past-paper question counts: ${ORIGIN}/neet/syllabus. No 2027 syllabus has been published yet.
+NEET (UG) 2026 exam pattern, from NTA's Information Bulletin: 180 compulsory MCQs (Physics 45, Chemistry 45, Biology 90), 720 marks, 3 hours, +4/−1/0 marking, pen and paper, 13 languages: ${ORIGIN}/neet/exam-pattern.
 
 ## IISER Aptitude Test (IAT) past papers
 

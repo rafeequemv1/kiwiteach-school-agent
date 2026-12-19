@@ -40,7 +40,8 @@
       "/neet/pyq/*",
       "/iiser/pyq/*",
       "/neet/chapter-weightage",
-      "/neet/syllabus"
+      "/neet/syllabus",
+      "/neet/exam-pattern"
     ]
   },
 

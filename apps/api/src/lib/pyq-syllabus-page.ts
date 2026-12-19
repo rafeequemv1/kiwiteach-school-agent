@@ -88,7 +88,7 @@ export function syllabusPage(opts: { index: ChapterYear[] }): string {
   const main = `<h1>NEET syllabus ${S.year}: all ${unitCount} units, with the chapters and questions for each</h1>
 <div class="box"><p><strong>The NEET (UG) ${S.year} syllabus</strong> was finalised by the National Medical Commission's Under Graduate Medical Education Board (Public Notice ${escapeHtml(S.nmcNotice)}, ${S.nmcDate}). On ${S.ntaDate} NTA said it will set NEET (UG) ${S.year} strictly from this syllabus. It has ${unitCount} units: ${counts}. <strong>No NEET 2027 syllabus has been published yet</strong> (last checked ${S.checked}); until NMC notifies one, this is the syllabus to prepare from.</p></div>
 <p class="label">Jump to</p>
-<div class="row">${NEET_SYLLABUS.map((s) => `<a class="chip" href="#${s.key}">${s.name}</a>`).join('')}<a class="chip" href="#sources">Official sources</a><a class="chip" href="/neet/chapter-weightage">Chapter weightage</a></div>
+<div class="row">${NEET_SYLLABUS.map((s) => `<a class="chip" href="#${s.key}">${s.name}</a>`).join('')}<a class="chip" href="#sources">Official sources</a><a class="chip" href="/neet/chapter-weightage">Chapter weightage</a><a class="chip" href="/neet/exam-pattern">Exam pattern</a></div>
 <h2>Units asked most, NEET ${y0}–${y1}</h2>
 <table class="chap"><thead><tr><th>Unit</th><th>Subject</th><th>Questions</th><th>Per paper</th></tr></thead><tbody>${ranked
     .map(

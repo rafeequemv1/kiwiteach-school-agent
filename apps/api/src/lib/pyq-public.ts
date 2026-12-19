@@ -235,6 +235,14 @@ export async function chapterIndex(db: TenantDb, exam: string) {
   );
 }
 
+/** Questions in each published paper (year and session), for the exam-pattern page. */
+export async function paperCounts(db: TenantDb, exam: string) {
+  return published(db, exam)
+    .select((eb) => ['p.year', 'p.session', eb.fn.countAll<number>().as('questions')])
+    .groupBy(['p.year', 'p.session'])
+    .execute();
+}
+
 /**
  * Questions from chapters the syllabus no longer has (meta.old_chapter with
  * old_chapter_removed), per chapter and year, for the weightage page.
