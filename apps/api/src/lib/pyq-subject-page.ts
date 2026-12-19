@@ -9,6 +9,10 @@ import katex from 'katex';
 import 'katex/contrib/mhchem';
 import { escapeHtml, plainText } from './pyq-page';
 import { answerIndex, imageKeys, imageUrl, storedOptions } from './question-store';
+
+/** Written guides (dates, cutoffs, syllabus, analysis...) open on a plain white hero; practice pages keep the navy band. */
+const ARTICLE_KINDS = new Set(['cycle', 'rank', 'prep', 'general']);
+
 import { ctaBand, ctaBar, ctaCard, ctaFor, splitHero, withInlineCta } from './seo-cta';
 
 export type SubjectRow = {
@@ -590,6 +594,10 @@ a:hover{color:var(--brand2);text-decoration-color:currentColor}
 .hero .lead{color:#d6ddef;font-size:1.08rem;max-width:720px}.hero .lead strong{color:#fff}.hero .lead a{color:#fff}
 .hero p{color:#d6ddef}
 .hero .cta{background:#fff;color:var(--navy)}.hero .cta:hover{background:#eef0ff;color:var(--navy)}
+.hero.plain{background:none;color:var(--ink);border-bottom:1px solid var(--line)}.hero.plain::after{display:none}.hero.plain .wrap{padding-bottom:22px}
+.hero.plain .crumbs{color:var(--mute)}.hero.plain .crumbs a{color:#52525b;text-decoration-color:#c7c9d6}.hero.plain h1{color:var(--ink)}
+.hero.plain .lead,.hero.plain p{color:var(--ink2)}.hero.plain .lead strong,.hero.plain .lead a{color:var(--ink)}
+.hero.plain .cta{background:var(--ink);color:#fff}.hero.plain .cta:hover{background:#000;color:#fff}
 .wrap{max-width:860px;margin:0 auto;padding:14px 20px}
 .crumbs{font-size:.85rem;color:var(--mute);margin:18px 0 0}.crumbs a{color:#52525b}
 h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.13;letter-spacing:-.025em;margin:10px 0 10px;font-weight:700}
@@ -650,6 +658,9 @@ math{font-size:1.06em}
 .kt-band-in{max-width:860px;margin:0 auto;padding:34px 20px;display:grid;gap:18px}
 @media(min-width:720px){.kt-band-in{grid-template-columns:1fr auto;align-items:center}}
 .kt-band p{margin:0}.kt-band-title{color:#fff;font-size:1.35rem;font-weight:700;letter-spacing:-.01em;margin-bottom:6px !important}
+.kt-band.plain{background:var(--soft);color:var(--ink2);border-top:1px solid var(--line)}.kt-band.plain .kt-band-title{color:var(--ink)}
+.kt-band.plain .kt-btn-light{background:var(--ink);color:#fff}.kt-band.plain .kt-btn-light:hover{background:#000;color:#fff}
+.kt-band.plain .kt-btn-outline{border-color:#d6d8e6;color:var(--ink);background:#fff}.kt-band.plain .kt-btn-outline:hover{border-color:var(--brand);color:var(--brand2)}
 .kt-btn-light{background:#fff;color:var(--navy)}.kt-btn-light:hover{background:#eef0ff;color:var(--navy)}
 .kt-btn-outline{border:1px solid rgba(214,221,239,.5);color:#fff}.kt-btn-outline:hover{border-color:#fff;color:#fff}
 .kt-bar{position:fixed;left:10px;right:10px;bottom:10px;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ink);color:#fff;border-radius:14px;padding:9px 9px 9px 14px;font-size:.86rem;box-shadow:0 8px 24px rgba(16,35,71,.28)}
@@ -678,7 +689,7 @@ ${split?.style ?? ''}
 <a class="signin" href="/login">${words.signIn}</a>
 <a class="go" href="/signup" data-cta="${cta.kind}-header">${words.getStarted}</a>
 </nav></header>
-<section class="hero"><div class="wrap">
+<section class="hero${ARTICLE_KINDS.has(cta.kind) ? ' plain' : ''}"><div class="wrap">
 <nav class="crumbs" aria-label="${words.crumbs}">${crumbs
     .map((c, i) =>
       i === crumbs.length - 1
@@ -692,7 +703,7 @@ ${split ? split.hero : ''}
 ${body}
 ${byline}
 </main>
-${ctaBand(cta)}
+${ctaBand(cta, ARTICLE_KINDS.has(cta.kind))}
 <footer class="site"><div class="in">
 <div class="about"><a class="brand" href="/">${brandMark}KiwiTeach</a><p>${words.about}</p></div>
 <div><h4>NEET</h4><ul><li><a href="/neet">${words.neetHub}</a></li><li><a href="/neet/pyq">${words.pastPapers}</a></li><li><a href="/neet/syllabus">${words.syllabus}</a></li><li><a href="/neet/chapter-weightage">${words.weightage}</a></li><li><a href="/neet/cutoff">${words.cutoff}</a></li></ul></div>

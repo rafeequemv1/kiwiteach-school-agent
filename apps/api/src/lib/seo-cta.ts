@@ -158,8 +158,8 @@ export function ctaCard(c: Cta): string {
 }
 
 /** The band at the end of the page. */
-export function ctaBand(c: Cta): string {
-  return `<section class="kt-band" data-cta="${c.kind}-end" aria-label="Free practice"><div class="kt-band-in">
+export function ctaBand(c: Cta, plain = false): string {
+  return `<section class="kt-band${plain ? ' plain' : ''}" data-cta="${c.kind}-end" aria-label="Free practice"><div class="kt-band-in">
 <div><p class="kt-band-title">${c.title}</p><p class="kt-band-text">${c.text}</p></div>
 <div class="kt-cta-actions"><a class="kt-btn kt-btn-light" href="${c.primary.href}" data-cta="${c.kind}-end-start">${c.primary.label} →</a><a class="kt-btn kt-btn-outline" href="${c.secondary.href}" data-cta="${c.kind}-end-signup">${c.secondary.label}</a></div>
 </div></section>`;

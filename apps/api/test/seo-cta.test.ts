@@ -40,9 +40,9 @@ describe('sign-up calls to action', () => {
     const html = await (await call('/iiser/cutoff')).text();
     for (const part of [
       'class="go" href="/signup"',
-      'class="hero"',
+      'class="hero plain"',
       'class="kt-cta"',
-      'class="kt-band"',
+      'class="kt-band plain"',
       'class="kt-bar"',
     ])
       expect(html).toContain(part);
