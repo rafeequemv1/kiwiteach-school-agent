@@ -90,6 +90,7 @@ const rules = {
   '/robots.txt': { 'Cache-Control': 'public, max-age=3600, s-maxage=86400' },
   '/sitemap.xml': { 'Cache-Control': 'public, max-age=3600, s-maxage=86400' },
   '/sitemap-papers.xml': { 'Cache-Control': 'public, max-age=3600, s-maxage=86400' },
+  '/sitemap-chapters.xml': { 'Cache-Control': 'public, max-age=3600, s-maxage=86400' },
   // Plain-text summaries for AI assistants (https://llmstxt.org).
   '/llms.txt': { 'Cache-Control': 'public, max-age=3600, s-maxage=86400' },
   '/llms-full.txt': { 'Cache-Control': 'public, max-age=3600, s-maxage=86400' },

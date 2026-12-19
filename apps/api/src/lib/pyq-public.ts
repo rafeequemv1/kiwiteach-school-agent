@@ -1,4 +1,5 @@
 import type { TenantDb } from '@kiwiteach/db';
+import { sql } from 'kysely';
 import { inChunks } from './chunks';
 import {
   answerIndex,
@@ -185,6 +186,42 @@ export async function yearRows(db: TenantDb, exam: string, year: number) {
     .orderBy('p.session')
     .orderBy('pq.question_number')
     .limit(500)
+    .execute();
+}
+
+/**
+ * One chapter's questions across every paper, newest first, for the chapter
+ * pages (lib/pyq-chapter-page.ts). The chapter is read from the question's
+ * meta (chapter_subject, chapter_slug), copied there from the licensed
+ * chapters table, which visitors may not read.
+ */
+export async function chapterRows(db: TenantDb, exam: string, subject: string, slug: string) {
+  return published(db, exam)
+    .select(COLUMNS)
+    .where(sql<string>`json_extract(q.meta, '$.chapter_subject')`, '=', subject)
+    .where(sql<string>`json_extract(q.meta, '$.chapter_slug')`, '=', slug)
+    .orderBy('p.year', 'desc')
+    .orderBy('p.exam_date', 'desc')
+    .orderBy('p.session')
+    .orderBy('pq.question_number')
+    .limit(500)
+    .execute();
+}
+
+/** Every chapter with its questions per year, for the subject hubs and the chapter pages' links. */
+export async function chapterIndex(db: TenantDb, exam: string) {
+  return published(db, exam)
+    .select((eb) => [
+      sql<string>`json_extract(q.meta, '$.chapter_subject')`.as('subject'),
+      sql<string>`json_extract(q.meta, '$.chapter_slug')`.as('slug'),
+      sql<string>`json_extract(q.meta, '$.chapter')`.as('name'),
+      sql<number>`json_extract(q.meta, '$.chapter_class')`.as('class'),
+      sql<number>`json_extract(q.meta, '$.chapter_number')`.as('number'),
+      'p.year',
+      eb.fn.countAll<number>().as('questions'),
+    ])
+    .where(sql<string>`json_extract(q.meta, '$.chapter_slug')`, 'is not', null)
+    .groupBy(['subject', 'slug', 'name', 'class', 'number', 'p.year'])
     .execute();
 }
 

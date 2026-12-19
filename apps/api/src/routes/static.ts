@@ -2,13 +2,27 @@ import { APP_PATH } from '@kiwiteach/shared';
 import { type Context, Hono } from 'hono';
 import type { AppEnv } from '../env';
 import {
+  CHAPTER_SUBJECTS,
+  type ChapterYear,
+  chapterPage,
+  HUB_SUBJECTS,
+  subjectHubPage,
+} from '../lib/pyq-chapter-page';
+import {
   IISER_PAPER,
   NEET_PAPER,
   type PaperExam,
   type PaperRow,
   paperSection,
 } from '../lib/pyq-page';
-import { DEFAULT_EXAM, yearCounts, yearQuestions, yearRows } from '../lib/pyq-public';
+import {
+  chapterIndex,
+  chapterRows,
+  DEFAULT_EXAM,
+  yearCounts,
+  yearQuestions,
+  yearRows,
+} from '../lib/pyq-public';
 import {
   IISER_SUBJECTS,
   NEET_SUBJECTS,
@@ -59,6 +73,9 @@ export const staticRoutes = new Hono<AppEnv>()
   // into the fallback, so crawlers read the questions (lib/pyq-page.ts).
   .get('/neet/pyq/:year{[0-9]{4}}', (c) => paperPage(c, DEFAULT_EXAM, NEET_PAPER))
   .get('/iiser/pyq/:year{[0-9]{4}}', (c) => paperPage(c, 'iiser-iat', IISER_PAPER))
+  // NEET questions by chapter: a hub per subject and a page per chapter (lib/pyq-chapter-page.ts).
+  .get('/neet/pyq/:subject{[a-z]+}', (c) => chapterSite(c))
+  .get('/neet/pyq/:subject{[a-z]+}/:chapter{[a-z0-9-]+}', (c) => chapterSite(c))
   // One subject of a year's paper, written in full here (lib/pyq-subject-page.ts).
   .get('/neet/pyq/:year{[0-9]{4}}/:subject{[a-z]+}', (c) =>
     subjectPaperPage(c, DEFAULT_EXAM, NEET_SUBJECTS),
@@ -153,6 +170,50 @@ async function subjectPaperPage(c: Context<AppEnv>, exam: string, info: SubjectE
     years: counts.map((r) => r.year),
   });
   if (!html) return notFound();
+  const res = new Response(html, {
+    headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': PAPER_PAGE_CACHE },
+  });
+  if (cache) c.executionCtx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
+
+/** A NEET subject hub or chapter page; the site's not-found page for a chapter with no questions. */
+async function chapterSite(c: Context<AppEnv>) {
+  const subject = c.req.param('subject') ?? '';
+  const chapter = c.req.param('chapter');
+  // Any other address under /neet/pyq is the website's, as before.
+  const known: readonly string[] = chapter ? CHAPTER_SUBJECTS : HUB_SUBJECTS;
+  if (!known.includes(subject)) return c.env.ASSETS.fetch(c.req.raw);
+  const cache =
+    typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
+  const key = new Request(
+    new URL(`/neet/pyq/${subject}${chapter ? `/${chapter}` : ''}?v=1`, c.req.url).toString(),
+  );
+  const hit = await cache?.match(key);
+  if (hit) return hit;
+  const Subject = subject.charAt(0).toUpperCase() + subject.slice(1);
+  const [index, counts, rows] = await asVisitor(c, (db) =>
+    Promise.all([
+      chapterIndex(db, DEFAULT_EXAM),
+      yearCounts(db, DEFAULT_EXAM, 2000, 2100),
+      chapter ? chapterRows(db, DEFAULT_EXAM, Subject, chapter) : Promise.resolve([]),
+    ]),
+  );
+  const years = counts.map((r) => r.year);
+  const html = chapter
+    ? chapterPage({
+        subject,
+        slug: chapter,
+        rows: rows as unknown as SubjectRow[],
+        index: index as unknown as ChapterYear[],
+        explained: PAPER_PAGE_ANSWERS,
+        years,
+      })
+    : subjectHubPage({ subject, index: index as unknown as ChapterYear[], years });
+  if (!html) {
+    const page = await c.env.ASSETS.fetch(new Request(new URL('/404.html', c.req.url)));
+    return new Response(page.body, { status: 404, headers: page.headers });
+  }
   const res = new Response(html, {
     headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': PAPER_PAGE_CACHE },
   });

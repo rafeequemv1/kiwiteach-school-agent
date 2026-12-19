@@ -162,3 +162,4 @@ Disallow: /forgot-password
 
 Sitemap: https://www.kiwiteach.com/sitemap.xml
 Sitemap: https://www.kiwiteach.com/sitemap-papers.xml
+Sitemap: https://www.kiwiteach.com/sitemap-chapters.xml

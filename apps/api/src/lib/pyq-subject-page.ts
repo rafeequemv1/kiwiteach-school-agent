@@ -24,6 +24,7 @@ export type SubjectRow = {
   year: number;
   session: string;
   source_note: string | null;
+  topic?: string | null;
 };
 
 type Meta = { chapter?: unknown; old_chapter?: unknown; old_chapter_removed?: unknown };
@@ -68,8 +69,8 @@ export const IISER_SUBJECTS: SubjectExam = {
   subjects: ['biology', 'chemistry', 'mathematics', 'physics'],
 };
 
-const ORIGIN = 'https://www.kiwiteach.com';
-const SESSION_NAMES: Record<string, string> = {
+export const ORIGIN = 'https://www.kiwiteach.com';
+export const SESSION_NAMES: Record<string, string> = {
   main: 'Main exam',
   're-exam': 'Re-exam',
   'phase-2': 'Phase 2',
@@ -124,10 +125,43 @@ function img(key: string, alt: string): string {
   return `<img src="${escapeHtml(imageUrl(key))}" alt="${escapeHtml(alt)}" loading="lazy">`;
 }
 
+/** Where a question's chapter has its own page (NEET only): /neet/pyq/physics/current-electricity. */
+export function chapterHref(r: Pick<SubjectRow, 'meta'>): string | null {
+  const m = metaOf(r as SubjectRow) as Meta & { chapter_slug?: unknown; chapter_subject?: unknown };
+  if (typeof m.chapter_slug !== 'string' || typeof m.chapter_subject !== 'string') return null;
+  return `/neet/pyq/${m.chapter_subject.toLowerCase()}/${m.chapter_slug}`;
+}
+
 function question(r: SubjectRow, exam: SubjectExam, subject: string, explain: boolean): string {
-  const n = r.question_number;
-  const alt = `Figure for ${exam.name} ${r.year} ${subject} question ${n}`;
+  return questionItem(r, {
+    alt: `Figure for ${exam.name} ${r.year} ${subject} question ${r.question_number}`,
+    explain,
+    more: 'Sign in and attend the paper to see the explanation for this question.',
+    chapterLink: true,
+  });
+}
+
+/**
+ * One question as a list item: stem, figure, lists, options, the answer and,
+ * when `explain`, its explanation. `source` is a line naming where it was asked
+ * (chapter pages); `chapterLink` links the chapter tag to its chapter page.
+ */
+export function questionItem(
+  r: SubjectRow,
+  o: {
+    alt: string;
+    explain: boolean;
+    more: string;
+    source?: string;
+    chapterLink?: boolean;
+    /** The number shown, when not the paper's own (chapter pages number 1, 2, 3...). */
+    index?: number;
+  },
+): string {
+  const { alt, explain } = o;
+  const n = o.index ?? r.question_number;
   const parts: string[] = [`<li class="q" id="q${n}" value="${n}">`];
+  if (o.source) parts.push(`<p class="src">${o.source}</p>`);
   parts.push(`<div class="stem">${richText(r.stem)}</div>`);
   for (const key of imageKeys(r.images)) parts.push(`<p class="fig">${img(key, alt)}</p>`);
   try {
@@ -163,14 +197,15 @@ function question(r: SubjectRow, exam: SubjectExam, subject: string, explain: bo
       `<details class="ans"${explain ? ' open' : ''}><summary>Answer: (${a + 1})</summary>`,
     );
     if (explain && r.explanation) parts.push(`<div class="ex">${richText(r.explanation)}</div>`);
-    else if (!explain)
-      parts.push(
-        `<p class="more">Sign in and attend the paper to see the explanation for this question.</p>`,
-      );
+    else if (!explain) parts.push(`<p class="more">${escapeHtml(o.more)}</p>`);
     parts.push('</details>');
   }
   const chapter = chapterOf(r);
-  if (chapter) parts.push(`<p class="tag">${escapeHtml(chapter)}</p>`);
+  const href = o.chapterLink ? chapterHref(r) : null;
+  if (chapter)
+    parts.push(
+      `<p class="tag">${href ? `<a href="${href}">${escapeHtml(chapter)}</a>` : escapeHtml(chapter)}</p>`,
+    );
   parts.push('</li>');
   return parts.join('');
 }
@@ -205,6 +240,12 @@ export function subjectPage(opts: {
   const url = `${ORIGIN}${exam.path}/${year}/${subject}`;
   const yearUrl = `${ORIGIN}${exam.path}/${year}`;
   const ch = chapters(rows);
+  const chapterLinks = new Map<string, string>();
+  for (const r of rows) {
+    const c = chapterOf(r);
+    const h = chapterHref(r);
+    if (c && h) chapterLinks.set(c, h);
+  }
   const sessions = [...new Set(rows.map((r) => r.session))];
   const paperWord = sessions.length > 1 ? `${sessions.length} papers` : 'paper';
   const top = ch
@@ -287,20 +328,64 @@ export function subjectPage(opts: {
   const link = (href: string, text: string, current = false) =>
     current ? `<span class="chip on">${text}</span>` : `<a class="chip" href="${href}">${text}</a>`;
 
+  return pageShell({
+    title: pageTitle,
+    description,
+    url,
+    crumbs,
+    ld: ld['@graph'],
+    nav: exam,
+    main: `<h1>${escapeHtml(`${exam.name} ${year} ${Subject} questions with answer key`)}</h1>
+<p class="lead">All ${rows.length} ${escapeHtml(Subject)} questions of the ${escapeHtml(exam.name)} ${year} ${paperWord}, with the answer to every question and the full explanation for the first ${explained}. Copied from the original paper, with figures redrawn and answers checked by KiwiTeach.</p>
+<a class="cta" href="${exam.path}/${year}">Attend the full ${escapeHtml(exam.name)} ${year} paper as a timed test →</a>
+<p class="label">${year} by subject</p>
+<div class="row">${subjectsHere.map((s) => link(`${exam.path}/${year}/${s}`, title(s), s === subject)).join('')}${link(`${exam.path}/${year}`, 'Whole paper')}</div>
+<p class="label">${escapeHtml(Subject)} in other years</p>
+<div class="row">${otherYears.map((y) => link(`${exam.path}/${y}/${subject}`, String(y), y === year)).join('')}</div>
+${
+  ch.length
+    ? `<h2>Chapters asked in ${escapeHtml(Subject)}, ${year}</h2><table class="chap"><thead><tr><th>Chapter</th><th>Questions</th></tr></thead><tbody>${ch
+        .map(
+          ([c, n]) =>
+            `<tr><td>${chapterLinks.get(c) ? `<a href="${chapterLinks.get(c)}">${escapeHtml(c)}</a>` : escapeHtml(c)}</td><td>${n}</td></tr>`,
+        )
+        .join('')}</tbody></table>`
+    : ''
+}
+<h2>${escapeHtml(`${exam.name} ${year} ${Subject} questions`)}</h2>
+${body.join('\n')}
+<p style="margin-top:28px"><a class="cta" href="${exam.path}/${year}">Attend the ${escapeHtml(exam.name)} ${year} paper as a timed test →</a></p>
+`,
+  });
+}
+
+/** The site's crumbs, header and footer around a page's own content. */
+export function pageShell(o: {
+  title: string;
+  description: string;
+  url: string;
+  crumbs: { name: string; item: string }[];
+  /** schema.org nodes for the page (WebPage, BreadcrumbList, ...). */
+  ld: unknown[];
+  nav: Pick<SubjectExam, 'hub' | 'path'>;
+  main: string;
+}): string {
+  const { crumbs } = o;
+  const ld = { '@context': 'https://schema.org', '@graph': o.ld };
   return `<!DOCTYPE html>
 <html lang="en-IN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeHtml(pageTitle)}</title>
-<meta name="description" content="${escapeHtml(description)}">
-<link rel="canonical" href="${url}">
+<title>${escapeHtml(o.title)}</title>
+<meta name="description" content="${escapeHtml(o.description)}">
+<link rel="canonical" href="${o.url}">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta property="og:site_name" content="KiwiTeach">
-<meta property="og:title" content="${escapeHtml(pageTitle)}">
-<meta property="og:description" content="${escapeHtml(description)}">
+<meta property="og:title" content="${escapeHtml(o.title)}">
+<meta property="og:description" content="${escapeHtml(o.description)}">
 <meta property="og:type" content="website">
-<meta property="og:url" content="${url}">
+<meta property="og:url" content="${o.url}">
 <meta property="og:image" content="${ORIGIN}/og-default.png">
 <meta property="og:locale" content="en_IN">
 <meta name="twitter:card" content="summary_large_image">
@@ -344,13 +429,17 @@ h3{font-size:.85rem;text-transform:uppercase;letter-spacing:.1em;color:#52525b;m
 .tag{margin:8px 0 0;font-size:.8rem;color:#71717a}
 math{font-size:1.06em}
 footer{border-top:1px solid #e4e4e7;margin-top:40px;font-size:.88rem;color:#71717a}
+.src{margin:0 0 4px;font-size:.8rem;color:#71717a}.src a{color:#52525b}
+.bars td{padding:3px 4px;border-bottom:1px solid #f0f0f2}.bars td:first-child{width:56px;color:#52525b}.bars td:last-child{width:40px;text-align:right}
+.bar{display:block;height:10px;border-radius:5px;background:#18181b;min-width:2px}
+.chap a{text-decoration:none}.chap a:hover{text-decoration:underline}
 </style>
 </head>
 <body>
 <header class="top"><nav aria-label="Primary navigation">
 <a class="brand" href="/">KiwiTeach</a>
-<a href="${exam.hub.path}">${escapeHtml(exam.hub.name)}</a>
-<a href="${exam.path}">Past papers</a>
+<a href="${o.nav.hub.path}">${escapeHtml(o.nav.hub.name)}</a>
+<a href="${o.nav.path}">Past papers</a>
 <a href="/blog">Blog</a>
 <a href="/pricing">Pricing</a>
 </nav></header>
@@ -362,24 +451,7 @@ footer{border-top:1px solid #e4e4e7;margin-top:40px;font-size:.88rem;color:#7171
         : `<a href="${c.item}">${escapeHtml(c.name)}</a>`,
     )
     .join(' › ')}</nav>
-<h1>${escapeHtml(`${exam.name} ${year} ${Subject} questions with answer key`)}</h1>
-<p class="lead">All ${rows.length} ${escapeHtml(Subject)} questions of the ${escapeHtml(exam.name)} ${year} ${paperWord}, with the answer to every question and the full explanation for the first ${explained}. Copied from the original paper, with figures redrawn and answers checked by KiwiTeach.</p>
-<a class="cta" href="${exam.path}/${year}">Attend the full ${escapeHtml(exam.name)} ${year} paper as a timed test →</a>
-<p class="label">${year} by subject</p>
-<div class="row">${subjectsHere.map((s) => link(`${exam.path}/${year}/${s}`, title(s), s === subject)).join('')}${link(`${exam.path}/${year}`, 'Whole paper')}</div>
-<p class="label">${escapeHtml(Subject)} in other years</p>
-<div class="row">${otherYears.map((y) => link(`${exam.path}/${y}/${subject}`, String(y), y === year)).join('')}</div>
-${
-  ch.length
-    ? `<h2>Chapters asked in ${escapeHtml(Subject)}, ${year}</h2><table class="chap"><thead><tr><th>Chapter</th><th>Questions</th></tr></thead><tbody>${ch
-        .map(([c, n]) => `<tr><td>${escapeHtml(c)}</td><td>${n}</td></tr>`)
-        .join('')}</tbody></table>`
-    : ''
-}
-<h2>${escapeHtml(`${exam.name} ${year} ${Subject} questions`)}</h2>
-${body.join('\n')}
-<p style="margin-top:28px"><a class="cta" href="${exam.path}/${year}">Attend the ${escapeHtml(exam.name)} ${year} paper as a timed test →</a></p>
-</main>
+${o.main}</main>
 <footer><div class="wrap">
 <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/editorial-guidelines">Editorial guidelines</a> · <a href="/sitemap">Sitemap</a>
 <p>© 2026 KiwiTeach Learning.</p>
