@@ -369,17 +369,46 @@ export function pageShell(o: {
   ld: unknown[];
   nav: Pick<SubjectExam, 'hub' | 'path'>;
   main: string;
+  /** The page's language: Hindi pages (/hi/...) get Hindi navigation. English by default. */
+  lang?: 'en' | 'hi';
+  /** The page in each language, when it has a translation: written as hreflang links. */
+  alternates?: { en: string; hi: string };
 }): string {
   const { crumbs } = o;
+  const hi = o.lang === 'hi';
+  const words = hi
+    ? {
+        pastPapers: 'पिछले प्रश्नपत्र',
+        blog: 'ब्लॉग',
+        pricing: 'मूल्य',
+        privacy: 'गोपनीयता',
+        terms: 'नियम',
+        editorial: 'संपादकीय दिशानिर्देश',
+        sitemap: 'साइटमैप',
+        crumbs: 'ब्रेडक्रंब',
+      }
+    : {
+        pastPapers: 'Past papers',
+        blog: 'Blog',
+        pricing: 'Pricing',
+        privacy: 'Privacy',
+        terms: 'Terms',
+        editorial: 'Editorial guidelines',
+        sitemap: 'Sitemap',
+        crumbs: 'Breadcrumb',
+      };
+  const alternates = o.alternates
+    ? `\n<link rel="alternate" hreflang="en-IN" href="${o.alternates.en}">\n<link rel="alternate" hreflang="hi-IN" href="${o.alternates.hi}">\n<link rel="alternate" hreflang="x-default" href="${o.alternates.en}">`
+    : '';
   const ld = { '@context': 'https://schema.org', '@graph': o.ld };
   return `<!DOCTYPE html>
-<html lang="en-IN">
+<html lang="${hi ? 'hi-IN' : 'en-IN'}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${escapeHtml(o.title)}</title>
 <meta name="description" content="${escapeHtml(o.description)}">
-<link rel="canonical" href="${o.url}">
+<link rel="canonical" href="${o.url}">${alternates}
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta property="og:site_name" content="KiwiTeach">
 <meta property="og:title" content="${escapeHtml(o.title)}">
@@ -387,7 +416,7 @@ export function pageShell(o: {
 <meta property="og:type" content="website">
 <meta property="og:url" content="${o.url}">
 <meta property="og:image" content="${ORIGIN}/og-default.png">
-<meta property="og:locale" content="en_IN">
+<meta property="og:locale" content="${hi ? 'hi_IN' : 'en_IN'}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico">
 <script defer data-site="6i4k3amu" data-domain="kiwiteach.com" src="https://piqo.app/piqo.js"></script>
@@ -439,12 +468,12 @@ footer{border-top:1px solid #e4e4e7;margin-top:40px;font-size:.88rem;color:#7171
 <header class="top"><nav aria-label="Primary navigation">
 <a class="brand" href="/">KiwiTeach</a>
 <a href="${o.nav.hub.path}">${escapeHtml(o.nav.hub.name)}</a>
-<a href="${o.nav.path}">Past papers</a>
-<a href="/blog">Blog</a>
-<a href="/pricing">Pricing</a>
+<a href="${o.nav.path}">${words.pastPapers}</a>
+<a href="/blog">${words.blog}</a>
+<a href="/pricing">${words.pricing}</a>
 </nav></header>
 <main class="wrap">
-<nav class="crumbs" aria-label="Breadcrumb">${crumbs
+<nav class="crumbs" aria-label="${words.crumbs}">${crumbs
     .map((c, i) =>
       i === crumbs.length - 1
         ? escapeHtml(c.name)
@@ -453,7 +482,7 @@ footer{border-top:1px solid #e4e4e7;margin-top:40px;font-size:.88rem;color:#7171
     .join(' › ')}</nav>
 ${o.main}</main>
 <footer><div class="wrap">
-<a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/editorial-guidelines">Editorial guidelines</a> · <a href="/sitemap">Sitemap</a>
+<a href="/privacy">${words.privacy}</a> · <a href="/terms">${words.terms}</a> · <a href="/editorial-guidelines">${words.editorial}</a> · <a href="/sitemap">${words.sitemap}</a>
 <p>© 2026 KiwiTeach Learning.</p>
 </div></footer>
 </body>

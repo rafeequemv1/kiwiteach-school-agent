@@ -51,6 +51,7 @@
       "/neet/answer-key",
       "/neet/result",
       "/neet/what-is-neet",
+        "/hi/neet/*",
       "/iiser/exam-pattern",
       "/iiser/syllabus",
       "/neet/questions",

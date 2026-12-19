@@ -119,5 +119,14 @@ ${sections}
 <p style="margin-top:24px"><a class="cta" href="/neet/pyq">Practise with NEET past papers as timed tests →</a></p>
 <style>.box{background:#f4f4f5;border-radius:12px;padding:4px 16px;margin:8px 0 12px}.n{color:#71717a;font-size:.86rem}.scroll{overflow-x:auto}.syl td{vertical-align:top}.syl td:nth-child(3),.syl td:nth-child(4){text-align:right;white-space:nowrap}.grp th{text-align:left !important;background:#f4f4f5;text-transform:uppercase;font-size:.75rem;letter-spacing:.08em;color:#52525b}</style>
 `;
-  return pageShell({ title: pageTitle, description, url, crumbs, ld, nav: NEET_SUBJECTS, main });
+  return pageShell({
+    title: pageTitle,
+    description,
+    url,
+    crumbs,
+    ld,
+    nav: NEET_SUBJECTS,
+    main,
+    alternates: { en: url, hi: `${ORIGIN}/hi/neet/syllabus` },
+  });
 }

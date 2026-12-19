@@ -21,6 +21,8 @@ export function shell(opts: {
   faqs: Faq[];
   /** Replaces the default "Official source" paragraph (the 2026 bulletin). */
   sources?: string;
+  /** The Hindi version's path, when the page has one (/hi/neet/what-is-neet). */
+  hindi?: string;
 }): string {
   const url = `${ORIGIN}${opts.path}`;
   const crumbs = [
@@ -76,6 +78,7 @@ ${opts.sources ?? `<p>NTA, <a href="${BULLETIN}" rel="nofollow">Information Bull
     ld,
     nav: NEET_SUBJECTS,
     main,
+    ...(opts.hindi ? { alternates: { en: url, hi: `${ORIGIN}${opts.hindi}` } } : {}),
   });
 }
 

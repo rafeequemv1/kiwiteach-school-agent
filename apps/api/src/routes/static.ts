@@ -13,6 +13,7 @@ import {
   whatIsNeetPage,
 } from '../lib/neet-cycle-pages';
 import { eligibilityPage, examDayPage } from '../lib/neet-fact-pages';
+import { hiPatternPage, hiSyllabusPage, hiWhatIsNeetPage } from '../lib/neet-hindi-pages';
 import { NEET_MOCKS } from '../lib/neet-mocks';
 import {
   QUESTION_PAGES,
@@ -126,6 +127,11 @@ export const staticRoutes = new Hono<AppEnv>()
   .get('/neet/answer-key', () => htmlPage(answerKeyPage()))
   .get('/neet/result', () => htmlPage(resultPage()))
   .get('/neet/what-is-neet', () => htmlPage(whatIsNeetPage()))
+  // Hindi versions of three guides (lib/neet-hindi-pages.ts), linked to the English pages
+  // with hreflang.
+  .get('/hi/neet/what-is-neet', () => htmlPage(hiWhatIsNeetPage()))
+  .get('/hi/neet/exam-pattern', (c) => patternSite(c, 'hi'))
+  .get('/hi/neet/syllabus', (c) => syllabusSite(c, 'hi'))
   // IISER guide pages: the official IAT pattern and syllabus with what our papers show
   // (lib/iiser-pattern-page.ts, lib/iiser-syllabus-page.ts).
   .get('/iiser/exam-pattern', (c) => iiserSite(c, 'exam-pattern'))
@@ -304,35 +310,41 @@ async function weightageSite(c: Context<AppEnv>) {
   return res;
 }
 
-/** The NEET syllabus page. */
-async function syllabusSite(c: Context<AppEnv>) {
+/** The NEET syllabus page, in English or Hindi. */
+async function syllabusSite(c: Context<AppEnv>, lang: 'en' | 'hi' = 'en') {
   const cache =
     typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
-  const key = new Request(new URL('/neet/syllabus?v=4', c.req.url).toString());
+  const path = lang === 'hi' ? '/hi/neet/syllabus?v=1' : '/neet/syllabus?v=5';
+  const key = new Request(new URL(path, c.req.url).toString());
   const hit = await cache?.match(key);
   if (hit) return hit;
-  const index = await asVisitor(c, (db) => chapterIndex(db, DEFAULT_EXAM));
-  const res = new Response(syllabusPage({ index: index as unknown as ChapterYear[] }), {
+  const index = (await asVisitor(c, (db) =>
+    chapterIndex(db, DEFAULT_EXAM),
+  )) as unknown as ChapterYear[];
+  const html = lang === 'hi' ? hiSyllabusPage({ index }) : syllabusPage({ index });
+  const res = new Response(html, {
     headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': PAPER_PAGE_CACHE },
   });
   if (cache) c.executionCtx.waitUntil(cache.put(key, res.clone()));
   return res;
 }
 
-/** The NEET exam-pattern page. */
-async function patternSite(c: Context<AppEnv>) {
+/** The NEET exam-pattern page, in English or Hindi. */
+async function patternSite(c: Context<AppEnv>, lang: 'en' | 'hi' = 'en') {
   const cache =
     typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
-  const key = new Request(new URL('/neet/exam-pattern?v=3', c.req.url).toString());
+  const path = lang === 'hi' ? '/hi/neet/exam-pattern?v=1' : '/neet/exam-pattern?v=4';
+  const key = new Request(new URL(path, c.req.url).toString());
   const hit = await cache?.match(key);
   if (hit) return hit;
   const [index, papers] = await asVisitor(c, (db) =>
     Promise.all([chapterIndex(db, DEFAULT_EXAM), paperCounts(db, DEFAULT_EXAM)]),
   );
-  const html = patternPage({
+  const opts = {
     index: index as unknown as ChapterYear[],
     papers: papers as unknown as PaperCount[],
-  });
+  };
+  const html = lang === 'hi' ? hiPatternPage(opts) : patternPage(opts);
   const res = new Response(html, {
     headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': PAPER_PAGE_CACHE },
   });

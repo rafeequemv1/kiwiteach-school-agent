@@ -380,5 +380,6 @@ ${docFigure(DOCS.pattern)}
     body,
     faqs: WHAT_IS_FAQS,
     sources: sources([BULLETIN_SRC, ['NTA, NEET (UG) page', NTA_NEET_PAGE]]),
+    hindi: '/hi/neet/what-is-neet',
   });
 }
