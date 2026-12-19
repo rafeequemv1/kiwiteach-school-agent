@@ -52,7 +52,9 @@
       "/neet/result",
       "/neet/what-is-neet",
       "/iiser/exam-pattern",
-      "/iiser/syllabus"
+      "/iiser/syllabus",
+      "/neet/questions",
+      "/neet/questions/*"
     ]
   },
 

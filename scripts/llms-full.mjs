@@ -152,6 +152,7 @@ ${faqs(KIWITABLE_FAQS)}
 
 - Journal (articles for teachers and schools): ${ORIGIN}/blog
 - Free classroom tools: ${ORIGIN}/tools
+- NEET question bank: ${ORIGIN}/neet/questions. NEET past-paper questions one per page, each with the question as set (figures redrawn), the answer, a step-by-step explanation by KiwiTeach, the NCERT chapter and section it comes from, where and when it was asked, and similar questions from the same chapter. Published in batches; questions used in the mock tests never get a page.
 - NEET full mock tests: ${ORIGIN}/neet/mock-tests. Five free mocks, each a full NEET paper in the current pattern: 180 real NEET questions from 2012–2026 (45 each in Physics, Chemistry, Botany and Zoology), 3 hours, +4 for a correct answer and −1 for a wrong one, with answers and explanations. Chapters appear in proportion to their share of past questions; chapters removed from the syllabus are left out; no question repeats across the mocks. The first 10 questions are open to everyone; the rest needs a free sign-in.
 
 ## Contact

@@ -61,6 +61,8 @@ export interface QuestionsTable {
   match_columns: string | null;
   visual_type: string | null;
   time_to_solve: number | null;
+  /** The NCERT chapter and section the question comes from (migration 0098). */
+  ncert_source: string | null;
   quality_rating: number | null;
   source: 'pyq' | 'kiwiteach' | 'ai' | 'reference' | 'import';
   status: Generated<QuestionStatus>;
@@ -176,6 +178,7 @@ export const QUESTION_STORE_COLUMNS = {
     'created_by',
     'created_at',
     'updated_at',
+    'ncert_source',
   ],
   question_exams: ['question_id', 'exam_id', 'subject', 'chapter_id', 'status', 'created_at'],
   question_tags: ['question_id', 'tag'],

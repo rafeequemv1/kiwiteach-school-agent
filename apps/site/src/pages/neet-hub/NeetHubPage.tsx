@@ -47,7 +47,10 @@ function isNeetPost(post: BlogPost): boolean {
   return /\bneet\b/i.test(`${post.title} ${post.category} ${post.keywords ?? ''}`);
 }
 
-/** A link that navigates inside the site on a plain click, and opens normally otherwise. */
+/**
+ * A link that navigates inside the site on a plain click, and opens normally otherwise;
+ * without `onGo` (a page the server writes) it is a plain link.
+ */
 function HubLink({
   href,
   onGo,
@@ -55,7 +58,7 @@ function HubLink({
   children,
 }: {
   href: string;
-  onGo: () => void;
+  onGo?: () => void;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -64,7 +67,7 @@ function HubLink({
       href={href}
       className={className}
       onClick={(e) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        if (!onGo || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
         e.preventDefault();
         onGo();
         window.scrollTo({ top: 0 });
@@ -163,7 +166,7 @@ const NeetHubPage: React.FC<NeetHubPageProps> = ({ onNavigate }) => {
       </section>
 
       <section className="px-4 py-10 md:px-6 md:py-14">
-        <div className="mx-auto grid max-w-6xl gap-4 md:grid-cols-3">
+        <div className="mx-auto grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <HubCard
             icon={<ClipboardList className="size-5" aria-hidden />}
             title="Past papers"
@@ -175,10 +178,17 @@ const NeetHubPage: React.FC<NeetHubPageProps> = ({ onNavigate }) => {
           <HubCard
             icon={<Timer className="size-5" aria-hidden />}
             title="Mock tests"
-            text="Full-length NEET mock tests with +4 / −1 marking and a score report."
+            text="Five full NEET mocks: 180 real NEET questions each, 3 hours, +4 / −1, with explanations."
             href={pathForMarketingTab('mock-tests')}
             cta="See mock tests"
             onGo={() => onNavigate('mock-tests')}
+          />
+          <HubCard
+            icon={<FileText className="size-5" aria-hidden />}
+            title="Question bank"
+            text="NEET questions one at a time, each with the answer, an explanation and its NCERT section."
+            href="/neet/questions"
+            cta="Browse questions"
           />
           <HubCard
             icon={<BookOpen className="size-5" aria-hidden />}
@@ -341,7 +351,7 @@ function HubCard({
   text: string;
   href: string;
   cta: string;
-  onGo: () => void;
+  onGo?: () => void;
 }) {
   return (
     <HubLink

@@ -5,6 +5,7 @@
  * per subject (/neet/pyq/physics) ranking its chapters. Written in full by the
  * server, in the same shell as the subject pages (lib/pyq-subject-page.ts).
  */
+import { questionPageById } from './neet-question-pages';
 import { escapeHtml } from './pyq-page';
 import {
   NEET_SUBJECTS,
@@ -184,12 +185,13 @@ export function chapterPage(opts: {
       const session = rows.some((o) => o.year === r.year && o.session !== r.session)
         ? ` ${SESSION_NAMES[r.session] ?? title(r.session)}`
         : '';
+      const own = questionPageById((r as SubjectRow & { id?: string }).id ?? '');
       return questionItem(r, {
         alt: `Figure for NEET ${r.year} question ${r.question_number}, ${ch.name}`,
         explain: i < explained,
         more: 'Sign in to KiwiTeach to see the explanation for this question.',
         index: i + 1,
-        source: `<a href="${page}#q${r.question_number}">NEET ${r.year}${escapeHtml(session)}</a> · Question ${r.question_number}`,
+        source: `<a href="${page}#q${r.question_number}">NEET ${r.year}${escapeHtml(session)}</a> · Question ${r.question_number}${own ? ` · <a href="/neet/questions/${own.slug}">Question page</a>` : ''}`,
       });
     })
     .join('');

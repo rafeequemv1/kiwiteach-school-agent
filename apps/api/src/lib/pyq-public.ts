@@ -401,3 +401,16 @@ export async function questionsById(db: TenantDb, exam: string, ids: readonly st
     };
   });
 }
+
+/**
+ * Questions for the one-question pages (lib/neet-question-pages.ts): the
+ * past-paper columns plus the NCERT line, time to solve and difficulty.
+ */
+export async function questionPageRows(db: TenantDb, exam: string, ids: readonly string[]) {
+  return inChunks(ids, (part) =>
+    published(db, exam)
+      .select([...COLUMNS, 'q.ncert_source', 'q.time_to_solve'])
+      .where('q.id', 'in', part)
+      .execute(),
+  );
+}

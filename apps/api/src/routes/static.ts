@@ -1,6 +1,8 @@
 import { APP_PATH } from '@kiwiteach/shared';
 import { type Context, Hono } from 'hono';
 import type { AppEnv } from '../env';
+import { iiserPatternPage, type SubjectCount } from '../lib/iiser-pattern-page';
+import { type ChapterNameCount, iiserSyllabusPage } from '../lib/iiser-syllabus-page';
 import {
   admitCardPage,
   answerKeyPage,
@@ -10,9 +12,15 @@ import {
   resultPage,
   whatIsNeetPage,
 } from '../lib/neet-cycle-pages';
-import { iiserPatternPage, type SubjectCount } from '../lib/iiser-pattern-page';
-import { type ChapterNameCount, iiserSyllabusPage } from '../lib/iiser-syllabus-page';
 import { eligibilityPage, examDayPage } from '../lib/neet-fact-pages';
+import {
+  QUESTION_PAGES,
+  type QuestionPageRow,
+  questionHubPage,
+  questionPage,
+  questionPageBySlug,
+  similarPages,
+} from '../lib/neet-question-pages';
 import {
   CHAPTER_SUBJECTS,
   type ChapterYear,
@@ -34,6 +42,7 @@ import {
   chapterRows,
   DEFAULT_EXAM,
   paperCounts,
+  questionPageRows,
   removedChapterIndex,
   subjectCounts,
   yearCounts,
@@ -93,6 +102,9 @@ export const staticRoutes = new Hono<AppEnv>()
   .get('/neet/pyq/:year{[0-9]{4}}', (c) => paperPage(c, DEFAULT_EXAM, NEET_PAPER))
   .get('/iiser/pyq/:year{[0-9]{4}}', (c) => paperPage(c, 'iiser-iat', IISER_PAPER))
   // NEET questions by chapter: a hub per subject and a page per chapter (lib/pyq-chapter-page.ts).
+  // One page per past-paper question, and the question bank hub (lib/neet-question-pages.ts).
+  .get('/neet/questions', (c) => questionSite(c, null))
+  .get('/neet/questions/:slug{[a-z0-9-]+}', (c) => questionSite(c, c.req.param('slug')))
   .get('/neet/pyq/:subject{[a-z]+}', (c) => chapterSite(c))
   .get('/neet/pyq/:subject{[a-z]+}/:chapter{[a-z0-9-]+}', (c) => chapterSite(c))
   // Questions per NCERT chapter over every NEET paper (lib/pyq-weightage-page.ts).
@@ -226,7 +238,7 @@ async function chapterSite(c: Context<AppEnv>) {
   const cache =
     typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
   const key = new Request(
-    new URL(`/neet/pyq/${subject}${chapter ? `/${chapter}` : ''}?v=3`, c.req.url).toString(),
+    new URL(`/neet/pyq/${subject}${chapter ? `/${chapter}` : ''}?v=4`, c.req.url).toString(),
   );
   const hit = await cache?.match(key);
   if (hit) return hit;
@@ -356,6 +368,54 @@ async function iiserSite(c: Context<AppEnv>, page: 'exam-pattern' | 'syllabus') 
             chapterNameCounts(db, 'iiser-iat'),
           )) as unknown as ChapterNameCount[],
         });
+  const res = new Response(html, {
+    headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': PAPER_PAGE_CACHE },
+  });
+  if (cache) c.executionCtx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
+
+/** A question page, or the question bank hub when `slug` is null. */
+async function questionSite(c: Context<AppEnv>, slug: string | null) {
+  const page = slug === null ? null : questionPageBySlug(slug);
+  if (slug !== null && !page) {
+    const notFound = await c.env.ASSETS.fetch(new Request(new URL('/404.html', c.req.url)));
+    return new Response(notFound.body, { status: 404, headers: notFound.headers });
+  }
+  const cache =
+    typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
+  const key = new Request(new URL(`/neet/questions/${slug ?? ''}?v=2`, c.req.url).toString());
+  const hit = await cache?.match(key);
+  if (hit) return hit;
+  let html: string | null;
+  if (page) {
+    const similar = similarPages(page);
+    const rows = (await asVisitor(c, (db) =>
+      questionPageRows(db, DEFAULT_EXAM, [page.id, ...similar.map((p) => p.id)]),
+    )) as unknown as QuestionPageRow[];
+    const byId = new Map(rows.map((r) => [r.id, r]));
+    html = questionPage({
+      page,
+      row: byId.get(page.id),
+      similar: similar.flatMap((p) => {
+        const row = byId.get(p.id);
+        return row ? [{ page: p, row }] : [];
+      }),
+    });
+  } else {
+    const rows = (await asVisitor(c, (db) =>
+      questionPageRows(
+        db,
+        DEFAULT_EXAM,
+        QUESTION_PAGES.map((p) => p.id),
+      ),
+    )) as unknown as QuestionPageRow[];
+    html = questionHubPage(rows);
+  }
+  if (!html) {
+    const notFound = await c.env.ASSETS.fetch(new Request(new URL('/404.html', c.req.url)));
+    return new Response(notFound.body, { status: 404, headers: notFound.headers });
+  }
   const res = new Response(html, {
     headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': PAPER_PAGE_CACHE },
   });
