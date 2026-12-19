@@ -31,6 +31,7 @@ import {
   type SubjectRow,
   subjectPage,
 } from '../lib/pyq-subject-page';
+import { syllabusPage } from '../lib/pyq-syllabus-page';
 import { type RemovedYear, weightagePage } from '../lib/pyq-weightage-page';
 import { asVisitor } from '../lib/tenant';
 
@@ -80,6 +81,8 @@ export const staticRoutes = new Hono<AppEnv>()
   .get('/neet/pyq/:subject{[a-z]+}/:chapter{[a-z0-9-]+}', (c) => chapterSite(c))
   // Questions per NCERT chapter over every NEET paper (lib/pyq-weightage-page.ts).
   .get('/neet/chapter-weightage', (c) => weightageSite(c))
+  // The official NEET syllabus by unit, with its chapters and questions (lib/pyq-syllabus-page.ts).
+  .get('/neet/syllabus', (c) => syllabusSite(c))
   // One subject of a year's paper, written in full here (lib/pyq-subject-page.ts).
   .get('/neet/pyq/:year{[0-9]{4}}/:subject{[a-z]+}', (c) =>
     subjectPaperPage(c, DEFAULT_EXAM, NEET_SUBJECTS),
@@ -191,7 +194,7 @@ async function chapterSite(c: Context<AppEnv>) {
   const cache =
     typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
   const key = new Request(
-    new URL(`/neet/pyq/${subject}${chapter ? `/${chapter}` : ''}?v=2`, c.req.url).toString(),
+    new URL(`/neet/pyq/${subject}${chapter ? `/${chapter}` : ''}?v=3`, c.req.url).toString(),
   );
   const hit = await cache?.match(key);
   if (hit) return hit;
@@ -229,7 +232,7 @@ async function chapterSite(c: Context<AppEnv>) {
 async function weightageSite(c: Context<AppEnv>) {
   const cache =
     typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
-  const key = new Request(new URL('/neet/chapter-weightage?v=2', c.req.url).toString());
+  const key = new Request(new URL('/neet/chapter-weightage?v=3', c.req.url).toString());
   const hit = await cache?.match(key);
   if (hit) return hit;
   const [index, removed] = await asVisitor(c, (db) =>
@@ -245,6 +248,21 @@ async function weightageSite(c: Context<AppEnv>) {
     return new Response(page.body, { status: 404, headers: page.headers });
   }
   const res = new Response(html, {
+    headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': PAPER_PAGE_CACHE },
+  });
+  if (cache) c.executionCtx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
+
+/** The NEET syllabus page. */
+async function syllabusSite(c: Context<AppEnv>) {
+  const cache =
+    typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
+  const key = new Request(new URL('/neet/syllabus?v=2', c.req.url).toString());
+  const hit = await cache?.match(key);
+  if (hit) return hit;
+  const index = await asVisitor(c, (db) => chapterIndex(db, DEFAULT_EXAM));
+  const res = new Response(syllabusPage({ index: index as unknown as ChapterYear[] }), {
     headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': PAPER_PAGE_CACHE },
   });
   if (cache) c.executionCtx.waitUntil(cache.put(key, res.clone()));

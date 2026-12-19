@@ -246,6 +246,12 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
               >
                 Weightage
               </a>
+              <a
+                href="/neet/syllabus"
+                className="rounded-full border border-white/25 bg-white/10 px-3 py-1 font-medium text-white no-underline transition-colors hover:bg-white/20"
+              >
+                Syllabus
+              </a>
             </nav>
           ) : null}
           <LandingCtaButton

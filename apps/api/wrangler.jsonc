@@ -39,7 +39,8 @@
       "/dashboard/*",
       "/neet/pyq/*",
       "/iiser/pyq/*",
-      "/neet/chapter-weightage"
+      "/neet/chapter-weightage",
+      "/neet/syllabus"
     ]
   },
 

@@ -287,7 +287,7 @@ export function subjectHubPage(opts: {
 <div class="row">${hubs}</div>
 <h2>Chapters ranked by questions asked</h2>
 ${tables}
-<p><a href="/neet/chapter-weightage">Chapter-wise weightage of all four subjects, with trends →</a></p>
+<p><a href="/neet/chapter-weightage">Chapter-wise weightage of all four subjects, with trends →</a> · <a href="/neet/syllabus">NEET syllabus by unit →</a></p>
 <p class="label">${escapeHtml(title(yearSlug))} by year</p>
 <div class="row">${years.map((y) => `<a class="chip" href="/neet/pyq/${y}/${yearSlug}">${y}</a>`).join('')}</div>
 `;
