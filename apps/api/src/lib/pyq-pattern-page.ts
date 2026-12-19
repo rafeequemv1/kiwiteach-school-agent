@@ -4,6 +4,8 @@
  * papers show: which chapters carry the marks and how the paper has changed.
  * Recheck when NTA publishes the 2027 bulletin.
  */
+
+import { DOC_CSS, DOCS, docFigure } from './neet-docs';
 import { type ChapterYear, chapterList } from './pyq-chapter-page';
 import { escapeHtml } from './pyq-page';
 import { NEET_SUBJECTS, ORIGIN, pageShell } from './pyq-subject-page';
@@ -118,6 +120,7 @@ export function patternPage(opts: { index: ChapterYear[]; papers: PaperCount[] }
     .join(
       '',
     )}<tr><td><strong>Total</strong></td><td><strong>${total}</strong></td><td><strong>${marks}</strong></td></tr></tbody></table>
+${docFigure(DOCS.pattern)}
 <h2>Marking scheme</h2>
 <ul>
 <li>Correct or most appropriate answer: <strong>+4</strong></li>
@@ -150,7 +153,7 @@ export function patternPage(opts: { index: ChapterYear[]; papers: PaperCount[] }
 <p>NTA, <a href="${P.bulletin}" rel="nofollow">Information Bulletin NEET (UG)-${P.year}</a> (pattern, marking, mode, duration and medium). Updates are on <a href="${P.ntaSite}" rel="nofollow">neet.nta.nic.in</a>. Last checked ${P.checked}.</p>
 <p>Related: <a href="/neet/eligibility">who can sit NEET</a> and <a href="/neet/exam-day">exam-day rules</a>.</p>
 <p style="margin-top:24px"><a class="cta" href="/neet/pyq">Try a real NEET paper as a timed test →</a></p>
-<style>.box{background:#f4f4f5;border-radius:12px;padding:4px 16px;margin:8px 0 12px}.n{color:#71717a;font-size:.86rem}</style>
+<style>${DOC_CSS}.box{background:#f4f4f5;border-radius:12px;padding:4px 16px;margin:8px 0 12px}.n{color:#71717a;font-size:.86rem}</style>
 `;
   return pageShell({ title: pageTitle, description, url, crumbs, ld, nav: NEET_SUBJECTS, main });
 }

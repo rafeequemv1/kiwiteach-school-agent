@@ -1,6 +1,15 @@
 import { APP_PATH } from '@kiwiteach/shared';
 import { type Context, Hono } from 'hono';
 import type { AppEnv } from '../env';
+import {
+  admitCardPage,
+  answerKeyPage,
+  applicationPage,
+  examDatePage,
+  reExamPage,
+  resultPage,
+  whatIsNeetPage,
+} from '../lib/neet-cycle-pages';
 import { eligibilityPage, examDayPage } from '../lib/neet-fact-pages';
 import {
   CHAPTER_SUBJECTS,
@@ -91,6 +100,13 @@ export const staticRoutes = new Hono<AppEnv>()
   // Fact pages from the NTA bulletin (lib/neet-fact-pages.ts); no database reads.
   .get('/neet/eligibility', (c) => factSite(c, 'eligibility'))
   .get('/neet/exam-day', (c) => factSite(c, 'exam-day'))
+  .get('/neet/exam-date', () => htmlPage(examDatePage()))
+  .get('/neet/2026-re-exam', () => htmlPage(reExamPage()))
+  .get('/neet/application-form', () => htmlPage(applicationPage()))
+  .get('/neet/admit-card', () => htmlPage(admitCardPage()))
+  .get('/neet/answer-key', () => htmlPage(answerKeyPage()))
+  .get('/neet/result', () => htmlPage(resultPage()))
+  .get('/neet/what-is-neet', () => htmlPage(whatIsNeetPage()))
   // One subject of a year's paper, written in full here (lib/pyq-subject-page.ts).
   .get('/neet/pyq/:year{[0-9]{4}}/:subject{[a-z]+}', (c) =>
     subjectPaperPage(c, DEFAULT_EXAM, NEET_SUBJECTS),
@@ -281,7 +297,7 @@ async function syllabusSite(c: Context<AppEnv>) {
 async function patternSite(c: Context<AppEnv>) {
   const cache =
     typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
-  const key = new Request(new URL('/neet/exam-pattern?v=2', c.req.url).toString());
+  const key = new Request(new URL('/neet/exam-pattern?v=3', c.req.url).toString());
   const hit = await cache?.match(key);
   if (hit) return hit;
   const [index, papers] = await asVisitor(c, (db) =>
@@ -301,6 +317,13 @@ async function patternSite(c: Context<AppEnv>) {
 /** A NEET fact page built from constants (eligibility, exam day). */
 function factSite(_c: Context<AppEnv>, page: 'eligibility' | 'exam-day') {
   const html = page === 'eligibility' ? eligibilityPage() : examDayPage();
+  return new Response(html, {
+    headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': PAPER_PAGE_CACHE },
+  });
+}
+
+/** A page built from constants, served with the paper-page cache header. */
+function htmlPage(html: string) {
   return new Response(html, {
     headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': PAPER_PAGE_CACHE },
   });

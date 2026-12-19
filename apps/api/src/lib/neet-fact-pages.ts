@@ -3,21 +3,24 @@
  * Information Bulletin NEET (UG)-2026 (chapters 6, 8 and 10-13). No database
  * reads. Recheck both against the 2027 bulletin when NTA publishes it.
  */
+import { DOC_CSS, DOCS, docFigure } from './neet-docs';
 import { PATTERN } from './pyq-pattern-page';
 import { NEET_SUBJECTS, ORIGIN, pageShell } from './pyq-subject-page';
 
 const CHECKED = PATTERN.checked;
 const BULLETIN = PATTERN.bulletin;
 
-type Faq = { q: string; a: string };
+export type Faq = { q: string; a: string };
 
-function shell(opts: {
+export function shell(opts: {
   path: string;
   crumb: string;
   title: string;
   description: string;
   body: string;
   faqs: Faq[];
+  /** Replaces the default "Official source" paragraph (the 2026 bulletin). */
+  sources?: string;
 }): string {
   const url = `${ORIGIN}${opts.path}`;
   const crumbs = [
@@ -60,10 +63,10 @@ function shell(opts: {
 <h2>Questions</h2>
 ${faqs}
 <h2>Official source</h2>
-<p>NTA, <a href="${BULLETIN}" rel="nofollow">Information Bulletin NEET (UG)-2026</a>. Updates are posted on <a href="${PATTERN.ntaSite}" rel="nofollow">neet.nta.nic.in</a>. Last checked ${CHECKED}; the 2027 bulletin is not out yet.</p>
-<p class="chips"><a class="chip" href="/neet/exam-pattern">Exam pattern</a><a class="chip" href="/neet/syllabus">Syllabus</a><a class="chip" href="/neet/eligibility">Eligibility</a><a class="chip" href="/neet/exam-day">Exam day</a><a class="chip" href="/neet/chapter-weightage">Chapter weightage</a></p>
+${opts.sources ?? `<p>NTA, <a href="${BULLETIN}" rel="nofollow">Information Bulletin NEET (UG)-2026</a>. Updates are posted on <a href="${PATTERN.ntaSite}" rel="nofollow">neet.nta.nic.in</a>. Last checked ${CHECKED}; the 2027 bulletin is not out yet.</p>`}
+<p class="chips"><a class="chip" href="/neet/exam-pattern">Exam pattern</a><a class="chip" href="/neet/syllabus">Syllabus</a><a class="chip" href="/neet/eligibility">Eligibility</a><a class="chip" href="/neet/exam-day">Exam day</a><a class="chip" href="/neet/exam-date">Exam date 2027</a><a class="chip" href="/neet/application-form">Application form</a><a class="chip" href="/neet/admit-card">Admit card</a><a class="chip" href="/neet/answer-key">Answer key</a><a class="chip" href="/neet/result">Result</a><a class="chip" href="/neet/chapter-weightage">Chapter weightage</a></p>
 <p style="margin-top:24px"><a class="cta" href="/neet/pyq">Try a real NEET paper as a timed test →</a></p>
-<style>.box{background:#f4f4f5;border-radius:12px;padding:4px 16px;margin:8px 0 12px}.n{color:#71717a;font-size:.86rem}</style>
+<style>${DOC_CSS}table.chap td:last-child,table.chap th:last-child{text-align:left}.box{background:#f4f4f5;border-radius:12px;padding:4px 16px;margin:8px 0 12px}.n{color:#71717a;font-size:.86rem}</style>
 `;
   return pageShell({
     title: opts.title,
@@ -108,6 +111,7 @@ export function eligibilityPage(): string {
 <tr><td>Minimum age</td><td>17 years by 31 December 2026: born on or before 31 December 2009 (all categories), as per GMER-2023 (amended 16 June 2023)</td></tr>
 <tr><td>Upper age limit</td><td>None</td></tr>
 </tbody></table>
+${docFigure(DOCS.age)}
 <h2>Qualifying examination</h2>
 <p>NTA lists seven routes (codes 01–07). In short:</p>
 <ul>
@@ -137,7 +141,8 @@ export function eligibilityPage(): string {
 <tr><td>General-EWS, OBC-NCL</td><td>₹1,600</td></tr>
 <tr><td>SC, ST, PwBD, third gender</td><td>₹1,000</td></tr>
 <tr><td>Centre outside India</td><td>₹9,500</td></tr>
-</tbody></table>`;
+</tbody></table>
+${docFigure(DOCS.datesFees)}`;
   return shell({
     path: '/neet/eligibility',
     crumb: 'Eligibility',
@@ -186,6 +191,7 @@ export function examDayPage(): string {
 <tr><td>2:00 pm</td><td>Test starts</td></tr>
 <tr><td>5:00 pm</td><td>Test ends (6:00 pm for eligible PwD/PwBD candidates)</td></tr>
 </tbody></table>
+${docFigure(DOCS.examDay)}
 <p>Signals are given at the start, at half-time and before the end. Nobody may leave before the test ends, and the OMR sheet must be handed to the invigilator.</p>
 <h2>What to bring (only these)</h2>
 <ul>

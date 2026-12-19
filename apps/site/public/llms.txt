@@ -23,6 +23,13 @@ KiwiTeach runs on the web at https://www.kiwiteach.com; students also practise o
 - [NEET exam pattern 2026](https://www.kiwiteach.com/neet/exam-pattern): From NTA's NEET (UG) 2026 Information Bulletin: 180 compulsory MCQs (Physics 45, Chemistry 45, Biology 90), 720 marks, 180 minutes, +4 correct, −1 wrong, 0 unanswered, pen and paper in one shift, 13 languages; plus how the paper changed (200 questions with a choice in 2021–2024) and which chapters carry the marks.
 - [NEET eligibility 2026](https://www.kiwiteach.com/neet/eligibility): From the NTA 2026 bulletin: 17 by 31 Dec 2026 (born on or before 31 Dec 2009), no upper age limit, Class 12 with Physics, Chemistry, Biology/Biotechnology and English (additional subjects allowed), qualifying percentile 50th (40th SC/ST/OBC, 45th PwBD general), tie-break order, fees.
 - [NEET exam day guidelines](https://www.kiwiteach.com/neet/exam-day): Entry 11 am, last entry 1:30 pm, test 2–5 pm (2026); documents to bring, barred items, dress code, admit card rules, from the NTA bulletin.
+- [NEET 2027 exam date](https://www.kiwiteach.com/neet/exam-date): Not yet notified by NTA; NTA's schedule is bulletin Feb 2027, registration Feb–Mar 2027, exam on the first Sunday of May (2 May 2027), result June 2027; plus the 2026 timeline.
+- [NEET 2026 re-exam](https://www.kiwiteach.com/neet/2026-re-exam): From NTA notices: re-examination on 21 June 2026, 2:00–5:15 pm, no fee, city update 15–21 May, answer key challenge 25–28 June, OMR challenge 13–15 July; both 2026 papers as free tests.
+- [NEET application form](https://www.kiwiteach.com/neet/application-form): Online at neet.nta.nic.in; 2026 window 8 Feb–8 Mar; fees by category; upload sizes; three steps.
+- [NEET admit card](https://www.kiwiteach.com/neet/admit-card): Download rules, what to check, what to do about mistakes, documents to bring.
+- [NEET answer key](https://www.kiwiteach.com/neet/answer-key): Provisional key, paid online challenge per question, expert review, final key; OMR response challenge.
+- [NEET result](https://www.kiwiteach.com/neet/result): Score card, All India Rank, qualifying percentile, no re-evaluation, tie-break order, counselling.
+- [What is NEET](https://www.kiwiteach.com/neet/what-is-neet): Full form, conducting body, courses, pattern, eligibility, languages, result, in one page.
 - [IISER hub](https://www.kiwiteach.com/iiser): IISER Aptitude Test (IAT) past papers and the exam pattern.
 - [IISER IAT PYQ by year](https://www.kiwiteach.com/iiser/pyq): IAT papers from 2017 to 2025 (no IAT in 2020) as timed online tests with answers and explanations; each year is at https://www.kiwiteach.com/iiser/pyq/ followed by the year.
 
