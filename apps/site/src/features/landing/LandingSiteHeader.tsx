@@ -1,5 +1,5 @@
-import { ChevronDown, Layout, Menu, X } from 'lucide-react';
-import type { Dispatch, SetStateAction } from 'react';
+import { ChevronDown, ChevronRight, Layout, Menu, X } from 'lucide-react';
+import { type Dispatch, type SetStateAction, useState } from 'react';
 import { KiwiTeachLogoMark } from './KiwiTeachLogoMark';
 import { LandingCtaButton } from './LandingCtaButton';
 import type { PushMarketingRoute } from './landingPageShared';
@@ -93,29 +93,10 @@ export function LandingSiteHeader({
                       />
                     </button>
                     {pagesDropdownOpen ? (
-                      <div
-                        role="menu"
-                        className="absolute left-1/2 top-full mt-3 grid w-[34rem] -translate-x-1/2 grid-cols-2 gap-2 rounded-xl border border-zinc-100 bg-white p-3 shadow-xl shadow-zinc-900/10"
-                        onMouseDown={(e) => e.preventDefault()}
-                      >
-                        {EXAM_MENU.map((group) => (
-                          <div key={group.title} className="min-w-0">
-                            <p className="px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
-                              {group.title}
-                            </p>
-                            {[group.hub, ...group.items].map((item, i) => (
-                              <ExamMenuLink
-                                key={item.href}
-                                item={item}
-                                strong={i === 0}
-                                active={item.tab ? isLandingNavLinkActive(item.tab) : false}
-                                goToTab={goToTab}
-                                className="block rounded-lg px-3 py-2 text-[14px] no-underline transition-colors"
-                              />
-                            ))}
-                          </div>
-                        ))}
-                      </div>
+                      <ExamsMegaMenu
+                        isLandingNavLinkActive={isLandingNavLinkActive}
+                        goToTab={goToTab}
+                      />
                     ) : null}
                   </div>
                 );
@@ -219,5 +200,62 @@ export function ExamMenuLink({
     >
       {item.label}
     </a>
+  );
+}
+
+/** Desktop Exams menu: exams on the left; hovering (or focusing) one shows its main pages. */
+function ExamsMegaMenu({
+  isLandingNavLinkActive,
+  goToTab,
+}: {
+  isLandingNavLinkActive: (linkId: string) => boolean;
+  goToTab: (tabId: string) => void;
+}) {
+  const [open, setOpen] = useState(0);
+  const group = EXAM_MENU[open] ?? EXAM_MENU[0];
+  return (
+    <div
+      role="menu"
+      className="absolute left-1/2 top-full mt-3 flex w-[30rem] -translate-x-1/2 overflow-hidden rounded-xl border border-zinc-100 bg-white shadow-xl shadow-zinc-900/10"
+      onMouseDown={(e) => e.preventDefault()}
+    >
+      <div className="w-44 shrink-0 border-r border-zinc-100 bg-zinc-50/70 p-2">
+        {EXAM_MENU.map((g, i) => (
+          <a
+            key={g.title}
+            role="menuitem"
+            href={g.hub.href}
+            onMouseEnter={() => setOpen(i)}
+            onFocus={() => setOpen(i)}
+            onClick={(e) => {
+              if (!g.hub.tab) return;
+              e.preventDefault();
+              goToTab(g.hub.tab);
+            }}
+            className={`flex items-center justify-between rounded-lg px-3 py-2.5 no-underline transition-colors ${
+              i === open ? 'bg-white shadow-xs' : 'hover:bg-white/70'
+            }`}
+          >
+            <span>
+              <span className="block text-[14px] font-semibold text-black">{g.title}</span>
+              <span className="block text-xs font-medium text-zinc-500">{g.hint}</span>
+            </span>
+            <ChevronRight className="size-3.5 text-zinc-400" aria-hidden />
+          </a>
+        ))}
+      </div>
+      <div className="min-w-0 flex-1 p-2">
+        {[group.hub, ...group.items].map((item, i) => (
+          <ExamMenuLink
+            key={item.href}
+            item={item}
+            strong={i === 0}
+            active={item.tab ? isLandingNavLinkActive(item.tab) : false}
+            goToTab={goToTab}
+            className="block rounded-lg px-3 py-2 text-[14px] no-underline transition-colors"
+          />
+        ))}
+      </div>
+    </div>
   );
 }
