@@ -10,9 +10,6 @@ import 'katex/contrib/mhchem';
 import { escapeHtml, plainText } from './pyq-page';
 import { answerIndex, imageKeys, imageUrl, storedOptions } from './question-store';
 
-/** Written guides (dates, cutoffs, syllabus, analysis...) open on a plain white hero; practice pages keep the navy band. */
-const ARTICLE_KINDS = new Set(['cycle', 'rank', 'prep', 'general']);
-
 import { ctaBand, ctaBar, ctaCard, ctaFor, splitHero, withInlineCta } from './seo-cta';
 
 export type SubjectRow = {
@@ -689,7 +686,7 @@ ${split?.style ?? ''}
 <a class="signin" href="/login">${words.signIn}</a>
 <a class="go" href="/signup" data-cta="${cta.kind}-header">${words.getStarted}</a>
 </nav></header>
-<section class="hero${ARTICLE_KINDS.has(cta.kind) ? ' plain' : ''}"><div class="wrap">
+<section class="hero plain"><div class="wrap">
 <nav class="crumbs" aria-label="${words.crumbs}">${crumbs
     .map((c, i) =>
       i === crumbs.length - 1
@@ -703,7 +700,7 @@ ${split ? split.hero : ''}
 ${body}
 ${byline}
 </main>
-${ctaBand(cta, ARTICLE_KINDS.has(cta.kind))}
+${ctaBand(cta, true)}
 <footer class="site"><div class="in">
 <div class="about"><a class="brand" href="/">${brandMark}KiwiTeach</a><p>${words.about}</p></div>
 <div><h4>NEET</h4><ul><li><a href="/neet">${words.neetHub}</a></li><li><a href="/neet/pyq">${words.pastPapers}</a></li><li><a href="/neet/syllabus">${words.syllabus}</a></li><li><a href="/neet/chapter-weightage">${words.weightage}</a></li><li><a href="/neet/cutoff">${words.cutoff}</a></li></ul></div>
