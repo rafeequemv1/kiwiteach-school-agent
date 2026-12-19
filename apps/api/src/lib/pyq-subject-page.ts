@@ -9,6 +9,7 @@ import katex from 'katex';
 import 'katex/contrib/mhchem';
 import { escapeHtml, plainText } from './pyq-page';
 import { answerIndex, imageKeys, imageUrl, storedOptions } from './question-store';
+import { ctaBand, ctaBar, ctaCard, ctaFor, splitHero, withInlineCta } from './seo-cta';
 
 export type SubjectRow = {
   stem: string;
@@ -484,6 +485,18 @@ export function pageShell(o: {
         editorial: 'संपादकीय दिशानिर्देश',
         sitemap: 'साइटमैप',
         crumbs: 'ब्रेडक्रंब',
+        signIn: 'साइन इन',
+        getStarted: 'मुफ़्त शुरू करें',
+        about:
+          'NEET और IISER के असली पिछले प्रश्नपत्र, उत्तर और व्याख्या के साथ, मुफ़्त टाइम्ड टेस्ट के रूप में। शिक्षकों के लिए टेस्ट बनाने के टूल भी।',
+        neetHub: 'NEET हब',
+        iiserHub: 'IISER हब',
+        syllabus: 'सिलेबस',
+        weightage: 'अध्याय-वार वेटेज',
+        cutoff: 'कटऑफ',
+        mockTests: 'मॉक टेस्ट',
+        institutes: 'सातों IISER',
+        tools: 'मुफ़्त टूल',
       }
     : {
         pastPapers: 'Past papers',
@@ -494,6 +507,18 @@ export function pageShell(o: {
         editorial: 'Editorial guidelines',
         sitemap: 'Sitemap',
         crumbs: 'Breadcrumb',
+        signIn: 'Sign in',
+        getStarted: 'Get started free',
+        about:
+          'Real NEET and IISER past papers with answers and explanations, as free timed tests, and test-building tools for teachers and schools.',
+        neetHub: 'NEET hub',
+        iiserHub: 'IISER hub',
+        syllabus: 'Syllabus',
+        weightage: 'Chapter weightage',
+        cutoff: 'Cutoff',
+        mockTests: 'Mock tests',
+        institutes: 'The seven IISERs',
+        tools: 'Free tools',
       };
   const alternates = o.alternates
     ? `\n<link rel="alternate" hreflang="en-IN" href="${o.alternates.en}">\n<link rel="alternate" hreflang="hi-IN" href="${o.alternates.hi}">\n<link rel="alternate" hreflang="x-default" href="${o.alternates.en}">`
@@ -513,6 +538,11 @@ export function pageShell(o: {
       : n,
   );
   const ld = { '@context': 'https://schema.org', '@graph': [...graph, ...SITE_NODES] };
+  const cta = ctaFor(new URL(o.url).pathname, hi ? 'hi' : 'en');
+  const split = splitHero(o.main);
+  const body = withInlineCta(split ? split.rest : o.main, ctaCard(cta));
+  const brandMark =
+    '<svg class="mark" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#18181b"/><path d="M18 20h28v4H35v20h-6V24H18z" fill="#fff"/><circle cx="49" cy="15" r="6" fill="#4f46e5"/></svg>';
   const byline = hi
     ? `<p class="updated">अपडेट: <time datetime="${updated}">${longDate(updated, 'hi')}</time> · KiwiTeach टीम द्वारा · <a href="/editorial-guidelines">हम सामग्री कैसे जाँचते हैं</a></p>`
     : `<p class="updated">Updated <time datetime="${updated}">${longDate(updated)}</time> · By the KiwiTeach team · <a href="/editorial-guidelines">How we check our content</a></p>`;
@@ -538,57 +568,117 @@ export function pageShell(o: {
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#18181b;background:#fff;line-height:1.6}
-a{color:#18181b}
-.top{border-bottom:1px solid #e4e4e7}
-.top nav,.wrap{max-width:860px;margin:0 auto;padding:14px 20px}
-.top nav{display:flex;flex-wrap:wrap;gap:16px;align-items:center;font-size:.92rem}
-.top nav a{text-decoration:none;color:#3f3f46}.top nav .brand{font-weight:700;color:#18181b;margin-right:auto}
-.crumbs{font-size:.85rem;color:#71717a;margin:18px 0 0}.crumbs a{color:#52525b}
-h1{font-size:clamp(1.7rem,4.5vw,2.5rem);line-height:1.15;letter-spacing:-.02em;margin:10px 0 10px}
-.lead{color:#3f3f46;font-size:1.05rem;margin:0 0 16px}
-.cta{display:inline-flex;gap:8px;align-items:center;border-radius:999px;background:#18181b;color:#fff;padding:11px 20px;text-decoration:none;font-weight:600}
+:root{--ink:#18181b;--ink2:#3f3f46;--mute:#71717a;--line:#e4e4e7;--soft:#f6f7fb;--brand:#4f46e5;--brand2:#4338ca;--navy:#102347}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Geist Variable",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#fff;line-height:1.65;padding-bottom:64px}
+@media(min-width:760px){body{padding-bottom:0}}
+a{color:var(--ink);text-underline-offset:3px;text-decoration-color:#c7c9d6}
+a:hover{color:var(--brand2);text-decoration-color:currentColor}
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+.top nav{max-width:1040px;margin:0 auto;padding:10px 20px;display:flex;gap:18px;align-items:center;font-size:.93rem}
+.top nav a{text-decoration:none;color:var(--ink2);font-weight:500}.top nav a:hover{color:var(--ink)}
+.top .brand{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:1.05rem;color:var(--ink);margin-right:auto;letter-spacing:-.01em}
+.top .links{display:none;gap:18px}@media(min-width:760px){.top .links{display:flex}}
+.top .signin{display:none}@media(min-width:520px){.top .signin{display:inline}}
+.top .go{background:var(--ink);color:#fff !important;border-radius:999px;padding:8px 16px;font-weight:600;font-size:.88rem}
+.top .go:hover{background:#000}
+.hero{background:linear-gradient(135deg,#102347 0%,#14305f 52%,#1c3f78 100%);color:#e8ecf7;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -120px -160px auto;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(99,102,241,.35),transparent 65%);pointer-events:none}
+.hero .wrap{position:relative;z-index:1;padding-top:22px;padding-bottom:34px}
+.hero .crumbs{margin:0 0 14px;color:#aab6d3}.hero .crumbs a{color:#d6ddef;text-decoration-color:rgba(214,221,239,.4)}
+.hero h1{color:#fff;margin:0 0 12px}
+.hero .lead{color:#d6ddef;font-size:1.08rem;max-width:720px}.hero .lead strong{color:#fff}.hero .lead a{color:#fff}
+.hero p{color:#d6ddef}
+.hero .cta{background:#fff;color:var(--navy)}.hero .cta:hover{background:#eef0ff;color:var(--navy)}
+.wrap{max-width:860px;margin:0 auto;padding:14px 20px}
+.crumbs{font-size:.85rem;color:var(--mute);margin:18px 0 0}.crumbs a{color:#52525b}
+h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.13;letter-spacing:-.025em;margin:10px 0 10px;font-weight:700}
+.lead{color:var(--ink2);font-size:1.05rem;margin:0 0 18px}
+.cta{display:inline-flex;gap:8px;align-items:center;border-radius:999px;background:var(--ink);color:#fff;padding:11px 22px;text-decoration:none;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08);transition:transform .15s,background .15s}
+.cta:hover{color:#fff;background:#000;transform:translateY(-1px)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
-.chip{display:inline-block;border:1px solid #d4d4d8;border-radius:999px;padding:4px 12px;font-size:.88rem;text-decoration:none;color:#27272a}
-.chip.on{background:#18181b;color:#fff;border-color:#18181b}
-.label{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:#71717a;margin:18px 0 4px}
+.chip{display:inline-block;border:1px solid #d9dbe5;border-radius:999px;padding:5px 13px;font-size:.88rem;text-decoration:none;color:#27272a;background:#fff;transition:border-color .15s,background .15s}
+.chip:hover{border-color:var(--brand);background:#f5f5ff;color:var(--brand2)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.label{font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;color:var(--mute);margin:18px 0 4px;font-weight:600}
 table{border-collapse:collapse;width:100%;font-size:.93rem}
-.chap td,.chap th{border-bottom:1px solid #e4e4e7;padding:6px 4px;text-align:left}.chap td:last-child,.chap th:last-child{text-align:right}
-h2{font-size:1.25rem;margin:34px 0 6px;padding-top:18px;border-top:1px solid #e4e4e7}
-h2 .note{display:block;font-size:.85rem;font-weight:400;color:#71717a}
-h3{font-size:.85rem;text-transform:uppercase;letter-spacing:.1em;color:#52525b;margin:24px 0 4px}
+.chap{border:1px solid var(--line);border-radius:12px;border-collapse:separate;border-spacing:0;overflow:hidden}
+.chap td,.chap th{border-bottom:1px solid #eef0f3;padding:8px 12px;text-align:left}.chap tr:last-child td{border-bottom:0}
+.chap th{background:var(--soft);font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:#52525b;font-weight:600}
+.chap tbody tr:hover td{background:#fafaff}
+.chap td:last-child,.chap th:last-child{text-align:right}
+h2{font-size:1.32rem;letter-spacing:-.01em;margin:40px 0 8px;padding-top:0;border-top:0;position:relative}
+h2::before{content:"";display:block;width:32px;height:3px;border-radius:2px;background:var(--brand);margin-bottom:12px}
+h2 .note{display:block;font-size:.85rem;font-weight:400;color:var(--mute)}
+h3{font-size:.82rem;text-transform:uppercase;letter-spacing:.1em;color:#52525b;margin:26px 0 6px}
+.box{background:var(--soft) !important;border:1px solid #e7e9f3;border-radius:14px !important;padding:6px 18px !important}
 .qs{list-style:none;padding:0;margin:0}
-.q{border-bottom:1px solid #f0f0f2;padding:18px 0}
-.q::before{content:attr(value) ".";font-weight:700;margin-right:6px;float:left}
+.q{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0;background:#fff}
+.q::before{content:attr(value) ".";font-weight:700;margin-right:6px;float:left;color:var(--brand2)}
 .stem{overflow-x:auto}
 .fig{text-align:center;margin:10px 0}.fig img{max-width:100%;max-height:300px}
-.opts{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:4px}
+.opts{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.opts li{border:1px solid #eef0f3;border-radius:10px;padding:6px 10px}
 .opts img{max-width:220px;max-height:130px;vertical-align:middle;display:block;margin:4px 0}
-.ol{color:#71717a;margin-right:4px}
+.ol{color:var(--mute);margin-right:4px;font-weight:600}
 .mt{margin:10px 0}.mt td,.mt th{border:1px solid #d4d4d8;padding:5px 8px;vertical-align:top;text-align:left}.mt th{background:#f4f4f5}
-.ans{margin-top:10px;background:#f8f8f9;border-radius:10px;padding:8px 12px}
-.ans summary{cursor:pointer;font-weight:600}
-.ex{margin-top:6px;color:#3f3f46;font-size:.96rem}
-.more{margin:6px 0 0;color:#71717a;font-size:.9rem}
-.tag{margin:8px 0 0;font-size:.8rem;color:#71717a}
+.ans{margin-top:12px;background:#f5f6fe;border:1px solid #e3e5fb;border-radius:10px;padding:9px 14px}
+.ans summary{cursor:pointer;font-weight:600;color:var(--brand2)}
+.ex{margin-top:6px;color:var(--ink2);font-size:.96rem}
+.more{margin:6px 0 0;color:var(--mute);font-size:.9rem}
+.tag{margin:10px 0 0;font-size:.8rem;color:var(--mute)}
 math{font-size:1.06em}
-footer{border-top:1px solid #e4e4e7;margin-top:40px;font-size:.88rem;color:#71717a}
-.src{margin:0 0 4px;font-size:.8rem;color:#71717a}.src a{color:#52525b}
-.bars td{padding:3px 4px;border-bottom:1px solid #f0f0f2}.bars td:first-child{width:56px;color:#52525b}.bars td:last-child{width:40px;text-align:right}
-.bar{display:block;height:10px;border-radius:5px;background:#18181b;min-width:2px}
-.updated{margin:36px 0 0;font-size:.85rem;color:#71717a}.updated a{color:#52525b}
-.chap a{text-decoration:none}.chap a:hover{text-decoration:underline}
+.src{margin:0 0 4px;font-size:.8rem;color:var(--mute)}.src a{color:#52525b}
+.bars td{padding:4px 6px;border-bottom:1px solid #f0f0f2}.bars td:first-child{width:56px;color:#52525b}.bars td:last-child{width:40px;text-align:right}
+.bar{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,#4f46e5,#6366f1);min-width:2px}
+.updated{margin:36px 0 0;font-size:.85rem;color:var(--mute)}.updated a{color:#52525b}
+.chap a{text-decoration:none;font-weight:500}.chap a:hover{text-decoration:underline}
+.kt-cta{margin:34px 0;border:1px solid #dfe2f7;border-radius:18px;background:linear-gradient(135deg,#f7f7ff 0%,#eef1ff 100%);padding:22px;display:grid;gap:18px}
+@media(min-width:720px){.kt-cta{grid-template-columns:1fr auto;align-items:center;padding:26px 28px}}
+.kt-cta p{margin:0}.kt-cta-eyebrow{font-size:.74rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--brand)}
+.kt-cta-title{font-size:1.25rem;font-weight:700;letter-spacing:-.01em;margin:4px 0 6px !important;color:var(--ink)}
+.kt-cta-text{color:var(--ink2);font-size:.96rem}
+.kt-cta-points{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.87rem;color:#3730a3}
+.kt-cta-points li{display:inline-flex;align-items:center;gap:5px}
+.kt-cta-actions{display:flex;flex-wrap:wrap;gap:10px}
+@media(min-width:720px){.kt-cta .kt-cta-actions{flex-direction:column;align-items:stretch;min-width:210px}}
+.kt-btn{display:inline-flex;justify-content:center;align-items:center;border-radius:999px;padding:11px 20px;font-weight:600;font-size:.95rem;text-decoration:none;white-space:nowrap;transition:transform .15s,background .15s}
+.kt-btn:hover{transform:translateY(-1px)}
+.kt-btn-primary{background:var(--ink);color:#fff}.kt-btn-primary:hover{background:#000;color:#fff}
+.kt-btn-ghost{background:#fff;color:var(--ink);border:1px solid #d6d8e6}.kt-btn-ghost:hover{border-color:var(--brand);color:var(--brand2)}
+.kt-band{background:linear-gradient(135deg,#102347 0%,#14305f 52%,#1c3f78 100%);color:#d6ddef;margin-top:48px}
+.kt-band-in{max-width:860px;margin:0 auto;padding:34px 20px;display:grid;gap:18px}
+@media(min-width:720px){.kt-band-in{grid-template-columns:1fr auto;align-items:center}}
+.kt-band p{margin:0}.kt-band-title{color:#fff;font-size:1.35rem;font-weight:700;letter-spacing:-.01em;margin-bottom:6px !important}
+.kt-btn-light{background:#fff;color:var(--navy)}.kt-btn-light:hover{background:#eef0ff;color:var(--navy)}
+.kt-btn-outline{border:1px solid rgba(214,221,239,.5);color:#fff}.kt-btn-outline:hover{border-color:#fff;color:#fff}
+.kt-bar{position:fixed;left:10px;right:10px;bottom:10px;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ink);color:#fff;border-radius:14px;padding:9px 9px 9px 14px;font-size:.86rem;box-shadow:0 8px 24px rgba(16,35,71,.28)}
+.kt-bar a{background:#fff;color:var(--ink);border-radius:999px;padding:7px 14px;font-weight:700;text-decoration:none;white-space:nowrap}
+@media(min-width:760px){.kt-bar{display:none}}
+footer.site{background:#0b1220;color:#9aa3b8;font-size:.9rem;margin-top:0}
+footer.site .in{max-width:1040px;margin:0 auto;padding:40px 20px 28px;display:grid;gap:26px;grid-template-columns:1fr 1fr}
+@media(min-width:760px){footer.site .in{grid-template-columns:1.4fr 1fr 1fr 1fr}}
+footer.site .about{grid-column:1/-1}@media(min-width:760px){footer.site .about{grid-column:auto}}
+footer.site p{margin:0 0 8px}footer.site h4{color:#fff;font-size:.8rem;letter-spacing:.09em;text-transform:uppercase;margin:0 0 10px}
+footer.site ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+footer.site a{color:#c9d0e0;text-decoration:none}footer.site a:hover{color:#fff}
+footer.site .brand{display:inline-flex;align-items:center;gap:8px;color:#fff;font-weight:700;font-size:1.05rem;margin-bottom:8px}
+footer.site .brand .mark rect{fill:#fff}footer.site .brand .mark path{fill:#18181b}
+footer.site .legal{border-top:1px solid #1e2738;max-width:1040px;margin:0 auto;padding:16px 20px 22px;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.84rem}
 </style>
+${split?.style ?? ''}
 </head>
 <body>
 <header class="top"><nav aria-label="Primary navigation">
-<a class="brand" href="/">KiwiTeach</a>
-<a href="${o.nav.hub.path}">${escapeHtml(o.nav.hub.name)}</a>
+<a class="brand" href="/">${brandMark}KiwiTeach</a>
+<span class="links"><a href="${o.nav.hub.path}">${escapeHtml(o.nav.hub.name)}</a>
 <a href="${o.nav.path}">${words.pastPapers}</a>
 <a href="/blog">${words.blog}</a>
-<a href="/pricing">${words.pricing}</a>
+<a href="/pricing">${words.pricing}</a></span>
+<a class="signin" href="/login">${words.signIn}</a>
+<a class="go" href="/signup" data-cta="${cta.kind}-header">${words.getStarted}</a>
 </nav></header>
-<main class="wrap">
+<section class="hero"><div class="wrap">
 <nav class="crumbs" aria-label="${words.crumbs}">${crumbs
     .map((c, i) =>
       i === crumbs.length - 1
@@ -596,13 +686,22 @@ footer{border-top:1px solid #e4e4e7;margin-top:40px;font-size:.88rem;color:#7171
         : `<a href="${c.item}">${escapeHtml(c.name)}</a>`,
     )
     .join(' › ')}</nav>
-${o.main}
+${split ? split.hero : ''}
+</div></section>
+<main class="wrap">
+${body}
 ${byline}
 </main>
-<footer><div class="wrap">
-<a href="/privacy">${words.privacy}</a> · <a href="/terms">${words.terms}</a> · <a href="/editorial-guidelines">${words.editorial}</a> · <a href="/sitemap">${words.sitemap}</a>
-<p>© 2026 KiwiTeach Learning.</p>
-</div></footer>
+${ctaBand(cta)}
+<footer class="site"><div class="in">
+<div class="about"><a class="brand" href="/">${brandMark}KiwiTeach</a><p>${words.about}</p></div>
+<div><h4>NEET</h4><ul><li><a href="/neet">${words.neetHub}</a></li><li><a href="/neet/pyq">${words.pastPapers}</a></li><li><a href="/neet/syllabus">${words.syllabus}</a></li><li><a href="/neet/chapter-weightage">${words.weightage}</a></li><li><a href="/neet/cutoff">${words.cutoff}</a></li></ul></div>
+<div><h4>IISER</h4><ul><li><a href="/iiser">${words.iiserHub}</a></li><li><a href="/iiser/pyq">${words.pastPapers}</a></li><li><a href="/iiser/mock-test">${words.mockTests}</a></li><li><a href="/iiser/cutoff">${words.cutoff}</a></li><li><a href="/iiser/institutes">${words.institutes}</a></li></ul></div>
+<div><h4>KiwiTeach</h4><ul><li><a href="/pricing">${words.pricing}</a></li><li><a href="/blog">${words.blog}</a></li><li><a href="/tools">${words.tools}</a></li><li><a href="/signup">${words.getStarted}</a></li></ul></div>
+</div>
+<div class="legal"><span>© 2026 KiwiTeach Learning.</span><a href="/privacy">${words.privacy}</a><a href="/terms">${words.terms}</a><a href="/editorial-guidelines">${words.editorial}</a><a href="/sitemap">${words.sitemap}</a></div>
+</footer>
+${ctaBar(cta)}
 </body>
 </html>`;
 }
