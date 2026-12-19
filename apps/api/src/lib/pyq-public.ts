@@ -414,3 +414,20 @@ export async function questionPageRows(db: TenantDb, exam: string, ids: readonly
       .execute(),
   );
 }
+
+/**
+ * Every question of the given years' papers, for the year analysis pages
+ * (lib/pyq-analysis-page.ts): the past-paper columns plus the NCERT line and
+ * the time to solve.
+ */
+export async function analysisRows(db: TenantDb, exam: string, years: readonly number[]) {
+  return published(db, exam)
+    .select([...COLUMNS, 'q.ncert_source', 'q.time_to_solve'])
+    .where('p.year', 'in', [...years])
+    .orderBy('p.year')
+    .orderBy('p.exam_date')
+    .orderBy('p.session')
+    .orderBy('pq.question_number')
+    .limit(1000)
+    .execute();
+}

@@ -13,6 +13,7 @@ import {
   whatIsNeetPage,
 } from '../lib/neet-cycle-pages';
 import { eligibilityPage, examDayPage } from '../lib/neet-fact-pages';
+import { NEET_MOCKS } from '../lib/neet-mocks';
 import {
   QUESTION_PAGES,
   type QuestionPageRow,
@@ -21,6 +22,7 @@ import {
   questionPageBySlug,
   similarPages,
 } from '../lib/neet-question-pages';
+import { type AnalysisRow, analysisPage } from '../lib/pyq-analysis-page';
 import {
   CHAPTER_SUBJECTS,
   type ChapterYear,
@@ -37,6 +39,7 @@ import {
 } from '../lib/pyq-page';
 import { type PaperCount, patternPage } from '../lib/pyq-pattern-page';
 import {
+  analysisRows,
   chapterIndex,
   chapterNameCounts,
   chapterRows,
@@ -127,6 +130,9 @@ export const staticRoutes = new Hono<AppEnv>()
   // (lib/iiser-pattern-page.ts, lib/iiser-syllabus-page.ts).
   .get('/iiser/exam-pattern', (c) => iiserSite(c, 'exam-pattern'))
   .get('/iiser/syllabus', (c) => iiserSite(c, 'syllabus'))
+  // A year's paper analysis (lib/pyq-analysis-page.ts); before the subject pages, which
+  // would otherwise take "analysis" for a subject.
+  .get('/neet/pyq/:year{[0-9]{4}}/analysis', (c) => analysisSite(c))
   // One subject of a year's paper, written in full here (lib/pyq-subject-page.ts).
   .get('/neet/pyq/:year{[0-9]{4}}/:subject{[a-z]+}', (c) =>
     subjectPaperPage(c, DEFAULT_EXAM, NEET_SUBJECTS),
@@ -171,7 +177,7 @@ async function paperPage(c: Context<AppEnv>, exam: string, paper: PaperExam) {
   const year = Number(c.req.param('year'));
   const cache =
     typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
-  const key = new Request(new URL(`${paper.path}/${year}?v=4`, c.req.url).toString());
+  const key = new Request(new URL(`${paper.path}/${year}?v=5`, c.req.url).toString());
   const hit = await cache?.match(key);
   if (hit) return hit;
   let section = '';
@@ -206,7 +212,7 @@ async function subjectPaperPage(c: Context<AppEnv>, exam: string, info: SubjectE
   if (!info.subjects.includes(subject)) return notFound();
   const cache =
     typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
-  const key = new Request(new URL(`${info.path}/${year}/${subject}?v=1`, c.req.url).toString());
+  const key = new Request(new URL(`${info.path}/${year}/${subject}?v=2`, c.req.url).toString());
   const hit = await cache?.match(key);
   if (hit) return hit;
   const [rows, counts] = await asVisitor(c, (db) =>
@@ -412,6 +418,40 @@ async function questionSite(c: Context<AppEnv>, slug: string | null) {
     )) as unknown as QuestionPageRow[];
     html = questionHubPage(rows);
   }
+  if (!html) {
+    const notFound = await c.env.ASSETS.fetch(new Request(new URL('/404.html', c.req.url)));
+    return new Response(notFound.body, { status: 404, headers: notFound.headers });
+  }
+  const res = new Response(html, {
+    headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': PAPER_PAGE_CACHE },
+  });
+  if (cache) c.executionCtx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
+
+/** Question ids that never appear in full on public pages: the NEET full mocks'. */
+const MOCK_QUESTION_IDS: ReadonlySet<string> = new Set(NEET_MOCKS.flatMap((m) => m.ids));
+
+/** A year's paper analysis, compared with the paper before it. */
+async function analysisSite(c: Context<AppEnv>) {
+  const year = Number(c.req.param('year'));
+  const cache =
+    typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
+  const key = new Request(new URL(`/neet/pyq/${year}/analysis?v=1`, c.req.url).toString());
+  const hit = await cache?.match(key);
+  if (hit) return hit;
+  const [rows, counts] = await asVisitor(c, (db) =>
+    Promise.all([
+      analysisRows(db, DEFAULT_EXAM, [year - 1, year]),
+      yearCounts(db, DEFAULT_EXAM, 2000, 2100),
+    ]),
+  );
+  const html = analysisPage({
+    year,
+    rows: rows as unknown as AnalysisRow[],
+    hidden: MOCK_QUESTION_IDS,
+    years: counts.map((r) => r.year),
+  });
   if (!html) {
     const notFound = await c.env.ASSETS.fetch(new Request(new URL('/404.html', c.req.url)));
     return new Response(notFound.body, { status: 404, headers: notFound.headers });

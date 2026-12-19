@@ -194,6 +194,11 @@ export function paperSection(
 
   const parts: string[] = [];
   parts.push(`<section id="paper-questions">`);
+  if (exam.path === NEET_PAPER.path) {
+    parts.push(
+      `<p><a href="${exam.path}/${year}/analysis">NEET ${year} paper analysis: difficulty, chapters, Class 11 vs 12 →</a></p>`,
+    );
+  }
   parts.push(`<h2>${exam.name} ${year} question paper with answers</h2>`);
   const counts = [...subjectsOf(rows)].map(([s, list]) => `${s} ${list.length}`).join(', ');
   parts.push(

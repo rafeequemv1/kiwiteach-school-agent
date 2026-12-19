@@ -339,7 +339,7 @@ export function subjectPage(opts: {
 <p class="lead">All ${rows.length} ${escapeHtml(Subject)} questions of the ${escapeHtml(exam.name)} ${year} ${paperWord}, with the answer to every question and the full explanation for the first ${explained}. Copied from the original paper, with figures redrawn and answers checked by KiwiTeach.</p>
 <a class="cta" href="${exam.path}/${year}">Attend the full ${escapeHtml(exam.name)} ${year} paper as a timed test →</a>
 <p class="label">${year} by subject</p>
-<div class="row">${subjectsHere.map((s) => link(`${exam.path}/${year}/${s}`, title(s), s === subject)).join('')}${link(`${exam.path}/${year}`, 'Whole paper')}</div>
+<div class="row">${subjectsHere.map((s) => link(`${exam.path}/${year}/${s}`, title(s), s === subject)).join('')}${link(`${exam.path}/${year}`, 'Whole paper')}${exam.path === '/neet/pyq' ? link(`${exam.path}/${year}/analysis`, 'Paper analysis') : ''}</div>
 <p class="label">${escapeHtml(Subject)} in other years</p>
 <div class="row">${otherYears.map((y) => link(`${exam.path}/${y}/${subject}`, String(y), y === year)).join('')}</div>
 ${
