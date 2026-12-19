@@ -153,3 +153,37 @@ describe('chapter page routes', () => {
     expect((await call('/neet/pyq/physics/no-such-chapter')).status).toBe(404);
   });
 });
+
+describe('chapter index', () => {
+  it('keeps two chapters of the same paper apart', async () => {
+    const tag = async (n: number, slug: string, name: string) => {
+      const id = await insertPyq({
+        year: 2017,
+        number: n,
+        stem: `Index ${slug} ${n}`,
+        section: 'Physics',
+      });
+      await env.DB.prepare('update questions set meta = ? where id = ?')
+        .bind(
+          JSON.stringify({
+            ...meta,
+            chapter: name,
+            chapter_slug: slug,
+            chapter_subject: 'Chemistry',
+          }),
+          id,
+        )
+        .run();
+    };
+    await tag(1, 'index-one', 'Index One');
+    await tag(2, 'index-one', 'Index One');
+    await tag(3, 'index-two', 'Index Two');
+    const html = await (await call('/neet/pyq/chemistry')).text();
+    expect(html).toMatch(
+      /index-one">Index One<\/a><\/td><td>12<\/td><td>1 of \d+<\/td><td>[0-9.]+<\/td><td>2<\/td>/,
+    );
+    expect(html).toMatch(
+      /index-two">Index Two<\/a><\/td><td>12<\/td><td>1 of \d+<\/td><td>[0-9.]+<\/td><td>1<\/td>/,
+    );
+  });
+});

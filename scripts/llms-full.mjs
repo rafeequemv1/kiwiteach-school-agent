@@ -114,6 +114,7 @@ ${faqs(PAGE_ANSWERS['/neet/pyq'].faqs)}
 Year pages: ${years.map((y) => `${ORIGIN}/neet/pyq/${y}`).join(', ')}.
 Each year also has one page per subject with every question, the answer key and the chapters asked: ${ORIGIN}/neet/pyq/<year>/physics, /chemistry and /biology (for example ${ORIGIN}/neet/pyq/2024/physics).
 Questions by NCERT chapter, 2012–2026: subject hubs ${ORIGIN}/neet/pyq/physics, /chemistry, /biology, /botany and /zoology rank the chapters by questions asked; each chapter has its own page, such as ${ORIGIN}/neet/pyq/physics/current-electricity, with every question, its answer, the count per year and the most-asked topics.
+Chapter-wise weightage of every NEET paper 2012–2026 (questions per chapter, per paper, share, years asked, trend, removed chapters): ${ORIGIN}/neet/chapter-weightage.
 
 ## IISER Aptitude Test (IAT) past papers
 

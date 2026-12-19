@@ -24,6 +24,8 @@ export type ChapterYear = {
   class: number | string;
   number: number | string;
   year: number;
+  /** The paper within the year (main, re-exam, aipmt-mains, ...). */
+  session?: string;
   questions: number;
 };
 
@@ -217,7 +219,7 @@ ${
 <ol class="qs">${list}</ol>
 <p class="label">Other ${escapeHtml(Subject)} chapters</p>
 <div class="row">${siblings.map(chip).join('')}</div>
-<p><a href="/neet/pyq/${subject}">All ${escapeHtml(Subject)} chapters ranked by questions asked →</a></p>
+<p><a href="/neet/pyq/${subject}">All ${escapeHtml(Subject)} chapters ranked by questions asked →</a> · <a href="/neet/chapter-weightage#${subject}">NEET chapter-wise weightage →</a></p>
 `;
   return pageShell({
     title: pageTitle,
@@ -285,6 +287,7 @@ export function subjectHubPage(opts: {
 <div class="row">${hubs}</div>
 <h2>Chapters ranked by questions asked</h2>
 ${tables}
+<p><a href="/neet/chapter-weightage">Chapter-wise weightage of all four subjects, with trends →</a></p>
 <p class="label">${escapeHtml(title(yearSlug))} by year</p>
 <div class="row">${years.map((y) => `<a class="chip" href="/neet/pyq/${y}/${yearSlug}">${y}</a>`).join('')}</div>
 `;

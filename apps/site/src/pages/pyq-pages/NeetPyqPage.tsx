@@ -240,6 +240,12 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
                   {s.charAt(0).toUpperCase() + s.slice(1)}
                 </a>
               ))}
+              <a
+                href="/neet/chapter-weightage"
+                className="rounded-full border border-white/25 bg-white/10 px-3 py-1 font-medium text-white no-underline transition-colors hover:bg-white/20"
+              >
+                Weightage
+              </a>
             </nav>
           ) : null}
           <LandingCtaButton

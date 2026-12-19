@@ -210,18 +210,45 @@ export async function chapterRows(db: TenantDb, exam: string, subject: string, s
 
 /** Every chapter with its questions per year, for the subject hubs and the chapter pages' links. */
 export async function chapterIndex(db: TenantDb, exam: string) {
+  return (
+    published(db, exam)
+      .select((eb) => [
+        sql<string>`json_extract(q.meta, '$.chapter_subject')`.as('subject'),
+        sql<string>`json_extract(q.meta, '$.chapter_slug')`.as('slug'),
+        sql<string>`json_extract(q.meta, '$.chapter')`.as('name'),
+        sql<number>`json_extract(q.meta, '$.chapter_class')`.as('class'),
+        sql<number>`json_extract(q.meta, '$.chapter_number')`.as('number'),
+        'p.year',
+        'p.session',
+        eb.fn.countAll<number>().as('questions'),
+      ])
+      .where(sql<string>`json_extract(q.meta, '$.chapter_slug')`, 'is not', null)
+      // Group by the meta values themselves: in SQLite a bare name such as subject or name
+      // means a table's column (q.subject, e.name) before a select alias, which merged chapters.
+      .groupBy([
+        sql`json_extract(q.meta, '$.chapter_subject')`,
+        sql`json_extract(q.meta, '$.chapter_slug')`,
+        'p.year',
+        'p.session',
+      ])
+      .execute()
+  );
+}
+
+/**
+ * Questions from chapters the syllabus no longer has (meta.old_chapter with
+ * old_chapter_removed), per chapter and year, for the weightage page.
+ */
+export async function removedChapterIndex(db: TenantDb, exam: string) {
   return published(db, exam)
     .select((eb) => [
-      sql<string>`json_extract(q.meta, '$.chapter_subject')`.as('subject'),
-      sql<string>`json_extract(q.meta, '$.chapter_slug')`.as('slug'),
-      sql<string>`json_extract(q.meta, '$.chapter')`.as('name'),
-      sql<number>`json_extract(q.meta, '$.chapter_class')`.as('class'),
-      sql<number>`json_extract(q.meta, '$.chapter_number')`.as('number'),
+      sql<string>`json_extract(q.meta, '$.old_chapter')`.as('name'),
+      'q.subject',
       'p.year',
       eb.fn.countAll<number>().as('questions'),
     ])
-    .where(sql<string>`json_extract(q.meta, '$.chapter_slug')`, 'is not', null)
-    .groupBy(['subject', 'slug', 'name', 'class', 'number', 'p.year'])
+    .where(sql<number>`json_extract(q.meta, '$.old_chapter_removed')`, '=', 1)
+    .groupBy([sql`json_extract(q.meta, '$.old_chapter')`, 'q.subject', 'p.year'])
     .execute();
 }
 
