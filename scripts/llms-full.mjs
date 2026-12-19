@@ -141,7 +141,9 @@ ${faqs(KIWITABLE_FAQS)}
 
 ## Journal, free tools and mock tests
 
-There are no published journal articles, free tools or public mock tests at the moment. New ones will be listed on ${ORIGIN}/blog, ${ORIGIN}/tools and ${ORIGIN}/neet/mock-tests when they are published.
+- Journal (articles for teachers and schools): ${ORIGIN}/blog
+- Free classroom tools: ${ORIGIN}/tools
+- NEET full mock tests: ${ORIGIN}/neet/mock-tests. Five free mocks, each a full NEET paper in the current pattern: 180 real NEET questions from 2012–2026 (45 each in Physics, Chemistry, Botany and Zoology), 3 hours, +4 for a correct answer and −1 for a wrong one, with answers and explanations. Chapters appear in proportion to their share of past questions; chapters removed from the syllabus are left out; no question repeats across the mocks. The first 10 questions are open to everyone; the rest needs a free sign-in.
 
 ## Contact
 
