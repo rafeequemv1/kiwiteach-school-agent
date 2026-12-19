@@ -28,7 +28,9 @@ describe('NEET full mocks', () => {
     const res = await call('/api/public/neet-mocks');
     expect(res.status).toBe(200);
     const list = (await res.json()) as Record<string, unknown>[];
-    expect(list[0]).toEqual({ slug: mock.slug, title: mock.title, question_count: 180 });
+    expect(list[0]).toMatchObject({ slug: mock.slug, title: mock.title, question_count: 180 });
+    expect(list[0]?.stats).toMatchObject({ class11: expect.any(Number), chapters: 80 });
+    expect(list[0]).not.toHaveProperty('ids');
   });
 
   it('opens only the first questions to visitors', async () => {
@@ -46,5 +48,6 @@ describe('NEET full mocks', () => {
     );
     expect(body.map((r) => r.question_text)).toEqual(['First mock question', 'Past the preview']);
     expect(body[0]?.metadata.source_paper).toBe('NEET 2021');
+    expect(body[0]?.metadata).toMatchObject({ source_question_number: null });
   });
 });

@@ -51,6 +51,25 @@ function isNeetPost(post: BlogPost): boolean {
  * A link that navigates inside the site on a plain click, and opens normally otherwise;
  * without `onGo` (a page the server writes) it is a plain link.
  */
+/** The NEET guide pages (served by the API worker), linked from the hub. */
+const GUIDES = [
+  { href: '/neet/what-is-neet', label: 'What is NEET' },
+  { href: '/neet/syllabus', label: 'Syllabus by unit' },
+  { href: '/neet/exam-pattern', label: 'Exam pattern' },
+  { href: '/neet/chapter-weightage', label: 'Chapter-wise weightage' },
+  { href: '/neet/most-repeated-topics', label: 'Most repeated topics' },
+  { href: '/neet/preparation-strategy', label: 'Preparation strategy' },
+  { href: '/neet/best-books', label: 'Best books (NCERT)' },
+  { href: '/neet/biology-diagram-questions', label: 'Biology diagram questions' },
+  { href: '/neet/deleted-syllabus', label: 'Deleted syllabus' },
+  { href: '/neet/cutoff', label: 'Cutoff' },
+  { href: '/neet/exam-date', label: 'Exam date 2027' },
+  { href: '/neet/exam-centres', label: 'Exam centres' },
+  { href: '/neet/eligibility', label: 'Eligibility' },
+  { href: '/neet/courses-after-neet', label: 'Courses after NEET' },
+  { href: '/hi/neet/what-is-neet', label: 'NEET क्या है (हिंदी)' },
+];
+
 function HubLink({
   href,
   onGo,
@@ -303,6 +322,22 @@ const NeetHubPage: React.FC<NeetHubPageProps> = ({ onNavigate }) => {
 
           <div>
             <h2 className="flex items-center gap-2 font-heading text-2xl font-semibold tracking-tight text-foreground">
+              <FileText className="size-6" aria-hidden />
+              NEET guides
+            </h2>
+            <ul className="mt-5 grid gap-2 text-sm sm:grid-cols-2">
+              {GUIDES.map((g) => (
+                <li key={g.href}>
+                  <a
+                    href={g.href}
+                    className="block rounded-xl border border-zinc-200 bg-white px-4 py-2.5 font-medium text-zinc-900 no-underline hover:shadow-md"
+                  >
+                    {g.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <h2 className="mt-10 flex items-center gap-2 font-heading text-2xl font-semibold tracking-tight text-foreground">
               <FileText className="size-6" aria-hidden />
               Latest NEET articles
             </h2>

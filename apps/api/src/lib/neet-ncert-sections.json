@@ -1,0 +1,5933 @@
+[
+  {
+    "chapter": "botany/anatomy-of-flowering-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "6.1.1",
+    "title": "Epidermal Tissue System",
+    "years": [2018, 2024, 2026],
+    "questions": 3
+  },
+  {
+    "chapter": "botany/anatomy-of-flowering-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "6.1.3",
+    "title": "The Vascular Tissue System",
+    "years": [2012, 2018, 2022],
+    "questions": 4
+  },
+  {
+    "chapter": "botany/anatomy-of-flowering-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "6.2.1",
+    "title": "Dicotyledonous Root",
+    "years": [2016, 2018],
+    "questions": 2
+  },
+  {
+    "chapter": "botany/anatomy-of-flowering-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "6.2.2",
+    "title": "Monocotyledonous Root",
+    "years": [2012],
+    "questions": 1
+  },
+  {
+    "chapter": "botany/anatomy-of-flowering-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "6.2.3",
+    "title": "Dicotyledonous Stem",
+    "years": [2014],
+    "questions": 1
+  },
+  {
+    "chapter": "botany/anatomy-of-flowering-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "6.2.4",
+    "title": "Monocotyledonous Stem",
+    "years": [2012, 2020, 2025],
+    "questions": 3
+  },
+  {
+    "chapter": "botany/anatomy-of-flowering-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "6.2.6",
+    "title": "Isobilateral",
+    "years": [2019, 2024, 2026],
+    "questions": 3
+  },
+  {
+    "chapter": "botany/biological-classification",
+    "cls": 11,
+    "book": "Biology",
+    "section": "2.1",
+    "title": "Kingdom Monera",
+    "years": [2012, 2026],
+    "questions": 4
+  },
+  {
+    "chapter": "botany/biological-classification",
+    "cls": 11,
+    "book": "Biology",
+    "section": "2.1.1",
+    "title": "Archaebacteria",
+    "years": [2013, 2014, 2016, 2017],
+    "questions": 4
+  },
+  {
+    "chapter": "botany/biological-classification",
+    "cls": 11,
+    "book": "Biology",
+    "section": "2.1.2",
+    "title": "Eubacteria",
+    "years": [2012, 2015, 2016, 2017, 2022],
+    "questions": 8
+  },
+  {
+    "chapter": "botany/biological-classification",
+    "cls": 11,
+    "book": "Biology",
+    "section": "2.2.1",
+    "title": "Chrysophytes",
+    "years": [2015, 2016, 2018],
+    "questions": 3
+  },
+  {
+    "chapter": "botany/biological-classification",
+    "cls": 11,
+    "book": "Biology",
+    "section": "2.2.5",
+    "title": "Protozoans",
+    "years": [2018],
+    "questions": 2
+  },
+  {
+    "chapter": "botany/biological-classification",
+    "cls": 11,
+    "book": "Biology",
+    "section": "2.3",
+    "title": "Kingdom Fungi",
+    "years": [2016, 2019, 2021, 2024, 2026],
+    "questions": 6
+  },
+  {
+    "chapter": "botany/biological-classification",
+    "cls": 11,
+    "book": "Biology",
+    "section": "2.3.1",
+    "title": "Phycomycetes",
+    "years": [2015, 2024],
+    "questions": 2
+  },
+  {
+    "chapter": "botany/biological-classification",
+    "cls": 11,
+    "book": "Biology",
+    "section": "2.3.2",
+    "title": "Ascomycetes",
+    "years": [2012, 2015, 2018, 2022],
+    "questions": 4
+  },
+  {
+    "chapter": "botany/biological-classification",
+    "cls": 11,
+    "book": "Biology",
+    "section": "2.3.3",
+    "title": "Basidiomycetes",
+    "years": [2014, 2018],
+    "questions": 2
+  },
+  {
+    "chapter": "botany/biological-classification",
+    "cls": 11,
+    "book": "Biology",
+    "section": "2.3.4",
+    "title": "Deuteromycetes",
+    "years": [2015],
+    "questions": 1
+  },
+  {
+    "chapter": "botany/biological-classification",
+    "cls": 11,
+    "book": "Biology",
+    "section": "2.6",
+    "title": "Viruses, Viroids, Prions and Lichens",
+    "years": [2012, 2014, 2015, 2017, 2019, 2020, 2026],
+    "questions": 11
+  },
+  {
+    "chapter": "botany/biotechnology-and-its-applications",
+    "cls": 12,
+    "book": "Biology",
+    "section": "10.1",
+    "title": "Biotechnological Applications in Agriculture",
+    "years": [2012, 2013, 2015, 2019, 2020, 2022, 2024, 2025, 2026],
+    "questions": 15
+  },
+  {
+    "chapter": "botany/biotechnology-and-its-applications",
+    "cls": 12,
+    "book": "Biology",
+    "section": "10.2.1",
+    "title": "Genetically Engineered Insulin",
+    "years": [2014, 2020, 2021, 2022, 2025],
+    "questions": 6
+  },
+  {
+    "chapter": "botany/biotechnology-and-its-applications",
+    "cls": 12,
+    "book": "Biology",
+    "section": "10.2.2",
+    "title": "Gene Therapy",
+    "years": [2012, 2016, 2018, 2021, 2022],
+    "questions": 6
+  },
+  {
+    "chapter": "botany/biotechnology-and-its-applications",
+    "cls": 12,
+    "book": "Biology",
+    "section": "10.3",
+    "title": "Transgenic Animals",
+    "years": [2026],
+    "questions": 1
+  },
+  {
+    "chapter": "botany/biotechnology-and-its-applications",
+    "cls": 12,
+    "book": "Biology",
+    "section": "10.4",
+    "title": "Ethical Issues",
+    "years": [2018],
+    "questions": 3
+  },
+  {
+    "chapter": "botany/biotechnology-principles-and-processes",
+    "cls": 12,
+    "book": "Biology",
+    "section": "9.1",
+    "title": "Principles of Biotechnology",
+    "years": [2015, 2016, 2020, 2024, 2026],
+    "questions": 6
+  },
+  {
+    "chapter": "botany/biotechnology-principles-and-processes",
+    "cls": 12,
+    "book": "Biology",
+    "section": "9.2",
+    "title": "Tools of Recombinant DNA Technology",
+    "years": [2025],
+    "questions": 1
+  },
+  {
+    "chapter": "botany/biotechnology-principles-and-processes",
+    "cls": 12,
+    "book": "Biology",
+    "section": "9.2.1",
+    "title": "Restriction Enzymes",
+    "years": [2012, 2013, 2016, 2017, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+    "questions": 21
+  },
+  {
+    "chapter": "botany/biotechnology-principles-and-processes",
+    "cls": 12,
+    "book": "Biology",
+    "section": "9.2.2",
+    "title": "Cloning Vectors",
+    "years": [2012, 2013, 2014, 2015, 2017, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+    "questions": 17
+  },
+  {
+    "chapter": "botany/biotechnology-principles-and-processes",
+    "cls": 12,
+    "book": "Biology",
+    "section": "9.2.3",
+    "title": "Competent Host",
+    "years": [2012, 2023],
+    "questions": 3
+  },
+  {
+    "chapter": "botany/biotechnology-principles-and-processes",
+    "cls": 12,
+    "book": "Biology",
+    "section": "9.3",
+    "title": "Processes of Recombinant DNA Technology",
+    "years": [2023],
+    "questions": 1
+  },
+  {
+    "chapter": "botany/biotechnology-principles-and-processes",
+    "cls": 12,
+    "book": "Biology",
+    "section": "9.3.1",
+    "title": "Isolation of the Genetic Material",
+    "years": [2013, 2019, 2021, 2023, 2026],
+    "questions": 5
+  },
+  {
+    "chapter": "botany/biotechnology-principles-and-processes",
+    "cls": 12,
+    "book": "Biology",
+    "section": "9.3.3",
+    "title": "Amplification of Gene of Interest using PCR",
+    "years": [2012, 2018, 2021, 2022, 2025, 2026],
+    "questions": 9
+  },
+  {
+    "chapter": "botany/biotechnology-principles-and-processes",
+    "cls": 12,
+    "book": "Biology",
+    "section": "9.3.5",
+    "title": "Obtaining the Foreign Gene Product",
+    "years": [2016, 2019, 2024, 2025],
+    "questions": 4
+  },
+  {
+    "chapter": "botany/biotechnology-principles-and-processes",
+    "cls": 12,
+    "book": "Biology",
+    "section": "9.3.6",
+    "title": "Downstream Processing",
+    "years": [2016, 2017],
+    "questions": 2
+  },
+  {
+    "chapter": "botany/biotechnology-principles-and-processes",
+    "cls": 12,
+    "book": "Biology",
+    "section": "10.2.3",
+    "title": "Molecular Diagnosis",
+    "years": [2012, 2021, 2023],
+    "questions": 5
+  },
+  {
+    "chapter": "botany/cell-cycle-and-cell-division",
+    "cls": 11,
+    "book": "Biology",
+    "section": "10.1.1",
+    "title": "Phases of Cell Cycle",
+    "years": [2014, 2016, 2019, 2020, 2021, 2023, 2024, 2026],
+    "questions": 16
+  },
+  {
+    "chapter": "botany/cell-cycle-and-cell-division",
+    "cls": 11,
+    "book": "Biology",
+    "section": "10.2",
+    "title": "M Phase",
+    "years": [2017],
+    "questions": 1
+  },
+  {
+    "chapter": "botany/cell-cycle-and-cell-division",
+    "cls": 11,
+    "book": "Biology",
+    "section": "10.2.2",
+    "title": "Metaphase",
+    "years": [2022, 2024],
+    "questions": 2
+  },
+  {
+    "chapter": "botany/cell-cycle-and-cell-division",
+    "cls": 11,
+    "book": "Biology",
+    "section": "10.2.3",
+    "title": "Anaphase",
+    "years": [2017, 2025],
+    "questions": 2
+  },
+  {
+    "chapter": "botany/cell-cycle-and-cell-division",
+    "cls": 11,
+    "book": "Biology",
+    "section": "10.2.4",
+    "title": "Telophase",
+    "years": [2013],
+    "questions": 1
+  },
+  {
+    "chapter": "botany/cell-cycle-and-cell-division",
+    "cls": 11,
+    "book": "Biology",
+    "section": "10.4",
+    "title": "Meiosis",
+    "years": [2022],
+    "questions": 1
+  },
+  {
+    "chapter": "botany/cell-cycle-and-cell-division",
+    "cls": 11,
+    "book": "Biology",
+    "section": "10.4.1",
+    "title": "Meiosis I",
+    "years": [2012, 2013, 2014, 2015, 2016, 2018, 2020, 2021, 2022, 2023, 2024, 2026],
+    "questions": 18
+  },
+  {
+    "chapter": "botany/cell-cycle-and-cell-division",
+    "cls": 11,
+    "book": "Biology",
+    "section": "10.4.2",
+    "title": "Meiosis II",
+    "years": [2021, 2023],
+    "questions": 2
+  },
+  {
+    "chapter": "botany/cell-the-unit-of-life",
+    "cls": 11,
+    "book": "Biology",
+    "section": "8.2",
+    "title": "Cell Theory",
+    "years": [2019, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "botany/cell-the-unit-of-life",
+    "cls": 11,
+    "book": "Biology",
+    "section": "8.3",
+    "title": "An Overview of Cell",
+    "years": [2015, 2026],
+    "questions": 3
+  },
+  {
+    "chapter": "botany/cell-the-unit-of-life",
+    "cls": 11,
+    "book": "Biology",
+    "section": "8.4",
+    "title": "Prokaryotic Cells",
+    "years": [2015, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "botany/cell-the-unit-of-life",
+    "cls": 11,
+    "book": "Biology",
+    "section": "8.4.1",
+    "title": "Cell Envelope and its Modifications",
+    "years": [2013, 2014, 2015, 2016, 2017, 2025],
+    "questions": 8
+  },
+  {
+    "chapter": "botany/cell-the-unit-of-life",
+    "cls": 11,
+    "book": "Biology",
+    "section": "8.4.2",
+    "title": "Ribosomes and Inclusion Bodies",
+    "years": [2016, 2018, 2020],
+    "questions": 3
+  },
+  {
+    "chapter": "botany/cell-the-unit-of-life",
+    "cls": 11,
+    "book": "Biology",
+    "section": "8.5.1",
+    "title": "Cell Membrane",
+    "years": [2012, 2023, 2025, 2026],
+    "questions": 6
+  },
+  {
+    "chapter": "botany/cell-the-unit-of-life",
+    "cls": 11,
+    "book": "Biology",
+    "section": "8.5.3",
+    "title": "Endomembrane System",
+    "years": [2021, 2023, 2026],
+    "questions": 4
+  },
+  {
+    "chapter": "botany/cell-the-unit-of-life",
+    "cls": 11,
+    "book": "Biology",
+    "section": "8.5.3.1",
+    "title": "The Endoplasmic Reticulum",
+    "years": [2013, 2018, 2022, 2026],
+    "questions": 5
+  },
+  {
+    "chapter": "botany/cell-the-unit-of-life",
+    "cls": 11,
+    "book": "Biology",
+    "section": "8.5.3.2",
+    "title": "Golgi apparatus",
+    "years": [2013, 2015, 2018, 2020, 2021, 2024, 2025],
+    "questions": 7
+  },
+  {
+    "chapter": "botany/cell-the-unit-of-life",
+    "cls": 11,
+    "book": "Biology",
+    "section": "8.5.3.3",
+    "title": "Lysosomes",
+    "years": [2016, 2019],
+    "questions": 3
+  },
+  {
+    "chapter": "botany/cell-the-unit-of-life",
+    "cls": 11,
+    "book": "Biology",
+    "section": "8.5.3.4",
+    "title": "Vacuoles",
+    "years": [2014],
+    "questions": 1
+  },
+  {
+    "chapter": "botany/cell-the-unit-of-life",
+    "cls": 11,
+    "book": "Biology",
+    "section": "8.5.4",
+    "title": "Mitochondria",
+    "years": [2012, 2014, 2017, 2019, 2024, 2026],
+    "questions": 6
+  },
+  {
+    "chapter": "botany/cell-the-unit-of-life",
+    "cls": 11,
+    "book": "Biology",
+    "section": "8.5.5",
+    "title": "Plastids",
+    "years": [2012, 2024, 2026],
+    "questions": 4
+  },
+  {
+    "chapter": "botany/cell-the-unit-of-life",
+    "cls": 11,
+    "book": "Biology",
+    "section": "8.5.6",
+    "title": "Ribosomes",
+    "years": [2012, 2025],
+    "questions": 2
+  },
+  {
+    "chapter": "botany/cell-the-unit-of-life",
+    "cls": 11,
+    "book": "Biology",
+    "section": "8.5.7",
+    "title": "Cytoskeleton",
+    "years": [2014, 2023],
+    "questions": 2
+  },
+  {
+    "chapter": "botany/cell-the-unit-of-life",
+    "cls": 11,
+    "book": "Biology",
+    "section": "8.5.10",
+    "title": "Nucleus",
+    "years": [2012, 2018, 2019, 2021, 2022, 2026],
+    "questions": 7
+  },
+  {
+    "chapter": "botany/ecosystem",
+    "cls": 12,
+    "book": "Biology",
+    "section": "12.1",
+    "title": "Ecosystem - Structure and Function",
+    "years": [2012, 2017],
+    "questions": 2
+  },
+  {
+    "chapter": "botany/ecosystem",
+    "cls": 12,
+    "book": "Biology",
+    "section": "12.2",
+    "title": "Productivity",
+    "years": [2012, 2013, 2020, 2021, 2023, 2025, 2026],
+    "questions": 8
+  },
+  {
+    "chapter": "botany/ecosystem",
+    "cls": 12,
+    "book": "Biology",
+    "section": "12.3",
+    "title": "Decomposition",
+    "years": [2012, 2013, 2014, 2022, 2023, 2026],
+    "questions": 7
+  },
+  {
+    "chapter": "botany/ecosystem",
+    "cls": 12,
+    "book": "Biology",
+    "section": "12.4",
+    "title": "Energy Flow",
+    "years": [2012, 2014, 2015, 2016, 2020, 2024, 2025, 2026],
+    "questions": 10
+  },
+  {
+    "chapter": "botany/ecosystem",
+    "cls": 12,
+    "book": "Biology",
+    "section": "12.5",
+    "title": "Ecological Pyramids",
+    "years": [2012, 2017, 2018, 2019, 2021, 2026],
+    "questions": 7
+  },
+  {
+    "chapter": "botany/living-world",
+    "cls": 11,
+    "book": "Biology",
+    "section": "1.1",
+    "title": "Diversity in the Living World",
+    "years": [2012, 2016, 2019, 2026],
+    "questions": 4
+  },
+  {
+    "chapter": "botany/living-world",
+    "cls": 11,
+    "book": "Biology",
+    "section": "1.2",
+    "title": "Taxonomic Categories",
+    "years": [2016, 2021, 2022, 2026],
+    "questions": 6
+  },
+  {
+    "chapter": "botany/morphology-of-flowering-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "5.1",
+    "title": "The Root",
+    "years": [2020],
+    "questions": 1
+  },
+  {
+    "chapter": "botany/morphology-of-flowering-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "5.1.1",
+    "title": "Regions of the Root",
+    "years": [2015, 2017, 2026],
+    "questions": 3
+  },
+  {
+    "chapter": "botany/morphology-of-flowering-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "5.3",
+    "title": "The Leaf",
+    "years": [2026],
+    "questions": 1
+  },
+  {
+    "chapter": "botany/morphology-of-flowering-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "5.4",
+    "title": "The Inflorescence",
+    "years": [2023, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "botany/morphology-of-flowering-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "5.5",
+    "title": "The Flower",
+    "years": [2013, 2015, 2016, 2020, 2022, 2024, 2025],
+    "questions": 13
+  },
+  {
+    "chapter": "botany/morphology-of-flowering-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "5.5.1.2",
+    "title": "Corolla",
+    "years": [2014, 2022],
+    "questions": 2
+  },
+  {
+    "chapter": "botany/morphology-of-flowering-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "5.5.1.3",
+    "title": "Androecium",
+    "years": [2016, 2021, 2024],
+    "questions": 4
+  },
+  {
+    "chapter": "botany/morphology-of-flowering-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "5.5.1.4",
+    "title": "Gynoecium",
+    "years": [2012, 2014, 2015, 2016, 2019, 2023, 2026],
+    "questions": 9
+  },
+  {
+    "chapter": "botany/morphology-of-flowering-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "5.6",
+    "title": "The Fruit",
+    "years": [2014, 2017],
+    "questions": 2
+  },
+  {
+    "chapter": "botany/morphology-of-flowering-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "5.7.1",
+    "title": "Structure of a Dicotyledonous Seed",
+    "years": [2014],
+    "questions": 1
+  },
+  {
+    "chapter": "botany/morphology-of-flowering-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "5.7.2",
+    "title": "Structure of Monocotyledonous Seed",
+    "years": [2013, 2014, 2015, 2024, 2025],
+    "questions": 5
+  },
+  {
+    "chapter": "botany/morphology-of-flowering-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "5.8",
+    "title": "Semi-Technical Description of a Typical Flowering Plant",
+    "years": [2021, 2025],
+    "questions": 2
+  },
+  {
+    "chapter": "botany/morphology-of-flowering-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "5.9",
+    "title": "Solanaceae",
+    "years": [2012, 2014, 2026],
+    "questions": 4
+  },
+  {
+    "chapter": "botany/organisms-and-populations",
+    "cls": 12,
+    "book": "Biology",
+    "section": "11.1.1",
+    "title": "Population Attributes",
+    "years": [2018, 2020, 2022],
+    "questions": 3
+  },
+  {
+    "chapter": "botany/organisms-and-populations",
+    "cls": 12,
+    "book": "Biology",
+    "section": "11.1.2",
+    "title": "Population Growth",
+    "years": [2013, 2017, 2018, 2021, 2023, 2024, 2025, 2026],
+    "questions": 10
+  },
+  {
+    "chapter": "botany/organisms-and-populations",
+    "cls": 12,
+    "book": "Biology",
+    "section": "11.1.3",
+    "title": "Life History Variation",
+    "years": [2016],
+    "questions": 1
+  },
+  {
+    "chapter": "botany/organisms-and-populations",
+    "cls": 12,
+    "book": "Biology",
+    "section": "11.1.4",
+    "title": "Population Interactions",
+    "years": [2012, 2013, 2015, 2016, 2017, 2018, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+    "questions": 22
+  },
+  {
+    "chapter": "botany/photosynthesis-in-higher-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "11.2",
+    "title": "Early Experiments",
+    "years": [2014, 2018, 2026],
+    "questions": 3
+  },
+  {
+    "chapter": "botany/photosynthesis-in-higher-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "11.3",
+    "title": "Where does Photosynthesis take Place",
+    "years": [2015],
+    "questions": 1
+  },
+  {
+    "chapter": "botany/photosynthesis-in-higher-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "11.4",
+    "title": "How many Types of Pigments are Involved in Photosynthesis?",
+    "years": [2025],
+    "questions": 1
+  },
+  {
+    "chapter": "botany/photosynthesis-in-higher-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "11.5",
+    "title": "What is Light Reaction?",
+    "years": [2023, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "botany/photosynthesis-in-higher-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "11.6",
+    "title": "The Electron Transport",
+    "years": [2020, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "botany/photosynthesis-in-higher-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "11.6.2",
+    "title": "Cyclic and Non-cyclic Photo-phosphorylation",
+    "years": [2021],
+    "questions": 1
+  },
+  {
+    "chapter": "botany/photosynthesis-in-higher-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "11.6.3",
+    "title": "Chemiosmotic Hypothesis",
+    "years": [2012, 2022, 2023],
+    "questions": 3
+  },
+  {
+    "chapter": "botany/photosynthesis-in-higher-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "11.7",
+    "title": "Where are the ATP and NADPH Used?",
+    "years": [2018, 2024],
+    "questions": 2
+  },
+  {
+    "chapter": "botany/photosynthesis-in-higher-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "11.7.2",
+    "title": "The Calvin Cycle",
+    "years": [2023, 2024, 2025, 2026],
+    "questions": 6
+  },
+  {
+    "chapter": "botany/photosynthesis-in-higher-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "11.8",
+    "title": "The C4 Pathway",
+    "years": [2012, 2017, 2021, 2022],
+    "questions": 5
+  },
+  {
+    "chapter": "botany/photosynthesis-in-higher-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "11.9",
+    "title": "Photorespiration",
+    "years": [2012, 2016, 2020, 2024, 2026],
+    "questions": 7
+  },
+  {
+    "chapter": "botany/photosynthesis-in-higher-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "11.10",
+    "title": "Factors affecting Photosynthesis",
+    "years": [2017],
+    "questions": 1
+  },
+  {
+    "chapter": "botany/plant-growth-and-development",
+    "cls": 11,
+    "book": "Biology",
+    "section": "13.1.3",
+    "title": "Phases of Growth",
+    "years": [2026],
+    "questions": 1
+  },
+  {
+    "chapter": "botany/plant-growth-and-development",
+    "cls": 11,
+    "book": "Biology",
+    "section": "13.1.4",
+    "title": "Growth Rates",
+    "years": [2020, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "botany/plant-growth-and-development",
+    "cls": 11,
+    "book": "Biology",
+    "section": "13.2",
+    "title": "Differentiation, Dedifferentiation and Redifferentiation",
+    "years": [2023, 2024],
+    "questions": 2
+  },
+  {
+    "chapter": "botany/plant-growth-and-development",
+    "cls": 11,
+    "book": "Biology",
+    "section": "13.3",
+    "title": "Development",
+    "years": [2021, 2022, 2026],
+    "questions": 3
+  },
+  {
+    "chapter": "botany/plant-growth-and-development",
+    "cls": 11,
+    "book": "Biology",
+    "section": "13.4.2",
+    "title": "The Discovery of Plant Growth Regulators",
+    "years": [2014, 2015],
+    "questions": 2
+  },
+  {
+    "chapter": "botany/plant-growth-and-development",
+    "cls": 11,
+    "book": "Biology",
+    "section": "13.4.3",
+    "title": "Physiological Effects of Plant Growth Regulators",
+    "years": [2014, 2019, 2026],
+    "questions": 3
+  },
+  {
+    "chapter": "botany/plant-growth-and-development",
+    "cls": 11,
+    "book": "Biology",
+    "section": "13.4.3.1",
+    "title": "Auxins",
+    "years": [2017, 2021, 2024, 2025, 2026],
+    "questions": 5
+  },
+  {
+    "chapter": "botany/plant-growth-and-development",
+    "cls": 11,
+    "book": "Biology",
+    "section": "13.4.3.2",
+    "title": "Gibberellins",
+    "years": [2013, 2020, 2023, 2024, 2026],
+    "questions": 5
+  },
+  {
+    "chapter": "botany/plant-growth-and-development",
+    "cls": 11,
+    "book": "Biology",
+    "section": "13.4.3.3",
+    "title": "Cytokinins",
+    "years": [2016, 2025],
+    "questions": 2
+  },
+  {
+    "chapter": "botany/plant-growth-and-development",
+    "cls": 11,
+    "book": "Biology",
+    "section": "13.4.3.4",
+    "title": "Ethylene",
+    "years": [2022, 2023],
+    "questions": 3
+  },
+  {
+    "chapter": "botany/plant-growth-and-development",
+    "cls": 11,
+    "book": "Biology",
+    "section": "13.4.3.5",
+    "title": "Abscisic acid",
+    "years": [2012],
+    "questions": 1
+  },
+  {
+    "chapter": "botany/plant-kingdom",
+    "cls": 11,
+    "book": "Biology",
+    "section": "3.1",
+    "title": "Algae",
+    "years": [2013, 2014, 2016, 2017, 2020, 2021, 2022],
+    "questions": 11
+  },
+  {
+    "chapter": "botany/plant-kingdom",
+    "cls": 11,
+    "book": "Biology",
+    "section": "3.1.2",
+    "title": "Phaeophyceae",
+    "years": [2015, 2021, 2024],
+    "questions": 3
+  },
+  {
+    "chapter": "botany/plant-kingdom",
+    "cls": 11,
+    "book": "Biology",
+    "section": "3.1.3",
+    "title": "Rhodophyceae",
+    "years": [2018, 2020],
+    "questions": 2
+  },
+  {
+    "chapter": "botany/plant-kingdom",
+    "cls": 11,
+    "book": "Biology",
+    "section": "3.2",
+    "title": "Bryophytes",
+    "years": [2014, 2025],
+    "questions": 2
+  },
+  {
+    "chapter": "botany/plant-kingdom",
+    "cls": 11,
+    "book": "Biology",
+    "section": "3.2.1",
+    "title": "Liverworts",
+    "years": [2021, 2025],
+    "questions": 2
+  },
+  {
+    "chapter": "botany/plant-kingdom",
+    "cls": 11,
+    "book": "Biology",
+    "section": "3.2.2",
+    "title": "Mosses",
+    "years": [2012, 2023, 2025],
+    "questions": 3
+  },
+  {
+    "chapter": "botany/plant-kingdom",
+    "cls": 11,
+    "book": "Biology",
+    "section": "3.3",
+    "title": "Pteridophytes",
+    "years": [2012, 2019, 2020, 2021, 2023, 2025, 2026],
+    "questions": 9
+  },
+  {
+    "chapter": "botany/plant-kingdom",
+    "cls": 11,
+    "book": "Biology",
+    "section": "3.4",
+    "title": "Gymnosperms",
+    "years": [2012, 2013, 2016, 2017, 2018, 2019, 2023, 2025, 2026],
+    "questions": 10
+  },
+  {
+    "chapter": "botany/respiration-in-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "12.1",
+    "title": "Do Plants Breathe?",
+    "years": [2013],
+    "questions": 1
+  },
+  {
+    "chapter": "botany/respiration-in-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "12.2",
+    "title": "Glycolysis",
+    "years": [2018, 2019, 2023, 2024, 2026],
+    "questions": 6
+  },
+  {
+    "chapter": "botany/respiration-in-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "12.3",
+    "title": "Fermentation",
+    "years": [2014, 2022],
+    "questions": 2
+  },
+  {
+    "chapter": "botany/respiration-in-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "12.4",
+    "title": "Aerobic Respiration",
+    "years": [2023],
+    "questions": 1
+  },
+  {
+    "chapter": "botany/respiration-in-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "12.4.1",
+    "title": "Tricarboxylic Acid Cycle",
+    "years": [2017, 2020, 2024],
+    "questions": 3
+  },
+  {
+    "chapter": "botany/respiration-in-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "12.4.2",
+    "title": "Electron Transport System",
+    "years": [2016, 2018, 2021, 2025],
+    "questions": 4
+  },
+  {
+    "chapter": "botany/respiration-in-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "12.5",
+    "title": "The Respiratory Balance Sheet",
+    "years": [2013, 2022],
+    "questions": 2
+  },
+  {
+    "chapter": "botany/respiration-in-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "12.6",
+    "title": "Amphibolic Pathway",
+    "years": [2013, 2016],
+    "questions": 2
+  },
+  {
+    "chapter": "botany/respiration-in-plants",
+    "cls": 11,
+    "book": "Biology",
+    "section": "12.7",
+    "title": "Respiratory Quotient",
+    "years": [2019, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "botany/sexual-reproduction-in-flowering-plants",
+    "cls": 12,
+    "book": "Biology",
+    "section": "1.2.1",
+    "title": "Stamen, Microsporangium and Pollen Grain",
+    "years": [2012, 2013, 2014, 2015, 2018, 2021, 2025, 2026],
+    "questions": 14
+  },
+  {
+    "chapter": "botany/sexual-reproduction-in-flowering-plants",
+    "cls": 12,
+    "book": "Biology",
+    "section": "1.2.2",
+    "title": "The Pistil, Megasporangium",
+    "years": [2012, 2013, 2014, 2015, 2016, 2017, 2020, 2021, 2025, 2026],
+    "questions": 13
+  },
+  {
+    "chapter": "botany/sexual-reproduction-in-flowering-plants",
+    "cls": 12,
+    "book": "Biology",
+    "section": "1.2.3",
+    "title": "Pollination",
+    "years": [2012, 2013, 2014, 2016, 2017, 2018, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+    "questions": 20
+  },
+  {
+    "chapter": "botany/sexual-reproduction-in-flowering-plants",
+    "cls": 12,
+    "book": "Biology",
+    "section": "1.3",
+    "title": "Double Fertilisation",
+    "years": [2017, 2018, 2019, 2023, 2026],
+    "questions": 5
+  },
+  {
+    "chapter": "botany/sexual-reproduction-in-flowering-plants",
+    "cls": 12,
+    "book": "Biology",
+    "section": "1.4",
+    "title": "Post-fertilisation: Structures and Events",
+    "years": [2019],
+    "questions": 1
+  },
+  {
+    "chapter": "botany/sexual-reproduction-in-flowering-plants",
+    "cls": 12,
+    "book": "Biology",
+    "section": "1.4.1",
+    "title": "Endosperm",
+    "years": [2012, 2015, 2017, 2026],
+    "questions": 4
+  },
+  {
+    "chapter": "botany/sexual-reproduction-in-flowering-plants",
+    "cls": 12,
+    "book": "Biology",
+    "section": "1.4.3",
+    "title": "Seed",
+    "years": [2013, 2015, 2019, 2022, 2025, 2026],
+    "questions": 6
+  },
+  {
+    "chapter": "botany/sexual-reproduction-in-flowering-plants",
+    "cls": 12,
+    "book": "Biology",
+    "section": "1.5",
+    "title": "Apomixis and Polyembryony",
+    "years": [2019],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/alcohols-phenols-and-ethers",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "6.4.1",
+    "title": "From Alcohols",
+    "years": [2015, 2024],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/alcohols-phenols-and-ethers",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "7.4.2",
+    "title": "Preparation of Phenols",
+    "years": [2018, 2019],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/alcohols-phenols-and-ethers",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "7.4.4",
+    "title": "Chemical Reactions",
+    "years": [2015, 2017, 2018, 2019, 2022, 2023, 2024],
+    "questions": 11
+  },
+  {
+    "chapter": "chemistry/alcohols-phenols-and-ethers",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "7.6.1",
+    "title": "Preparation of Ethers",
+    "years": [2014, 2018],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/alcohols-phenols-and-ethers",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "7.6.3",
+    "title": "Chemical Reactions",
+    "years": [2013, 2017, 2020, 2023],
+    "questions": 4
+  },
+  {
+    "chapter": "chemistry/aldehydes-and-ketones",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "7.4.1",
+    "title": "Preparation of Alcohols",
+    "years": [2020, 2021, 2024, 2026],
+    "questions": 4
+  },
+  {
+    "chapter": "chemistry/aldehydes-and-ketones",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "8.2",
+    "title": "Preparation of Aldehydes and Ketones",
+    "years": [2024],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/aldehydes-and-ketones",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "8.2.2",
+    "title": "Preparation of Aldehydes",
+    "years": [2012, 2013, 2020, 2021, 2025, 2026],
+    "questions": 7
+  },
+  {
+    "chapter": "chemistry/aldehydes-and-ketones",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "8.2.3",
+    "title": "Preparation of Ketones",
+    "years": [2025],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/aldehydes-and-ketones",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "8.3",
+    "title": "Physical Properties",
+    "years": [2022],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/aldehydes-and-ketones",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "8.4",
+    "title": "Chemical Reactions",
+    "years": [2012, 2014, 2015, 2017, 2018, 2020, 2021, 2022, 2023, 2024, 2026],
+    "questions": 21
+  },
+  {
+    "chapter": "chemistry/aldehydes-and-ketones",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "8.7",
+    "title": "Methods of Preparation of Carboxylic Acids",
+    "years": [2012, 2022],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/aldehydes-and-ketones",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "8.8",
+    "title": "Physical Properties",
+    "years": [2018],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/aldehydes-and-ketones",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "8.9.1",
+    "title": "Reactions Involving Cleavage of O–H Bond, Effect of substituents on the acidity of carboxylic acids",
+    "years": [2012, 2014, 2016, 2025, 2026],
+    "questions": 5
+  },
+  {
+    "chapter": "chemistry/aldehydes-and-ketones",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "8.9.2",
+    "title": "Reactions Involving Cleavage of C–OH Bond",
+    "years": [2019],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/amines",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "9.4",
+    "title": "Preparation of Amines",
+    "years": [2015, 2017, 2023, 2024, 2026],
+    "questions": 6
+  },
+  {
+    "chapter": "chemistry/amines",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "9.6",
+    "title": "Chemical Reactions",
+    "years": [2012, 2015, 2017, 2018, 2019, 2020, 2021, 2022, 2024, 2025, 2026],
+    "questions": 13
+  },
+  {
+    "chapter": "chemistry/amines",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "9.7",
+    "title": "",
+    "years": [2014],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/amines",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "9.9",
+    "title": "Chemical Reactions, A. Reactions involving displacement of nitrogen",
+    "years": [2013, 2014, 2016, 2021, 2023, 2025],
+    "questions": 7
+  },
+  {
+    "chapter": "chemistry/biomolecules",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "10.1",
+    "title": "Carbohydrates",
+    "years": [2012, 2014, 2016, 2018, 2020, 2024, 2025],
+    "questions": 8
+  },
+  {
+    "chapter": "chemistry/biomolecules",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "10.2",
+    "title": "Proteins",
+    "years": [2017, 2018, 2019, 2020, 2026],
+    "questions": 5
+  },
+  {
+    "chapter": "chemistry/biomolecules",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "10.3",
+    "title": "Enzymes",
+    "years": [2012, 2022],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/biomolecules",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "10.4",
+    "title": "Vitamins",
+    "years": [2012, 2021, 2025, 2026],
+    "questions": 4
+  },
+  {
+    "chapter": "chemistry/biomolecules",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "10.5",
+    "title": "Nucleic Acids",
+    "years": [2016, 2023, 2026],
+    "questions": 3
+  },
+  {
+    "chapter": "chemistry/chemical-bonding-and-molecular-structure",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "4.1.4",
+    "title": "Formal Charge",
+    "years": [2026],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/chemical-bonding-and-molecular-structure",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "4.1.5",
+    "title": "Limitations of the Octet Rule",
+    "years": [2023],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/chemical-bonding-and-molecular-structure",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "4.2",
+    "title": "Ionic or Electrovalent Bond",
+    "years": [2018],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/chemical-bonding-and-molecular-structure",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "4.3.4",
+    "title": "Bond Order",
+    "years": [2015, 2017, 2018, 2025],
+    "questions": 4
+  },
+  {
+    "chapter": "chemistry/chemical-bonding-and-molecular-structure",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "4.3.5",
+    "title": "Resonance Structures",
+    "years": [2024],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/chemical-bonding-and-molecular-structure",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "4.3.6",
+    "title": "Polarity of Bonds",
+    "years": [2013, 2014, 2018, 2020, 2021, 2025],
+    "questions": 7
+  },
+  {
+    "chapter": "chemistry/chemical-bonding-and-molecular-structure",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "4.4",
+    "title": "The Valence Shell Electron Pair Repulsion",
+    "years": [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2024, 2026],
+    "questions": 17
+  },
+  {
+    "chapter": "chemistry/chemical-bonding-and-molecular-structure",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "4.5.4",
+    "title": "Types of Overlapping and Nature of Covalent Bonds",
+    "years": [2013, 2023],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/chemical-bonding-and-molecular-structure",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "4.6.1",
+    "title": "Types of Hybridisation",
+    "years": [2012, 2016, 2021],
+    "questions": 3
+  },
+  {
+    "chapter": "chemistry/chemical-bonding-and-molecular-structure",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "4.6.2",
+    "title": "Other Examples of sp3, sp2 and sp Hybridisation",
+    "years": [2026],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/chemical-bonding-and-molecular-structure",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "4.6.3",
+    "title": "Hybridisation of Elements involving d Orbitals",
+    "years": [2019, 2025],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/chemical-bonding-and-molecular-structure",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "4.7.4",
+    "title": "Energy Level Diagram for Molecular Orbitals",
+    "years": [2023, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/chemical-bonding-and-molecular-structure",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "4.7.5",
+    "title": "Electronic Configuration and Molecular Behaviour",
+    "years": [2012],
+    "questions": 4
+  },
+  {
+    "chapter": "chemistry/chemical-bonding-and-molecular-structure",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "4.8",
+    "title": "Bonding in Some Homonuclear Diatomic Molecules",
+    "years": [2013, 2019, 2020, 2022, 2024],
+    "questions": 5
+  },
+  {
+    "chapter": "chemistry/chemical-bonding-and-molecular-structure",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "4.9",
+    "title": "Hydrogen Bonding",
+    "years": [2015, 2024, 2026],
+    "questions": 3
+  },
+  {
+    "chapter": "chemistry/chemical-bonding-and-molecular-structure",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "4.9.2",
+    "title": "Types of H-Bonds",
+    "years": [2016],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/chemical-kinetics",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "3.1",
+    "title": "Rate of a Chemical Reaction",
+    "years": [2019],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/chemical-kinetics",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "3.2.2",
+    "title": "Rate Expression and Rate Constant",
+    "years": [2012, 2023],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/chemical-kinetics",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "3.2.3",
+    "title": "Order of a Reaction, Units of rate constant",
+    "years": [2026],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/chemical-kinetics",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "3.2.4",
+    "title": "Molecularity of a Reaction",
+    "years": [2017],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/chemical-kinetics",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "3.3.1",
+    "title": "Zero Order Reactions",
+    "years": [2015, 2026],
+    "questions": 3
+  },
+  {
+    "chapter": "chemistry/chemical-kinetics",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "3.3.2",
+    "title": "First Order Reactions",
+    "years": [2017, 2019, 2020, 2022, 2025],
+    "questions": 5
+  },
+  {
+    "chapter": "chemistry/chemical-kinetics",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "3.3.3",
+    "title": "Half-Life of a Reaction",
+    "years": [2018, 2022, 2025],
+    "questions": 4
+  },
+  {
+    "chapter": "chemistry/chemical-kinetics",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "3.4",
+    "title": "Temperature Dependence of the Rate of a Reaction",
+    "years": [2012, 2013, 2021, 2023, 2024, 2026],
+    "questions": 12
+  },
+  {
+    "chapter": "chemistry/chemical-kinetics",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "3.5",
+    "title": "Collision Theory of Chemical Reactions",
+    "years": [2020],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/classification-of-elements-and-periodicity-in-properties",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "3.4",
+    "title": "Nomenclature of Elements with Atomic Numbers > 100",
+    "years": [2020, 2022],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/classification-of-elements-and-periodicity-in-properties",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "3.6.2",
+    "title": "The p-Block Elements",
+    "years": [2017, 2025],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/classification-of-elements-and-periodicity-in-properties",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "3.7.1",
+    "title": "Trends in Physical Properties",
+    "years": [2012, 2014, 2015, 2019, 2021, 2023, 2024, 2025, 2026],
+    "questions": 13
+  },
+  {
+    "chapter": "chemistry/classification-of-elements-and-periodicity-in-properties",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "3.7.2",
+    "title": "Periodic Trends in Chemical Properties",
+    "years": [2018, 2020, 2026],
+    "questions": 5
+  },
+  {
+    "chapter": "chemistry/coordination-compounds",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "5.1",
+    "title": "Werner's Theory of Coordination Compounds",
+    "years": [2013, 2017, 2025, 2026],
+    "questions": 5
+  },
+  {
+    "chapter": "chemistry/coordination-compounds",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "5.2",
+    "title": "Definitions of Some Important Terms Pertaining to Coordination Compounds",
+    "years": [2015, 2021, 2023, 2024, 2026],
+    "questions": 6
+  },
+  {
+    "chapter": "chemistry/coordination-compounds",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "5.3.2",
+    "title": "Naming of Mononuclear Coordination Compounds",
+    "years": [2015, 2018, 2022, 2026],
+    "questions": 4
+  },
+  {
+    "chapter": "chemistry/coordination-compounds",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "5.4",
+    "title": "Isomerism in Coordination Compounds",
+    "years": [2024, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/coordination-compounds",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "5.4.1",
+    "title": "Geometric Isomerism",
+    "years": [2018, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/coordination-compounds",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "5.4.2",
+    "title": "Optical Isomerism",
+    "years": [2015, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/coordination-compounds",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "5.5",
+    "title": "Bonding in Coordination Compounds",
+    "years": [2017, 2024],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/coordination-compounds",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "5.5.1",
+    "title": "Valence Bond Theory",
+    "years": [2012, 2015, 2018, 2025, 2026],
+    "questions": 6
+  },
+  {
+    "chapter": "chemistry/coordination-compounds",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "5.5.2",
+    "title": "Magnetic Properties of Coordination Compounds",
+    "years": [2013, 2021],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/coordination-compounds",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "5.5.4",
+    "title": "Crystal Field Theory",
+    "years": [2012, 2014, 2017, 2019, 2020, 2026],
+    "questions": 7
+  },
+  {
+    "chapter": "chemistry/coordination-compounds",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "5.5.5",
+    "title": "Colour in Coordination Compounds",
+    "years": [2022, 2025],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/coordination-compounds",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "5.7",
+    "title": "Importance and Applications of Coordination Compounds",
+    "years": [2014],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/electrochemistry",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "2.2.1",
+    "title": "Measurement of Electrode Potential",
+    "years": [2012, 2013, 2016, 2022],
+    "questions": 5
+  },
+  {
+    "chapter": "chemistry/electrochemistry",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "2.3",
+    "title": "Nernst Equation",
+    "years": [2013, 2017, 2022, 2026],
+    "questions": 4
+  },
+  {
+    "chapter": "chemistry/electrochemistry",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "2.3.1",
+    "title": "Equilibrium Constant from Nernst Equation",
+    "years": [2019],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/electrochemistry",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "2.3.2",
+    "title": "Electrochemical Cell and Gibbs Energy of the Reaction",
+    "years": [2012, 2016, 2019, 2023, 2026],
+    "questions": 5
+  },
+  {
+    "chapter": "chemistry/electrochemistry",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "2.4",
+    "title": "Conductance of Electrolytic Solutions",
+    "years": [2017],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/electrochemistry",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "2.4.1",
+    "title": "Measurement of the Conductivity of Ionic Solutions",
+    "years": [2023],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/electrochemistry",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "2.4.2",
+    "title": "Variation of Conductivity and Molar Conductivity with Concentration",
+    "years": [2012, 2013, 2016, 2021, 2025, 2026],
+    "questions": 8
+  },
+  {
+    "chapter": "chemistry/electrochemistry",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "2.5",
+    "title": "Electrolytic Cells and Electrolysis",
+    "years": [2014, 2016, 2020, 2024, 2026],
+    "questions": 8
+  },
+  {
+    "chapter": "chemistry/electrochemistry",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "2.5.1",
+    "title": "Products of Electrolysis",
+    "years": [2020],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/electrochemistry",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "6.9",
+    "title": "Ionic Equilibrium in Solution",
+    "years": [2015],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/equilibrium",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "1.3.2",
+    "title": "Solubility of a Gas in a Liquid",
+    "years": [2023, 2024],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/equilibrium",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "6.3",
+    "title": "Law of Chemical Equilibrium and Equilibrium Constant",
+    "years": [2012, 2015, 2017, 2022],
+    "questions": 5
+  },
+  {
+    "chapter": "chemistry/equilibrium",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "6.4.1",
+    "title": "Equilibrium Constant in Gaseous Systems",
+    "years": [2024, 2025, 2026],
+    "questions": 3
+  },
+  {
+    "chapter": "chemistry/equilibrium",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "6.5",
+    "title": "Heterogeneous Equilibria",
+    "years": [2017],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/equilibrium",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "6.6.2",
+    "title": "Predicting the Direction of the Reaction",
+    "years": [2024],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/equilibrium",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "6.6.3",
+    "title": "Calculating Equilibrium Concentrations",
+    "years": [2024],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/equilibrium",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "6.8",
+    "title": "Factors Affecting Equilibria",
+    "years": [2014, 2018, 2025],
+    "questions": 3
+  },
+  {
+    "chapter": "chemistry/equilibrium",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "6.8.4",
+    "title": "Effect of Temperature Change",
+    "years": [2014],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/equilibrium",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "6.8.5",
+    "title": "Effect of a Catalyst",
+    "years": [2017],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/equilibrium",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "6.10.2",
+    "title": "The Brönsted-Lowry Acids and Bases",
+    "years": [2019],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/equilibrium",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "6.10.3",
+    "title": "Lewis Acids and Bases",
+    "years": [2013, 2016, 2023],
+    "questions": 3
+  },
+  {
+    "chapter": "chemistry/equilibrium",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "6.11.2",
+    "title": "The pH Scale",
+    "years": [2015, 2018],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/equilibrium",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "6.11.4",
+    "title": "Ionization of Weak Bases",
+    "years": [2016],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/equilibrium",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "6.11.6",
+    "title": "Di- and Polybasic Acids and Di- and Polyacidic Bases",
+    "years": [2025],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/equilibrium",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "6.11.9",
+    "title": "Hydrolysis of Salts and the pH of their Solutions",
+    "years": [2012, 2014, 2021],
+    "questions": 3
+  },
+  {
+    "chapter": "chemistry/equilibrium",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "6.12",
+    "title": "Buffer Solutions",
+    "years": [2012, 2015, 2019, 2026],
+    "questions": 4
+  },
+  {
+    "chapter": "chemistry/equilibrium",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "6.12.1",
+    "title": "Designing Buffer Solution",
+    "years": [2022],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/equilibrium",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "6.13.1",
+    "title": "Solubility Product Constant",
+    "years": [2012, 2013, 2017, 2018, 2019, 2026],
+    "questions": 7
+  },
+  {
+    "chapter": "chemistry/equilibrium",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "6.13.2",
+    "title": "Common Ion Effect on Solubility of Ionic Salts",
+    "years": [2016, 2020],
+    "questions": 3
+  },
+  {
+    "chapter": "chemistry/haloalkanes-and-haloarenes",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "6.1.2",
+    "title": "Compounds Containing sp3 C–X Bond",
+    "years": [2023],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/haloalkanes-and-haloarenes",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "6.3",
+    "title": "Nature of C-X Bond",
+    "years": [2021],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/haloalkanes-and-haloarenes",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "6.4.3",
+    "title": "Halogen Exchange",
+    "years": [2012],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/haloalkanes-and-haloarenes",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "6.5",
+    "title": "Preparation of Haloarenes",
+    "years": [2022],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/haloalkanes-and-haloarenes",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "6.7.1",
+    "title": "Reactions of Haloalkanes",
+    "years": [2014, 2015, 2016, 2020, 2021, 2022, 2024, 2025, 2026],
+    "questions": 12
+  },
+  {
+    "chapter": "chemistry/haloalkanes-and-haloarenes",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "6.7.2",
+    "title": "Reactions of Haloarenes",
+    "years": [2023],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/hydrocarbons",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "9.2.2",
+    "title": "Preparation",
+    "years": [2018, 2020, 2021, 2023],
+    "questions": 4
+  },
+  {
+    "chapter": "chemistry/hydrocarbons",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "9.2.3",
+    "title": "Properties, Chemical properties",
+    "years": [2024, 2025, 2026],
+    "questions": 3
+  },
+  {
+    "chapter": "chemistry/hydrocarbons",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "9.2.4",
+    "title": "Conformations",
+    "years": [2017, 2021],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/hydrocarbons",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "9.3.4",
+    "title": "Preparation, From alkynes",
+    "years": [2019, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/hydrocarbons",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "9.3.5",
+    "title": "Properties, Chemical properties",
+    "years": [2012, 2014, 2015, 2016, 2019, 2020, 2021, 2022, 2024, 2025, 2026],
+    "questions": 15
+  },
+  {
+    "chapter": "chemistry/hydrocarbons",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "9.4.4",
+    "title": "Properties, Chemical properties, A. Acidic character of alkyne",
+    "years": [2012, 2017],
+    "questions": 3
+  },
+  {
+    "chapter": "chemistry/hydrocarbons",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "9.5.3",
+    "title": "Aromaticity",
+    "years": [2013, 2022, 2023],
+    "questions": 3
+  },
+  {
+    "chapter": "chemistry/hydrocarbons",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "9.5.5",
+    "title": "Properties, Electrophilic substitution reactions",
+    "years": [2016, 2019, 2026],
+    "questions": 4
+  },
+  {
+    "chapter": "chemistry/hydrocarbons",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "9.5.6",
+    "title": "Directive influence of a functional group in monosubstituted benzene",
+    "years": [2012, 2013, 2014, 2018],
+    "questions": 7
+  },
+  {
+    "chapter": "chemistry/organic-chemistry-some-basic-principles-and-techniques",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "8.2",
+    "title": "Tetravalence of Carbon: Shapes of Organic Compounds",
+    "years": [2014, 2016, 2018, 2019, 2025],
+    "questions": 5
+  },
+  {
+    "chapter": "chemistry/organic-chemistry-some-basic-principles-and-techniques",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "8.5",
+    "title": "Nomenclature of Organic Compounds",
+    "years": [2012, 2013, 2017, 2021, 2022, 2024, 2026],
+    "questions": 8
+  },
+  {
+    "chapter": "chemistry/organic-chemistry-some-basic-principles-and-techniques",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "8.6",
+    "title": "Isomerism",
+    "years": [2012, 2015, 2021, 2025, 2026],
+    "questions": 6
+  },
+  {
+    "chapter": "chemistry/organic-chemistry-some-basic-principles-and-techniques",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "8.7",
+    "title": "Fundamental Concepts in Organic Reaction Mechanism",
+    "years": [2015, 2016, 2017, 2018, 2020, 2024, 2026],
+    "questions": 8
+  },
+  {
+    "chapter": "chemistry/organic-chemistry-some-basic-principles-and-techniques",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "8.8",
+    "title": "Methods of Purification of Organic Compounds",
+    "years": [2017, 2020, 2024, 2025, 2026],
+    "questions": 5
+  },
+  {
+    "chapter": "chemistry/organic-chemistry-some-basic-principles-and-techniques",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "8.9",
+    "title": "Qualitative Analysis of Organic Compounds",
+    "years": [2023, 2025, 2026],
+    "questions": 4
+  },
+  {
+    "chapter": "chemistry/organic-chemistry-some-basic-principles-and-techniques",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "8.10",
+    "title": "Quantitative Analysis",
+    "years": [2014, 2022],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/redox-reactions",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "7.2.1",
+    "title": "Competitive Electron Transfer Reactions",
+    "years": [2014],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/redox-reactions",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "7.3",
+    "title": "Oxidation Number",
+    "years": [2012, 2014, 2018, 2019, 2020, 2022, 2024, 2025, 2026],
+    "questions": 11
+  },
+  {
+    "chapter": "chemistry/redox-reactions",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "7.3.1",
+    "title": "Types of Redox Reactions",
+    "years": [2018, 2019, 2021],
+    "questions": 3
+  },
+  {
+    "chapter": "chemistry/redox-reactions",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "7.3.2",
+    "title": "Balancing of Redox Reactions",
+    "years": [2018, 2023],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/redox-reactions",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "7.3.3",
+    "title": "Redox Reactions as the Basis for Titrations",
+    "years": [2026],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/redox-reactions",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "7.19",
+    "title": "Chlorine",
+    "years": [2012],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/solutions",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "1.1",
+    "title": "Types of Solutions",
+    "years": [2025],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/solutions",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "1.2",
+    "title": "Expressing Concentration of Solutions",
+    "years": [2012, 2013, 2015, 2017, 2022, 2026],
+    "questions": 7
+  },
+  {
+    "chapter": "chemistry/solutions",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "1.4.1",
+    "title": "Vapour Pressure of Liquid–Liquid Solutions",
+    "years": [2012, 2021],
+    "questions": 3
+  },
+  {
+    "chapter": "chemistry/solutions",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "1.5.1",
+    "title": "Ideal Solutions",
+    "years": [2016, 2019, 2026],
+    "questions": 3
+  },
+  {
+    "chapter": "chemistry/solutions",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "1.5.2",
+    "title": "Non-ideal Solutions",
+    "years": [2019, 2020, 2025, 2026],
+    "questions": 5
+  },
+  {
+    "chapter": "chemistry/solutions",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "1.6.3",
+    "title": "Depression of Freezing Point",
+    "years": [2014, 2017, 2020],
+    "questions": 3
+  },
+  {
+    "chapter": "chemistry/solutions",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "1.6.4",
+    "title": "Osmosis and Osmotic Pressure",
+    "years": [2021, 2024],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/solutions",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "1.7",
+    "title": "Abnormal Molar Masses",
+    "years": [2016, 2025],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/some-basic-concepts-of-chemistry",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "1.4.2",
+    "title": "Significant",
+    "years": [2026],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/some-basic-concepts-of-chemistry",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "1.5.4",
+    "title": "Gay Lussac's Law of Gaseous Volumes",
+    "years": [2026],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/some-basic-concepts-of-chemistry",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "1.6",
+    "title": "Dalton's Atomic Theory",
+    "years": [2025],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/some-basic-concepts-of-chemistry",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "1.8",
+    "title": "Mole Concept and Molar Masses",
+    "years": [2014, 2015, 2016, 2018, 2020, 2024, 2025, 2026],
+    "questions": 9
+  },
+  {
+    "chapter": "chemistry/some-basic-concepts-of-chemistry",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "1.9.1",
+    "title": "Empirical Formula for Molecular Formula",
+    "years": [2021, 2024],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/some-basic-concepts-of-chemistry",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "1.10",
+    "title": "Stoichiometry and Stoichiometric Calculations",
+    "years": [2014, 2015, 2018, 2019, 2022, 2023, 2024, 2026],
+    "questions": 10
+  },
+  {
+    "chapter": "chemistry/structure-of-atom",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "2.2.3",
+    "title": "Atomic Number and Mass Number",
+    "years": [2020],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/structure-of-atom",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "2.3.1",
+    "title": "Wave Nature of Electromagnetic Radiation",
+    "years": [2013, 2021],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/structure-of-atom",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "2.3.2",
+    "title": "Particle Nature of Electromagnetic Radiation: Planck's Quantum Theory",
+    "years": [2014, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/structure-of-atom",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "2.3.3",
+    "title": "Evidence for the quantized Electronic Energy Levels: Atomic spectra",
+    "years": [2019],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/structure-of-atom",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "2.4",
+    "title": "Bohr's Model for Hydrogen Atom",
+    "years": [2013, 2022, 2024, 2025],
+    "questions": 4
+  },
+  {
+    "chapter": "chemistry/structure-of-atom",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "2.4.1",
+    "title": "Explanation of Line Spectrum of Hydrogen",
+    "years": [2025],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/structure-of-atom",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "2.6.1",
+    "title": "Orbitals and Quantum Numbers",
+    "years": [2012, 2013, 2014, 2023, 2024, 2026],
+    "questions": 8
+  },
+  {
+    "chapter": "chemistry/structure-of-atom",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "2.6.2",
+    "title": "Shapes of Atomic Orbitals",
+    "years": [2016, 2022, 2026],
+    "questions": 3
+  },
+  {
+    "chapter": "chemistry/structure-of-atom",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "2.6.3",
+    "title": "Energies of Orbitals",
+    "years": [2017, 2019],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/structure-of-atom",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "2.6.4",
+    "title": "Filling of Orbitals in Atom",
+    "years": [2015, 2016, 2018],
+    "questions": 3
+  },
+  {
+    "chapter": "chemistry/the-d-and-f-block-elements",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "4.3.1",
+    "title": "Physical Properties",
+    "years": [2012, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/the-d-and-f-block-elements",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "4.3.5",
+    "title": "Trends in the M²⁺/M Standard Electrode Potentials",
+    "years": [2012],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/the-d-and-f-block-elements",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "4.3.6",
+    "title": "Trends in the M³⁺/M²⁺ Standard Electrode Potentials",
+    "years": [2024],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/the-d-and-f-block-elements",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "4.3.7",
+    "title": "Trends in Stability of Higher Oxidation States",
+    "years": [2023],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/the-d-and-f-block-elements",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "4.3.9",
+    "title": "Magnetic Properties",
+    "years": [2014, 2018, 2020, 2024, 2025, 2026],
+    "questions": 6
+  },
+  {
+    "chapter": "chemistry/the-d-and-f-block-elements",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "4.3.10",
+    "title": "Formation of Coloured Ions",
+    "years": [2018],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/the-d-and-f-block-elements",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "4.3.12",
+    "title": "Catalytic Properties",
+    "years": [2012],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/the-d-and-f-block-elements",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "4.3.13",
+    "title": "Formation of Interstitial Compounds",
+    "years": [2013],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/the-d-and-f-block-elements",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "4.4.1",
+    "title": "Oxides and Oxoanions of Metals, Potassium permanganate",
+    "years": [2012, 2013, 2014, 2015, 2017, 2019, 2020, 2022, 2023, 2026],
+    "questions": 10
+  },
+  {
+    "chapter": "chemistry/the-d-and-f-block-elements",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "4.5.1",
+    "title": "Electronic Configurations",
+    "years": [2015, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/the-d-and-f-block-elements",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "4.5.2",
+    "title": "Atomic and Ionic Sizes",
+    "years": [2014, 2021],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/the-d-and-f-block-elements",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "4.5.3",
+    "title": "Oxidation States",
+    "years": [2026],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/the-d-and-f-block-elements",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "4.5.4",
+    "title": "General Characteristics",
+    "years": [2013, 2016, 2021, 2022, 2024],
+    "questions": 5
+  },
+  {
+    "chapter": "chemistry/the-d-and-f-block-elements",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "4.6.3",
+    "title": "Oxidation States",
+    "years": [2012, 2017],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/the-d-and-f-block-elements",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "4.7",
+    "title": "Some Applications of d- and f-Block Elements",
+    "years": [2025, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/the-p-block-elements",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "6.11.7",
+    "title": "Factors Affecting Acid Strength",
+    "years": [2014],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/the-p-block-elements",
+    "cls": 12,
+    "book": "Chemistry",
+    "section": "7.9",
+    "title": "Oxoacids of Phosphorus",
+    "years": [2012],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/thermodynamics",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "5.1",
+    "title": "Thermodynamic Terms",
+    "years": [2024],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/thermodynamics",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "5.1.4",
+    "title": "The Internal Energy as a State Function",
+    "years": [2020, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/thermodynamics",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "5.2",
+    "title": "Applications",
+    "years": [2021],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/thermodynamics",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "5.2.1",
+    "title": "Work",
+    "years": [2017, 2019, 2022, 2024, 2026],
+    "questions": 5
+  },
+  {
+    "chapter": "chemistry/thermodynamics",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "5.2.2",
+    "title": "Enthalpy",
+    "years": [2012, 2023],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/thermodynamics",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "5.4",
+    "title": "Enthalpy Change, ΔrH of a Reaction - Reaction Enthalpy",
+    "years": [2025],
+    "questions": 2
+  },
+  {
+    "chapter": "chemistry/thermodynamics",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "5.5",
+    "title": "Enthalpies for Different Types of Reactions",
+    "years": [2018],
+    "questions": 1
+  },
+  {
+    "chapter": "chemistry/thermodynamics",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "5.6",
+    "title": "Spontaneity",
+    "years": [2012, 2014, 2016, 2017, 2019, 2020, 2021, 2024, 2026],
+    "questions": 11
+  },
+  {
+    "chapter": "chemistry/thermodynamics",
+    "cls": 11,
+    "book": "Chemistry",
+    "section": "6.7",
+    "title": "Relationship between Equilibrium Constant K, Reaction Quotient Q and Gibbs Energy G",
+    "years": [2014, 2020, 2023, 2026],
+    "questions": 4
+  },
+  {
+    "chapter": "chemistry/thermodynamics",
+    "cls": 11,
+    "book": "Physics",
+    "section": "12.6.1",
+    "title": "Monatomic Gases",
+    "years": [2012, 2016],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/alternating-current",
+    "cls": 12,
+    "book": "Physics",
+    "section": "6.8",
+    "title": "AC Generator",
+    "years": [2013, 2022],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/alternating-current",
+    "cls": 12,
+    "book": "Physics",
+    "section": "7.2",
+    "title": "AC Voltage Applied to a Resistor",
+    "years": [2022, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/alternating-current",
+    "cls": 12,
+    "book": "Physics",
+    "section": "7.5",
+    "title": "AC Voltage Applied to a Capacitor",
+    "years": [2013, 2015, 2020, 2024],
+    "questions": 4
+  },
+  {
+    "chapter": "physics/alternating-current",
+    "cls": 12,
+    "book": "Physics",
+    "section": "7.6.1",
+    "title": "Phasor-diagram solution",
+    "years": [2021, 2023, 2025],
+    "questions": 3
+  },
+  {
+    "chapter": "physics/alternating-current",
+    "cls": 12,
+    "book": "Physics",
+    "section": "7.6.2",
+    "title": "Resonance",
+    "years": [2016, 2020, 2021, 2022, 2023, 2026],
+    "questions": 7
+  },
+  {
+    "chapter": "physics/alternating-current",
+    "cls": 12,
+    "book": "Physics",
+    "section": "7.7",
+    "title": "Power in AC Circuit: The Power Factor",
+    "years": [2012, 2016, 2018],
+    "questions": 4
+  },
+  {
+    "chapter": "physics/alternating-current",
+    "cls": 12,
+    "book": "Physics",
+    "section": "7.8",
+    "title": "Transformers",
+    "years": [2014, 2021, 2023, 2024],
+    "questions": 4
+  },
+  {
+    "chapter": "physics/atoms",
+    "cls": 12,
+    "book": "Physics",
+    "section": "12.2",
+    "title": "Alpha-particle Scattering and Rutherford's Nuclear Model of Atom",
+    "years": [2019, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/atoms",
+    "cls": 12,
+    "book": "Physics",
+    "section": "12.2.2",
+    "title": "Electron orbits",
+    "years": [2018, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/atoms",
+    "cls": 12,
+    "book": "Physics",
+    "section": "12.4",
+    "title": "Bohr Model of the Hydrogen Atom",
+    "years": [2023, 2025, 2026],
+    "questions": 3
+  },
+  {
+    "chapter": "physics/atoms",
+    "cls": 12,
+    "book": "Physics",
+    "section": "12.4.1",
+    "title": "Energy levels",
+    "years": [2022],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/atoms",
+    "cls": 12,
+    "book": "Physics",
+    "section": "12.5",
+    "title": "The Line Spectra of the Hydrogen Atom",
+    "years": [2012, 2013, 2014, 2015, 2016, 2017, 2023, 2024],
+    "questions": 10
+  },
+  {
+    "chapter": "physics/atoms",
+    "cls": 12,
+    "book": "Physics",
+    "section": "12.6",
+    "title": "De Broglie's Explanation of Bohr's Second Postulate of Quantisation",
+    "years": [2020, 2025],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/current-electricity",
+    "cls": 12,
+    "book": "Physics",
+    "section": "3.4",
+    "title": "Ohm's Law",
+    "years": [2013, 2015, 2017, 2019, 2022, 2025],
+    "questions": 6
+  },
+  {
+    "chapter": "physics/current-electricity",
+    "cls": 12,
+    "book": "Physics",
+    "section": "3.5",
+    "title": "Drift of Electrons and the Origin of Resistivity",
+    "years": [2021],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/current-electricity",
+    "cls": 12,
+    "book": "Physics",
+    "section": "3.5.1",
+    "title": "Mobility",
+    "years": [2020],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/current-electricity",
+    "cls": 12,
+    "book": "Physics",
+    "section": "3.8",
+    "title": "Temperature Dependence of Resistivity",
+    "years": [2020, 2022, 2023, 2026],
+    "questions": 5
+  },
+  {
+    "chapter": "physics/current-electricity",
+    "cls": 12,
+    "book": "Physics",
+    "section": "3.9",
+    "title": "Electrical Energy, Power",
+    "years": [2012, 2014, 2016, 2019, 2022, 2024, 2026],
+    "questions": 9
+  },
+  {
+    "chapter": "physics/current-electricity",
+    "cls": 12,
+    "book": "Physics",
+    "section": "3.10",
+    "title": "Cells, emf, Internal Resistance",
+    "years": [2012, 2013, 2018, 2024, 2026],
+    "questions": 5
+  },
+  {
+    "chapter": "physics/current-electricity",
+    "cls": 12,
+    "book": "Physics",
+    "section": "3.11",
+    "title": "Cells in Series and in Parallel",
+    "years": [2018],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/current-electricity",
+    "cls": 12,
+    "book": "Physics",
+    "section": "3.12",
+    "title": "Kirchhoff's Rules",
+    "years": [2012, 2016, 2021, 2023, 2025],
+    "questions": 6
+  },
+  {
+    "chapter": "physics/current-electricity",
+    "cls": 12,
+    "book": "Physics",
+    "section": "3.13",
+    "title": "Wheatstone Bridge",
+    "years": [2013, 2022, 2024, 2025, 2026],
+    "questions": 5
+  },
+  {
+    "chapter": "physics/dual-nature-of-radiation-and-matter",
+    "cls": 12,
+    "book": "Physics",
+    "section": "11.4.1",
+    "title": "Effect of intensity of light on photocurrent",
+    "years": [2025, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/dual-nature-of-radiation-and-matter",
+    "cls": 12,
+    "book": "Physics",
+    "section": "11.4.3",
+    "title": "Effect of frequency of incident radiation on stopping potential",
+    "years": [2020],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/dual-nature-of-radiation-and-matter",
+    "cls": 12,
+    "book": "Physics",
+    "section": "11.6",
+    "title": "Einstein's Photoelectric Equation: Energy Quantum of Radiation",
+    "years": [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2021, 2022, 2023, 2026],
+    "questions": 15
+  },
+  {
+    "chapter": "physics/dual-nature-of-radiation-and-matter",
+    "cls": 12,
+    "book": "Physics",
+    "section": "11.7",
+    "title": "Particle Nature of Light: The Photon",
+    "years": [2014, 2021, 2024, 2026],
+    "questions": 5
+  },
+  {
+    "chapter": "physics/dual-nature-of-radiation-and-matter",
+    "cls": 12,
+    "book": "Physics",
+    "section": "11.8",
+    "title": "Wave Nature of Matter",
+    "years": [2012, 2013, 2014, 2016, 2017, 2018, 2019, 2020, 2022, 2024, 2025],
+    "questions": 12
+  },
+  {
+    "chapter": "physics/electric-charges-and-fields",
+    "cls": 12,
+    "book": "Physics",
+    "section": "1.5",
+    "title": "Coulomb's Law",
+    "years": [2013, 2017, 2019, 2025],
+    "questions": 4
+  },
+  {
+    "chapter": "physics/electric-charges-and-fields",
+    "cls": 12,
+    "book": "Physics",
+    "section": "1.7",
+    "title": "Electric Field",
+    "years": [2018],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/electric-charges-and-fields",
+    "cls": 12,
+    "book": "Physics",
+    "section": "1.10.1",
+    "title": "The field of an electric dipole",
+    "years": [2022],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/electric-charges-and-fields",
+    "cls": 12,
+    "book": "Physics",
+    "section": "1.11",
+    "title": "Dipole in a Uniform External Field",
+    "years": [2012, 2016, 2021, 2023],
+    "questions": 4
+  },
+  {
+    "chapter": "physics/electric-charges-and-fields",
+    "cls": 12,
+    "book": "Physics",
+    "section": "1.13",
+    "title": "Gauss's Law",
+    "years": [2012, 2023],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/electric-charges-and-fields",
+    "cls": 12,
+    "book": "Physics",
+    "section": "1.14.1",
+    "title": "Field due to an infinitely long straight uniformly charged wire",
+    "years": [2019],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/electric-charges-and-fields",
+    "cls": 12,
+    "book": "Physics",
+    "section": "1.14.3",
+    "title": "Field due to a uniformly charged thin spherical shell",
+    "years": [2019, 2020],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/electromagnetic-induction",
+    "cls": 12,
+    "book": "Physics",
+    "section": "6.3",
+    "title": "Magnetic Flux",
+    "years": [2022],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/electromagnetic-induction",
+    "cls": 12,
+    "book": "Physics",
+    "section": "6.4",
+    "title": "Faraday's Law of Induction",
+    "years": [2012, 2016, 2017, 2019, 2026],
+    "questions": 6
+  },
+  {
+    "chapter": "physics/electromagnetic-induction",
+    "cls": 12,
+    "book": "Physics",
+    "section": "6.5",
+    "title": "Lenz's Law and Conservation of Energy",
+    "years": [2015, 2024],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/electromagnetic-induction",
+    "cls": 12,
+    "book": "Physics",
+    "section": "6.6",
+    "title": "Motional Electromotive Force",
+    "years": [2014, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/electromagnetic-induction",
+    "cls": 12,
+    "book": "Physics",
+    "section": "6.7.1",
+    "title": "Mutual inductance",
+    "years": [2021],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/electromagnetic-induction",
+    "cls": 12,
+    "book": "Physics",
+    "section": "6.7.2",
+    "title": "Self-inductance",
+    "years": [2012, 2017, 2018, 2023, 2025, 2026],
+    "questions": 7
+  },
+  {
+    "chapter": "physics/electromagnetic-waves",
+    "cls": 12,
+    "book": "Physics",
+    "section": "8.2",
+    "title": "Displacement Current",
+    "years": [2016, 2019, 2021, 2023, 2024, 2025],
+    "questions": 6
+  },
+  {
+    "chapter": "physics/electromagnetic-waves",
+    "cls": 12,
+    "book": "Physics",
+    "section": "8.3.1",
+    "title": "Sources of electromagnetic waves",
+    "years": [2024],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/electromagnetic-waves",
+    "cls": 12,
+    "book": "Physics",
+    "section": "8.3.2",
+    "title": "Nature of electromagnetic waves",
+    "years": [2012, 2017, 2018, 2021, 2022, 2023, 2025, 2026],
+    "questions": 10
+  },
+  {
+    "chapter": "physics/electromagnetic-waves",
+    "cls": 12,
+    "book": "Physics",
+    "section": "8.4",
+    "title": "Electromagnetic Spectrum",
+    "years": [2015, 2019, 2022, 2026],
+    "questions": 5
+  },
+  {
+    "chapter": "physics/electromagnetic-waves",
+    "cls": 12,
+    "book": "Physics",
+    "section": "8.4.2",
+    "title": "Microwaves",
+    "years": [2013],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/electrostatic-potential-and-capacitance",
+    "cls": 12,
+    "book": "Physics",
+    "section": "2.2",
+    "title": "Electrostatic Potential",
+    "years": [2026],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/electrostatic-potential-and-capacitance",
+    "cls": 12,
+    "book": "Physics",
+    "section": "2.4",
+    "title": "Potential due to an Electric Dipole",
+    "years": [2020, 2023, 2024],
+    "questions": 3
+  },
+  {
+    "chapter": "physics/electrostatic-potential-and-capacitance",
+    "cls": 12,
+    "book": "Physics",
+    "section": "2.5",
+    "title": "Potential due to A System of Charges",
+    "years": [2012, 2021, 2022, 2024],
+    "questions": 4
+  },
+  {
+    "chapter": "physics/electrostatic-potential-and-capacitance",
+    "cls": 12,
+    "book": "Physics",
+    "section": "2.6",
+    "title": "Equipotential Surfaces",
+    "years": [2017, 2022],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/electrostatic-potential-and-capacitance",
+    "cls": 12,
+    "book": "Physics",
+    "section": "2.6.1",
+    "title": "Relation between field and potential",
+    "years": [2013, 2014, 2015, 2020],
+    "questions": 4
+  },
+  {
+    "chapter": "physics/electrostatic-potential-and-capacitance",
+    "cls": 12,
+    "book": "Physics",
+    "section": "2.8.3",
+    "title": "Potential energy of a dipole in an external field",
+    "years": [2025],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/electrostatic-potential-and-capacitance",
+    "cls": 12,
+    "book": "Physics",
+    "section": "2.9",
+    "title": "Electrostatics of Conductors",
+    "years": [2012, 2014, 2021, 2026],
+    "questions": 5
+  },
+  {
+    "chapter": "physics/electrostatic-potential-and-capacitance",
+    "cls": 12,
+    "book": "Physics",
+    "section": "2.10",
+    "title": "Dielectrics and Polarisation",
+    "years": [2021],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/electrostatic-potential-and-capacitance",
+    "cls": 12,
+    "book": "Physics",
+    "section": "2.12",
+    "title": "The Parallel Plate Capacitor",
+    "years": [2018],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/electrostatic-potential-and-capacitance",
+    "cls": 12,
+    "book": "Physics",
+    "section": "2.13",
+    "title": "Effect of Dielectric on Capacitance",
+    "years": [2014, 2016, 2020, 2025],
+    "questions": 4
+  },
+  {
+    "chapter": "physics/electrostatic-potential-and-capacitance",
+    "cls": 12,
+    "book": "Physics",
+    "section": "2.14.1",
+    "title": "Capacitors in series",
+    "years": [2023, 2024, 2026],
+    "questions": 3
+  },
+  {
+    "chapter": "physics/electrostatic-potential-and-capacitance",
+    "cls": 12,
+    "book": "Physics",
+    "section": "2.14.2",
+    "title": "Capacitors in parallel",
+    "years": [2021],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/electrostatic-potential-and-capacitance",
+    "cls": 12,
+    "book": "Physics",
+    "section": "2.15",
+    "title": "Energy Stored in a Capacitor",
+    "years": [2012, 2015, 2017, 2021, 2022, 2024, 2026],
+    "questions": 8
+  },
+  {
+    "chapter": "physics/gravitation",
+    "cls": 11,
+    "book": "Physics",
+    "section": "7.2",
+    "title": "Kepler's laws",
+    "years": [2012, 2015, 2018, 2025, 2026],
+    "questions": 5
+  },
+  {
+    "chapter": "physics/gravitation",
+    "cls": 11,
+    "book": "Physics",
+    "section": "7.3",
+    "title": "Universal law of gravitation",
+    "years": [2012, 2017],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/gravitation",
+    "cls": 11,
+    "book": "Physics",
+    "section": "7.5",
+    "title": "Acceleration due to gravity of the earth",
+    "years": [2012, 2018, 2022, 2024],
+    "questions": 4
+  },
+  {
+    "chapter": "physics/gravitation",
+    "cls": 11,
+    "book": "Physics",
+    "section": "7.6",
+    "title": "Acceleration due to gravity below and above the surface of earth",
+    "years": [2012, 2014, 2016, 2017, 2019, 2020, 2025],
+    "questions": 7
+  },
+  {
+    "chapter": "physics/gravitation",
+    "cls": 11,
+    "book": "Physics",
+    "section": "7.7",
+    "title": "Gravitational potential energy",
+    "years": [2013, 2019, 2021, 2023, 2026],
+    "questions": 6
+  },
+  {
+    "chapter": "physics/gravitation",
+    "cls": 11,
+    "book": "Physics",
+    "section": "7.8",
+    "title": "Escape speed",
+    "years": [2012, 2014, 2021, 2026],
+    "questions": 4
+  },
+  {
+    "chapter": "physics/gravitation",
+    "cls": 11,
+    "book": "Physics",
+    "section": "7.9",
+    "title": "Earth satellites",
+    "years": [2015, 2023],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/gravitation",
+    "cls": 11,
+    "book": "Physics",
+    "section": "7.10",
+    "title": "Energy of an orbiting satellite",
+    "years": [2016, 2024],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/kinetic-theory",
+    "cls": 11,
+    "book": "Physics",
+    "section": "11.6",
+    "title": "Specific heat capacity",
+    "years": [2013],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/kinetic-theory",
+    "cls": 11,
+    "book": "Physics",
+    "section": "12.3",
+    "title": "Behaviour of gases",
+    "years": [2013, 2015, 2016, 2020, 2022, 2024, 2025],
+    "questions": 9
+  },
+  {
+    "chapter": "physics/kinetic-theory",
+    "cls": 11,
+    "book": "Physics",
+    "section": "12.4",
+    "title": "Kinetic theory of an ideal gas",
+    "years": [2018, 2019, 2021, 2023, 2026],
+    "questions": 5
+  },
+  {
+    "chapter": "physics/kinetic-theory",
+    "cls": 11,
+    "book": "Physics",
+    "section": "12.4.2",
+    "title": "Kinetic Interpretation of Temperature",
+    "years": [2020],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/kinetic-theory",
+    "cls": 11,
+    "book": "Physics",
+    "section": "12.5",
+    "title": "Law of equipartition of energy",
+    "years": [2017, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/kinetic-theory",
+    "cls": 11,
+    "book": "Physics",
+    "section": "12.6",
+    "title": "Specific heat capacity",
+    "years": [2013],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/kinetic-theory",
+    "cls": 11,
+    "book": "Physics",
+    "section": "12.7",
+    "title": "Mean free path",
+    "years": [2014, 2020, 2026],
+    "questions": 3
+  },
+  {
+    "chapter": "physics/laws-of-motion",
+    "cls": 11,
+    "book": "Physics",
+    "section": "4.4",
+    "title": "Newton's First Law of Motion",
+    "years": [2013],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/laws-of-motion",
+    "cls": 11,
+    "book": "Physics",
+    "section": "4.5",
+    "title": "Newton's Second Law of Motion, Impulse",
+    "years": [2014, 2016, 2021, 2023, 2025, 2026],
+    "questions": 7
+  },
+  {
+    "chapter": "physics/laws-of-motion",
+    "cls": 11,
+    "book": "Physics",
+    "section": "4.7",
+    "title": "Conservation of Momentum",
+    "years": [2013, 2014, 2015, 2022],
+    "questions": 4
+  },
+  {
+    "chapter": "physics/laws-of-motion",
+    "cls": 11,
+    "book": "Physics",
+    "section": "4.8",
+    "title": "Equilibrium of a Particle",
+    "years": [2019],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/laws-of-motion",
+    "cls": 11,
+    "book": "Physics",
+    "section": "4.9.1",
+    "title": "Friction",
+    "years": [2013, 2015, 2018, 2023, 2025, 2026],
+    "questions": 6
+  },
+  {
+    "chapter": "physics/laws-of-motion",
+    "cls": 11,
+    "book": "Physics",
+    "section": "4.10",
+    "title": "Circular Motion",
+    "years": [2012, 2015, 2016, 2017, 2019, 2024, 2026],
+    "questions": 8
+  },
+  {
+    "chapter": "physics/laws-of-motion",
+    "cls": 11,
+    "book": "Physics",
+    "section": "4.11",
+    "title": "Solving Problems in Mechanics",
+    "years": [2014, 2017, 2018, 2020, 2024],
+    "questions": 5
+  },
+  {
+    "chapter": "physics/laws-of-motion",
+    "cls": 11,
+    "book": "Physics",
+    "section": "5.4",
+    "title": "Kinetic energy",
+    "years": [2012],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/laws-of-motion",
+    "cls": 11,
+    "book": "Physics",
+    "section": "6.4",
+    "title": "Linear Momentum of a System of Particles",
+    "years": [2026],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/magnetism-and-matter",
+    "cls": 12,
+    "book": "Physics",
+    "section": "5.2.2",
+    "title": "Bar magnet as an equivalent solenoid",
+    "years": [2013, 2024],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/magnetism-and-matter",
+    "cls": 12,
+    "book": "Physics",
+    "section": "5.2.3",
+    "title": "The dipole in a uniform magnetic field",
+    "years": [2012, 2013, 2016, 2017, 2024],
+    "questions": 5
+  },
+  {
+    "chapter": "physics/magnetism-and-matter",
+    "cls": 12,
+    "book": "Physics",
+    "section": "5.3",
+    "title": "Magnetism and Gauss's Law",
+    "years": [2023],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/magnetism-and-matter",
+    "cls": 12,
+    "book": "Physics",
+    "section": "5.4",
+    "title": "Magnetisation and Magnetic Intensity",
+    "years": [2014, 2020],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/magnetism-and-matter",
+    "cls": 12,
+    "book": "Physics",
+    "section": "5.5",
+    "title": "Magnetic Properties of Materials",
+    "years": [2024],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/magnetism-and-matter",
+    "cls": 12,
+    "book": "Physics",
+    "section": "5.5.1",
+    "title": "Diamagnetism",
+    "years": [2018],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/mechanical-properties-of-fluids",
+    "cls": 11,
+    "book": "Physics",
+    "section": "9.2.2",
+    "title": "Variation of Pressure with Depth",
+    "years": [2017, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/mechanical-properties-of-fluids",
+    "cls": 11,
+    "book": "Physics",
+    "section": "9.3",
+    "title": "Streamline Flows",
+    "years": [2015],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/mechanical-properties-of-fluids",
+    "cls": 11,
+    "book": "Physics",
+    "section": "9.4",
+    "title": "Bernoulli's Principle",
+    "years": [2026],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/mechanical-properties-of-fluids",
+    "cls": 11,
+    "book": "Physics",
+    "section": "9.4.1",
+    "title": "Speed of Efflux: Torricelli's Law",
+    "years": [2019],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/mechanical-properties-of-fluids",
+    "cls": 11,
+    "book": "Physics",
+    "section": "9.5.1",
+    "title": "Stokes' Law",
+    "years": [2018, 2021, 2022, 2026],
+    "questions": 4
+  },
+  {
+    "chapter": "physics/mechanical-properties-of-fluids",
+    "cls": 11,
+    "book": "Physics",
+    "section": "9.6.2",
+    "title": "Surface Energy and Surface Tension",
+    "years": [2014, 2016, 2023, 2024],
+    "questions": 4
+  },
+  {
+    "chapter": "physics/mechanical-properties-of-fluids",
+    "cls": 11,
+    "book": "Physics",
+    "section": "9.6.3",
+    "title": "Angle of Contact",
+    "years": [2013],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/mechanical-properties-of-fluids",
+    "cls": 11,
+    "book": "Physics",
+    "section": "9.6.4",
+    "title": "Drops and Bubbles",
+    "years": [2019, 2022, 2025],
+    "questions": 4
+  },
+  {
+    "chapter": "physics/mechanical-properties-of-fluids",
+    "cls": 11,
+    "book": "Physics",
+    "section": "9.6.5",
+    "title": "Capillary Rise",
+    "years": [2015, 2016, 2020],
+    "questions": 3
+  },
+  {
+    "chapter": "physics/mechanical-properties-of-solids",
+    "cls": 11,
+    "book": "Physics",
+    "section": "8.2",
+    "title": "Stress and strain",
+    "years": [2020, 2023],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/mechanical-properties-of-solids",
+    "cls": 11,
+    "book": "Physics",
+    "section": "8.5.1",
+    "title": "Young's Modulus",
+    "years": [2013, 2014, 2015, 2018, 2020, 2024, 2026],
+    "questions": 7
+  },
+  {
+    "chapter": "physics/mechanical-properties-of-solids",
+    "cls": 11,
+    "book": "Physics",
+    "section": "8.5.3",
+    "title": "Bulk Modulus",
+    "years": [2017],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/mechanical-properties-of-solids",
+    "cls": 11,
+    "book": "Physics",
+    "section": "8.5.5",
+    "title": "Elastic Potential Energy in a Stretched Wire",
+    "years": [2019],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/motion-in-a-plane",
+    "cls": 11,
+    "book": "Physics",
+    "section": "3.7",
+    "title": "Motion in a plane",
+    "years": [2014, 2017],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/motion-in-a-plane",
+    "cls": 11,
+    "book": "Physics",
+    "section": "3.8",
+    "title": "Motion in a plane with constant acceleration",
+    "years": [2012],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/motion-in-a-plane",
+    "cls": 11,
+    "book": "Physics",
+    "section": "3.9",
+    "title": "Projectile motion",
+    "years": [2012, 2013, 2014, 2021, 2022, 2023],
+    "questions": 7
+  },
+  {
+    "chapter": "physics/motion-in-a-plane",
+    "cls": 11,
+    "book": "Physics",
+    "section": "3.10",
+    "title": "Uniform circular motion",
+    "years": [2015, 2019, 2024],
+    "questions": 3
+  },
+  {
+    "chapter": "physics/motion-in-a-plane",
+    "cls": 11,
+    "book": "Physics",
+    "section": "5.1.1",
+    "title": "The Scalar Product",
+    "years": [2015],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/motion-in-a-straight-line",
+    "cls": 11,
+    "book": "Physics",
+    "section": "2.1",
+    "title": "Introduction",
+    "years": [2025],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/motion-in-a-straight-line",
+    "cls": 11,
+    "book": "Physics",
+    "section": "2.2",
+    "title": "Instantaneous Velocity and Speed",
+    "years": [2016, 2019, 2022, 2023],
+    "questions": 4
+  },
+  {
+    "chapter": "physics/motion-in-a-straight-line",
+    "cls": 11,
+    "book": "Physics",
+    "section": "2.3",
+    "title": "Acceleration",
+    "years": [2012, 2024, 2025],
+    "questions": 3
+  },
+  {
+    "chapter": "physics/motion-in-a-straight-line",
+    "cls": 11,
+    "book": "Physics",
+    "section": "2.4",
+    "title": "Kinematic Equations for Uniformly Accelerated Motion",
+    "years": [2013, 2018, 2019, 2020, 2021, 2022, 2023, 2026],
+    "questions": 10
+  },
+  {
+    "chapter": "physics/moving-charges-and-magnetism",
+    "cls": 12,
+    "book": "Physics",
+    "section": "4.2.2",
+    "title": "Magnetic Field, Lorentz Force",
+    "years": [2013, 2021, 2025],
+    "questions": 4
+  },
+  {
+    "chapter": "physics/moving-charges-and-magnetism",
+    "cls": 12,
+    "book": "Physics",
+    "section": "4.2.3",
+    "title": "Magnetic force on a current-carrying conductor",
+    "years": [2018, 2023],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/moving-charges-and-magnetism",
+    "cls": 12,
+    "book": "Physics",
+    "section": "4.3",
+    "title": "Motion in a Magnetic Field",
+    "years": [2012, 2015, 2016, 2019],
+    "questions": 4
+  },
+  {
+    "chapter": "physics/moving-charges-and-magnetism",
+    "cls": 12,
+    "book": "Physics",
+    "section": "4.4",
+    "title": "Magnetic Field due to A Current Element, Biot-Savart Law",
+    "years": [2022, 2023],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/moving-charges-and-magnetism",
+    "cls": 12,
+    "book": "Physics",
+    "section": "4.5",
+    "title": "Magnetic Field on the Axis of a Circular Current Loop",
+    "years": [2012, 2016, 2024, 2026],
+    "questions": 4
+  },
+  {
+    "chapter": "physics/moving-charges-and-magnetism",
+    "cls": 12,
+    "book": "Physics",
+    "section": "4.6",
+    "title": "Ampere's Circuital Law",
+    "years": [2014, 2019, 2021, 2022, 2026],
+    "questions": 5
+  },
+  {
+    "chapter": "physics/moving-charges-and-magnetism",
+    "cls": 12,
+    "book": "Physics",
+    "section": "4.7",
+    "title": "The Solenoid",
+    "years": [2020, 2022],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/moving-charges-and-magnetism",
+    "cls": 12,
+    "book": "Physics",
+    "section": "4.8",
+    "title": "Force between Two Parallel Currents, the Ampere",
+    "years": [2017, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/moving-charges-and-magnetism",
+    "cls": 12,
+    "book": "Physics",
+    "section": "4.9.1",
+    "title": "Torque on a rectangular current loop in a uniform magnetic field",
+    "years": [2015],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/moving-charges-and-magnetism",
+    "cls": 12,
+    "book": "Physics",
+    "section": "4.9.2",
+    "title": "Circular current loop as a magnetic dipole",
+    "years": [2021, 2025, 2026],
+    "questions": 4
+  },
+  {
+    "chapter": "physics/moving-charges-and-magnetism",
+    "cls": 12,
+    "book": "Physics",
+    "section": "4.10",
+    "title": "The Moving Coil Galvanometer",
+    "years": [2012, 2014, 2015, 2018, 2026],
+    "questions": 5
+  },
+  {
+    "chapter": "physics/nuclei",
+    "cls": 12,
+    "book": "Physics",
+    "section": "13.2",
+    "title": "Atomic Masses and Composition of Nucleus",
+    "years": [2019],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/nuclei",
+    "cls": 12,
+    "book": "Physics",
+    "section": "13.3",
+    "title": "Size of the Nucleus",
+    "years": [2012, 2022, 2026],
+    "questions": 4
+  },
+  {
+    "chapter": "physics/nuclei",
+    "cls": 12,
+    "book": "Physics",
+    "section": "13.4.1",
+    "title": "Mass - Energy",
+    "years": [2020, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/nuclei",
+    "cls": 12,
+    "book": "Physics",
+    "section": "13.4.2",
+    "title": "Nuclear binding energy",
+    "years": [2014, 2021],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/nuclei",
+    "cls": 12,
+    "book": "Physics",
+    "section": "13.6",
+    "title": "Radioactivity",
+    "years": [2022, 2024],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/nuclei",
+    "cls": 12,
+    "book": "Physics",
+    "section": "13.7.1",
+    "title": "Fission",
+    "years": [2020],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/nuclei",
+    "cls": 12,
+    "book": "Physics",
+    "section": "13.7.2",
+    "title": "Nuclear fusion - energy generation in stars",
+    "years": [2013],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/oscillations",
+    "cls": 11,
+    "book": "Physics",
+    "section": "13.3",
+    "title": "Simple Harmonic Motion",
+    "years": [2019, 2024],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/oscillations",
+    "cls": 11,
+    "book": "Physics",
+    "section": "13.4",
+    "title": "Simple Harmonic Motion and Uniform Circular Motion",
+    "years": [2019],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/oscillations",
+    "cls": 11,
+    "book": "Physics",
+    "section": "13.5",
+    "title": "Velocity and Acceleration in Simple Harmonic Motion",
+    "years": [2014, 2015, 2017, 2018, 2020, 2023, 2025],
+    "questions": 7
+  },
+  {
+    "chapter": "physics/oscillations",
+    "cls": 11,
+    "book": "Physics",
+    "section": "13.6",
+    "title": "Force Law for Simple Harmonic Motion",
+    "years": [2016, 2017, 2021, 2025, 2026],
+    "questions": 5
+  },
+  {
+    "chapter": "physics/oscillations",
+    "cls": 11,
+    "book": "Physics",
+    "section": "13.7",
+    "title": "Energy in Simple Harmonic Motion",
+    "years": [2021, 2026],
+    "questions": 4
+  },
+  {
+    "chapter": "physics/oscillations",
+    "cls": 11,
+    "book": "Physics",
+    "section": "13.8",
+    "title": "The Simple Pendulum",
+    "years": [2022, 2024, 2026],
+    "questions": 3
+  },
+  {
+    "chapter": "physics/ray-optics-and-optical-instruments",
+    "cls": 12,
+    "book": "Physics",
+    "section": "9.2",
+    "title": "Reflection of Light by Spherical Mirrors",
+    "years": [2012, 2017],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/ray-optics-and-optical-instruments",
+    "cls": 12,
+    "book": "Physics",
+    "section": "9.2.3",
+    "title": "The mirror equation",
+    "years": [2012, 2018],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/ray-optics-and-optical-instruments",
+    "cls": 12,
+    "book": "Physics",
+    "section": "9.3",
+    "title": "Refraction",
+    "years": [2014, 2016, 2026],
+    "questions": 3
+  },
+  {
+    "chapter": "physics/ray-optics-and-optical-instruments",
+    "cls": 12,
+    "book": "Physics",
+    "section": "9.4",
+    "title": "Total Internal Reflection",
+    "years": [2015, 2019, 2022, 2023],
+    "questions": 4
+  },
+  {
+    "chapter": "physics/ray-optics-and-optical-instruments",
+    "cls": 12,
+    "book": "Physics",
+    "section": "9.5.2",
+    "title": "Refraction by a lens",
+    "years": [2012, 2021, 2026],
+    "questions": 5
+  },
+  {
+    "chapter": "physics/ray-optics-and-optical-instruments",
+    "cls": 12,
+    "book": "Physics",
+    "section": "9.5.3",
+    "title": "Power of a lens",
+    "years": [2016, 2022],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/ray-optics-and-optical-instruments",
+    "cls": 12,
+    "book": "Physics",
+    "section": "9.5.4",
+    "title": "Combination of thin lenses in contact",
+    "years": [2013, 2016, 2019, 2023, 2025],
+    "questions": 7
+  },
+  {
+    "chapter": "physics/ray-optics-and-optical-instruments",
+    "cls": 12,
+    "book": "Physics",
+    "section": "9.6",
+    "title": "Refraction through a Prism",
+    "years": [2012, 2017, 2018, 2020, 2021, 2024, 2026],
+    "questions": 8
+  },
+  {
+    "chapter": "physics/ray-optics-and-optical-instruments",
+    "cls": 12,
+    "book": "Physics",
+    "section": "9.7",
+    "title": "Optical Instruments",
+    "years": [2012],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/ray-optics-and-optical-instruments",
+    "cls": 12,
+    "book": "Physics",
+    "section": "9.7.1",
+    "title": "The microscope",
+    "years": [2014, 2025],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/ray-optics-and-optical-instruments",
+    "cls": 12,
+    "book": "Physics",
+    "section": "9.7.2",
+    "title": "Telescope",
+    "years": [2015, 2018, 2021, 2024],
+    "questions": 4
+  },
+  {
+    "chapter": "physics/semiconductor-electronics",
+    "cls": 12,
+    "book": "Physics",
+    "section": "14.2",
+    "title": "Classification of Metals, Conductors and Semiconductors",
+    "years": [2012],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/semiconductor-electronics",
+    "cls": 12,
+    "book": "Physics",
+    "section": "14.4",
+    "title": "Extrinsic Semiconductor",
+    "years": [2013, 2019, 2021],
+    "questions": 3
+  },
+  {
+    "chapter": "physics/semiconductor-electronics",
+    "cls": 12,
+    "book": "Physics",
+    "section": "14.5",
+    "title": "p-n Junction",
+    "years": [2014],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/semiconductor-electronics",
+    "cls": 12,
+    "book": "Physics",
+    "section": "14.6",
+    "title": "Semiconductor Diode",
+    "years": [2016, 2018, 2026],
+    "questions": 3
+  },
+  {
+    "chapter": "physics/semiconductor-electronics",
+    "cls": 12,
+    "book": "Physics",
+    "section": "14.6.1",
+    "title": "p-n junction diode under forward bias",
+    "years": [2012, 2015, 2017, 2022, 2026],
+    "questions": 5
+  },
+  {
+    "chapter": "physics/semiconductor-electronics",
+    "cls": 12,
+    "book": "Physics",
+    "section": "14.6.2",
+    "title": "p-n junction diode under reverse bias",
+    "years": [2020, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/semiconductor-electronics",
+    "cls": 12,
+    "book": "Physics",
+    "section": "14.7",
+    "title": "Application of Junction Diode as a Rectifier",
+    "years": [2022, 2023, 2025, 2026],
+    "questions": 4
+  },
+  {
+    "chapter": "physics/systems-of-particles-and-rotational-motion",
+    "cls": 11,
+    "book": "Physics",
+    "section": "6.1.1",
+    "title": "What kind of motion can a rigid body have?",
+    "years": [2024],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/systems-of-particles-and-rotational-motion",
+    "cls": 11,
+    "book": "Physics",
+    "section": "6.2",
+    "title": "Centre of Mass",
+    "years": [2012, 2020, 2022],
+    "questions": 3
+  },
+  {
+    "chapter": "physics/systems-of-particles-and-rotational-motion",
+    "cls": 11,
+    "book": "Physics",
+    "section": "6.3",
+    "title": "Motion of Centre of Mass",
+    "years": [2012],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/systems-of-particles-and-rotational-motion",
+    "cls": 11,
+    "book": "Physics",
+    "section": "6.6.1",
+    "title": "Angular acceleration",
+    "years": [2023],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/systems-of-particles-and-rotational-motion",
+    "cls": 11,
+    "book": "Physics",
+    "section": "6.7",
+    "title": "Torque and Angular Momentum, Conservation of angular momentum",
+    "years": [2012, 2017, 2018, 2025],
+    "questions": 4
+  },
+  {
+    "chapter": "physics/systems-of-particles-and-rotational-motion",
+    "cls": 11,
+    "book": "Physics",
+    "section": "6.7.1",
+    "title": "Moment of force",
+    "years": [2012, 2018, 2020],
+    "questions": 3
+  },
+  {
+    "chapter": "physics/systems-of-particles-and-rotational-motion",
+    "cls": 11,
+    "book": "Physics",
+    "section": "6.7.2",
+    "title": "Angular momentum of a particle",
+    "years": [2012, 2015, 2026],
+    "questions": 3
+  },
+  {
+    "chapter": "physics/systems-of-particles-and-rotational-motion",
+    "cls": 11,
+    "book": "Physics",
+    "section": "6.8",
+    "title": "Equilibrium of a Rigid Body",
+    "years": [2017, 2025],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/systems-of-particles-and-rotational-motion",
+    "cls": 11,
+    "book": "Physics",
+    "section": "6.8.1",
+    "title": "Principle of moments",
+    "years": [2021],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/systems-of-particles-and-rotational-motion",
+    "cls": 11,
+    "book": "Physics",
+    "section": "6.9",
+    "title": "Moment of Inertia",
+    "years": [2016, 2018, 2021, 2022, 2023, 2024],
+    "questions": 7
+  },
+  {
+    "chapter": "physics/systems-of-particles-and-rotational-motion",
+    "cls": 11,
+    "book": "Physics",
+    "section": "6.10",
+    "title": "Kinematics of Rotational Motion about a Fixed Axis",
+    "years": [2022, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/systems-of-particles-and-rotational-motion",
+    "cls": 11,
+    "book": "Physics",
+    "section": "6.11",
+    "title": "Dynamics of Rotational Motion About a Fixed Axis",
+    "years": [2013, 2014, 2015, 2016, 2017, 2018, 2019],
+    "questions": 8
+  },
+  {
+    "chapter": "physics/thermal-properties-of-matter",
+    "cls": 11,
+    "book": "Physics",
+    "section": "10.5",
+    "title": "Thermal expansion",
+    "years": [2015, 2019, 2024, 2026],
+    "questions": 4
+  },
+  {
+    "chapter": "physics/thermal-properties-of-matter",
+    "cls": 11,
+    "book": "Physics",
+    "section": "10.6",
+    "title": "Specific heat capacity",
+    "years": [2016, 2020],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/thermal-properties-of-matter",
+    "cls": 11,
+    "book": "Physics",
+    "section": "10.7",
+    "title": "Calorimetry",
+    "years": [2014],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/thermal-properties-of-matter",
+    "cls": 11,
+    "book": "Physics",
+    "section": "10.8.1",
+    "title": "Latent Heat",
+    "years": [2012],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/thermal-properties-of-matter",
+    "cls": 11,
+    "book": "Physics",
+    "section": "10.9.1",
+    "title": "Conduction",
+    "years": [2012, 2017, 2019, 2025],
+    "questions": 4
+  },
+  {
+    "chapter": "physics/thermal-properties-of-matter",
+    "cls": 11,
+    "book": "Physics",
+    "section": "10.9.4",
+    "title": "Blackbody Radiation",
+    "years": [2012, 2013, 2017, 2018],
+    "questions": 4
+  },
+  {
+    "chapter": "physics/thermodynamics",
+    "cls": 11,
+    "book": "Physics",
+    "section": "11.4",
+    "title": "Heat, internal energy and work",
+    "years": [2012],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/thermodynamics",
+    "cls": 11,
+    "book": "Physics",
+    "section": "11.5",
+    "title": "First law of thermodynamics",
+    "years": [2018, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/thermodynamics",
+    "cls": 11,
+    "book": "Physics",
+    "section": "11.8",
+    "title": "Thermodynamic processes",
+    "years": [2012, 2013, 2014, 2015, 2017, 2018, 2019, 2022, 2024, 2025, 2026],
+    "questions": 15
+  },
+  {
+    "chapter": "physics/thermodynamics",
+    "cls": 11,
+    "book": "Physics",
+    "section": "11.11",
+    "title": "Carnot engine",
+    "years": [2017, 2023],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/units-and-measurements",
+    "cls": 11,
+    "book": "Physics",
+    "section": "1.2",
+    "title": "The international system of units",
+    "years": [2022, 2024],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/units-and-measurements",
+    "cls": 11,
+    "book": "Physics",
+    "section": "1.3.1",
+    "title": "Rules for Arithmetic Operations with Significant",
+    "years": [2020, 2022, 2026],
+    "questions": 3
+  },
+  {
+    "chapter": "physics/units-and-measurements",
+    "cls": 11,
+    "book": "Physics",
+    "section": "1.5",
+    "title": "Dimensional Formulae and Dimensional Equations",
+    "years": [2012, 2022, 2026],
+    "questions": 4
+  },
+  {
+    "chapter": "physics/units-and-measurements",
+    "cls": 11,
+    "book": "Physics",
+    "section": "1.6",
+    "title": "Dimensional Analysis and its Applications",
+    "years": [2021],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/units-and-measurements",
+    "cls": 11,
+    "book": "Physics",
+    "section": "1.6.1",
+    "title": "Checking the Dimensional Consistency of Equations",
+    "years": [2024],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/units-and-measurements",
+    "cls": 11,
+    "book": "Physics",
+    "section": "1.6.2",
+    "title": "Deducing Relation among the Physical Quantities",
+    "years": [2014, 2015, 2016, 2017, 2021],
+    "questions": 5
+  },
+  {
+    "chapter": "physics/wave-optics",
+    "cls": 12,
+    "book": "Physics",
+    "section": "10.4",
+    "title": "Coherent and Incoherent Addition of Waves",
+    "years": [2015, 2016],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/wave-optics",
+    "cls": 12,
+    "book": "Physics",
+    "section": "10.5",
+    "title": "Interference of Light Waves and Young's Experiment",
+    "years": [2013, 2017, 2018, 2019, 2020, 2022, 2023, 2024],
+    "questions": 8
+  },
+  {
+    "chapter": "physics/wave-optics",
+    "cls": 12,
+    "book": "Physics",
+    "section": "10.6",
+    "title": "Diffraction",
+    "years": [2015, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/wave-optics",
+    "cls": 12,
+    "book": "Physics",
+    "section": "10.6.1",
+    "title": "The single slit",
+    "years": [2013, 2014, 2016],
+    "questions": 3
+  },
+  {
+    "chapter": "physics/wave-optics",
+    "cls": 12,
+    "book": "Physics",
+    "section": "10.7",
+    "title": "Polarisation",
+    "years": [2017, 2025],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/waves",
+    "cls": 11,
+    "book": "Physics",
+    "section": "14.3",
+    "title": "Displacement relation in a progressive wave",
+    "years": [2013],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/waves",
+    "cls": 11,
+    "book": "Physics",
+    "section": "14.4",
+    "title": "The speed of a travelling wave",
+    "years": [2012, 2015, 2022],
+    "questions": 3
+  },
+  {
+    "chapter": "physics/waves",
+    "cls": 11,
+    "book": "Physics",
+    "section": "14.6",
+    "title": "Reflection of waves",
+    "years": [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2023, 2025, 2026],
+    "questions": 12
+  },
+  {
+    "chapter": "physics/waves",
+    "cls": 11,
+    "book": "Physics",
+    "section": "14.7",
+    "title": "Beats",
+    "years": [2012, 2013, 2016, 2020],
+    "questions": 4
+  },
+  {
+    "chapter": "physics/work-energy-and-power",
+    "cls": 11,
+    "book": "Physics",
+    "section": "5.2",
+    "title": "Notions of work and kinetic energy: The work-energy theorem",
+    "years": [2017, 2025],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/work-energy-and-power",
+    "cls": 11,
+    "book": "Physics",
+    "section": "5.3",
+    "title": "Work",
+    "years": [2013, 2016, 2020],
+    "questions": 3
+  },
+  {
+    "chapter": "physics/work-energy-and-power",
+    "cls": 11,
+    "book": "Physics",
+    "section": "5.5",
+    "title": "Work done by a variable force",
+    "years": [2019, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/work-energy-and-power",
+    "cls": 11,
+    "book": "Physics",
+    "section": "5.7",
+    "title": "The concept of potential energy",
+    "years": [2012],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/work-energy-and-power",
+    "cls": 11,
+    "book": "Physics",
+    "section": "5.8",
+    "title": "The conservation of mechanical energy",
+    "years": [2015, 2018, 2019, 2021, 2025],
+    "questions": 5
+  },
+  {
+    "chapter": "physics/work-energy-and-power",
+    "cls": 11,
+    "book": "Physics",
+    "section": "5.9",
+    "title": "The potential energy of a spring",
+    "years": [2023],
+    "questions": 1
+  },
+  {
+    "chapter": "physics/work-energy-and-power",
+    "cls": 11,
+    "book": "Physics",
+    "section": "5.10",
+    "title": "Power",
+    "years": [2012, 2015, 2021, 2022, 2024, 2026],
+    "questions": 7
+  },
+  {
+    "chapter": "physics/work-energy-and-power",
+    "cls": 11,
+    "book": "Physics",
+    "section": "5.11.1",
+    "title": "Elastic and Inelastic Collisions",
+    "years": [2016, 2024],
+    "questions": 2
+  },
+  {
+    "chapter": "physics/work-energy-and-power",
+    "cls": 11,
+    "book": "Physics",
+    "section": "5.11.2",
+    "title": "Collisions in One Dimension",
+    "years": [2016, 2018, 2019, 2026],
+    "questions": 4
+  },
+  {
+    "chapter": "physics/work-energy-and-power",
+    "cls": 11,
+    "book": "Physics",
+    "section": "5.11.3",
+    "title": "Collisions in Two Dimensions",
+    "years": [2012, 2015],
+    "questions": 2
+  },
+  {
+    "chapter": "zoology/animal-kingdom",
+    "cls": 11,
+    "book": "Biology",
+    "section": "4.1.2",
+    "title": "Symmetry",
+    "years": [2023],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/animal-kingdom",
+    "cls": 11,
+    "book": "Biology",
+    "section": "4.1.4",
+    "title": "Coelom",
+    "years": [2024, 2025],
+    "questions": 2
+  },
+  {
+    "chapter": "zoology/animal-kingdom",
+    "cls": 11,
+    "book": "Biology",
+    "section": "4.2",
+    "title": "Classification of Animals",
+    "years": [2019, 2020, 2021],
+    "questions": 5
+  },
+  {
+    "chapter": "zoology/animal-kingdom",
+    "cls": 11,
+    "book": "Biology",
+    "section": "4.2.1",
+    "title": "Phylum - Porifera",
+    "years": [2015, 2017],
+    "questions": 2
+  },
+  {
+    "chapter": "zoology/animal-kingdom",
+    "cls": 11,
+    "book": "Biology",
+    "section": "4.2.2",
+    "title": "Phylum - Coelenterata",
+    "years": [2014, 2015],
+    "questions": 3
+  },
+  {
+    "chapter": "zoology/animal-kingdom",
+    "cls": 11,
+    "book": "Biology",
+    "section": "4.2.3",
+    "title": "",
+    "years": [2019, 2024],
+    "questions": 2
+  },
+  {
+    "chapter": "zoology/animal-kingdom",
+    "cls": 11,
+    "book": "Biology",
+    "section": "4.2.4",
+    "title": "Phylum - Platyhelminthes",
+    "years": [2014, 2020],
+    "questions": 2
+  },
+  {
+    "chapter": "zoology/animal-kingdom",
+    "cls": 11,
+    "book": "Biology",
+    "section": "4.2.6",
+    "title": "Phylum - Annelida",
+    "years": [2018],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/animal-kingdom",
+    "cls": 11,
+    "book": "Biology",
+    "section": "4.2.7",
+    "title": "Phylum - Arthropoda",
+    "years": [2013, 2022],
+    "questions": 4
+  },
+  {
+    "chapter": "zoology/animal-kingdom",
+    "cls": 11,
+    "book": "Biology",
+    "section": "4.2.8",
+    "title": "Phylum - Mollusca",
+    "years": [2012],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/animal-kingdom",
+    "cls": 11,
+    "book": "Biology",
+    "section": "4.2.9",
+    "title": "Phylum - Echinodermata",
+    "years": [2025, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "zoology/animal-kingdom",
+    "cls": 11,
+    "book": "Biology",
+    "section": "4.2.10",
+    "title": "Phylum - Hemichordata",
+    "years": [2017],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/animal-kingdom",
+    "cls": 11,
+    "book": "Biology",
+    "section": "4.2.11",
+    "title": "Phylum - Chordata",
+    "years": [2012, 2020, 2022, 2023, 2024, 2025, 2026],
+    "questions": 8
+  },
+  {
+    "chapter": "zoology/animal-kingdom",
+    "cls": 11,
+    "book": "Biology",
+    "section": "4.2.11.1",
+    "title": "Class - Cyclostomata",
+    "years": [2013, 2015, 2016, 2020, 2024, 2025, 2026],
+    "questions": 7
+  },
+  {
+    "chapter": "zoology/animal-kingdom",
+    "cls": 11,
+    "book": "Biology",
+    "section": "4.2.11.2",
+    "title": "Class - Chondrichthyes",
+    "years": [2014],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/animal-kingdom",
+    "cls": 11,
+    "book": "Biology",
+    "section": "4.2.11.3",
+    "title": "Class - Osteichthyes",
+    "years": [2026],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/animal-kingdom",
+    "cls": 11,
+    "book": "Biology",
+    "section": "4.2.11.5",
+    "title": "Class - Reptilia",
+    "years": [2018, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "zoology/animal-kingdom",
+    "cls": 11,
+    "book": "Biology",
+    "section": "4.2.11.6",
+    "title": "Class - Aves",
+    "years": [2018, 2021, 2022, 2026],
+    "questions": 4
+  },
+  {
+    "chapter": "zoology/animal-kingdom",
+    "cls": 11,
+    "book": "Biology",
+    "section": "4.2.11.7",
+    "title": "Class - Mammalia",
+    "years": [2023],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/biodiversity-and-conservation",
+    "cls": 12,
+    "book": "Biology",
+    "section": "13.1.1",
+    "title": "How Many Species are there on Earth and How Many in India?",
+    "years": [2012, 2013, 2014, 2020, 2024],
+    "questions": 5
+  },
+  {
+    "chapter": "zoology/biodiversity-and-conservation",
+    "cls": 12,
+    "book": "Biology",
+    "section": "13.1.2",
+    "title": "Patterns of Biodiversity",
+    "years": [2017, 2020, 2024, 2026],
+    "questions": 4
+  },
+  {
+    "chapter": "zoology/biodiversity-and-conservation",
+    "cls": 12,
+    "book": "Biology",
+    "section": "13.1.4",
+    "title": "Loss of Biodiversity",
+    "years": [2014, 2016, 2019, 2022, 2023, 2024, 2025, 2026],
+    "questions": 12
+  },
+  {
+    "chapter": "zoology/biodiversity-and-conservation",
+    "cls": 12,
+    "book": "Biology",
+    "section": "13.2.1",
+    "title": "Why Should We Conserve Biodiversity?",
+    "years": [2026],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/biodiversity-and-conservation",
+    "cls": 12,
+    "book": "Biology",
+    "section": "13.2.2",
+    "title": "How do we conserve Biodiversity?",
+    "years": [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2022, 2023, 2024, 2025, 2026],
+    "questions": 18
+  },
+  {
+    "chapter": "zoology/biomolecules",
+    "cls": 11,
+    "book": "Biology",
+    "section": "9.1",
+    "title": "How to Analyse Chemical Composition?",
+    "years": [2012, 2013, 2017, 2018, 2020, 2021, 2022, 2024, 2025, 2026],
+    "questions": 14
+  },
+  {
+    "chapter": "zoology/biomolecules",
+    "cls": 11,
+    "book": "Biology",
+    "section": "9.2",
+    "title": "Primary and Secondary Metabolites",
+    "years": [2019, 2021, 2026],
+    "questions": 5
+  },
+  {
+    "chapter": "zoology/biomolecules",
+    "cls": 11,
+    "book": "Biology",
+    "section": "9.4",
+    "title": "Proteins",
+    "years": [2012, 2019, 2020, 2022, 2024],
+    "questions": 5
+  },
+  {
+    "chapter": "zoology/biomolecules",
+    "cls": 11,
+    "book": "Biology",
+    "section": "9.5",
+    "title": "Polysaccharides",
+    "years": [2013, 2015, 2020, 2022, 2023],
+    "questions": 5
+  },
+  {
+    "chapter": "zoology/biomolecules",
+    "cls": 11,
+    "book": "Biology",
+    "section": "9.7",
+    "title": "Structure of Proteins",
+    "years": [2016, 2023, 2026],
+    "questions": 3
+  },
+  {
+    "chapter": "zoology/biomolecules",
+    "cls": 11,
+    "book": "Biology",
+    "section": "9.8",
+    "title": "Enzymes",
+    "years": [2016, 2018],
+    "questions": 2
+  },
+  {
+    "chapter": "zoology/biomolecules",
+    "cls": 11,
+    "book": "Biology",
+    "section": "9.8.2",
+    "title": "How do Enzymes bring about such High Rates of Chemical Conversions?",
+    "years": [2013, 2016],
+    "questions": 2
+  },
+  {
+    "chapter": "zoology/biomolecules",
+    "cls": 11,
+    "book": "Biology",
+    "section": "9.8.3",
+    "title": "Nature of Enzyme Action",
+    "years": [2024],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/biomolecules",
+    "cls": 11,
+    "book": "Biology",
+    "section": "9.8.4",
+    "title": "Factors Affecting Enzyme Activity",
+    "years": [2014, 2020, 2023, 2024],
+    "questions": 5
+  },
+  {
+    "chapter": "zoology/biomolecules",
+    "cls": 11,
+    "book": "Biology",
+    "section": "9.8.5",
+    "title": "Classification and Nomenclature of Enzymes",
+    "years": [2024, 2025, 2026],
+    "questions": 3
+  },
+  {
+    "chapter": "zoology/biomolecules",
+    "cls": 11,
+    "book": "Biology",
+    "section": "9.8.6",
+    "title": "Co-factors",
+    "years": [2012, 2013, 2017, 2019, 2024, 2025],
+    "questions": 7
+  },
+  {
+    "chapter": "zoology/body-fluids-and-circulation",
+    "cls": 11,
+    "book": "Biology",
+    "section": "15.1.1",
+    "title": "Plasma",
+    "years": [2015, 2016, 2018],
+    "questions": 3
+  },
+  {
+    "chapter": "zoology/body-fluids-and-circulation",
+    "cls": 11,
+    "book": "Biology",
+    "section": "15.1.2",
+    "title": "Formed Elements",
+    "years": [2012, 2016, 2017, 2020, 2023, 2026],
+    "questions": 6
+  },
+  {
+    "chapter": "zoology/body-fluids-and-circulation",
+    "cls": 11,
+    "book": "Biology",
+    "section": "15.1.3.1",
+    "title": "ABO grouping",
+    "years": [2012, 2014, 2021],
+    "questions": 3
+  },
+  {
+    "chapter": "zoology/body-fluids-and-circulation",
+    "cls": 11,
+    "book": "Biology",
+    "section": "15.1.3.2",
+    "title": "Rh grouping",
+    "years": [2026],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/body-fluids-and-circulation",
+    "cls": 11,
+    "book": "Biology",
+    "section": "15.1.4",
+    "title": "Coagulation of Blood",
+    "years": [2021, 2022, 2026],
+    "questions": 3
+  },
+  {
+    "chapter": "zoology/body-fluids-and-circulation",
+    "cls": 11,
+    "book": "Biology",
+    "section": "15.3",
+    "title": "Circulatory Pathways",
+    "years": [2015],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/body-fluids-and-circulation",
+    "cls": 11,
+    "book": "Biology",
+    "section": "15.3.1",
+    "title": "Human Circulatory System",
+    "years": [2017, 2018, 2024, 2026],
+    "questions": 5
+  },
+  {
+    "chapter": "zoology/body-fluids-and-circulation",
+    "cls": 11,
+    "book": "Biology",
+    "section": "15.3.2",
+    "title": "Cardiac Cycle",
+    "years": [2015, 2019, 2022],
+    "questions": 3
+  },
+  {
+    "chapter": "zoology/body-fluids-and-circulation",
+    "cls": 11,
+    "book": "Biology",
+    "section": "15.3.3",
+    "title": "Electrocardiogram",
+    "years": [2013, 2019, 2020, 2023, 2024],
+    "questions": 5
+  },
+  {
+    "chapter": "zoology/body-fluids-and-circulation",
+    "cls": 11,
+    "book": "Biology",
+    "section": "15.4",
+    "title": "Double Circulation",
+    "years": [2013, 2017],
+    "questions": 2
+  },
+  {
+    "chapter": "zoology/body-fluids-and-circulation",
+    "cls": 11,
+    "book": "Biology",
+    "section": "15.5",
+    "title": "Regulation of Cardiac Activity",
+    "years": [2014, 2025],
+    "questions": 2
+  },
+  {
+    "chapter": "zoology/breathing-and-exchange-of-gases",
+    "cls": 11,
+    "book": "Biology",
+    "section": "14.1",
+    "title": "Respiratory Organs",
+    "years": [2026],
+    "questions": 2
+  },
+  {
+    "chapter": "zoology/breathing-and-exchange-of-gases",
+    "cls": 11,
+    "book": "Biology",
+    "section": "14.1.1",
+    "title": "Human Respiratory System",
+    "years": [2013, 2022, 2026],
+    "questions": 3
+  },
+  {
+    "chapter": "zoology/breathing-and-exchange-of-gases",
+    "cls": 11,
+    "book": "Biology",
+    "section": "14.2",
+    "title": "Mechanism of Breathing",
+    "years": [2016, 2020],
+    "questions": 2
+  },
+  {
+    "chapter": "zoology/breathing-and-exchange-of-gases",
+    "cls": 11,
+    "book": "Biology",
+    "section": "14.2.1",
+    "title": "Respiratory Volumes and Capacities",
+    "years": [2017, 2018, 2019, 2023, 2024, 2026],
+    "questions": 6
+  },
+  {
+    "chapter": "zoology/breathing-and-exchange-of-gases",
+    "cls": 11,
+    "book": "Biology",
+    "section": "14.3",
+    "title": "Exchange of Gases",
+    "years": [2016, 2021],
+    "questions": 2
+  },
+  {
+    "chapter": "zoology/breathing-and-exchange-of-gases",
+    "cls": 11,
+    "book": "Biology",
+    "section": "14.4",
+    "title": "Transport of Gases",
+    "years": [2014],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/breathing-and-exchange-of-gases",
+    "cls": 11,
+    "book": "Biology",
+    "section": "14.4.1",
+    "title": "Transport of Oxygen",
+    "years": [2020, 2021, 2022, 2024],
+    "questions": 4
+  },
+  {
+    "chapter": "zoology/breathing-and-exchange-of-gases",
+    "cls": 11,
+    "book": "Biology",
+    "section": "14.6",
+    "title": "Disorders of Respiratory System",
+    "years": [2012, 2015, 2018, 2019, 2025],
+    "questions": 6
+  },
+  {
+    "chapter": "zoology/chemical-coordination-and-integration",
+    "cls": 11,
+    "book": "Biology",
+    "section": "19.1",
+    "title": "Endocrine Glands and Hormones",
+    "years": [2013],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/chemical-coordination-and-integration",
+    "cls": 11,
+    "book": "Biology",
+    "section": "19.2.1",
+    "title": "The Hypothalamus",
+    "years": [2017],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/chemical-coordination-and-integration",
+    "cls": 11,
+    "book": "Biology",
+    "section": "19.2.2",
+    "title": "The Pituitary Gland",
+    "years": [2012, 2015, 2016, 2017, 2019, 2020, 2024, 2025, 2026],
+    "questions": 12
+  },
+  {
+    "chapter": "zoology/chemical-coordination-and-integration",
+    "cls": 11,
+    "book": "Biology",
+    "section": "19.2.3",
+    "title": "The Pineal Gland",
+    "years": [2014],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/chemical-coordination-and-integration",
+    "cls": 11,
+    "book": "Biology",
+    "section": "19.2.4",
+    "title": "Thyroid Gland",
+    "years": [2013, 2023],
+    "questions": 3
+  },
+  {
+    "chapter": "zoology/chemical-coordination-and-integration",
+    "cls": 11,
+    "book": "Biology",
+    "section": "19.2.5",
+    "title": "Parathyroid Gland",
+    "years": [2022],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/chemical-coordination-and-integration",
+    "cls": 11,
+    "book": "Biology",
+    "section": "19.2.7",
+    "title": "Adrenal Gland",
+    "years": [2012, 2013, 2014, 2015, 2025, 2026],
+    "questions": 7
+  },
+  {
+    "chapter": "zoology/chemical-coordination-and-integration",
+    "cls": 11,
+    "book": "Biology",
+    "section": "19.2.8",
+    "title": "Pancreas",
+    "years": [2016, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "zoology/chemical-coordination-and-integration",
+    "cls": 11,
+    "book": "Biology",
+    "section": "19.2.10",
+    "title": "Ovary, with Sections 19.2.2",
+    "years": [2025],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/chemical-coordination-and-integration",
+    "cls": 11,
+    "book": "Biology",
+    "section": "19.3",
+    "title": "Hormones of Heart, Kidney and Gastrointestinal Tract",
+    "years": [2016, 2021, 2023, 2025],
+    "questions": 4
+  },
+  {
+    "chapter": "zoology/chemical-coordination-and-integration",
+    "cls": 11,
+    "book": "Biology",
+    "section": "19.4",
+    "title": "Mechanism of Hormone Action",
+    "years": [2012, 2018, 2019, 2024],
+    "questions": 4
+  },
+  {
+    "chapter": "zoology/evolution",
+    "cls": 12,
+    "book": "Biology",
+    "section": "6.1",
+    "title": "Origin of Life",
+    "years": [2016, 2020],
+    "questions": 2
+  },
+  {
+    "chapter": "zoology/evolution",
+    "cls": 12,
+    "book": "Biology",
+    "section": "6.3",
+    "title": "What are the Evidences for Evolution?",
+    "years": [2012, 2013, 2014, 2015, 2018, 2020, 2021, 2022, 2024, 2025, 2026],
+    "questions": 20
+  },
+  {
+    "chapter": "zoology/evolution",
+    "cls": 12,
+    "book": "Biology",
+    "section": "6.4",
+    "title": "What is Adaptive Radiation?",
+    "years": [2012, 2023, 2026],
+    "questions": 3
+  },
+  {
+    "chapter": "zoology/evolution",
+    "cls": 12,
+    "book": "Biology",
+    "section": "6.5",
+    "title": "Biological Evolution",
+    "years": [2013],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/evolution",
+    "cls": 12,
+    "book": "Biology",
+    "section": "6.6",
+    "title": "Mechanism of Evolution",
+    "years": [2012, 2018, 2019],
+    "questions": 3
+  },
+  {
+    "chapter": "zoology/evolution",
+    "cls": 12,
+    "book": "Biology",
+    "section": "6.7",
+    "title": "Hardy-Weinberg Principle",
+    "years": [2013, 2014, 2016, 2017, 2019, 2021, 2022, 2024, 2026],
+    "questions": 13
+  },
+  {
+    "chapter": "zoology/evolution",
+    "cls": 12,
+    "book": "Biology",
+    "section": "6.8",
+    "title": "A Brief Account of Evolution",
+    "years": [2017, 2024, 2026],
+    "questions": 3
+  },
+  {
+    "chapter": "zoology/evolution",
+    "cls": 12,
+    "book": "Biology",
+    "section": "6.9",
+    "title": "Origin and Evolution of Man",
+    "years": [2012, 2016, 2019, 2024, 2026],
+    "questions": 7
+  },
+  {
+    "chapter": "zoology/excretory-products-and-their-elimination",
+    "cls": 11,
+    "book": "Biology",
+    "section": "16.1",
+    "title": "Human Excretory System",
+    "years": [2018, 2023, 2024],
+    "questions": 3
+  },
+  {
+    "chapter": "zoology/excretory-products-and-their-elimination",
+    "cls": 11,
+    "book": "Biology",
+    "section": "16.2",
+    "title": "Urine Formation",
+    "years": [2026],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/excretory-products-and-their-elimination",
+    "cls": 11,
+    "book": "Biology",
+    "section": "16.3",
+    "title": "Function of the Tubules",
+    "years": [2012, 2015, 2016, 2017, 2024, 2025, 2026],
+    "questions": 7
+  },
+  {
+    "chapter": "zoology/excretory-products-and-their-elimination",
+    "cls": 11,
+    "book": "Biology",
+    "section": "16.4",
+    "title": "Mechanism of Concentration of the Filtrate",
+    "years": [2019],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/excretory-products-and-their-elimination",
+    "cls": 11,
+    "book": "Biology",
+    "section": "16.5",
+    "title": "Regulation of Kidney Function",
+    "years": [2012, 2014, 2017, 2020, 2023, 2026],
+    "questions": 6
+  },
+  {
+    "chapter": "zoology/excretory-products-and-their-elimination",
+    "cls": 11,
+    "book": "Biology",
+    "section": "16.6",
+    "title": "Micturition",
+    "years": [2020],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/excretory-products-and-their-elimination",
+    "cls": 11,
+    "book": "Biology",
+    "section": "16.8",
+    "title": "Disorders of the Excretory System",
+    "years": [2018, 2019],
+    "questions": 2
+  },
+  {
+    "chapter": "zoology/human-health-and-disease",
+    "cls": 12,
+    "book": "Biology",
+    "section": "7.1",
+    "title": "Common Diseases in Humans",
+    "years": [2012, 2013, 2015, 2018, 2019, 2020, 2021, 2023, 2024, 2026],
+    "questions": 15
+  },
+  {
+    "chapter": "zoology/human-health-and-disease",
+    "cls": 12,
+    "book": "Biology",
+    "section": "7.2.1",
+    "title": "Innate Immunity",
+    "years": [2012, 2025],
+    "questions": 2
+  },
+  {
+    "chapter": "zoology/human-health-and-disease",
+    "cls": 12,
+    "book": "Biology",
+    "section": "7.2.2",
+    "title": "Acquired Immunity",
+    "years": [2013, 2015, 2017, 2019, 2022, 2025],
+    "questions": 6
+  },
+  {
+    "chapter": "zoology/human-health-and-disease",
+    "cls": 12,
+    "book": "Biology",
+    "section": "7.2.3",
+    "title": "Active and Passive Immunity",
+    "years": [2012, 2015, 2020, 2026],
+    "questions": 4
+  },
+  {
+    "chapter": "zoology/human-health-and-disease",
+    "cls": 12,
+    "book": "Biology",
+    "section": "7.2.4",
+    "title": "Vaccination and Immunisation",
+    "years": [2012],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/human-health-and-disease",
+    "cls": 12,
+    "book": "Biology",
+    "section": "7.2.6",
+    "title": "Auto Immunity",
+    "years": [2018, 2022],
+    "questions": 2
+  },
+  {
+    "chapter": "zoology/human-health-and-disease",
+    "cls": 12,
+    "book": "Biology",
+    "section": "7.2.7",
+    "title": "Immune System in the Body",
+    "years": [2017, 2024, 2025, 2026],
+    "questions": 4
+  },
+  {
+    "chapter": "zoology/human-health-and-disease",
+    "cls": 12,
+    "book": "Biology",
+    "section": "7.3",
+    "title": "AIDS",
+    "years": [2014, 2016, 2023],
+    "questions": 3
+  },
+  {
+    "chapter": "zoology/human-health-and-disease",
+    "cls": 12,
+    "book": "Biology",
+    "section": "7.4",
+    "title": "Cancer",
+    "years": [2012, 2025],
+    "questions": 3
+  },
+  {
+    "chapter": "zoology/human-health-and-disease",
+    "cls": 12,
+    "book": "Biology",
+    "section": "7.5",
+    "title": "Drugs and Alcohol Abuse",
+    "years": [2012, 2014, 2018, 2019, 2023, 2024, 2026],
+    "questions": 9
+  },
+  {
+    "chapter": "zoology/human-reproduction",
+    "cls": 12,
+    "book": "Biology",
+    "section": "2.1",
+    "title": "The Male Reproductive System",
+    "years": [2012, 2014, 2016, 2019, 2020, 2023, 2026],
+    "questions": 7
+  },
+  {
+    "chapter": "zoology/human-reproduction",
+    "cls": 12,
+    "book": "Biology",
+    "section": "2.2",
+    "title": "The Female Reproductive System",
+    "years": [2016, 2024],
+    "questions": 3
+  },
+  {
+    "chapter": "zoology/human-reproduction",
+    "cls": 12,
+    "book": "Biology",
+    "section": "2.3",
+    "title": "Gametogenesis",
+    "years": [2013, 2015, 2018, 2022, 2024, 2025, 2026],
+    "questions": 13
+  },
+  {
+    "chapter": "zoology/human-reproduction",
+    "cls": 12,
+    "book": "Biology",
+    "section": "2.4",
+    "title": "Menstrual Cycle",
+    "years": [2012, 2013, 2014, 2015, 2017, 2018, 2020, 2023, 2025, 2026],
+    "questions": 11
+  },
+  {
+    "chapter": "zoology/human-reproduction",
+    "cls": 12,
+    "book": "Biology",
+    "section": "2.5",
+    "title": "Fertilisation and Implantation",
+    "years": [2012, 2015, 2019, 2020, 2021, 2025, 2026],
+    "questions": 9
+  },
+  {
+    "chapter": "zoology/human-reproduction",
+    "cls": 12,
+    "book": "Biology",
+    "section": "2.6",
+    "title": "Pregnancy and Embryonic Development",
+    "years": [2012, 2013, 2014, 2016, 2018, 2021, 2025, 2026],
+    "questions": 9
+  },
+  {
+    "chapter": "zoology/human-reproduction",
+    "cls": 12,
+    "book": "Biology",
+    "section": "2.7",
+    "title": "Parturition and Lactation",
+    "years": [2012, 2019, 2021, 2024],
+    "questions": 4
+  },
+  {
+    "chapter": "zoology/locomotion-and-movement",
+    "cls": 11,
+    "book": "Biology",
+    "section": "17.2",
+    "title": "Muscle",
+    "years": [2013, 2016, 2023, 2024],
+    "questions": 4
+  },
+  {
+    "chapter": "zoology/locomotion-and-movement",
+    "cls": 11,
+    "book": "Biology",
+    "section": "17.2.1",
+    "title": "Structure of Contractile Proteins",
+    "years": [2012],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/locomotion-and-movement",
+    "cls": 11,
+    "book": "Biology",
+    "section": "17.2.2",
+    "title": "Mechanism of Muscle Contraction",
+    "years": [2014, 2016, 2018, 2021, 2026],
+    "questions": 6
+  },
+  {
+    "chapter": "zoology/locomotion-and-movement",
+    "cls": 11,
+    "book": "Biology",
+    "section": "17.3",
+    "title": "Skeletal System",
+    "years": [2015, 2017, 2019, 2020, 2021, 2026],
+    "questions": 9
+  },
+  {
+    "chapter": "zoology/locomotion-and-movement",
+    "cls": 11,
+    "book": "Biology",
+    "section": "17.4",
+    "title": "Joints",
+    "years": [2013, 2014, 2015, 2017, 2022, 2023, 2024],
+    "questions": 7
+  },
+  {
+    "chapter": "zoology/locomotion-and-movement",
+    "cls": 11,
+    "book": "Biology",
+    "section": "17.5",
+    "title": "Disorders of Muscular and Skeletal System",
+    "years": [2012, 2013, 2016, 2018, 2019, 2021, 2022, 2024, 2026],
+    "questions": 10
+  },
+  {
+    "chapter": "zoology/microbes-in-human-welfare",
+    "cls": 12,
+    "book": "Biology",
+    "section": "8.1",
+    "title": "Microbes in Household Products",
+    "years": [2012, 2015, 2018, 2019, 2025, 2026],
+    "questions": 6
+  },
+  {
+    "chapter": "zoology/microbes-in-human-welfare",
+    "cls": 12,
+    "book": "Biology",
+    "section": "8.2.1",
+    "title": "Fermented Beverages",
+    "years": [2025],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/microbes-in-human-welfare",
+    "cls": 12,
+    "book": "Biology",
+    "section": "8.2.3",
+    "title": "Chemicals, Enzymes and other Bioactive Molecules",
+    "years": [2012, 2013, 2016, 2017, 2019, 2020, 2021, 2022, 2024, 2025, 2026],
+    "questions": 13
+  },
+  {
+    "chapter": "zoology/microbes-in-human-welfare",
+    "cls": 12,
+    "book": "Biology",
+    "section": "8.3",
+    "title": "Microbes in Sewage Treatment",
+    "years": [2012, 2013, 2014, 2016, 2017, 2020],
+    "questions": 8
+  },
+  {
+    "chapter": "zoology/microbes-in-human-welfare",
+    "cls": 12,
+    "book": "Biology",
+    "section": "8.4",
+    "title": "Microbes in Production of Biogas",
+    "years": [2012],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/microbes-in-human-welfare",
+    "cls": 12,
+    "book": "Biology",
+    "section": "8.5",
+    "title": "Microbes as Biocontrol Agents",
+    "years": [2012, 2019],
+    "questions": 3
+  },
+  {
+    "chapter": "zoology/microbes-in-human-welfare",
+    "cls": 12,
+    "book": "Biology",
+    "section": "8.6",
+    "title": "Microbes as Biofertilisers",
+    "years": [2012, 2017, 2025],
+    "questions": 4
+  },
+  {
+    "chapter": "zoology/molecular-basis-of-inheritance",
+    "cls": 12,
+    "book": "Biology",
+    "section": "4.7",
+    "title": "Mutation",
+    "years": [2012, 2021],
+    "questions": 2
+  },
+  {
+    "chapter": "zoology/molecular-basis-of-inheritance",
+    "cls": 12,
+    "book": "Biology",
+    "section": "5.1.1",
+    "title": "Structure of Polynucleotide Chain",
+    "years": [2013, 2015, 2019, 2020, 2021],
+    "questions": 7
+  },
+  {
+    "chapter": "zoology/molecular-basis-of-inheritance",
+    "cls": 12,
+    "book": "Biology",
+    "section": "5.1.2",
+    "title": "Packaging of DNA Helix",
+    "years": [2015, 2020, 2021, 2022, 2023, 2025, 2026],
+    "questions": 9
+  },
+  {
+    "chapter": "zoology/molecular-basis-of-inheritance",
+    "cls": 12,
+    "book": "Biology",
+    "section": "5.2",
+    "title": "The Search for Genetic Material",
+    "years": [2024],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/molecular-basis-of-inheritance",
+    "cls": 12,
+    "book": "Biology",
+    "section": "5.2.1",
+    "title": "The Genetic Material is DNA",
+    "years": [2014, 2017, 2023],
+    "questions": 3
+  },
+  {
+    "chapter": "zoology/molecular-basis-of-inheritance",
+    "cls": 12,
+    "book": "Biology",
+    "section": "5.2.2",
+    "title": "Properties of Genetic Material",
+    "years": [2016, 2023],
+    "questions": 2
+  },
+  {
+    "chapter": "zoology/molecular-basis-of-inheritance",
+    "cls": 12,
+    "book": "Biology",
+    "section": "5.3",
+    "title": "RNA World",
+    "years": [2025],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/molecular-basis-of-inheritance",
+    "cls": 12,
+    "book": "Biology",
+    "section": "5.4.1",
+    "title": "The Experimental Proof",
+    "years": [2016, 2018, 2022],
+    "questions": 3
+  },
+  {
+    "chapter": "zoology/molecular-basis-of-inheritance",
+    "cls": 12,
+    "book": "Biology",
+    "section": "5.4.2",
+    "title": "The Machinery and the Enzymes",
+    "years": [2017, 2024],
+    "questions": 3
+  },
+  {
+    "chapter": "zoology/molecular-basis-of-inheritance",
+    "cls": 12,
+    "book": "Biology",
+    "section": "5.5.1",
+    "title": "Transcription Unit",
+    "years": [2012, 2014, 2016, 2018, 2023, 2024, 2026],
+    "questions": 8
+  },
+  {
+    "chapter": "zoology/molecular-basis-of-inheritance",
+    "cls": 12,
+    "book": "Biology",
+    "section": "5.5.2",
+    "title": "Transcription Unit and the Gene",
+    "years": [2016],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/molecular-basis-of-inheritance",
+    "cls": 12,
+    "book": "Biology",
+    "section": "5.5.3",
+    "title": "Types of RNA and the process of Transcription",
+    "years": [2012, 2014, 2017, 2020, 2021, 2023, 2024, 2025, 2026],
+    "questions": 17
+  },
+  {
+    "chapter": "zoology/molecular-basis-of-inheritance",
+    "cls": 12,
+    "book": "Biology",
+    "section": "5.6",
+    "title": "Genetic Code",
+    "years": [2012, 2019, 2021, 2025],
+    "questions": 4
+  },
+  {
+    "chapter": "zoology/molecular-basis-of-inheritance",
+    "cls": 12,
+    "book": "Biology",
+    "section": "5.6.1",
+    "title": "Mutations and Genetic Code",
+    "years": [2017, 2019],
+    "questions": 2
+  },
+  {
+    "chapter": "zoology/molecular-basis-of-inheritance",
+    "cls": 12,
+    "book": "Biology",
+    "section": "5.7",
+    "title": "Translation",
+    "years": [2016, 2020, 2022, 2023],
+    "questions": 4
+  },
+  {
+    "chapter": "zoology/molecular-basis-of-inheritance",
+    "cls": 12,
+    "book": "Biology",
+    "section": "5.8.1",
+    "title": "The Lac operon",
+    "years": [2012, 2013, 2018, 2019, 2022, 2023, 2024, 2026],
+    "questions": 10
+  },
+  {
+    "chapter": "zoology/molecular-basis-of-inheritance",
+    "cls": 12,
+    "book": "Biology",
+    "section": "5.9",
+    "title": "Human Genome Project",
+    "years": [2014, 2019, 2022, 2023],
+    "questions": 4
+  },
+  {
+    "chapter": "zoology/molecular-basis-of-inheritance",
+    "cls": 12,
+    "book": "Biology",
+    "section": "5.9.1",
+    "title": "Salient Features of Human Genome",
+    "years": [2025],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/molecular-basis-of-inheritance",
+    "cls": 12,
+    "book": "Biology",
+    "section": "5.10",
+    "title": "DNA Fingerprinting",
+    "years": [2012, 2014, 2015, 2021, 2022, 2026],
+    "questions": 7
+  },
+  {
+    "chapter": "zoology/neural-control-and-coordination",
+    "cls": 11,
+    "book": "Biology",
+    "section": "18.3",
+    "title": "Neuron as Structural and Functional Unit of Neural System",
+    "years": [2017, 2018],
+    "questions": 2
+  },
+  {
+    "chapter": "zoology/neural-control-and-coordination",
+    "cls": 11,
+    "book": "Biology",
+    "section": "18.3.1",
+    "title": "Generation and Conduction of Nerve Impulse",
+    "years": [2013],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/neural-control-and-coordination",
+    "cls": 11,
+    "book": "Biology",
+    "section": "18.3.2",
+    "title": "Transmission of Impulses",
+    "years": [2013, 2017, 2022, 2026],
+    "questions": 4
+  },
+  {
+    "chapter": "zoology/neural-control-and-coordination",
+    "cls": 11,
+    "book": "Biology",
+    "section": "18.4",
+    "title": "Central Neural System",
+    "years": [2026],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/neural-control-and-coordination",
+    "cls": 11,
+    "book": "Biology",
+    "section": "18.4.1",
+    "title": "Forebrain",
+    "years": [2014, 2018, 2019, 2023, 2024],
+    "questions": 6
+  },
+  {
+    "chapter": "zoology/neural-control-and-coordination",
+    "cls": 11,
+    "book": "Biology",
+    "section": "18.4.3",
+    "title": "Hindbrain",
+    "years": [2012],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/principles-of-inheritance-and-variation",
+    "cls": 12,
+    "book": "Biology",
+    "section": "4.1",
+    "title": "Mendel's Laws of Inheritance",
+    "years": [2015, 2016, 2017, 2020, 2022],
+    "questions": 6
+  },
+  {
+    "chapter": "zoology/principles-of-inheritance-and-variation",
+    "cls": 12,
+    "book": "Biology",
+    "section": "4.2",
+    "title": "Inheritance of One Gene",
+    "years": [2012, 2018, 2021, 2024, 2026],
+    "questions": 6
+  },
+  {
+    "chapter": "zoology/principles-of-inheritance-and-variation",
+    "cls": 12,
+    "book": "Biology",
+    "section": "4.2.1",
+    "title": "Law of Dominance",
+    "years": [2024],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/principles-of-inheritance-and-variation",
+    "cls": 12,
+    "book": "Biology",
+    "section": "4.2.2.1",
+    "title": "Incomplete Dominance",
+    "years": [2012, 2019, 2024, 2026],
+    "questions": 4
+  },
+  {
+    "chapter": "zoology/principles-of-inheritance-and-variation",
+    "cls": 12,
+    "book": "Biology",
+    "section": "4.2.2.2",
+    "title": "Co-dominance",
+    "years": [2013, 2015, 2017, 2018, 2020, 2024, 2026],
+    "questions": 10
+  },
+  {
+    "chapter": "zoology/principles-of-inheritance-and-variation",
+    "cls": 12,
+    "book": "Biology",
+    "section": "4.3",
+    "title": "Inheritance of Two Genes",
+    "years": [2025],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/principles-of-inheritance-and-variation",
+    "cls": 12,
+    "book": "Biology",
+    "section": "4.3.2",
+    "title": "Chromosomal Theory of Inheritance",
+    "years": [2020],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/principles-of-inheritance-and-variation",
+    "cls": 12,
+    "book": "Biology",
+    "section": "4.3.3",
+    "title": "Linkage and Recombination",
+    "years": [2013, 2015, 2019, 2022, 2023],
+    "questions": 7
+  },
+  {
+    "chapter": "zoology/principles-of-inheritance-and-variation",
+    "cls": 12,
+    "book": "Biology",
+    "section": "4.4",
+    "title": "Polygenic Inheritance",
+    "years": [2025],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/principles-of-inheritance-and-variation",
+    "cls": 12,
+    "book": "Biology",
+    "section": "4.5",
+    "title": "Pleiotropy",
+    "years": [2015, 2023],
+    "questions": 2
+  },
+  {
+    "chapter": "zoology/principles-of-inheritance-and-variation",
+    "cls": 12,
+    "book": "Biology",
+    "section": "4.6",
+    "title": "Sex Determination",
+    "years": [2019, 2022, 2026],
+    "questions": 3
+  },
+  {
+    "chapter": "zoology/principles-of-inheritance-and-variation",
+    "cls": 12,
+    "book": "Biology",
+    "section": "4.6.2",
+    "title": "Sex Determination in Honey Bee",
+    "years": [2026],
+    "questions": 2
+  },
+  {
+    "chapter": "zoology/principles-of-inheritance-and-variation",
+    "cls": 12,
+    "book": "Biology",
+    "section": "4.8.1",
+    "title": "Pedigree Analysis",
+    "years": [2015, 2022, 2023],
+    "questions": 3
+  },
+  {
+    "chapter": "zoology/principles-of-inheritance-and-variation",
+    "cls": 12,
+    "book": "Biology",
+    "section": "4.8.2",
+    "title": "Mendelian Disorders",
+    "years": [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2020, 2021, 2022, 2024, 2025, 2026],
+    "questions": 16
+  },
+  {
+    "chapter": "zoology/principles-of-inheritance-and-variation",
+    "cls": 12,
+    "book": "Biology",
+    "section": "4.8.3",
+    "title": "Chromosomal Disorders",
+    "years": [2014, 2017, 2019, 2023, 2026],
+    "questions": 6
+  },
+  {
+    "chapter": "zoology/reproductive-health",
+    "cls": 12,
+    "book": "Biology",
+    "section": "3.1",
+    "title": "Reproductive Health - Problems and Strategies",
+    "years": [2013, 2023],
+    "questions": 2
+  },
+  {
+    "chapter": "zoology/reproductive-health",
+    "cls": 12,
+    "book": "Biology",
+    "section": "3.2",
+    "title": "Population Stabilisation and Birth Control",
+    "years": [2012, 2014, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024, 2026],
+    "questions": 17
+  },
+  {
+    "chapter": "zoology/reproductive-health",
+    "cls": 12,
+    "book": "Biology",
+    "section": "3.3",
+    "title": "Medical Termination of Pregnancy",
+    "years": [2013],
+    "questions": 1
+  },
+  {
+    "chapter": "zoology/reproductive-health",
+    "cls": 12,
+    "book": "Biology",
+    "section": "3.4",
+    "title": "Sexually Transmitted Infections",
+    "years": [2017, 2019, 2020, 2021, 2023, 2026],
+    "questions": 6
+  },
+  {
+    "chapter": "zoology/reproductive-health",
+    "cls": 12,
+    "book": "Biology",
+    "section": "3.5",
+    "title": "Infertility",
+    "years": [2012, 2013, 2014, 2015, 2016, 2017, 2020, 2025, 2026],
+    "questions": 10
+  },
+  {
+    "chapter": "zoology/structural-organisation-in-animals",
+    "cls": 11,
+    "book": "Biology",
+    "section": "7.2.1",
+    "title": "Morphology",
+    "years": [2025, 2026],
+    "questions": 2
+  },
+  {
+    "chapter": "zoology/structural-organisation-in-animals",
+    "cls": 11,
+    "book": "Biology",
+    "section": "7.2.2",
+    "title": "Anatomy",
+    "years": [2012, 2017, 2025, 2026],
+    "questions": 8
+  }
+]

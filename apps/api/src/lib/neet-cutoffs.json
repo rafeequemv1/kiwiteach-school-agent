@@ -1,0 +1,505 @@
+{
+  "rule": "NTA’s bulletin sets the minimum at the 50th percentile for UR/EWS candidates, the 40th for SC, ST and OBC, the 45th for UR/EWS candidates with a benchmark disability, and the 40th for SC, ST and OBC candidates with a benchmark disability, worked out from the All India common merit list.",
+  "ruleSource": "https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2026/02/202602081576322299.pdf",
+  "years": [
+    {
+      "year": 2019,
+      "label": "NEET (UG) 2019",
+      "rows": [
+        {
+          "category": "UR",
+          "percentile": "50th",
+          "score": "701–134",
+          "qualified": 704335
+        },
+        {
+          "category": "OBC",
+          "percentile": "40th",
+          "score": "133–107",
+          "qualified": 63789
+        },
+        {
+          "category": "SC",
+          "percentile": "40th",
+          "score": "133–107",
+          "qualified": 20009
+        },
+        {
+          "category": "ST",
+          "percentile": "40th",
+          "score": "133–107",
+          "qualified": 8455
+        },
+        {
+          "category": "UR-PwBD",
+          "percentile": "45th",
+          "score": "133–120",
+          "qualified": 266
+        },
+        {
+          "category": "OBC-PwBD",
+          "percentile": "40th",
+          "score": "119–107",
+          "qualified": 142
+        },
+        {
+          "category": "SC-PwBD",
+          "percentile": "40th",
+          "score": "119–107",
+          "qualified": 32
+        },
+        {
+          "category": "ST-PwBD",
+          "percentile": "40th",
+          "score": "119–107",
+          "qualified": 14
+        }
+      ],
+      "registered": 1519375,
+      "appeared": 1410755,
+      "qualified": 797042,
+      "source": {
+        "label": "PIB, National Testing Agency has declared result of NEET (UG) – 2019",
+        "href": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1573491",
+        "date": "5 June 2019"
+      },
+      "note": "2019 had no separate EWS category in the cutoff table."
+    },
+    {
+      "year": 2020,
+      "label": "NEET (UG) 2020",
+      "rows": [
+        {
+          "category": "UR/EWS",
+          "percentile": "50th",
+          "score": "720–147",
+          "qualified": 682406
+        },
+        {
+          "category": "OBC",
+          "percentile": "40th",
+          "score": "146–113",
+          "qualified": 61265
+        },
+        {
+          "category": "SC",
+          "percentile": "40th",
+          "score": "146–113",
+          "qualified": 19572
+        },
+        {
+          "category": "ST",
+          "percentile": "40th",
+          "score": "146–113",
+          "qualified": 7837
+        },
+        {
+          "category": "UR/EWS-PwBD",
+          "percentile": "45th",
+          "score": "146–129",
+          "qualified": 99
+        },
+        {
+          "category": "OBC-PwBD",
+          "percentile": "40th",
+          "score": "128–113",
+          "qualified": 233
+        },
+        {
+          "category": "SC-PwBD",
+          "percentile": "40th",
+          "score": "128–113",
+          "qualified": 70
+        },
+        {
+          "category": "ST-PwBD",
+          "percentile": "40th",
+          "score": "128–113",
+          "qualified": 18
+        }
+      ],
+      "registered": 1597435,
+      "appeared": 1366945,
+      "qualified": 771500,
+      "source": {
+        "label": "NTA, NEET (UG) 2020 results, press release 2",
+        "href": "https://nta.ac.in/Download/Notice/Notice_20201017063259.pdf",
+        "date": "17 October 2020"
+      }
+    },
+    {
+      "year": 2021,
+      "label": "NEET (UG) 2021",
+      "rows": [
+        {
+          "category": "UR/EWS",
+          "percentile": "50th",
+          "score": "720–138",
+          "qualified": 770857
+        },
+        {
+          "category": "OBC",
+          "percentile": "40th",
+          "score": "137–108",
+          "qualified": 66978
+        },
+        {
+          "category": "SC",
+          "percentile": "40th",
+          "score": "137–108",
+          "qualified": 22384
+        },
+        {
+          "category": "ST",
+          "percentile": "40th",
+          "score": "137–108",
+          "qualified": 9312
+        },
+        {
+          "category": "UR/EWS-PwBD",
+          "percentile": "45th",
+          "score": "137–122",
+          "qualified": 313
+        },
+        {
+          "category": "OBC-PwBD",
+          "percentile": "40th",
+          "score": "121–108",
+          "qualified": 157
+        },
+        {
+          "category": "SC-PwBD",
+          "percentile": "40th",
+          "score": "121–108",
+          "qualified": 59
+        },
+        {
+          "category": "ST-PwBD",
+          "percentile": "40th",
+          "score": "121–108",
+          "qualified": 14
+        }
+      ],
+      "registered": 1614777,
+      "appeared": 1544275,
+      "qualified": 870074,
+      "source": {
+        "label": "NTA, press release: result of NEET (UG) 2021",
+        "href": "https://nta.ac.in/Download/Notice/Notice_20211101224556.pdf",
+        "date": "1 November 2021"
+      }
+    },
+    {
+      "year": 2022,
+      "label": "NEET (UG) 2022",
+      "rows": [
+        {
+          "category": "UR/EWS",
+          "percentile": "50th",
+          "score": "715–117",
+          "qualified": 881402
+        },
+        {
+          "category": "OBC",
+          "percentile": "40th",
+          "score": "116–93",
+          "qualified": 74458
+        },
+        {
+          "category": "SC",
+          "percentile": "40th",
+          "score": "116–93",
+          "qualified": 26087
+        },
+        {
+          "category": "ST",
+          "percentile": "40th",
+          "score": "116–93",
+          "qualified": 10565
+        },
+        {
+          "category": "UR/EWS-PwBD",
+          "percentile": "45th",
+          "score": "116–105",
+          "qualified": 328
+        },
+        {
+          "category": "OBC-PwBD",
+          "percentile": "40th",
+          "score": "104–93",
+          "qualified": 160
+        },
+        {
+          "category": "SC-PwBD",
+          "percentile": "40th",
+          "score": "104–93",
+          "qualified": 56
+        },
+        {
+          "category": "ST-PwBD",
+          "percentile": "40th",
+          "score": "104–93",
+          "qualified": 13
+        }
+      ],
+      "registered": 1872343,
+      "appeared": 1764571,
+      "qualified": 993069,
+      "source": {
+        "label": "NTA, press release: result of NEET (UG) 2022",
+        "href": "https://nta.ac.in/Download/Notice/Notice_20220908183534.pdf",
+        "date": "7 September 2022"
+      }
+    },
+    {
+      "year": 2023,
+      "label": "NEET (UG) 2023",
+      "rows": [
+        {
+          "category": "UR/EWS",
+          "percentile": "50th",
+          "score": "720–137",
+          "qualified": 1014372
+        },
+        {
+          "category": "OBC",
+          "percentile": "40th",
+          "score": "136–107",
+          "qualified": 88592
+        },
+        {
+          "category": "SC",
+          "percentile": "40th",
+          "score": "136–107",
+          "qualified": 29918
+        },
+        {
+          "category": "ST",
+          "percentile": "40th",
+          "score": "136–107",
+          "qualified": 12437
+        },
+        {
+          "category": "UR/EWS-PwBD",
+          "percentile": "45th",
+          "score": "136–121",
+          "qualified": 405
+        },
+        {
+          "category": "OBC-PwBD",
+          "percentile": "40th",
+          "score": "120–107",
+          "qualified": 179
+        },
+        {
+          "category": "SC-PwBD",
+          "percentile": "40th",
+          "score": "120–107",
+          "qualified": 50
+        },
+        {
+          "category": "ST-PwBD",
+          "percentile": "40th",
+          "score": "120–108",
+          "qualified": 23
+        }
+      ],
+      "registered": 2087462,
+      "appeared": 2038596,
+      "qualified": 1145976,
+      "source": {
+        "label": "NTA, press release: result of NEET (UG) 2023",
+        "href": "https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2023/06/2023061375.pdf",
+        "date": "13 June 2023"
+      }
+    },
+    {
+      "year": 2024,
+      "label": "NEET (UG) 2024",
+      "rows": [
+        {
+          "category": "UR/EWS",
+          "percentile": "50th",
+          "score": "720–162",
+          "qualified": 1165334
+        },
+        {
+          "category": "OBC",
+          "percentile": "40th",
+          "score": "161–127",
+          "qualified": 100876
+        },
+        {
+          "category": "SC",
+          "percentile": "40th",
+          "score": "161–127",
+          "qualified": 34420
+        },
+        {
+          "category": "ST",
+          "percentile": "40th",
+          "score": "161–127",
+          "qualified": 14414
+        },
+        {
+          "category": "UR/EWS-PwBD",
+          "percentile": "45th",
+          "score": "161–144",
+          "qualified": 473
+        },
+        {
+          "category": "OBC-PwBD",
+          "percentile": "40th",
+          "score": "143–127",
+          "qualified": 269
+        },
+        {
+          "category": "SC-PwBD",
+          "percentile": "40th",
+          "score": "143–127",
+          "qualified": 54
+        },
+        {
+          "category": "ST-PwBD",
+          "percentile": "40th",
+          "score": "142–127",
+          "qualified": 13
+        }
+      ],
+      "registered": 2406079,
+      "appeared": 2333162,
+      "qualified": 1315853,
+      "source": {
+        "label": "NTA, press release: result of NEET (UG) 2025 (table of earlier years, with the final 2024 figures)",
+        "href": "https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2025/06/2025061472.pdf",
+        "date": "14 June 2025"
+      },
+      "note": "These are the final figures of NTA’s re-revised result of 26 July 2024; the first result, of 4 June 2024, had a UR/EWS cutoff of 720–164."
+    },
+    {
+      "year": 2025,
+      "label": "NEET (UG) 2025",
+      "rows": [
+        {
+          "category": "UR/EWS",
+          "percentile": "50th",
+          "score": "686–144",
+          "qualified": 1101151
+        },
+        {
+          "category": "OBC",
+          "percentile": "40th",
+          "score": "143–113",
+          "qualified": 88692
+        },
+        {
+          "category": "SC",
+          "percentile": "40th",
+          "score": "143–113",
+          "qualified": 31995
+        },
+        {
+          "category": "ST",
+          "percentile": "40th",
+          "score": "143–113",
+          "qualified": 13940
+        },
+        {
+          "category": "UR/EWS-PwBD",
+          "percentile": "45th",
+          "score": "143–127",
+          "qualified": 472
+        },
+        {
+          "category": "OBC-PwBD",
+          "percentile": "40th",
+          "score": "126–113",
+          "qualified": 216
+        },
+        {
+          "category": "SC-PwBD",
+          "percentile": "40th",
+          "score": "126–113",
+          "qualified": 48
+        },
+        {
+          "category": "ST-PwBD",
+          "percentile": "40th",
+          "score": "126–113",
+          "qualified": 17
+        }
+      ],
+      "registered": 2276069,
+      "appeared": 2209318,
+      "qualified": 1236531,
+      "source": {
+        "label": "NTA, press release: result of NEET (UG) 2025",
+        "href": "https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2025/06/2025061472.pdf",
+        "date": "14 June 2025"
+      }
+    },
+    {
+      "year": 2026,
+      "label": "NEET (UG) 2026 re-examination (21 June)",
+      "rows": [
+        {
+          "category": "UR/EWS",
+          "percentile": "50th",
+          "score": "715–213",
+          "qualified": 996935
+        },
+        {
+          "category": "OBC",
+          "percentile": "40th",
+          "score": "212–177",
+          "qualified": 81111
+        },
+        {
+          "category": "SC",
+          "percentile": "40th",
+          "score": "212–177",
+          "qualified": 29947
+        },
+        {
+          "category": "ST",
+          "percentile": "40th",
+          "score": "212–177",
+          "qualified": 12452
+        },
+        {
+          "category": "UR/EWS-PwBD",
+          "percentile": "45th",
+          "score": "212–194",
+          "qualified": 480
+        },
+        {
+          "category": "OBC-PwBD",
+          "percentile": "40th",
+          "score": "193–177",
+          "qualified": 185
+        },
+        {
+          "category": "SC-PwBD",
+          "percentile": "40th",
+          "score": "193–177",
+          "qualified": 64
+        },
+        {
+          "category": "ST-PwBD",
+          "percentile": "40th",
+          "score": "191–177",
+          "qualified": 11
+        }
+      ],
+      "registered": 2279743,
+      "appeared": 1999895,
+      "qualified": 1121185,
+      "source": {
+        "label": "NTA, Key data points of NEET (UG) over years",
+        "href": "https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2026/07/202607161539405935.pdf",
+        "date": "16 July 2026"
+      },
+      "note": "The exam of 3 May 2026 was cancelled (NTA press release of 12 May 2026), so the 2026 result and cutoff are those of the re-examination held on 21 June 2026."
+    }
+  ]
+}

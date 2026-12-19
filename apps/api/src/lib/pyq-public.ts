@@ -397,7 +397,8 @@ export async function questionsById(db: TenantDb, exam: string, ids: readonly st
       question_text: row.question_text.replace(/^\s*(?:Q\.?\s*)?\d{1,3}[.)]\s+/, ''),
       subject_name: meta.chapter_subject ?? row.subject_name,
       chapter_name: meta.chapter ?? null,
-      metadata: { ...row.metadata, source_paper: `NEET ${r.year}` },
+      // Nor is the paper's question number shown: the site would print it before the stem.
+      metadata: { ...row.metadata, source_question_number: null, source_paper: `NEET ${r.year}` },
     };
   });
 }
@@ -429,5 +430,37 @@ export async function analysisRows(db: TenantDb, exam: string, years: readonly n
     .orderBy('p.session')
     .orderBy('pq.question_number')
     .limit(1000)
+    .execute();
+}
+
+/**
+ * Figure questions of some subjects (Botany, Zoology), newest first, for
+ * /neet/biology-diagram-questions. Only questions of the current syllabus.
+ */
+export async function figureRows(db: TenantDb, exam: string, subjects: readonly string[]) {
+  return published(db, exam)
+    .select(COLUMNS)
+    .where(sql<string>`json_extract(q.meta, '$.chapter_subject')`, 'in', subjects)
+    .where('q.images', 'is not', null)
+    .where('q.images', 'not in', ['[]', ''])
+    .orderBy('p.year', 'desc')
+    .orderBy('p.session')
+    .orderBy('pq.question_number')
+    .limit(300)
+    .execute();
+}
+
+/**
+ * Questions outside today's syllabus (meta.syllabus_change: removed_2024 or
+ * outside_ncert), newest first, for /neet/deleted-syllabus.
+ */
+export async function syllabusChangeRows(db: TenantDb, exam: string) {
+  return published(db, exam)
+    .select(COLUMNS)
+    .where(sql<string>`json_extract(q.meta, '$.syllabus_change')`, 'is not', null)
+    .orderBy('p.year', 'desc')
+    .orderBy('p.session')
+    .orderBy('pq.question_number')
+    .limit(600)
     .execute();
 }

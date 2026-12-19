@@ -4,6 +4,7 @@ import * as z from 'zod';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { MOCK_PREVIEW_COUNT, neetMock, neetMockList } from '../lib/neet-mocks';
+import { neetTest, neetTestList } from '../lib/neet-tests';
 import {
   DEFAULT_EXAM,
   filterOptions,
@@ -137,6 +138,20 @@ export const contentRoutes = new Hono<AppEnv>()
     c.header('Cache-Control', PUBLIC_CACHE);
     return c.json(rows);
   })
+  // NEET chapter and subject tests made of past-paper questions (lib/neet-tests.ts).
+  .get('/api/public/neet-tests', (c) => {
+    c.header('Cache-Control', PUBLIC_CACHE);
+    return c.json(neetTestList());
+  })
+  .get('/api/public/neet-tests/:slug/preview', async (c) => {
+    const test = neetTest(c.req.param('slug'));
+    if (!test) throw new ApiError(404, 'test_not_available', 'Test not available.');
+    const rows = await asVisitor(c, (db) =>
+      questionsById(db, DEFAULT_EXAM, test.ids.slice(0, MOCK_PREVIEW_COUNT)),
+    );
+    c.header('Cache-Control', PUBLIC_CACHE);
+    return c.json(rows);
+  })
   .get('/api/public/pyq/year-counts', async (c) => {
     const min = param(Year.catch(2011), c.req.query('min') ?? 2011, 'year');
     const max = param(Year.catch(2026), c.req.query('max') ?? 2026, 'year');
@@ -212,6 +227,11 @@ export const contentRoutes = new Hono<AppEnv>()
     const mock = neetMock(c.req.param('slug'));
     if (!mock) throw new ApiError(404, 'test_not_available', 'Test not available.');
     return c.json(await asUser(c, (db) => questionsById(db, DEFAULT_EXAM, mock.ids)));
+  })
+  .get('/api/content/neet-tests/:slug', async (c) => {
+    const test = neetTest(c.req.param('slug'));
+    if (!test) throw new ApiError(404, 'test_not_available', 'Test not available.');
+    return c.json(await asUser(c, (db) => questionsById(db, DEFAULT_EXAM, test.ids)));
   })
   .get('/api/content/pyq/filter-options', async (c) => {
     const exam = param(ExamSlug, c.req.query('exam') ?? DEFAULT_EXAM, 'exam');

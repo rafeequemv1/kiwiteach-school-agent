@@ -7,6 +7,7 @@
  * scripts/neet-mocks-pick.cjs from the published papers.
  */
 import mocks from './neet-mocks.json';
+import { mockStats } from './neet-tests';
 
 export type NeetMock = { slug: string; title: string; ids: string[] };
 
@@ -21,5 +22,10 @@ export function neetMock(slug: string): NeetMock | undefined {
 
 /** The list the site shows: no question ids. */
 export function neetMockList() {
-  return NEET_MOCKS.map((m) => ({ slug: m.slug, title: m.title, question_count: m.ids.length }));
+  return NEET_MOCKS.map((m) => ({
+    slug: m.slug,
+    title: m.title,
+    question_count: m.ids.length,
+    stats: mockStats(m.slug) ?? null,
+  }));
 }

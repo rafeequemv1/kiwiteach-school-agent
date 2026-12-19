@@ -8,6 +8,7 @@ import {
 } from '../../../services/b2cMockTests';
 import { pathForMockTests } from '../marketingRoutes';
 import { NeetMocksSection } from './NeetMocksSection';
+import { NeetTestsSection } from './NeetTestsSection';
 import { isListedMockTest, isPublicMockDatabase, PUBLIC_MOCK_TESTS } from './publicMockTests';
 
 type Props = {
@@ -84,6 +85,7 @@ export const MockTestsHub: React.FC<Props> = ({ onSelectDatabase, isLoggedIn, on
         ) : null}
 
         <NeetMocksSection isLoggedIn={isLoggedIn} onLoginClick={onLoginClick} />
+        <NeetTestsSection isLoggedIn={isLoggedIn} onLoginClick={onLoginClick} />
 
         {!loading && !error && rows.length > 0 ? (
           <div className="mt-10 grid gap-5 sm:grid-cols-2">

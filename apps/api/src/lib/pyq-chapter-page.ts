@@ -5,7 +5,10 @@
  * per subject (/neet/pyq/physics) ranking its chapters. Written in full by the
  * server, in the same shell as the subject pages (lib/pyq-subject-page.ts).
  */
+
+import { ncertSectionsTable } from './neet-ncert-sections';
 import { questionPageById } from './neet-question-pages';
+import { chapterTest, testHref } from './neet-tests';
 import { escapeHtml } from './pyq-page';
 import {
   NEET_SUBJECTS,
@@ -117,6 +120,7 @@ export function chapterPage(opts: {
   years: readonly number[];
 }): string | null {
   const { subject, slug, rows, explained } = opts;
+  const test = chapterTest(subject, slug);
   const chapters = chapterList(opts.index);
   const ch = chapters.find((c) => c.subject === subject && c.slug === slug);
   if (!ch || rows.length === 0) return null;
@@ -206,7 +210,12 @@ export function chapterPage(opts: {
 
   const main = `<h1>${escapeHtml(ch.name)}: NEET previous year questions</h1>
 <p class="lead"><strong>${n} NEET questions</strong> on ${escapeHtml(ch.name)} from ${y0} to ${y1}, asked in ${asked} of ${years.length} years: about ${oneDecimal(avg)} questions (${Math.round(avg * 4)} marks) a year. Class ${ch.cls} ${Subject}, NCERT chapter ${ch.number}. Every question has its answer; the first ${explained} have the full explanation.</p>
-<a class="cta" href="/neet/pyq">Attend NEET past papers as timed tests →</a>
+${
+  test
+    ? `<a class="cta" href="${testHref(test.slug)}">Take the ${escapeHtml(ch.name)} chapter test: ${test.ids.length} questions, ${test.ids.length} minutes →</a>
+<p style="color:#71717a;font-size:.88rem">A timed test of this chapter's newest NEET questions, +4 / −1, with explanations after you submit. Or <a href="/neet/pyq">attend a full past paper</a>.</p>`
+    : '<a class="cta" href="/neet/pyq">Attend NEET past papers as timed tests →</a>'
+}
 <h2>Questions per year</h2>
 <table class="bars"><tbody>${bars}</tbody></table>
 ${
@@ -217,6 +226,7 @@ ${
         .join('')}</tbody></table>`
     : ''
 }
+${ncertSectionsTable(`${subject}/${slug}`, ch.name)}
 <h2>All ${n} questions, newest first</h2>
 <ol class="qs">${list}</ol>
 <p class="label">Other ${escapeHtml(Subject)} chapters</p>

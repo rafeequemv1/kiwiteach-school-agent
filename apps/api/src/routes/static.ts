@@ -3,6 +3,7 @@ import { type Context, Hono } from 'hono';
 import type { AppEnv } from '../env';
 import { iiserPatternPage, type SubjectCount } from '../lib/iiser-pattern-page';
 import { type ChapterNameCount, iiserSyllabusPage } from '../lib/iiser-syllabus-page';
+import { cutoffPage } from '../lib/neet-cutoff-page';
 import {
   admitCardPage,
   answerKeyPage,
@@ -12,7 +13,15 @@ import {
   resultPage,
   whatIsNeetPage,
 } from '../lib/neet-cycle-pages';
+import { biologyDiagramsPage, deletedSyllabusPage, mostRepeatedPage } from '../lib/neet-data-pages';
 import { eligibilityPage, examDayPage } from '../lib/neet-fact-pages';
+import {
+  bestBooksPage,
+  coursesPage,
+  DELETED_SYLLABUS,
+  examCentresPage,
+  preparationPage,
+} from '../lib/neet-guide-pages';
 import { hiPatternPage, hiSyllabusPage, hiWhatIsNeetPage } from '../lib/neet-hindi-pages';
 import { NEET_MOCKS } from '../lib/neet-mocks';
 import {
@@ -45,10 +54,12 @@ import {
   chapterNameCounts,
   chapterRows,
   DEFAULT_EXAM,
+  figureRows,
   paperCounts,
   questionPageRows,
   removedChapterIndex,
   subjectCounts,
+  syllabusChangeRows,
   yearCounts,
   yearQuestions,
   yearRows,
@@ -127,6 +138,15 @@ export const staticRoutes = new Hono<AppEnv>()
   .get('/neet/answer-key', () => htmlPage(answerKeyPage()))
   .get('/neet/result', () => htmlPage(resultPage()))
   .get('/neet/what-is-neet', () => htmlPage(whatIsNeetPage()))
+  // Pages built from our data on the papers (lib/neet-data-pages.ts).
+  .get('/neet/most-repeated-topics', (c) => dataSite(c, 'most-repeated-topics'))
+  .get('/neet/biology-diagram-questions', (c) => dataSite(c, 'biology-diagram-questions'))
+  .get('/neet/best-books', (c) => dataSite(c, 'best-books'))
+  .get('/neet/deleted-syllabus', (c) => dataSite(c, 'deleted-syllabus'))
+  .get('/neet/exam-centres', () => htmlPage(examCentresPage()))
+  .get('/neet/cutoff', () => htmlPage(cutoffPage()))
+  .get('/neet/courses-after-neet', () => htmlPage(coursesPage()))
+  .get('/neet/preparation-strategy', (c) => dataSite(c, 'preparation-strategy'))
   // Hindi versions of three guides (lib/neet-hindi-pages.ts), linked to the English pages
   // with hreflang.
   .get('/hi/neet/what-is-neet', () => htmlPage(hiWhatIsNeetPage()))
@@ -250,7 +270,7 @@ async function chapterSite(c: Context<AppEnv>) {
   const cache =
     typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
   const key = new Request(
-    new URL(`/neet/pyq/${subject}${chapter ? `/${chapter}` : ''}?v=4`, c.req.url).toString(),
+    new URL(`/neet/pyq/${subject}${chapter ? `/${chapter}` : ''}?v=5`, c.req.url).toString(),
   );
   const hit = await cache?.match(key);
   if (hit) return hit;
@@ -345,6 +365,55 @@ async function patternSite(c: Context<AppEnv>, lang: 'en' | 'hi' = 'en') {
     papers: papers as unknown as PaperCount[],
   };
   const html = lang === 'hi' ? hiPatternPage(opts) : patternPage(opts);
+  const res = new Response(html, {
+    headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': PAPER_PAGE_CACHE },
+  });
+  if (cache) c.executionCtx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
+
+/** A NEET page built from our data on the papers (lib/neet-data-pages.ts). */
+async function dataSite(
+  c: Context<AppEnv>,
+  page:
+    | 'most-repeated-topics'
+    | 'biology-diagram-questions'
+    | 'best-books'
+    | 'preparation-strategy'
+    | 'deleted-syllabus',
+) {
+  const cache =
+    typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
+  const key = new Request(new URL(`/neet/${page}?v=2`, c.req.url).toString());
+  const hit = await cache?.match(key);
+  if (hit) return hit;
+  let html: string;
+  if (page === 'most-repeated-topics') {
+    const [index, papers] = await asVisitor(c, (db) =>
+      Promise.all([chapterIndex(db, DEFAULT_EXAM), paperCounts(db, DEFAULT_EXAM)]),
+    );
+    const names = new Map<string, string>();
+    for (const r of index as unknown as ChapterYear[])
+      names.set(`${r.subject.toLowerCase()}/${r.slug}`, r.name);
+    const years = [...new Set((papers as unknown as PaperCount[]).map((p) => p.year))].sort(
+      (a, b) => a - b,
+    );
+    html = mostRepeatedPage({ names, papers: papers.length, years });
+  } else if (page === 'deleted-syllabus') {
+    const rows = await asVisitor(c, (db) => syllabusChangeRows(db, DEFAULT_EXAM));
+    html = deletedSyllabusPage({ rows: rows as unknown as SubjectRow[], ...DELETED_SYLLABUS });
+  } else if (page === 'best-books' || page === 'preparation-strategy') {
+    const index = (await asVisitor(c, (db) =>
+      chapterIndex(db, DEFAULT_EXAM),
+    )) as unknown as ChapterYear[];
+    html = page === 'best-books' ? bestBooksPage({ index }) : preparationPage({ index });
+  } else {
+    const rows = await asVisitor(c, (db) => figureRows(db, DEFAULT_EXAM, ['Botany', 'Zoology']));
+    html = biologyDiagramsPage({
+      rows: rows as unknown as SubjectRow[],
+      hidden: MOCK_QUESTION_IDS,
+    });
+  }
   const res = new Response(html, {
     headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': PAPER_PAGE_CACHE },
   });

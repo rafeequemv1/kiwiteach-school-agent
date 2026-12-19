@@ -5,13 +5,19 @@ import { SignInToContinue } from '../../../pages/pyq-pages/NeetPyqPage';
 import { pyqRowToQuestion } from '../../../pages/pyq-pages/neetPyqRows';
 import InteractiveQuizSession from '../../quiz/components/InteractiveQuizSession';
 import type { Question } from '../../quiz/types';
+import { statsLine, type TestStats } from './NeetTestsSection';
 
 /**
  * NEET full mock tests made of real past-paper questions (apps/api lib/neet-mocks.ts):
  * 180 questions in the current pattern, run in the same full-screen test as the
  * past papers. Signed-out visitors attend the first questions, then sign in.
  */
-type MockSummary = { slug: string; title: string; question_count: number };
+type MockSummary = {
+  slug: string;
+  title: string;
+  question_count: number;
+  stats: TestStats | null;
+};
 type Row = Parameters<typeof pyqRowToQuestion>[0];
 
 const MOCK_PATH = '/neet/mock-tests';
@@ -145,6 +151,11 @@ export function NeetMocksSection({
             <span className="mt-1 block text-sm text-muted-foreground">
               {mock.question_count} questions · 3 hours · 720 marks
             </span>
+            {mock.stats ? (
+              <span className="mt-1 block text-xs text-muted-foreground">
+                {statsLine(mock.stats)} · {mock.stats.chapters} chapters
+              </span>
+            ) : null}
             <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
               {starting === mock.slug ? (
                 <>
