@@ -177,16 +177,33 @@ for (const block of urlBlocks) {
 
 const robotsPath = path.join(root, 'public', 'robots.txt');
 const robots = await readFile(robotsPath, 'utf8');
-// Other sitemaps robots.txt lists (sitemap-papers.xml, ...): same address and date rules.
-for (const m of robots.matchAll(/^Sitemap:\s*(\S+)/gim)) {
-  const name = new URL(m[1]).pathname;
+// robots.txt lists one master sitemap (sitemap-index.xml), which lists every sitemap file
+// in public/; the sitemaps it lists (sitemap-papers.xml, ...) follow the address and date rules.
+const listed = [...robots.matchAll(/^Sitemap:\s*(\S+)/gim)].map((m) => m[1]);
+if (listed.length !== 1 || !listed[0].endsWith('/sitemap-index.xml')) {
+  addFailure(robotsPath, 'must list exactly one sitemap: the master sitemap-index.xml');
+}
+const indexPath = path.join(root, 'public', 'sitemap-index.xml');
+const indexXml = await readFile(indexPath, 'utf8').catch(() => '');
+const sitemapLocs = [...indexXml.matchAll(/<sitemap>[\s\S]*?<loc>([^<]+)<\/loc>/g)].map(
+  (m) => m[1],
+);
+for (const file of (await readdir(path.join(root, 'public'))).filter(
+  (f) => /^sitemap(-[a-z]+)?\.xml$/.test(f) && f !== 'sitemap-index.xml',
+)) {
+  if (!sitemapLocs.includes(`${preferredOrigin}/${file}`)) {
+    addFailure(indexPath, `does not list public/${file}`);
+  }
+}
+for (const loc of sitemapLocs) {
+  const name = new URL(loc).pathname;
   if (name === '/sitemap.xml') continue;
   const file = path.join(root, 'public', name);
   let xml = '';
   try {
     xml = await readFile(file, 'utf8');
   } catch {
-    addFailure(robotsPath, `lists ${m[1]}, but public${name} does not exist`);
+    addFailure(indexPath, `lists ${loc}, but public${name} does not exist`);
     continue;
   }
   for (const block of xml.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
@@ -198,8 +215,8 @@ for (const m of robots.matchAll(/^Sitemap:\s*(\S+)/gim)) {
       addFailure(file, `${loc} needs a valid lastmod, not in the future`);
   }
 }
-if (!robots.includes(`Sitemap: ${preferredOrigin}/sitemap.xml`)) {
-  addFailure(robotsPath, `Sitemap must point to ${preferredOrigin}/sitemap.xml`);
+if (!robots.includes(`Sitemap: ${preferredOrigin}/sitemap-index.xml`)) {
+  addFailure(robotsPath, `Sitemap must point to ${preferredOrigin}/sitemap-index.xml`);
 }
 // robots.txt groups for AI crawlers, llms.txt, the FAQs and the 404 page: check-ai-ready.mjs.
 for (const privatePath of ['/api/', '/dashboard/']) {

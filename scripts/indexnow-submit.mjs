@@ -1,6 +1,6 @@
 // Tells IndexNow (Bing, Yandex, Seznam, Naver and others share it) that the
 // public pages changed, after a deploy. Reads the URLs from every sitemap the
-// built robots.txt lists (dist/sitemap.xml, dist/sitemap-papers.xml, ...) and
+// built robots.txt lists (dist/sitemap-index.xml, and every sitemap it lists) and
 // posts them in one request.
 //
 //   node scripts/indexnow-submit.mjs
@@ -26,9 +26,13 @@ async function main() {
   const robots = readFileSync(path.join(repo, 'dist', 'robots.txt'), 'utf8');
   const files = [...robots.matchAll(/^Sitemap:\s*(\S+)/gim)].map((m) => new URL(m[1]).pathname);
   const urls = new Set();
-  for (const file of files.length ? files : ['/sitemap.xml']) {
+  const queue = files.length ? files : ['/sitemap.xml'];
+  for (const file of queue) {
     const sitemap = readFileSync(path.join(repo, 'dist', file), 'utf8');
-    for (const m of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) urls.add(m[1].trim());
+    const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
+    // A sitemap index (sitemap-index.xml) lists sitemaps, not pages: read each of them.
+    if (/<sitemapindex/.test(sitemap)) queue.push(...locs.map((loc) => new URL(loc).pathname));
+    else for (const loc of locs) urls.add(loc);
   }
   const urlList = [...urls].filter((url) => new URL(url).host === HOST);
   if (urlList.length === 0) {

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The master sitemap: robots.txt lists only this file, and it lists every sitemap of the site.
+     A new sitemap file must be added here (scripts/check-seo-canonicals.mjs checks it). -->
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap>
+    <loc>https://www.kiwiteach.com/sitemap.xml</loc>
+    <lastmod>2026-12-19</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.kiwiteach.com/sitemap-papers.xml</loc>
+    <lastmod>2026-12-19</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.kiwiteach.com/sitemap-chapters.xml</loc>
+    <lastmod>2026-12-19</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.kiwiteach.com/sitemap-iiser.xml</loc>
+    <lastmod>2026-12-19</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.kiwiteach.com/sitemap-questions.xml</loc>
+    <lastmod>2026-12-19</lastmod>
+  </sitemap>
+</sitemapindex>
