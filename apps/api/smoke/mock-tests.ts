@@ -9,12 +9,8 @@ export async function mockTestChecks(ctx: SmokeContext) {
     const page = await context.newPage();
     ctx.watch(page);
     try {
-      await ctx.signIn(page, EMAIL);
+      await ctx.signIn(page, EMAIL, 'student');
       await page.goto(`${ctx.base}/app/`);
-      await page
-        .getByRole('button', { name: /student/i })
-        .first()
-        .click();
       await page.goto(`${ctx.base}/app/mock-tests`);
       await page.getByRole('heading', { name: 'Smoke Mock Test' }).waitFor();
       await page.getByRole('button', { name: 'Start test' }).click();

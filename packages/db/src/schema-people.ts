@@ -71,8 +71,22 @@ export interface PlanTiersTable {
   updated_at: Generated<number>;
 }
 
-/** The sign-in code reads suspensions to refuse a suspended account. */
+/** Answers to the questions after signing up (migration 0100); no row: not asked yet. */
+export interface UserOnboardingTable {
+  user_id: string;
+  /** JSON arrays of ids (packages/shared/src/onboarding.ts). */
+  exams: Generated<string>;
+  target_year: number | null;
+  classes: Generated<string>;
+  subjects: Generated<string>;
+  skipped: Generated<number>;
+  created_at: Generated<number>;
+  updated_at: Generated<number>;
+}
+
+/** The sign-in code reads suspensions to refuse a suspended account, and who was asked. */
 export interface PeopleAuthDB {
+  user_onboarding: UserOnboardingTable;
   user_suspensions: UserSuspensionsTable;
 }
 
@@ -86,6 +100,16 @@ export interface PeopleDB extends PeopleAuthDB {
 }
 
 export const PEOPLE_COLUMNS = {
+  user_onboarding: [
+    'user_id',
+    'exams',
+    'target_year',
+    'classes',
+    'subjects',
+    'skipped',
+    'created_at',
+    'updated_at',
+  ],
   user_suspensions: ['user_id', 'reason', 'suspended_by', 'created_at'],
   custom_roles: ['id', 'name', 'description', 'created_by', 'created_at', 'updated_at'],
   custom_role_grants: ['role_id', 'permission'],

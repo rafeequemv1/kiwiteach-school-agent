@@ -29,6 +29,7 @@ export * from './knowledge-gen';
 export * from './knowledge-prompts';
 export * from './materials';
 export * from './mock-tests';
+export * from './onboarding';
 export * from './online-exam-manage';
 export * from './online-exams';
 export * from './own-questions';

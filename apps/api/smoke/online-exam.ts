@@ -14,7 +14,7 @@ export interface SmokeContext {
   chapter: string;
   check: (name: string, fn: () => Promise<void>) => Promise<void>;
   watch: (page: Page) => void;
-  signIn: (page: Page, email: string) => Promise<void>;
+  signIn: (page: Page, email: string, role?: 'student' | 'teacher') => Promise<void>;
 }
 
 /** Runs the checks with the student's signed-in browser, then closes it. */

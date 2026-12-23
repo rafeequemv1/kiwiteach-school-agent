@@ -7,6 +7,7 @@ import { ApiError } from '../errors';
 import { log } from '../log';
 import { randomToken, sha256Base64url, timingSafeEqual } from './crypto';
 import { type GoogleClaims, signInWithGoogle, verifyGoogleIdToken } from './google-token';
+import { afterSignIn } from './onboarding';
 import { cleanPiqoVisitorId, piqoVisitorId } from './piqo';
 
 /**
@@ -117,9 +118,13 @@ export async function finishGoogle(c: Ctx): Promise<Response> {
   }
   if (!timingSafeEqual(claims.nonce, flow.data.nonce)) return fail('google_failed', 'nonce');
 
-  await signInWithGoogle(c, claims, piqoVisitorId(c) ?? cleanPiqoVisitorId(flow.data.piqo));
+  const userId = await signInWithGoogle(
+    c,
+    claims,
+    piqoVisitorId(c) ?? cleanPiqoVisitorId(flow.data.piqo),
+  );
   // Checked again here, not only at start: the cookie outlives a change to the rule.
-  return c.redirect(safeReturnPath(flow.data.returnTo), 302);
+  return c.redirect(await afterSignIn(c, userId, flow.data.returnTo), 302);
 }
 
 function safeJson(text: string): unknown {

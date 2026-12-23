@@ -1,4 +1,3 @@
-import { safeReturnPath } from '@kiwiteach/shared';
 import type { Context } from 'hono';
 import { deleteCookie, getSignedCookie, setSignedCookie } from 'hono/cookie';
 import type { AppEnv } from '../env';
@@ -6,6 +5,7 @@ import { ApiError } from '../errors';
 import { log } from '../log';
 import { randomToken, timingSafeEqual } from './crypto';
 import { type GoogleClaims, signInWithGoogle, verifyGoogleIdToken } from './google-token';
+import { afterSignIn } from './onboarding';
 
 /**
  * Google One Tap: Google's script on our sign-in page hands the browser an
@@ -67,6 +67,6 @@ export async function finishOneTap(
   }
   if (!timingSafeEqual(claims.nonce, nonce)) throw fail('nonce');
 
-  await signInWithGoogle(c, claims);
-  return safeReturnPath(returnTo);
+  const userId = await signInWithGoogle(c, claims);
+  return afterSignIn(c, userId, returnTo);
 }

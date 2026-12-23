@@ -164,7 +164,7 @@ async function main() {
     });
 
     /** Signs in by email code and lands back on the mock tests page. */
-    async function signIn(p: Page, email: string) {
+    async function signIn(p: Page, email: string, role: 'student' | 'teacher' = 'teacher') {
       const before = (worker.logs().match(/is your KiwiTeach sign-in code/g) ?? []).length;
       await p.goto(`${worker.base}/login?return=${encodeURIComponent('/neet/mock-tests')}`);
       await p.getByRole('textbox').first().fill(email);
@@ -178,6 +178,12 @@ async function main() {
         .getByRole('button', { name: /verify|sign in|continue/i })
         .first()
         .click();
+      // New people are asked two questions on the way; this one skips them.
+      await p.waitForURL(/\/app\/welcome|\/neet\/mock-tests$/);
+      if (p.url().includes('/app/welcome')) {
+        await p.getByRole('button', { name: new RegExp(`I am a ${role}`) }).click();
+        await p.getByRole('button', { name: 'Skip for now' }).click();
+      }
       await p.waitForURL(/\/neet\/mock-tests$/);
     }
 
@@ -191,12 +197,8 @@ async function main() {
       if (res !== 200) throw new Error(`questions: HTTP ${res}`);
     });
 
-    await check('/app asks student or teacher', async () => {
+    await check('/app opens after the welcome questions', async () => {
       await page.goto(`${worker.base}/app/`);
-      await page
-        .getByRole('button', { name: /teacher/i })
-        .first()
-        .click();
       await page.waitForURL(/\/app\/ai-chat$/);
     });
 

@@ -3,6 +3,7 @@ import {
   BookOpen,
   Briefcase,
   ClipboardCheck,
+  ClipboardList,
   DatabaseZap,
   FileBarChart,
   LayoutDashboard,
@@ -21,6 +22,7 @@ export const ADMIN_PAGES = [
   'ai',
   'blueprints',
   'users',
+  'onboarding',
   'permissions',
   'billing',
   'knowledge',
@@ -68,6 +70,7 @@ export const ADMIN_NAV: { title: MessageKey; items: AdminNavItem[] }[] = [
     title: 'adminNav.group.people',
     items: [
       { kind: 'page', id: 'users', icon: UserCog },
+      { kind: 'page', id: 'onboarding', icon: ClipboardList },
       { kind: 'page', id: 'permissions', icon: ShieldCheck },
       { kind: 'page', id: 'billing', icon: Ticket },
     ],

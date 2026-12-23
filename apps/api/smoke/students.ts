@@ -46,12 +46,8 @@ export async function classChecks(
     studentContext = context;
     const student = await context.newPage();
     ctx.watch(student);
-    await ctx.signIn(student, STUDENT_EMAIL);
+    await ctx.signIn(student, STUDENT_EMAIL, 'student');
     await student.goto(`${base}/app/`);
-    await student
-      .getByRole('button', { name: /student/i })
-      .first()
-      .click();
     await student.waitForURL(/\/app\/online-tests$/);
     await student.getByLabel('Enter a test code or class code').fill(code);
     await student.getByRole('button', { name: 'Open test' }).click();

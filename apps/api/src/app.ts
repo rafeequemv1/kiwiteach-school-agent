@@ -60,6 +60,7 @@ import { mcpRoutes } from './routes/mcp';
 import { mcpEndpointRoutes } from './routes/mcp-endpoint';
 import { meRoutes } from './routes/me';
 import { mockTestRoutes } from './routes/mock-tests';
+import { onboardingApiRoutes } from './routes/onboarding';
 import { onlineExamRoutes } from './routes/online-exams';
 import { onlineTestRoutes } from './routes/online-tests';
 import { ownQuestionRoutes } from './routes/own-questions';
@@ -131,6 +132,7 @@ app.use('/api/public/*', except(SIGNED_WEBHOOKS, rateLimitByIp('PUBLIC_LIMITER')
 app.get('/api/health', (c) => c.json({ status: 'ok' }));
 app.route('/', authRoutes);
 app.route('/', meRoutes);
+app.route('/', onboardingApiRoutes);
 app.route('/', schoolRoutes);
 app.route('/', settingsRoutes);
 app.route('/', adminRoutes);

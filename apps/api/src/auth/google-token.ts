@@ -57,7 +57,7 @@ export async function signInWithGoogle(
   c: Ctx,
   claims: GoogleClaims,
   piqo: string | null = piqoVisitorId(c),
-): Promise<void> {
+): Promise<string> {
   const name =
     claims.name
       ?.replace(/\p{Cc}/gu, '')
@@ -67,4 +67,5 @@ export async function signInWithGoogle(
   const email = claims.email.toLowerCase();
   const userId = await userForGoogle(c.env.DB, claims.sub, email, name, piqo);
   await startSession(c, userId);
+  return userId;
 }

@@ -46,14 +46,17 @@ export function BarList({
   bars,
   onPick,
   picked,
+  of,
 }: {
   bars: Bar[];
   /** Makes each row a button. */
   onPick?: (id: string) => void;
   picked?: string;
+  /** What the percentages are of, when the bars overlap; otherwise their sum. */
+  of?: number;
 }) {
   const max = Math.max(1, ...bars.map((b) => b.count));
-  const total = bars.reduce((n, b) => n + b.count, 0);
+  const total = of ?? bars.reduce((n, b) => n + b.count, 0);
   return (
     <ul className="grid gap-2">
       {bars.map((b) => {

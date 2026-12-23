@@ -79,7 +79,8 @@ describe('Google sign-in', () => {
       code: 'auth-code',
     });
     expect(res.status).toBe(302);
-    expect(location).toBe('/schools/abc');
+    // A new account answers the welcome questions on the way.
+    expect(location).toBe('/app/welcome?return=%2Fschools%2Fabc');
     expect(calls[0]?.get('code_verifier')?.length).toBeGreaterThanOrEqual(43);
     expect(calls[0]?.get('client_secret')).toBe('test-google-secret');
     const session = setCookie(res, SESSION);

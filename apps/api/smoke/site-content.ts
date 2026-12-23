@@ -7,9 +7,9 @@ const OLD_TOOL = 'omr-sheet-generator';
 const OLD_MOCKS = '/neet/mock-tests/iiser';
 
 /**
- * The blog, the free tools and the public mock tests were cleared to start
- * again (the engines stay; a new item is a data entry). Their index pages show
- * an empty state, the sitemap lists none of the old items, and an old address
+ * The blog, the free tools and the first public mock tests were cleared to
+ * start again (the engines stay; a new item is a data entry). The blog and
+ * tools pages show an empty state, the sitemap lists none of the old items, and an old address
  * is a real 404 (smoke/seo.ts checks the rest of the not-found handling).
  */
 export async function siteContentChecks(ctx: SmokeContext) {
@@ -29,7 +29,7 @@ export async function siteContentChecks(ctx: SmokeContext) {
     }
   };
 
-  await check('blog, tools and mock tests show their empty states', async () => {
+  await check('blog and tools show their empty states, and mock tests their page', async () => {
     const blog = await get('/blog', 'text/html');
     want('/blog', blog, '<link rel="canonical" href="https://www.kiwiteach.com/blog" />');
     want('/blog', blog, 'New articles are on the way');
@@ -42,7 +42,7 @@ export async function siteContentChecks(ctx: SmokeContext) {
     await page.goto(`${base}/tools`);
     await page.getByTestId('tools-empty').getByText('New free tools are coming soon').waitFor();
     await page.goto(`${base}/neet/mock-tests`);
-    await page.getByTestId('mock-tests-empty').getByText('New mock tests are on the way').waitFor();
+    await page.getByRole('heading', { level: 1, name: /mock test/i }).waitFor();
   });
 
   await check('old post, tool and mock test addresses are not pages any more', async () => {

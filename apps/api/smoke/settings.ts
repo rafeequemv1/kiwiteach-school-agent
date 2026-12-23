@@ -35,10 +35,6 @@ export async function settingsChecks(ctx: SmokeContext) {
     try {
       await ctx.signIn(colleague, TEACHER_EMAIL);
       await colleague.goto(`${base}/app/`);
-      await colleague
-        .getByRole('button', { name: /teacher/i })
-        .first()
-        .click();
       await colleague.waitForURL(/\/app\/ai-chat$/);
       await colleague.goto(`${base}/app/settings/institutes`);
       await colleague.getByLabel('Staff code').fill(code);
@@ -83,10 +79,6 @@ export async function settingsChecks(ctx: SmokeContext) {
     try {
       await ctx.signIn(invitee, INVITEE_EMAIL);
       await invitee.goto(`${base}/app/`);
-      await invitee
-        .getByRole('button', { name: /teacher/i })
-        .first()
-        .click();
       await invitee.waitForURL(/\/app\/ai-chat$/);
       await invitee.goto(`${base}/app/settings/institutes`);
       await invitee.getByText(/invited you to Smoke School as Teacher/).waitFor();

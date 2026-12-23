@@ -1,6 +1,8 @@
-import { ChooseAccountType } from './features/auth/choose-account-type';
+import { WELCOME_PATH } from '@kiwiteach/shared';
+import { LeaveWelcome, Onboarding } from './features/auth/onboarding';
 import { ToSignIn } from './features/auth/to-sign-in';
 import { useMe } from './features/auth/use-me';
+import { TAKE_PATH } from './features/online-tests/paths';
 import { AppShell } from './features/shell/app-shell';
 import { t } from './i18n';
 import { isSignedOut } from './lib/api';
@@ -22,6 +24,11 @@ export function App() {
       </CenteredMessage>
     );
   }
-  if (me.data.user.accountType === null) return <ChooseAccountType />;
+  // Never in the way of an online test: those pages ask nothing of a known student.
+  const inTest = window.location.pathname.startsWith(`${TAKE_PATH}/`);
+  if (me.data.user.accountType === null || (me.data.onboarded === false && !inTest)) {
+    return <Onboarding me={me.data} />;
+  }
+  if (window.location.pathname === WELCOME_PATH) return <LeaveWelcome />;
   return <AppShell me={me.data} />;
 }

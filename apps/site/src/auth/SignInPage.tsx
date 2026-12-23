@@ -132,7 +132,14 @@ const SignInPage: React.FC<{ initialMode: Mode }> = ({ initialMode }) => {
           body: JSON.stringify({ accountType: signupRole }),
         }).catch(() => undefined);
       }
-      window.location.assign(target);
+      // New people answer two questions first; the app asks by itself.
+      const me = await kiwiApi<{ onboarded?: boolean }>('/api/me').catch(() => null);
+      const inApp = target === APP_PATH || target.startsWith(`${APP_PATH}/`);
+      window.location.assign(
+        me?.onboarded === false && !inApp
+          ? `${APP_PATH}/welcome?return=${encodeURIComponent(target)}`
+          : target,
+      );
     } catch (err) {
       setError(message(err));
       setLoading(false);

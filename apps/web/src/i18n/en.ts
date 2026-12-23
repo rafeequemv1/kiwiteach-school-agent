@@ -23,6 +23,7 @@ import { enMaterials } from './en-materials';
 import { enMcqPaper } from './en-mcq-paper';
 import { enMock } from './en-mock';
 import { enOmr } from './en-omr';
+import { enOnboarding } from './en-onboarding';
 import { enPaper } from './en-paper';
 import { enPeople } from './en-people';
 import { enPlatform } from './en-platform';
@@ -72,7 +73,6 @@ export const en = {
   'error.generic': 'Something went wrong. Please try again.',
   'common.loading': 'Loading…',
   'accountType.title': 'How will you use KiwiTeach?',
-  'accountType.subtitle': 'This sets up your workspace. You can change it later.',
   'accountType.student': 'I am a student',
   'accountType.studentHint': 'Practice papers, mock tests and your results.',
   'accountType.teacher': 'I am a teacher',
@@ -337,6 +337,7 @@ export const en = {
   ...enQuestionDb,
   ...enPeople,
   ...enUsage,
+  ...enOnboarding,
   ...enAiOutputs,
   ...enExamManage,
   ...enPlatformTools,

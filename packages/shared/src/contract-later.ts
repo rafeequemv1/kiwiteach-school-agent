@@ -6,6 +6,7 @@ import { bankMapRoutes } from './bank-map';
 import { bgJobRoutes } from './bg-jobs';
 import { businessOwnerRoutes } from './business-owner';
 import { figureImportRoutes } from './figure-import';
+import { onboardingRoutes } from './onboarding';
 import { ownQuestionRoutes } from './own-questions';
 import { questionStatsRoutes } from './question-stats';
 import { questionTableRoutes } from './question-table';
@@ -22,6 +23,7 @@ export const laterRoutes = {
   ...ownQuestionRoutes,
   ...questionTableRoutes,
   ...questionStatsRoutes,
+  ...onboardingRoutes,
   ...aiForgeRoutes,
   ...figureImportRoutes,
   ...bankMapRoutes,

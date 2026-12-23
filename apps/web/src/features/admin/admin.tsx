@@ -8,6 +8,7 @@ import { AdminBilling } from './admin-billing';
 import { AdminBlueprints } from './admin-blueprints';
 import { AdminOverview } from './admin-extras';
 import { ADMIN_ICON, type AdminPage, isAdminPage } from './admin-nav';
+import { AdminOnboarding } from './admin-onboarding';
 import { AdminPermissions } from './admin-permissions';
 import { AdminSchools } from './admin-schools';
 import { AdminSidebar } from './admin-sidebar';
@@ -67,6 +68,8 @@ function AdminBody({ page }: { page: AdminPage }) {
       return <AdminSchools />;
     case 'billing':
       return <AdminBilling />;
+    case 'onboarding':
+      return <AdminOnboarding />;
     case 'users':
       return <AdminUsers />;
     case 'permissions':

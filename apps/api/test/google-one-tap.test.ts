@@ -51,7 +51,7 @@ describe('Google One Tap', () => {
     const credential = await idToken({ sub, email, email_verified: true, name: 'Asha', nonce });
     const { res, json } = await oneTap({ credential, return: '/schools/abc' }, cookie);
     expect(res.status).toBe(200);
-    expect(json).toEqual({ redirect: '/schools/abc' });
+    expect(json).toEqual({ redirect: '/app/welcome?return=%2Fschools%2Fabc' });
     expect(setCookie(res, NONCE)).toBe('');
     const session = setCookie(res, SESSION);
     expect(session).toBeTruthy();
