@@ -327,7 +327,7 @@ ${patternFigure()}
     path: '/hi/neet/exam-pattern',
     englishPath: '/neet/exam-pattern',
     crumb: 'परीक्षा पैटर्न',
-    title: `NEET परीक्षा पैटर्न ${P.year}: ${total} प्रश्न, ${marks} अंक | KiwiTeach`,
+    title: `NEET एग्जाम पैटर्न ${P.year} और मार्किंग स्कीम: ${total} प्रश्न, ${marks} अंक | KiwiTeach`,
     description: `NTA की सूचना पुस्तिका से NEET (UG) ${P.year} का पैटर्न: ${total} अनिवार्य बहुविकल्पीय प्रश्न (भौतिकी 45, रसायन विज्ञान 45, जीव विज्ञान 90), ${marks} अंक, 180 मिनट, सही पर +4 और गलत पर −1, पेन-पेपर मोड, 13 भाषाएँ।`,
     body,
     faqs: [

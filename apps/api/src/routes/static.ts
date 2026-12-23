@@ -363,7 +363,7 @@ async function weightageSite(c: Context<AppEnv>) {
 async function syllabusSite(c: Context<AppEnv>, lang: 'en' | 'hi' = 'en') {
   const cache =
     typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
-  const path = lang === 'hi' ? '/hi/neet/syllabus?v=1f' : '/neet/syllabus?v=5f';
+  const path = lang === 'hi' ? '/hi/neet/syllabus?v=1f' : '/neet/syllabus?v=6f';
   const key = new Request(new URL(path, c.req.url).toString());
   const hit = await cache?.match(key);
   if (hit) return hit;
@@ -382,7 +382,7 @@ async function syllabusSite(c: Context<AppEnv>, lang: 'en' | 'hi' = 'en') {
 async function patternSite(c: Context<AppEnv>, lang: 'en' | 'hi' = 'en') {
   const cache =
     typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
-  const path = lang === 'hi' ? '/hi/neet/exam-pattern?v=1f' : '/neet/exam-pattern?v=4f';
+  const path = lang === 'hi' ? '/hi/neet/exam-pattern?v=2f' : '/neet/exam-pattern?v=4f';
   const key = new Request(new URL(path, c.req.url).toString());
   const hit = await cache?.match(key);
   if (hit) return hit;

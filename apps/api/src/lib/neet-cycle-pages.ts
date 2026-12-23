@@ -63,9 +63,9 @@ ${docFigure(DOCS.datesFees)}
   return shell({
     path: '/neet/exam-date',
     crumb: 'Exam date 2027',
-    title: 'NEET 2027 exam date and schedule from NTA | KiwiTeach',
+    title: 'NEET 2027 exam date: 2 May 2027 expected (NTA) | KiwiTeach',
     description:
-      'NEET (UG) 2027 exam date status: not yet notified by NTA. NTA’s schedule: bulletin Feb 2027, registration Feb–Mar 2027, exam on the first Sunday of May (2 May 2027), result June 2027. Plus the full 2026 timeline.',
+      'NEET 2027 exam date: Sunday 2 May 2027, the first Sunday of May in NTA’s schedule. Bulletin Feb 2027, registration Feb–Mar, result June 2027. NTA has not yet issued the formal notice; full timeline inside.',
     body,
     faqs: EXAM_DATE_FAQS,
     sources: sources([
@@ -183,7 +183,7 @@ ${docFigure(DOCS.datesFees)}
     crumb: 'Application form',
     title: 'NEET 2027 application form: dates, fee, steps | KiwiTeach',
     description:
-      'NEET (UG) application form from the NTA bulletin: online at neet.nta.nic.in, 2026 window 8 Feb–8 Mar, fee ₹1,700/₹1,600/₹1,000 (₹9,500 abroad), photo and signature sizes, three steps; 2027 expected Feb–Mar.',
+      'NEET 2027 application form: expected Feb–Mar 2027 at neet.nta.nic.in. Fee ₹1,700 General, ₹1,600 EWS/OBC-NCL, ₹1,000 SC/ST/PwBD (2026 rates), photo and signature sizes, and the three steps.',
     body,
     faqs: APPLICATION_FAQS,
     sources: sources([BULLETIN_SRC, ['NTA, NEET (UG) page (2027 schedule)', NTA_NEET_PAGE]]),
