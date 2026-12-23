@@ -15,6 +15,7 @@ import { AdminSidebar } from './admin-sidebar';
 import { AdminUsers } from './admin-staff';
 import { useAdminLiveChat } from './live-chat';
 import { AdminQuestionDb } from './question-db/question-db-page';
+import { AdminSyllabus } from './syllabus/syllabus-page';
 
 const ADMIN_PATH = `${APP_PATH}/admin`;
 
@@ -78,6 +79,8 @@ function AdminBody({ page }: { page: AdminPage }) {
       return <AdminAiModels />;
     case 'blueprints':
       return <AdminBlueprints />;
+    case 'syllabus':
+      return <AdminSyllabus />;
     case 'knowledge':
       return <AdminKnowledge />;
     case 'question-db':

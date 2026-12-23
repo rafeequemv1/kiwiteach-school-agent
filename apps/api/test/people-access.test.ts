@@ -57,6 +57,7 @@ describe('operator only', () => {
       ['GET', '/api/admin/accounts'],
       ['GET', '/api/admin/user-stats'],
       ['GET', '/api/admin/onboarding'],
+      ['GET', '/api/admin/exam-syllabuses'],
       ['GET', '/api/admin/custom-roles'],
       ['POST', '/api/admin/custom-roles', { name: 'X', description: null }],
       ['PATCH', `/api/admin/accounts/${u.aStudent}/suspension`, { suspended: true }],

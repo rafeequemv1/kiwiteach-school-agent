@@ -1,5 +1,6 @@
 import type { Generated } from 'kysely';
 import { MATERIALS_COLUMNS, type MaterialsDB } from './schema-materials';
+import { SYLLABUS_COLUMNS, type SyllabusDB } from './schema-syllabus';
 
 /** Content tools (migration 0031): each chapter's topics, kept by operators. */
 export interface ChapterTopicsTable {
@@ -25,8 +26,8 @@ export interface ChapterConceptsTable {
   created_at: Generated<number>;
 }
 
-/** Content tools' tables, with study materials and reference questions (decision 0023). */
-export interface ContentToolsDB extends MaterialsDB {
+/** Content tools' tables, with study materials (decision 0023) and the exams' syllabuses. */
+export interface ContentToolsDB extends MaterialsDB, SyllabusDB {
   chapter_topics: ChapterTopicsTable;
   chapter_concepts: ChapterConceptsTable;
 }
@@ -47,4 +48,5 @@ export const CONTENT_TOOL_COLUMNS = {
     'created_at',
   ],
   ...MATERIALS_COLUMNS,
+  ...SYLLABUS_COLUMNS,
 } as const;

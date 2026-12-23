@@ -25,6 +25,7 @@ export type * from './schema-quality';
 export type * from './schema-question-bank';
 export type * from './schema-question-store';
 export { VIRTUAL_TABLES } from './schema-question-store';
+export type * from './schema-syllabus';
 
 export interface Db<T = DB> {
   /** Kysely query builder. For `DB`, every query passes the tenant guard. */

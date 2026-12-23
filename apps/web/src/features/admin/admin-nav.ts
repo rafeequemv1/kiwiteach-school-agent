@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import {
+  BookMarked,
   BookOpen,
   Briefcase,
   ClipboardCheck,
@@ -21,6 +22,7 @@ export const ADMIN_PAGES = [
   'schools',
   'ai',
   'blueprints',
+  'syllabus',
   'users',
   'onboarding',
   'permissions',
@@ -51,6 +53,7 @@ export const ADMIN_NAV: { title: MessageKey; items: AdminNavItem[] }[] = [
   {
     title: 'adminNav.group.curriculum',
     items: [
+      { kind: 'page', id: 'syllabus', icon: BookMarked },
       {
         kind: 'link',
         section: 'question-bank-review',

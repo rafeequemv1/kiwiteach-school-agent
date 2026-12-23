@@ -22,6 +22,7 @@ export * from './content-tools';
 export * from './contract';
 export * from './demo';
 export * from './embeddings';
+export * from './exam-syllabus';
 export * from './figure-import';
 export * from './indexnow';
 export * from './knowledge';
