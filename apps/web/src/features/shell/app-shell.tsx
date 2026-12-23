@@ -55,6 +55,8 @@ export function AppShell({ me }: { me: Me }) {
     requested && canOpen(requested, accountType, operator, perms)
       ? requested
       : homeSection(accountType);
+  // Admin has its own left panel, so on a wide screen the app's one is hidden there.
+  const inAdmin = active === 'admin';
   const sidebar = useSidebarWidth();
   const [resizing, setResizing] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -84,6 +86,7 @@ export function AppShell({ me }: { me: Me }) {
   // Ctrl B / Cmd B folds or opens the left panel, except in an editor, where it means bold.
   const toggleSidebar = sidebar.toggle;
   useEffect(() => {
+    if (inAdmin) return;
     const onKey = (e: KeyboardEvent) => {
       if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'b')
         return;
@@ -94,7 +97,7 @@ export function AppShell({ me }: { me: Me }) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [toggleSidebar]);
+  }, [toggleSidebar, inAdmin]);
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -157,27 +160,29 @@ export function AppShell({ me }: { me: Me }) {
 
   return (
     <div className="flex h-dvh min-h-0 bg-kiwi-bg">
-      <div className="relative hidden h-full shrink-0 lg:block">
-        <Sidebar
-          {...sidebarProps}
-          collapsed={sidebar.collapsed}
-          width={sidebar.width}
-          resizing={resizing}
-          drawer={false}
-          onClose={() => undefined}
-        />
-        <ResizeHandle
-          label={t('shell.resize')}
-          value={sidebar.collapsed ? SIDEBAR.strip : sidebar.width}
-          min={SIDEBAR.strip}
-          max={SIDEBAR.max}
-          onDrag={sidebar.dragTo}
-          onDragging={setResizing}
-          onStep={sidebar.step}
-          onReset={sidebar.reset}
-          className="-right-1"
-        />
-      </div>
+      {!inAdmin && (
+        <div className="relative hidden h-full shrink-0 lg:block">
+          <Sidebar
+            {...sidebarProps}
+            collapsed={sidebar.collapsed}
+            width={sidebar.width}
+            resizing={resizing}
+            drawer={false}
+            onClose={() => undefined}
+          />
+          <ResizeHandle
+            label={t('shell.resize')}
+            value={sidebar.collapsed ? SIDEBAR.strip : sidebar.width}
+            min={SIDEBAR.strip}
+            max={SIDEBAR.max}
+            onDrag={sidebar.dragTo}
+            onDragging={setResizing}
+            onStep={sidebar.step}
+            onReset={sidebar.reset}
+            className="-right-1"
+          />
+        </div>
+      )}
 
       {drawerOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
