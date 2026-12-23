@@ -2,7 +2,7 @@ import type { PracticeSessionsTable, TenantDb } from '@kiwiteach/db';
 import { type Answers, EXAM_GRACE_SECONDS, type PracticeSummary } from '@kiwiteach/shared';
 import { type Selectable, sql } from 'kysely';
 import { QUESTION_COLUMNS, toBankQuestion } from './bank-question';
-import { LIVE_STATUS, toStoreDifficulty } from './bank-store';
+import { currentSyllabusSql, LIVE_STATUS, toStoreDifficulty } from './bank-store';
 import { bank } from './class-test';
 import { excludedFor } from './syllabus';
 
@@ -46,6 +46,7 @@ export async function pickPractice(
     .where('c.id', 'in', pick.chapterIds)
     .where(sql<boolean>`json_extract(q.answer, '$.index') is not null`)
     .where('q.status', '=', LIVE_STATUS)
+    .where(currentSyllabusSql)
     .where('q.id', 'not in', (eb) =>
       eb
         .selectFrom('question_flags as f')

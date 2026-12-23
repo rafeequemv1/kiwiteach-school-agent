@@ -2,7 +2,7 @@ import type { TenantDb } from '@kiwiteach/db';
 import { sql } from 'kysely';
 import { ApiError } from '../errors';
 import { QUESTION_COLUMNS, toBankQuestion } from './bank-question';
-import { LIVE_STATUS, toStoreDifficulty } from './bank-store';
+import { currentSyllabusSql, LIVE_STATUS, toStoreDifficulty } from './bank-store';
 import { inChunks } from './chunks';
 import { ownTestQuestions } from './own-questions';
 import { excludedFor } from './syllabus';
@@ -36,6 +36,7 @@ export async function pickQuestions(
     .where('c.id', '=', pick.chapterId)
     // Only finished questions are picked; tests that already have a retired one keep it.
     .where('q.status', '=', LIVE_STATUS)
+    .where(currentSyllabusSql)
     .where('q.id', 'not in', (eb) =>
       eb
         .selectFrom('question_flags as f')

@@ -2,6 +2,7 @@ import {
   ADMIN_FIGURE_PATH,
   FIGURE_MAX_BYTES,
   FIGURE_TYPES,
+  QuestionStatsQuery,
   QuestionTableParams,
   QuestionTableQuery,
   routes,
@@ -11,6 +12,7 @@ import { bodyLimit } from 'hono/body-limit';
 import type { AppEnv } from '../env';
 import { ApiError, errorResponse } from '../errors';
 import { updateQuestion } from '../lib/bank-store';
+import { questionStats } from '../lib/question-stats';
 import { tablePage, tableRow } from '../lib/question-table';
 import { sniffImage } from '../lib/sniff-image';
 import { asPlatform } from '../lib/tenant';
@@ -39,6 +41,12 @@ export const questionTableRoutes = new Hono<AppEnv>()
     const filters = c.req.valid('query');
     const page = await asPlatform(c, OPERATOR, (db) => tablePage(db, filters));
     return c.json(routes.questionTable.response.parse(page));
+  })
+
+  .get(routes.questionStats.path, validate('query', QuestionStatsQuery), async (c) => {
+    const { collectionId } = c.req.valid('query');
+    const stats = await asPlatform(c, OPERATOR, (db) => questionStats(db, collectionId));
+    return c.json(routes.questionStats.response.parse(stats));
   })
 
   .get(routes.questionTableRow.path, validate('param', QuestionTableParams), async (c) => {

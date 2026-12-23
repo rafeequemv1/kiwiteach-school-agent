@@ -232,7 +232,7 @@ async function paperPage(c: Context<AppEnv>, exam: string, paper: PaperExam) {
   const year = Number(c.req.param('year'));
   const cache =
     typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
-  const key = new Request(new URL(`${paper.path}/${year}?v=5f`, c.req.url).toString());
+  const key = new Request(new URL(`${paper.path}/${year}?v=6f`, c.req.url).toString());
   const hit = await cache?.match(key);
   if (hit) return hit;
   let section = '';
@@ -267,7 +267,7 @@ async function subjectPaperPage(c: Context<AppEnv>, exam: string, info: SubjectE
   if (!info.subjects.includes(subject)) return notFound();
   const cache =
     typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
-  const key = new Request(new URL(`${info.path}/${year}/${subject}?v=2f`, c.req.url).toString());
+  const key = new Request(new URL(`${info.path}/${year}/${subject}?v=3f`, c.req.url).toString());
   const hit = await cache?.match(key);
   if (hit) return hit;
   const [rows, counts] = await asVisitor(c, (db) =>
@@ -299,7 +299,7 @@ async function chapterSite(c: Context<AppEnv>) {
   const cache =
     typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
   const key = new Request(
-    new URL(`/neet/pyq/${subject}${chapter ? `/${chapter}` : ''}?v=5f`, c.req.url).toString(),
+    new URL(`/neet/pyq/${subject}${chapter ? `/${chapter}` : ''}?v=6f`, c.req.url).toString(),
   );
   const hit = await cache?.match(key);
   if (hit) return hit;
@@ -337,7 +337,7 @@ async function chapterSite(c: Context<AppEnv>) {
 async function weightageSite(c: Context<AppEnv>) {
   const cache =
     typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
-  const key = new Request(new URL('/neet/chapter-weightage?v=4f', c.req.url).toString());
+  const key = new Request(new URL('/neet/chapter-weightage?v=5f', c.req.url).toString());
   const hit = await cache?.match(key);
   if (hit) return hit;
   const [index, removed] = await asVisitor(c, (db) =>
@@ -614,7 +614,7 @@ async function analysisSite(c: Context<AppEnv>) {
   const year = Number(c.req.param('year'));
   const cache =
     typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
-  const key = new Request(new URL(`/neet/pyq/${year}/analysis?v=1f`, c.req.url).toString());
+  const key = new Request(new URL(`/neet/pyq/${year}/analysis?v=2f`, c.req.url).toString());
   const hit = await cache?.match(key);
   if (hit) return hit;
   const [rows, counts] = await asVisitor(c, (db) =>

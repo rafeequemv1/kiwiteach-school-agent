@@ -12,7 +12,7 @@ import {
 import { Hono } from 'hono';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
-import { LIVE_STATUS } from '../lib/bank-store';
+import { currentSyllabusSql, LIVE_STATUS } from '../lib/bank-store';
 import { bank } from '../lib/class-test';
 import { inSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
@@ -142,6 +142,7 @@ export const classTestFolderRoutes = new Hono<AppEnv>()
         .innerJoin('questions as q', 'q.chapter_id', 'c.id')
         .where('c.id', '=', chapterId)
         .where('q.status', '=', LIVE_STATUS)
+        .where(currentSyllabusSql)
         .where('q.topic', 'is not', null)
         .where('q.topic', '!=', '')
         .select((eb) => [

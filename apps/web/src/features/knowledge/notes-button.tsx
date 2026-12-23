@@ -11,7 +11,7 @@ export function NotesButton({ kbId, chapterId }: { kbId: string; chapterId: stri
   const notes = useGenerateNotes();
   const [promptSetId, setPromptSetId] = useState<string | null>(null);
   return (
-    <div className="grid gap-2 border-kiwi-border border-t pt-3">
+    <div className="grid gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"

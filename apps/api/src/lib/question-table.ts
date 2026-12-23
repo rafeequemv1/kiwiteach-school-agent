@@ -43,7 +43,10 @@ export function filtered(db: TenantDb, f: Filters) {
   if (f.subject) {
     const subject = f.subject;
     query = query.where((eb) =>
-      eb.or([eb('ch.subject_name', '=', subject), eb('q.subject', '=', normalizeSubject(subject))]),
+      eb.or([
+        eb('ch.subject_name', '=', subject),
+        eb.and([eb('ch.id', 'is', null), eb('q.subject', '=', normalizeSubject(subject))]),
+      ]),
     );
   }
   if (f.difficulty) query = query.where('q.difficulty', '=', toStoreDifficulty(f.difficulty));

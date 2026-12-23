@@ -2,7 +2,6 @@ import { APP_PATH } from '@kiwiteach/shared';
 import { Suspense } from 'react';
 import { t } from '../../i18n';
 import { AdminKnowledge } from '../knowledge/knowledge-page';
-import { AdminQuestionDb } from '../knowledge/question-db-page';
 import { usePath } from '../shell/route';
 import { AdminAiModels } from './admin-ai-models';
 import { AdminBilling } from './admin-billing';
@@ -13,10 +12,8 @@ import { AdminPermissions } from './admin-permissions';
 import { AdminSchools } from './admin-schools';
 import { AdminSidebar } from './admin-sidebar';
 import { AdminUsers } from './admin-staff';
-import { AdminEmbeddings } from './labs/admin-embeddings';
 import { useAdminLiveChat } from './live-chat';
-import { AdminQuestionStore } from './question-store/question-store-page';
-import { AdminQuestionTable } from './question-table/question-table-page';
+import { AdminQuestionDb } from './question-db/question-db-page';
 
 const ADMIN_PATH = `${APP_PATH}/admin`;
 
@@ -25,6 +22,8 @@ export function adminPageFromPath(pathname: string): AdminPage {
   const slug = pathname.startsWith(`${ADMIN_PATH}/`)
     ? pathname.slice(ADMIN_PATH.length + 1).split('/')[0]
     : undefined;
+  // The table moved inside Question DB; old bookmarks still open it.
+  if (slug === 'question-table') return 'question-db';
   return isAdminPage(slug) ? slug : 'overview';
 }
 
@@ -80,11 +79,5 @@ function AdminBody({ page }: { page: AdminPage }) {
       return <AdminKnowledge />;
     case 'question-db':
       return <AdminQuestionDb />;
-    case 'question-table':
-      return <AdminQuestionTable />;
-    case 'question-store':
-      return <AdminQuestionStore />;
-    case 'embeddings':
-      return <AdminEmbeddings />;
   }
 }

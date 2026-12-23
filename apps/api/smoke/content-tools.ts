@@ -1,4 +1,3 @@
-import { embeddingChecks } from './embeddings';
 import { knowledgeChecks } from './knowledge';
 import { materialChecks } from './materials';
 import type { SmokeContext } from './online-exam';
@@ -39,7 +38,6 @@ export async function contentToolChecks(ctx: SmokeContext) {
   });
   // Study materials and reference questions sit in the same Content tab.
   await materialChecks(ctx);
-  await embeddingChecks(ctx);
   await siteContentChecks(ctx);
   await knowledgeChecks(ctx);
 }

@@ -5,14 +5,9 @@ import {
   ClipboardCheck,
   DatabaseZap,
   FileBarChart,
-  FileJson,
-  FileText,
-  Fingerprint,
   LayoutDashboard,
-  MonitorPlay,
   ShieldCheck,
   Sparkles,
-  Table2,
   Ticket,
   UserCog,
 } from 'lucide-react';
@@ -30,9 +25,6 @@ export const ADMIN_PAGES = [
   'billing',
   'knowledge',
   'question-db',
-  'question-table',
-  'question-store',
-  'embeddings',
 ] as const;
 export type AdminPage = (typeof ADMIN_PAGES)[number];
 
@@ -43,15 +35,8 @@ export type AdminNavItem =
   | { kind: 'page'; id: AdminPage; icon: LucideIcon }
   | { kind: 'link'; section: SectionId; label: MessageKey; icon: LucideIcon };
 
-/** Grouped like the old admin sidebar (Workspace, Organization, …). */
+/** Grouped like the old admin sidebar (Organization, Curriculum, …). */
 export const ADMIN_NAV: { title: MessageKey; items: AdminNavItem[] }[] = [
-  {
-    title: 'adminNav.group.workspace',
-    items: [
-      { kind: 'link', section: 'paper-tests', label: 'adminNav.classTests', icon: FileText },
-      { kind: 'link', section: 'online-exams', label: 'adminNav.onlineTests', icon: MonitorPlay },
-    ],
-  },
   {
     title: 'adminNav.group.organization',
     items: [
@@ -77,9 +62,6 @@ export const ADMIN_NAV: { title: MessageKey; items: AdminNavItem[] }[] = [
     items: [
       { kind: 'page', id: 'knowledge', icon: BookOpen },
       { kind: 'page', id: 'question-db', icon: DatabaseZap },
-      { kind: 'page', id: 'question-table', icon: Table2 },
-      { kind: 'page', id: 'question-store', icon: FileJson },
-      { kind: 'page', id: 'embeddings', icon: Fingerprint },
     ],
   },
   {

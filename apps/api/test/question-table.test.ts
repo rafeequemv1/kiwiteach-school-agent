@@ -1,5 +1,5 @@
 import { env, exports } from 'cloudflare:workers';
-import type { BankQuestion, QuestionTableRow } from '@kiwiteach/shared';
+import type { BankQuestion, QuestionStatsResponse, QuestionTableRow } from '@kiwiteach/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   call,
@@ -117,6 +117,21 @@ describe('question table', () => {
     const search = await table(`collectionId=${kb}&q=bare`);
     expect(search.body.rows.map((r) => r.question.id)).toEqual([q.bare]);
     expect((await table('')).status).toBe(400);
+  });
+
+  it('counts what a bank holds, for operators only', async () => {
+    expect((await callAs(reviewer, '/api/admin/question-stats')).status).toBe(403);
+    const path = `/api/admin/question-stats?collectionId=${kb}`;
+    const { status, body } = await callAs<QuestionStatsResponse>(operator, path);
+    expect(status).toBe(200);
+    expect(body.collectionId).toBe(kb);
+    expect(body.collections.find((k) => k.id === kb)?.count).toBe(3);
+    const optics = body.chapters.find((c) => c.id === chapter);
+    expect(optics).toMatchObject({ live: 3, review: 0, text: 3, easy: 1, unrated: 2 });
+    expect(optics?.kinds).toEqual({ mcq: 3 });
+    expect(body.chapters.find((c) => c.id === other)).toMatchObject({ live: 0, removed: false });
+    const missing = await callAs(operator, `/api/admin/question-stats?collectionId=${id()}`);
+    expect(missing.status).toBe(404);
   });
 
   it('finds questions whose chapter is gone and re-attaches them', async () => {

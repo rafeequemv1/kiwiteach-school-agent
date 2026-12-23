@@ -4,7 +4,12 @@ import { t } from '../../../i18n';
 import { api } from '../../../lib/api';
 import { failureText } from '../../review/errors';
 
-const WEIGHT = ['syllabus.weight.1', 'syllabus.weight.1', 'syllabus.weight.2', 'syllabus.weight.3'] as const;
+const WEIGHT = [
+  'syllabus.weight.1',
+  'syllabus.weight.1',
+  'syllabus.weight.2',
+  'syllabus.weight.3',
+] as const;
 
 /**
  * A chapter's concept map: every testable concept of the NCERT chapter by

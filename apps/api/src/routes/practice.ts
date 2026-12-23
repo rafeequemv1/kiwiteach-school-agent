@@ -71,7 +71,8 @@ export const practiceRoutes = new Hono<AppEnv>()
             'c.subject_name as subjectName',
             'c.chapter_number as chapterNumber',
           ])
-          // Whole chapters the syllabus leaves out are not offered.
+          // Chapters no longer in the exam's syllabus, or left out by the school's, are not offered.
+          .where(sql<boolean>`c.status is not 'removed'`)
           .where((eb) =>
             eb.not(
               eb.exists(

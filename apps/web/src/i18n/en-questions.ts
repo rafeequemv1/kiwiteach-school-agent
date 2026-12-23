@@ -4,9 +4,6 @@
  * Spread into en.ts.
  */
 export const enQuestions = {
-  'admin.tab.question-table': 'Question table',
-  'adminNav.about.question-table':
-    'Browse, filter by gaps, edit, print and bulk-fill bank questions',
   'error.own_question_in_use':
     'Class tests use this question. Remove it from them first, or delete it anyway.',
   'error.collection_required': 'Pick a collection first.',

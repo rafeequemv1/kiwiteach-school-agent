@@ -101,6 +101,31 @@ describe('practice', () => {
     expect((await callAs(seed.users.bStudent, `${base}/practice/chapters`)).status).toBe(404);
   });
 
+  it('leaves out old-syllabus questions and removed chapters', async () => {
+    const [current, old, gone] = [id(), id(), id()];
+    const mirrors = id();
+    await env.DB.batch([
+      env.DB.prepare(
+        `insert into chapters (id, subject_id, subject_name, class_id, kb_id, name, created_at, status)
+         values (?, 's', 'Physics', 'c', ?, 'Syllabus check', '2026', null),
+                (?, 's', 'Physics', 'c', ?, 'Gone chapter', '2026', 'removed')`,
+      ).bind(mirrors, kb, gone, kb),
+      question(current, mirrors, 'Now', 1),
+      question(old, mirrors, 'Then', 2),
+    ]);
+    await env.DB.prepare(
+      "update questions set meta = json_set(meta, '$.syllabus', 'old') where id = ?",
+    )
+      .bind(old)
+      .run();
+    const set = await start({ chapterIds: [mirrors] }, seed.users.aOwner);
+    expect(set.body.questions.map((q) => q.id)).toEqual([current]);
+    const { body } = await callAs<Chapters>(seed.users.aOwner, `${base}/practice/chapters`);
+    const names = body.chapters.map((c) => c.name);
+    expect(names).toContain('Syllabus check');
+    expect(names).not.toContain('Gone chapter');
+  });
+
   it('limits how many sets a student starts in a day', async () => {
     const user = seed.users.both;
     const stmts = Array.from({ length: 30 }, () =>

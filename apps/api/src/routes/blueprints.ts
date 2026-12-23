@@ -8,6 +8,7 @@ import {
 import { Hono } from 'hono';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
+import { currentSyllabusSql, LIVE_STATUS } from '../lib/bank-store';
 import { type BlueprintRow, expandBlueprint, toBlueprint } from '../lib/blueprint';
 import { bank } from '../lib/class-test';
 import { asPlatform, asUser, inSchool } from '../lib/tenant';
@@ -59,7 +60,12 @@ export const blueprintRoutes = new Hono<AppEnv>()
           .executeTakeFirst();
         const blueprint = present(row);
         const chapters = await bank(db, schoolId)
-          .leftJoin('questions as q', 'q.chapter_id', 'c.id')
+          .leftJoin('questions as q', (j) =>
+            j
+              .onRef('q.chapter_id', '=', 'c.id')
+              .on('q.status', '=', LIVE_STATUS)
+              .on(currentSyllabusSql),
+          )
           .select((eb) => [
             'c.id',
             'c.name',

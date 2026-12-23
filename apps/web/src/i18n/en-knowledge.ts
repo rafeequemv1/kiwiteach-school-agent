@@ -1,10 +1,8 @@
 /** Strings for knowledge bases, AI question generation and prompt sets (decision 0024). */
 export const enKnowledge = {
   'admin.tab.knowledge': 'Knowledge',
-  'admin.tab.question-db': 'Question DB',
   'adminNav.group.libraries': 'Libraries',
   'adminNav.about.knowledge': 'Collections, chapters and PDF context',
-  'adminNav.about.question-db': 'Generate questions with AI, review drafts, prompt sets',
 
   'kb.about':
     'A collection is the question bank for one exam: classes, subjects and chapters. Upload each chapter’s PDF or text so the AI can write questions and notes from it.',

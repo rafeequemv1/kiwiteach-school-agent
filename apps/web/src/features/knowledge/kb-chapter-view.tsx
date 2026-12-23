@@ -3,11 +3,9 @@ import { ArrowLeft } from 'lucide-react';
 import { t } from '../../i18n';
 import { AdminSection, Chip, Metric } from '../admin/admin-kit';
 import { ChapterFiles } from './chapter-files';
-import { DraftsPanel } from './drafts-panel';
-import { GenerateForm } from './generate-form';
 import { NotesButton } from './notes-button';
 
-/** An opened chapter: its context files, AI generation (jobs) and drafts. */
+/** An opened chapter: its context files and AI study notes. */
 export function KbChapterView({
   base,
   chapter,
@@ -50,14 +48,10 @@ export function KbChapterView({
         <AdminSection title={t('kb.files', { chapter: chapter.name })}>
           <ChapterFiles kbId={base.id} chapterId={chapter.id} />
         </AdminSection>
-        <AdminSection title={t('gen.title')}>
-          <GenerateForm kbId={base.id} chapters={[chapter]} fixed />
+        <AdminSection title={t('notes.title')}>
           <NotesButton kbId={base.id} chapterId={chapter.id} />
         </AdminSection>
       </div>
-      <AdminSection title={t('drafts.title')}>
-        <DraftsPanel kbId={base.id} chapterId={chapter.id} />
-      </AdminSection>
     </div>
   );
 }

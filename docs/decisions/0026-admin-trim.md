@@ -56,3 +56,17 @@ went with its last users (blog posts and platform skills).
   badly, are done in the database or the question table for now.
 - If one of these features comes back, its table is already there; it needs
   types, a guard rule and new routes.
+
+## Update, December 2026: one Question DB page
+
+The owner asked for a single page for the questions. Admin → Question DB now
+picks a bank (NEET, IISER…), shows what it holds as graphs
+(`/api/admin/question-stats`) and opens the question table inside it. Removed
+from the admin: the Question DB forge, drafts and prompt sets, the Question
+store page, Embeddings, and the Class tests and Online tests links. Their
+API routes and background jobs stay, because the teachers' AI tools share
+that code.
+
+Past-paper questions on topics the syllabus dropped (`meta.syllabus = 'old'`)
+and chapters with `status = 'removed'` can be browsed and picked by hand;
+automatic picks and practice leave them out (`currentSyllabusSql`).

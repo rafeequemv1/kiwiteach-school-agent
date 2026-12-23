@@ -110,6 +110,13 @@ export const visualSql = (visual: QuestionVisual) =>
     text: sql<boolean>`(q.images = '[]' and q.options not like '%"image_key"%')`,
   })[visual];
 
+/**
+ * SQL: the question is within today's syllabus (on `questions as q`). Past-paper
+ * questions on removed topics stay in the bank to browse and pick by hand, but
+ * nothing chosen automatically (tests, practice, the assistant) uses them.
+ */
+export const currentSyllabusSql = sql<boolean>`(json_extract(q.meta, '$.syllabus') is not 'old')`;
+
 /** SQL: one value of the question's `meta` (on `questions as q`). */
 export const metaSql = (key: string) => sql<string | null>`json_extract(q.meta, ${`$.${key}`})`;
 
@@ -172,6 +179,7 @@ export function bankView(r: StoreQuestionRow) {
         ? (answer.matches as Record<string, string>)
         : null,
     visualType: r.visual_type ?? null,
+    oldSyllabus: meta.syllabus === 'old',
     studentBatch: typeof meta.student_batch === 'string' ? meta.student_batch : null,
     meta,
   };

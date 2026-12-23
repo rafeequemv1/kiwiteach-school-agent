@@ -2,7 +2,7 @@ import { DIFFICULTIES, QUESTION_GAPS, QUESTION_VISUALS, type QuestionGap } from 
 import { useMemo } from 'react';
 import { t } from '../../../i18n';
 import { SELECT } from '../../question-bank/chapter-picker';
-import { useCollectionChapters, useCollections } from './use-question-table';
+import { useCollectionChapters } from './use-question-table';
 
 const KINDS = ['mcq', 'assertion', 'matching', 'statements', 'other'] as const;
 
@@ -30,7 +30,7 @@ export const NO_FILTERS: FilterState = {
   retired: false,
 };
 
-/** The question table's filter bar: collection, chapter, subject, difficulty, style, words, gaps. */
+/** The question table's filter bar: chapter, subject, difficulty, style, words, gaps. */
 export function TableFilters({
   value,
   onChange,
@@ -38,7 +38,6 @@ export function TableFilters({
   value: FilterState;
   onChange: (patch: Partial<FilterState>) => void;
 }) {
-  const collections = useCollections();
   const orphans = value.gaps.includes('chapter');
   const chapters = useCollectionChapters(orphans ? null : value.collectionId || null);
   const list = chapters.data?.chapters ?? [];
@@ -55,20 +54,6 @@ export function TableFilters({
   return (
     <div className="grid gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <select
-          aria-label={t('qtable.collection')}
-          className={`${SELECT} w-auto max-w-60`}
-          value={value.collectionId}
-          disabled={orphans}
-          onChange={(e) => onChange({ collectionId: e.target.value, chapterId: '', subject: '' })}
-        >
-          <option value="">{t('qtable.pickCollection')}</option>
-          {(collections.data?.collections ?? []).map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
         <select
           aria-label={t('own.subject')}
           className={`${SELECT} w-auto`}

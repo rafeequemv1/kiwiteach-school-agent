@@ -24,5 +24,6 @@ export function toBankQuestion(q: StoreQuestionRow) {
     figureLayout: v.figureLayout,
     columnA: v.columnA,
     columnB: v.columnB,
+    ...(v.oldSyllabus && { oldSyllabus: true }),
   };
 }

@@ -3,6 +3,7 @@ import { DIFFICULTIES, QUESTION_KINDS } from '@kiwiteach/shared';
 import { sql } from 'kysely';
 import * as z from 'zod';
 import {
+  currentSyllabusSql,
   fromStoreDifficulty,
   LIVE_STATUS,
   storeType,
@@ -45,7 +46,7 @@ export const listChapters = readTool({
     const subject = args.subject?.trim() || asked.subject?.phrase;
     const className = args.className?.trim() || asked.klass?.phrase;
     let q = bank(db, schoolId).leftJoin('questions as q', (j) =>
-      j.onRef('q.chapter_id', '=', 'c.id').on('q.status', '=', LIVE_STATUS),
+      j.onRef('q.chapter_id', '=', 'c.id').on('q.status', '=', LIVE_STATUS).on(currentSyllabusSql),
     );
     if (subject) q = q.where(subjectFilter(subject));
     if (className) q = q.where(classFilter(className));
@@ -151,7 +152,8 @@ export const searchQuestions = readTool({
     let q = bank(db, schoolId)
       .innerJoin('questions as q', 'q.chapter_id', 'c.id')
       .where('c.id', '=', chapterId)
-      .where('q.status', '=', LIVE_STATUS);
+      .where('q.status', '=', LIVE_STATUS)
+      .where(currentSyllabusSql);
     if (type) q = q.where('q.question_type', '=', storeType(type));
     if (topic?.trim()) {
       const words = like(topic);

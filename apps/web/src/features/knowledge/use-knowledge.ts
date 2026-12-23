@@ -1,12 +1,8 @@
 import {
   ApiCallError,
-  type DraftBulkBody,
-  type EditDraftBody,
   type EditKnowledgeBaseBody,
   KB_FILE_UPLOAD_PATH,
   KbFileResponse,
-  type KbPrompts,
-  type NewGenJobBody,
   type NewKnowledgeBaseBody,
   routes,
 } from '@kiwiteach/shared';
@@ -170,115 +166,6 @@ export function usePromptSets(kbId: string | null) {
     queryKey: ['kb-prompt-sets', kbId],
     queryFn: ({ signal }) => api(routes.kbPromptSets, { query: kbId ? { kbId } : {}, signal }),
   });
-}
-
-export function usePromptSetHistory(setId: string) {
-  return useQuery({
-    queryKey: ['kb-prompt-history', setId],
-    queryFn: ({ signal }) => api(routes.kbPromptHistory, { params: { setId }, signal }),
-  });
-}
-
-/** Every prompt set change, by name. */
-export function usePromptSetActions() {
-  const refresh = useInvalidate();
-  const done = { onSuccess: () => refresh('kb-prompt-sets', 'kb-prompt-history') };
-  return {
-    create: useMutation({
-      mutationFn: (body: { name: string; kbId: string | null }) =>
-        api(routes.kbPromptSetCreate, { body }),
-      ...done,
-    }),
-    rename: useMutation({
-      mutationFn: ({ setId, name }: { setId: string; name: string }) =>
-        api(routes.kbPromptSetRename, { params: { setId }, body: { name } }),
-      ...done,
-    }),
-    remove: useMutation({
-      mutationFn: (setId: string) => api(routes.kbPromptSetDelete, { params: { setId } }),
-      ...done,
-    }),
-    save: useMutation({
-      mutationFn: ({ setId, prompts }: { setId: string; prompts: KbPrompts }) =>
-        api(routes.kbPromptSaveDraft, { params: { setId }, body: { prompts } }),
-      ...done,
-    }),
-    discard: useMutation({
-      mutationFn: (setId: string) => api(routes.kbPromptDiscardDraft, { params: { setId } }),
-      ...done,
-    }),
-    publish: useMutation({
-      mutationFn: (setId: string) => api(routes.kbPromptPublish, { params: { setId } }),
-      ...done,
-    }),
-    revert: useMutation({
-      mutationFn: ({ setId, version }: { setId: string; version: number }) =>
-        api(routes.kbPromptRevert, { params: { setId }, body: { version } }),
-      ...done,
-    }),
-  };
-}
-
-/** Jobs of a collection, polled every few seconds while one runs (each look moves it on). */
-export function useGenJobs(kbId: string) {
-  return useQuery({
-    queryKey: ['kb-gen-jobs', kbId],
-    queryFn: ({ signal }) => api(routes.genJobs, { query: { kbId }, signal }),
-    refetchInterval: (q) => (q.state.data?.jobs.some((j) => j.status === 'running') ? 3000 : false),
-  });
-}
-
-export function useStartJob() {
-  const refresh = useInvalidate();
-  return useMutation({
-    mutationFn: (body: z.input<typeof NewGenJobBody>) => api(routes.genJobCreate, { body }),
-    onSuccess: () => refresh('kb-gen-jobs'),
-  });
-}
-
-export function useCancelJob() {
-  const refresh = useInvalidate();
-  return useMutation({
-    mutationFn: (jobId: string) => api(routes.genJobCancel, { params: { jobId } }),
-    onSuccess: () => refresh('kb-gen-jobs', 'kb-drafts'),
-  });
-}
-
-export function useDrafts(kbId: string, filter: { chapterId?: string; jobId?: string }) {
-  return useQuery({
-    queryKey: ['kb-drafts', kbId, filter.chapterId ?? '', filter.jobId ?? ''],
-    queryFn: ({ signal }) => api(routes.genDrafts, { query: { kbId, ...filter }, signal }),
-  });
-}
-
-/** Every draft change, by name. Approving refreshes the bank's numbers too. */
-export function useDraftActions() {
-  const refresh = useInvalidate();
-  const drafts = { onSuccess: () => refresh('kb-drafts') };
-  const bank = { onSuccess: () => refresh('kb-drafts', 'kb-bases', 'content-syllabus') };
-  return {
-    edit: useMutation({
-      mutationFn: ({ draftId, body }: { draftId: string; body: z.input<typeof EditDraftBody> }) =>
-        api(routes.genDraftEdit, { params: { draftId }, body }),
-      ...drafts,
-    }),
-    discard: useMutation({
-      mutationFn: (draftId: string) => api(routes.genDraftDiscard, { params: { draftId } }),
-      ...drafts,
-    }),
-    regenerate: useMutation({
-      mutationFn: (draftId: string) => api(routes.genDraftRegenerate, { params: { draftId } }),
-      ...drafts,
-    }),
-    approve: useMutation({
-      mutationFn: (draftId: string) => api(routes.genDraftApprove, { params: { draftId } }),
-      ...bank,
-    }),
-    bulk: useMutation({
-      mutationFn: (body: z.input<typeof DraftBulkBody>) => api(routes.genDraftBulk, { body }),
-      ...bank,
-    }),
-  };
 }
 
 export function useGenerateNotes() {

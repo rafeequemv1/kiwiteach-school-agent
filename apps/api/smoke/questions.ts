@@ -21,9 +21,10 @@ export async function questionChecks(ctx: SmokeContext) {
     await form.getByRole('button', { name: 'Save changes' }).click();
     await page.getByText('Smoke own: what is').waitFor();
   });
-  await check('an operator pages the question table', async () => {
-    await page.goto(`${base}/app/admin/question-table`);
-    await page.getByLabel('Collection').first().selectOption({ index: 1 });
+  await check('an operator sees a bank’s graphs and pages its question table', async () => {
+    await page.goto(`${base}/app/admin/question-db`);
+    await page.getByRole('heading', { name: 'Questions by chapter' }).waitFor();
+    await page.getByRole('tab', { name: 'Question table' }).click();
     await page
       .getByText(/^\d+ questions$/)
       .first()

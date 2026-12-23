@@ -62,6 +62,11 @@ export function QuestionCard({
         <span className="font-semibold text-kiwi-muted text-xs">{number}.</span>
         {tags && <span className={PILL}>{t(`bank.kind.${question.kind}`)}</span>}
         {tags && question.difficulty && <span className={PILL}>{question.difficulty}</span>}
+        {tags && question.oldSyllabus && (
+          <span className={`${PILL} border-amber-300 text-amber-700 dark:text-amber-300`}>
+            {t('bank.oldSyllabus')}
+          </span>
+        )}
         {tags && question.topicTag && (
           <span className={`${PILL} truncate`}>{question.topicTag}</span>
         )}

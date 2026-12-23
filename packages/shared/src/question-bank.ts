@@ -89,6 +89,8 @@ export const BankQuestion = z.object({
   figureLayout: z.string(),
   columnA: z.array(z.string()).nullable(),
   columnB: z.array(z.string()).nullable(),
+  /** On a topic the exam's syllabus no longer has. */
+  oldSyllabus: z.boolean().optional(),
 });
 export type BankQuestion = z.infer<typeof BankQuestion>;
 

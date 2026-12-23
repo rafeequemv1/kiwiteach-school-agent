@@ -3,13 +3,13 @@ import type { SmokeContext } from './online-exam';
 
 /**
  * Knowledge (decision 0024): the operator creates a collection, adds a
- * chapter, uploads its text (a .txt and a Word file), generates AI drafts (the fake model in the
- * smoke test), approves one into the bank and writes AI study notes.
+ * chapter, uploads its text (a .txt and a Word file)
+ * and writes AI study notes (the fake model in the smoke test).
  */
 export async function knowledgeChecks(ctx: SmokeContext) {
   const { page, base, check } = ctx;
 
-  await check('an operator builds a knowledge base and generates drafts from it', async () => {
+  await check('an operator builds a knowledge base and writes notes from it', async () => {
     await page.goto(`${base}/app/admin`);
     await page
       .getByRole('navigation', { name: 'Admin' })
@@ -46,11 +46,6 @@ export async function knowledgeChecks(ctx: SmokeContext) {
       .getByText(/characters read/)
       .nth(1)
       .waitFor();
-    await page.getByRole('button', { name: 'Generate drafts' }).click();
-    await page.getByText('Finished', { exact: true }).waitFor({ timeout: 30_000 });
-    await page.getByRole('button', { name: 'Approve', exact: true }).first().waitFor();
-    await page.getByRole('button', { name: 'Approve', exact: true }).first().click();
-    await page.getByText(/^2 drafts$/).waitFor();
     await page.getByRole('button', { name: 'Generate notes with AI' }).click();
     await page.getByText('Saved as a note in the study materials.').waitFor();
   });

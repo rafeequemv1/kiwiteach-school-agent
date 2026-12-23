@@ -13,7 +13,6 @@ import { enBilling } from './en-billing';
 import { enChat } from './en-chat';
 import { enClassTestWorkflow } from './en-class-test-workflow';
 import { enContent } from './en-content';
-import { enEmbeddings } from './en-embeddings';
 import { enExamManage } from './en-exam-manage';
 import { enExams } from './en-exams';
 import { enExtras } from './en-extras';
@@ -31,12 +30,13 @@ import { enPlatformTools } from './en-platform-tools';
 import { enPractice } from './en-practice';
 import { enPracticeMore } from './en-practice-more';
 import { enPwaDemo } from './en-pwa-demo';
-import { enQuestionStore } from './en-question-store';
+import { enQuestionDb } from './en-question-db';
 import { enQuestions } from './en-questions';
 import { enSettings } from './en-settings';
 import { enSettingsExtras } from './en-settings-extras';
 import { enSkills } from './en-skills';
 import { enStudents } from './en-students';
+import { enUsage } from './en-usage';
 import { enWrittenTests } from './en-written-tests';
 import { enWsOverview } from './en-ws-overview';
 import { enWsSettings } from './en-ws-settings';
@@ -149,7 +149,8 @@ export const en = {
   'bank.kind.matching': 'Matching',
   'bank.kind.statements': 'Statements',
   'bank.kind.other': 'Other',
-  'bank.visual': 'Type',
+  'bank.oldSyllabus': 'Old syllabus',
+  'bank.visual': 'Figures',
   'bank.visual.figure': 'Figure',
   'bank.visual.options': 'Options figures',
   'bank.visual.text': 'Text only',
@@ -333,9 +334,9 @@ export const en = {
   ...enPwaDemo,
   ...enAiSkills,
   ...enKnowledge,
-  ...enQuestionStore,
+  ...enQuestionDb,
   ...enPeople,
-  ...enEmbeddings,
+  ...enUsage,
   ...enAiOutputs,
   ...enExamManage,
   ...enPlatformTools,

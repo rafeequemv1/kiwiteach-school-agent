@@ -3,6 +3,7 @@ import { type QuestionKind, questionKind, type TestChapterPick } from '@kiwiteac
 import { sql } from 'kysely';
 import {
   batchSql,
+  currentSyllabusSql,
   fromStoreDifficulty,
   hasFigureSql,
   LIVE_STATUS,
@@ -56,6 +57,7 @@ export async function candidates(
     .innerJoin('questions as q', 'q.chapter_id', 'c.id')
     .where('c.id', '=', f.chapterId)
     .where('q.status', '=', LIVE_STATUS)
+    .where(currentSyllabusSql)
     .where('q.id', 'not in', (eb) =>
       eb
         .selectFrom('question_flags as f')

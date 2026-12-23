@@ -20,13 +20,19 @@ const TOOL =
   'inline-flex h-7 shrink-0 items-center gap-1 rounded border border-kiwi-border bg-kiwi-surface px-2 text-[11px] text-kiwi-text hover:bg-kiwi-hover disabled:opacity-50';
 
 /**
- * Admin > Libraries > Question table (the old QdbTableKit): browse a
- * collection's questions page by page, filter by what they lack (no
+ * The questions of one bank inside Admin > Question DB: browse them page by page, filter by what they lack (no
  * explanation, difficulty, topic, chapter, figure…), view, edit, print or
  * save as PDF.
  */
-export function AdminQuestionTable() {
-  const [filters, setFilters] = useState<FilterState>(NO_FILTERS);
+export function AdminQuestionTable({
+  collectionId,
+  chapterId = '',
+}: {
+  collectionId: string;
+  /** Start on this chapter. */
+  chapterId?: string;
+}) {
+  const [filters, setFilters] = useState<FilterState>({ ...NO_FILTERS, collectionId, chapterId });
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<(typeof SIZES)[number]>(25);
   const [viewing, setViewing] = useState<QuestionTableRow | null>(null);
@@ -108,8 +114,8 @@ export function AdminQuestionTable() {
           key={filters.collectionId}
           scope={{ admin: true }}
           {...(filters.collectionId && { collectionId: filters.collectionId })}
-          onOpenChapter={(chapterId, collectionId) => {
-            setFilters((f) => ({ ...f, collectionId, chapterId, subject: '' }));
+          onOpenChapter={(id) => {
+            setFilters((f) => ({ ...f, chapterId: id, subject: '' }));
             setPage(1);
             setPanel(null);
           }}
