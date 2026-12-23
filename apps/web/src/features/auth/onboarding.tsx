@@ -16,7 +16,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import type * as z from 'zod';
 import { type MessageKey, t } from '../../i18n';
 import { api } from '../../lib/api';
-import { Button, Logo, QuietButton } from '../../ui';
+import { Button, Logo } from '../../ui';
 import { failureText } from '../review/errors';
 import { ME_KEY } from './use-me';
 
@@ -42,8 +42,8 @@ export function LeaveWelcome() {
 
 /**
  * Asked once, after signing up: student or teacher, then the exam and year
- * they prepare for, or the classes and subjects they teach. The second part
- * can be skipped. Operators see the answers in Admin > Onboarding.
+ * they prepare for, or the classes and subjects they teach. Every
+ * question needs an answer. Operators see them in Admin > Onboarding.
  */
 export function Onboarding({ me }: { me: Me }) {
   const queryClient = useQueryClient();
@@ -102,7 +102,6 @@ export function Onboarding({ me }: { me: Me }) {
             targetYear: year ?? null,
             classes,
             subjects,
-            skipped: false,
           });
         }}
       >
@@ -165,22 +164,6 @@ export function Onboarding({ me }: { me: Me }) {
           <Button type="submit" disabled={!ready || busy}>
             {t('onboarding.continue')}
           </Button>
-          <QuietButton
-            type="button"
-            disabled={busy}
-            onClick={() =>
-              save.mutate({
-                accountType: role,
-                exams: [],
-                targetYear: null,
-                classes: [],
-                subjects: [],
-                skipped: true,
-              })
-            }
-          >
-            {t('onboarding.skip')}
-          </QuietButton>
           <button
             type="button"
             disabled={busy}

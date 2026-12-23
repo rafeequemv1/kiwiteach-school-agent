@@ -19,21 +19,14 @@ async function report(db: TenantDb): Promise<OnboardingReport> {
       .innerJoin('users as u', 'u.id', 'o.user_id')
       .select(({ fn }) => [
         'u.account_type as type',
-        'o.skipped as skipped',
         'o.exams as exams',
         'o.target_year as year',
         'o.classes as classes',
         'o.subjects as subjects',
         fn.countAll<number>().as('n'),
       ])
-      .groupBy([
-        'u.account_type',
-        'o.skipped',
-        'o.exams',
-        'o.target_year',
-        'o.classes',
-        'o.subjects',
-      ])
+      .groupBy(['u.account_type', 'o.exams', 'o.target_year', 'o.classes', 'o.subjects'])
+      .where('o.skipped', '=', 0)
       .execute(),
     db.query
       .selectFrom('users')
@@ -52,9 +45,9 @@ async function report(db: TenantDb): Promise<OnboardingReport> {
         'o.target_year',
         'o.classes',
         'o.subjects',
-        'o.skipped',
         'o.updated_at',
       ])
+      .where('o.skipped', '=', 0)
       .orderBy('o.updated_at', 'desc')
       .orderBy('o.user_id')
       .limit(LATEST)
@@ -68,13 +61,9 @@ async function report(db: TenantDb): Promise<OnboardingReport> {
   };
   const add = (map: Map<string, number>, id: string, n: number) =>
     map.set(id, (map.get(id) ?? 0) + n);
-  const total = { answered: 0, skipped: 0, student: 0, teacher: 0 };
+  const total = { answered: 0, student: 0, teacher: 0 };
   for (const g of groups) {
     const n = Number(g.n);
-    if (g.skipped) {
-      total.skipped += n;
-      continue;
-    }
     total.answered += n;
     if (g.type) total[g.type] += n;
     for (const id of list<string>(g.exams)) add(counts.exams, id, n);
@@ -85,8 +74,7 @@ async function report(db: TenantDb): Promise<OnboardingReport> {
   const out = (map: Map<string, number>) => [...map].map(([id, count]) => ({ id, count }));
   return {
     answered: total.answered,
-    skipped: total.skipped,
-    waiting: Math.max(0, Number(users.n) - total.answered - total.skipped),
+    waiting: Math.max(0, Number(users.n) - total.answered),
     students: total.student,
     teachers: total.teacher,
     exams: out(counts.exams),
@@ -102,7 +90,6 @@ async function report(db: TenantDb): Promise<OnboardingReport> {
       targetYear: r.target_year,
       classes: list(r.classes),
       subjects: list(r.subjects),
-      skipped: r.skipped === 1,
       answeredAt: r.updated_at,
     })),
   };
@@ -112,15 +99,15 @@ export const onboardingApiRoutes = new Hono<AppEnv>()
   .post(routes.saveOnboarding.path, validate('json', OnboardingBody), async (c) => {
     const b = c.req.valid('json');
     const userId = c.var.user.id;
-    const student = b.accountType === 'student' && !b.skipped;
-    const teacher = b.accountType === 'teacher' && !b.skipped;
+    const student = b.accountType === 'student';
     // Only the answers that belong to the kind of account they chose.
     const row = {
       exams: JSON.stringify(student ? [...new Set(b.exams)] : []),
-      target_year: student ? b.targetYear : null,
-      classes: JSON.stringify(teacher ? [...new Set(b.classes)] : []),
-      subjects: JSON.stringify(teacher ? [...new Set(b.subjects)] : []),
-      skipped: b.skipped ? 1 : 0,
+      target_year: student ? (b.targetYear ?? null) : null,
+      classes: JSON.stringify(student ? [] : [...new Set(b.classes)]),
+      subjects: JSON.stringify(student ? [] : [...new Set(b.subjects)]),
+      // Answers cannot be skipped any more; the column marks people who did.
+      skipped: 0,
       updated_at: now(),
     };
     await asUser(c, async (db) => {

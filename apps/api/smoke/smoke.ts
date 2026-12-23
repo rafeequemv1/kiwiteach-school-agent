@@ -178,11 +178,13 @@ async function main() {
         .getByRole('button', { name: /verify|sign in|continue/i })
         .first()
         .click();
-      // New people are asked two questions on the way; this one skips them.
+      // New people are asked two questions on the way; they must answer.
       await p.waitForURL(/\/app\/welcome|\/neet\/mock-tests$/);
       if (p.url().includes('/app/welcome')) {
         await p.getByRole('button', { name: new RegExp(`I am a ${role}`) }).click();
-        await p.getByRole('button', { name: 'Skip for now' }).click();
+        const picks = role === 'student' ? ['NEET', 'Not sure yet'] : ['Class 11', 'Physics'];
+        for (const name of picks) await p.getByRole('button', { name }).click();
+        await p.getByRole('button', { name: 'Continue' }).click();
       }
       await p.waitForURL(/\/neet\/mock-tests$/);
     }

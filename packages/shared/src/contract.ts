@@ -119,7 +119,7 @@ export const MeResponse = z.object({
   schools: z.array(SchoolSummary),
   /** KiwiTeach staff roles, outside any school (question reviewers, operators). */
   platformRoles: z.array(PlatformRoleSchema),
-  /** False until they answer or skip the questions after signing up (onboarding.ts). */
+  /** False until they answer the questions after signing up (onboarding.ts). */
   onboarded: z.boolean().optional(),
 });
 

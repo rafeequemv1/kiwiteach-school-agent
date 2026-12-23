@@ -5,7 +5,7 @@ import type { AppEnv } from '../env';
 
 /**
  * Where to send someone who just signed in: the page they came from, by way
- * of the welcome questions if they have not been asked. The app asks by
+ * of the welcome questions if they have not answered them. The app asks by
  * itself, so only paths outside it need the detour.
  */
 export async function afterSignIn(
@@ -19,6 +19,7 @@ export async function afterSignIn(
     .query.selectFrom('user_onboarding')
     .select('user_id')
     .where('user_id', '=', userId)
+    .where('skipped', '=', 0)
     .executeTakeFirst();
   return asked ? target : `${WELCOME_PATH}?return=${encodeURIComponent(target)}`;
 }

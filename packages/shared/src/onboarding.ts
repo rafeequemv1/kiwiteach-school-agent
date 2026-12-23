@@ -32,25 +32,22 @@ const Answers = {
   /** What a teacher teaches. */
   classes: z.array(z.enum(ONBOARDING_CLASSES)).max(ONBOARDING_CLASSES.length),
   subjects: z.array(z.enum(ONBOARDING_SUBJECTS)).max(ONBOARDING_SUBJECTS.length),
-  skipped: z.boolean(),
 };
 
 export const OnboardingBody = z
   .strictObject({
     accountType: AccountType,
     exams: Answers.exams.default([]),
-    targetYear: Answers.targetYear.default(null),
+    targetYear: Answers.targetYear.optional(),
     classes: Answers.classes.default([]),
     subjects: Answers.subjects.default([]),
-    skipped: Answers.skipped.default(false),
   })
   .refine(
     (b) =>
-      b.skipped ||
-      (b.accountType === 'student'
-        ? b.exams.length > 0
-        : b.classes.length > 0 && b.subjects.length > 0),
-    { message: 'Answer the questions or skip them.' },
+      b.accountType === 'student'
+        ? b.exams.length > 0 && b.targetYear !== undefined
+        : b.classes.length > 0 && b.subjects.length > 0,
+    { message: 'Answer the questions to continue.' },
   );
 
 const Count = z.object({ id: z.string(), count: z.number() });
@@ -67,7 +64,6 @@ export type OnboardingAnswer = z.infer<typeof OnboardingAnswer>;
 
 export const OnboardingReport = z.object({
   answered: z.number(),
-  skipped: z.number(),
   /** Accounts that have not opened the app since the questions were added. */
   waiting: z.number(),
   students: z.number(),

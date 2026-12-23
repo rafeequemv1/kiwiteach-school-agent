@@ -11,7 +11,6 @@ export const enOnboarding = {
   'onboarding.classes': 'Which classes do you teach?',
   'onboarding.subjects': 'Which subjects do you teach?',
   'onboarding.continue': 'Continue',
-  'onboarding.skip': 'Skip for now',
   'onboarding.toTeacher': 'I am a teacher',
   'onboarding.toStudent': 'I am a student',
   'onboarding.exam.neet': 'NEET',
@@ -35,8 +34,7 @@ export const enOnboarding = {
   'onboarding.admin.answered': 'Answered',
   'onboarding.admin.students': 'Students',
   'onboarding.admin.teachers': 'Teachers',
-  'onboarding.admin.skipped': 'Skipped',
-  'onboarding.admin.waiting': 'Not asked yet',
+  'onboarding.admin.waiting': 'Not answered yet',
   'onboarding.admin.exams': 'Exams students are preparing for',
   'onboarding.admin.years': 'Exam year',
   'onboarding.admin.classes': 'Classes teachers teach',
@@ -44,5 +42,4 @@ export const enOnboarding = {
   'onboarding.admin.overlap': 'One person can choose several',
   'onboarding.admin.latest': 'Latest answers',
   'onboarding.admin.none': 'No answers yet.',
-  'onboarding.admin.skippedOne': 'Skipped the questions',
 } as const;

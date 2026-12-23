@@ -31,6 +31,7 @@ export const meRoutes = new Hono<AppEnv>()
           .selectFrom('user_onboarding')
           .select('user_id')
           .where('user_id', '=', user.id)
+          .where('skipped', '=', 0)
           .executeTakeFirst(),
       ),
     ]);

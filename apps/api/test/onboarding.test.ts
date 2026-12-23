@@ -40,13 +40,15 @@ describe('onboarding', () => {
       exams: ['jee'],
       targetYear: 2028,
     });
-    await answer(skipper, { accountType: 'student', skipped: true });
-    expect((await me(skipper)).onboarded).toBe(true);
+    // Someone who skipped while that was possible is asked again.
+    await env.DB.prepare('insert into user_onboarding (user_id, skipped) values (?, 1)')
+      .bind(skipper)
+      .run();
+    expect((await me(skipper)).onboarded).toBe(false);
 
     const after = await report();
     expect(after.answered - before.answered).toBe(2);
-    expect(after.skipped - before.skipped).toBe(1);
-    expect(before.waiting - after.waiting).toBe(3);
+    expect(before.waiting - after.waiting).toBe(2);
     expect(after.exams).toEqual(
       expect.arrayContaining([
         { id: 'neet', count: 1 },
@@ -61,13 +63,14 @@ describe('onboarding', () => {
       targetYear: null,
       classes: ['11', '12'],
       subjects: ['physics'],
-      skipped: false,
     });
   });
 
   it('refuses missing or unknown answers', async () => {
     const bad = [
       { accountType: 'student' },
+      { accountType: 'student', skipped: true },
+      { accountType: 'student', exams: ['neet'] },
       { accountType: 'teacher', classes: ['11'] },
       { accountType: 'student', exams: ['sat'] },
       { accountType: 'student', exams: ['neet'], targetYear: 1999 },
@@ -78,7 +81,11 @@ describe('onboarding', () => {
 
   it('keeps a student of a school from becoming a teacher, and saves nothing', async () => {
     const user = seed.users.aStudent;
-    const res = await answer(user, { accountType: 'teacher', skipped: true });
+    const res = await answer(user, {
+      accountType: 'teacher',
+      classes: ['11'],
+      subjects: ['physics'],
+    });
     expect([res.status, res.body.error.code]).toEqual([409, 'student_member']);
     expect((await me(user)).onboarded).toBe(false);
   });

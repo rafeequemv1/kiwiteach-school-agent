@@ -34,13 +34,12 @@ export function AdminOnboarding() {
     { label: t('onboarding.admin.answered'), value: r.answered },
     { label: t('onboarding.admin.students'), value: r.students },
     { label: t('onboarding.admin.teachers'), value: r.teachers },
-    { label: t('onboarding.admin.skipped'), value: r.skipped },
     { label: t('onboarding.admin.waiting'), value: r.waiting },
   ];
   const of = (counts: Counts, id: string) => counts.find((c) => c.id === id)?.count ?? 0;
   return (
     <div className="grid min-w-0 gap-4">
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {tiles.map((tile) => (
           <div key={tile.label} className={`${PANEL} grid content-start gap-1 p-4`}>
             <dt className="text-kiwi-muted text-xs">{tile.label}</dt>
@@ -123,7 +122,6 @@ export function AdminOnboarding() {
 
 /** "NEET, JEE · 2027" or "Class 11, Class 12 · Physics". */
 function answerText(a: OnboardingAnswer): string {
-  if (a.skipped) return t('onboarding.admin.skippedOne');
   const parts =
     a.accountType === 'teacher'
       ? [
