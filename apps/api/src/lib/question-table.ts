@@ -3,7 +3,7 @@ import { normalizeSubject, type QuestionTableQuery } from '@kiwiteach/shared';
 import type * as z from 'zod';
 import { ApiError } from '../errors';
 import { QUESTION_COLUMNS, toBankQuestion } from './bank-question';
-import { metaOf, storeType, toStoreDifficulty } from './bank-store';
+import { metaOf, storeType, toStoreDifficulty, visualSql } from './bank-store';
 import { gapCondition } from './question-gaps';
 
 /** The operators' question table: filters, a page of rows, one row. */
@@ -47,6 +47,7 @@ export function filtered(db: TenantDb, f: Filters) {
     );
   }
   if (f.difficulty) query = query.where('q.difficulty', '=', toStoreDifficulty(f.difficulty));
+  if (f.visual) query = query.where(visualSql(f.visual));
   if (f.kind) {
     query =
       f.kind === 'other'

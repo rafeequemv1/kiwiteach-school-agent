@@ -2,6 +2,8 @@ import {
   type BankChaptersResponse,
   type BankQuestion,
   DIFFICULTIES,
+  QUESTION_VISUALS,
+  type QuestionVisual,
   STYLE_KINDS,
 } from '@kiwiteach/shared';
 import { X } from 'lucide-react';
@@ -43,7 +45,7 @@ export function ManualPickModal({
   const [chapter, setChapter] = useState<Chapter | null>(null);
   const [difficulty, setDifficulty] = useState<Difficulty | ''>('');
   const [kind, setKind] = useState<Style | ''>('');
-  const [figure, setFigure] = useState(false);
+  const [visual, setVisual] = useState<QuestionVisual>();
   const [unusedOnly, setUnusedOnly] = useState(false);
   const [search, setSearch] = useState('');
   const words = useDeferredValue(search.trim());
@@ -55,7 +57,7 @@ export function ManualPickModal({
         chapterId: chapter.id,
         ...(difficulty && { difficulty }),
         ...(kind && { kind }),
-        ...(figure && { figure: 'true' }),
+        ...(visual && { visual }),
         ...(words.length >= 2 && { q: words }),
         ...(batch && { batch }),
       }
@@ -125,14 +127,21 @@ export function ManualPickModal({
                   </option>
                 ))}
               </select>
-              <label className="flex items-center gap-1.5 text-xs">
-                <input
-                  type="checkbox"
-                  checked={figure}
-                  onChange={(e) => setFigure(e.target.checked)}
-                />
-                {t('bank.figuresOnly')}
-              </label>
+              <select
+                aria-label={t('bank.visual')}
+                className={`${SELECT} w-auto`}
+                value={visual ?? ''}
+                onChange={(e) => setVisual((e.target.value || undefined) as typeof visual)}
+              >
+                <option value="">
+                  {t('bank.visual')}: {t('bank.all')}
+                </option>
+                {QUESTION_VISUALS.map((v) => (
+                  <option key={v} value={v}>
+                    {t(`bank.visual.${v}`)}
+                  </option>
+                ))}
+              </select>
               <label className="flex items-center gap-1.5 text-xs">
                 <input
                   type="checkbox"

@@ -1,4 +1,4 @@
-import { DIFFICULTIES, QUESTION_GAPS, type QuestionGap } from '@kiwiteach/shared';
+import { DIFFICULTIES, QUESTION_GAPS, QUESTION_VISUALS, type QuestionGap } from '@kiwiteach/shared';
 import { useMemo } from 'react';
 import { t } from '../../../i18n';
 import { SELECT } from '../../question-bank/chapter-picker';
@@ -12,6 +12,7 @@ export interface FilterState {
   subject: string;
   difficulty: string;
   kind: string;
+  visual: string;
   search: string;
   gaps: QuestionGap[];
   retired: boolean;
@@ -23,6 +24,7 @@ export const NO_FILTERS: FilterState = {
   subject: '',
   difficulty: '',
   kind: '',
+  visual: '',
   search: '',
   gaps: [],
   retired: false,
@@ -123,6 +125,21 @@ export function TableFilters({
           {KINDS.map((k) => (
             <option key={k} value={k}>
               {t(`bank.kind.${k}`)}
+            </option>
+          ))}
+        </select>
+        <select
+          aria-label={t('bank.visual')}
+          className={`${SELECT} w-auto`}
+          value={value.visual}
+          onChange={(e) => onChange({ visual: e.target.value })}
+        >
+          <option value="">
+            {t('bank.visual')}: {t('bank.all')}
+          </option>
+          {QUESTION_VISUALS.map((v) => (
+            <option key={v} value={v}>
+              {t(`bank.visual.${v}`)}
             </option>
           ))}
         </select>

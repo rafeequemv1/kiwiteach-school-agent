@@ -1,5 +1,5 @@
 import type { TenantDb } from '@kiwiteach/db';
-import { normalizeSubject, type QuestionKind } from '@kiwiteach/shared';
+import { normalizeSubject, type QuestionKind, type QuestionVisual } from '@kiwiteach/shared';
 import { sql } from 'kysely';
 import {
   answerIndex,
@@ -101,6 +101,14 @@ export function storeTypeOf(raw: string | null | undefined): StoreQuestionType {
 
 /** SQL: the question has a figure or picture options (on `questions as q`). */
 export const hasFigureSql = sql<boolean>`(q.images <> '[]' or q.options like '%"image_key"%')`;
+
+/** SQL: the question's pictures are where `visual` says (on `questions as q`). */
+export const visualSql = (visual: QuestionVisual) =>
+  ({
+    figure: sql<boolean>`(q.images <> '[]')`,
+    options: sql<boolean>`(q.images = '[]' and q.options like '%"image_key"%')`,
+    text: sql<boolean>`(q.images = '[]' and q.options not like '%"image_key"%')`,
+  })[visual];
 
 /** SQL: one value of the question's `meta` (on `questions as q`). */
 export const metaSql = (key: string) => sql<string | null>`json_extract(q.meta, ${`$.${key}`})`;

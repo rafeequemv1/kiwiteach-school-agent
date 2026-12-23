@@ -1,6 +1,11 @@
 import * as z from 'zod';
 import type { RouteSpec } from './contract';
-import { BankQuestion, DifficultySchema, QuestionKindSchema } from './question-bank';
+import {
+  BankQuestion,
+  DifficultySchema,
+  QUESTION_VISUALS,
+  QuestionKindSchema,
+} from './question-bank';
 
 /**
  * The operators' question table (Admin > Libraries > Question table): every
@@ -37,6 +42,7 @@ export const QuestionTableQuery = z.object({
   subject: z.string().trim().min(1).max(200).optional(),
   difficulty: DifficultySchema.optional(),
   kind: QuestionKindSchema.optional(),
+  visual: z.enum(QUESTION_VISUALS).optional(),
   /** Words in the question text, or a question id. */
   q: z.string().trim().min(2).max(100).optional(),
   gaps: GapList.optional(),

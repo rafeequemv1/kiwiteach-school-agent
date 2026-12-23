@@ -49,6 +49,7 @@ export function AdminQuestionTable() {
           ...(!orphans && filters.subject && { subject: filters.subject }),
           ...(filters.difficulty && { difficulty: filters.difficulty as 'Easy' }),
           ...(filters.kind && { kind: filters.kind as 'mcq' }),
+          ...(filters.visual && { visual: filters.visual as 'text' }),
           ...(words.length >= 2 && { q: words }),
           ...(filters.gaps.length > 0 && { gaps: filters.gaps.join(',') }),
           ...(filters.retired && { retired: 'true' }),

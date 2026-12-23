@@ -136,6 +136,32 @@ describe('GET question bank questions', () => {
     ]);
   });
 
+  it('filters by where the pictures are: question, options only, or none', async () => {
+    const get = async (visual: string) => {
+      const { status, body } = await callAs<Questions>(
+        seed.users.aOwner,
+        questionsPath(seed.schoolA, `chapterId=${chapter.licensed}&visual=${visual}`),
+      );
+      return { status, ids: (body.questions ?? []).map((q) => q.id) };
+    };
+    const figure = await get('figure');
+    const text = await get('text');
+    expect([figure.ids.length, text.ids.length]).toEqual([1, 2]);
+    expect((await get('options')).ids).toEqual([]);
+    const picked = text.ids[0] as string;
+    const old = await env.DB.prepare('select options from questions where id = ?')
+      .bind(picked)
+      .first<{ options: string }>();
+    const setOptions = (options: string) =>
+      env.DB.prepare('update questions set options = ? where id = ?').bind(options, picked).run();
+    await setOptions('[{"label":"A","text":"","image_key":"question-figures/a.png"}]');
+    expect((await get('options')).ids).toEqual([picked]);
+    expect((await get('text')).ids).toEqual([text.ids[1]]);
+    expect((await get('figure')).ids).toEqual(figure.ids);
+    await setOptions(old?.options ?? '[]');
+    expect((await get('other')).status).toBe(400);
+  });
+
   it("returns nothing from a collection the school wasn't granted", async () => {
     const { status, body } = await callAs<Questions>(
       seed.users.bTeacher,

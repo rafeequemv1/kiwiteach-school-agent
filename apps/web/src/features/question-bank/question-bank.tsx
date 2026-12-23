@@ -1,4 +1,10 @@
-import { DIFFICULTIES, type ResponseOf, type routes } from '@kiwiteach/shared';
+import {
+  DIFFICULTIES,
+  QUESTION_VISUALS,
+  type QuestionVisual,
+  type ResponseOf,
+  type routes,
+} from '@kiwiteach/shared';
 import { useState } from 'react';
 import { t } from '../../i18n';
 import { Button, CenteredMessage, QuietButton } from '../../ui';
@@ -106,7 +112,7 @@ function SchoolBank({
   const setChapter = (c: Chapter | null) => setChapterId(c?.id ?? null);
   const [difficulty, setDifficulty] = useState<BankFilters['difficulty']>();
   const [kind, setKind] = useState<BankFilters['kind']>();
-  const [figure, setFigure] = useState(false);
+  const [visual, setVisual] = useState<QuestionVisual>();
 
   if (bank.isPending) return <CenteredMessage>{t('common.loading')}</CenteredMessage>;
   if (bank.isError) {
@@ -124,7 +130,7 @@ function SchoolBank({
   }
 
   const filters: BankFilters | null = chapter
-    ? { chapterId: chapter.id, difficulty, kind, figure: figure ? 'true' : undefined }
+    ? { chapterId: chapter.id, difficulty, kind, visual }
     : null;
 
   return (
@@ -182,14 +188,21 @@ function SchoolBank({
                     </option>
                   ))}
                 </select>
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={figure}
-                    onChange={(e) => setFigure(e.target.checked)}
-                  />
-                  {t('bank.figuresOnly')}
-                </label>
+                <select
+                  aria-label={t('bank.visual')}
+                  className={`${SELECT} w-auto`}
+                  value={visual ?? ''}
+                  onChange={(e) => setVisual((e.target.value || undefined) as typeof visual)}
+                >
+                  <option value="">
+                    {t('bank.visual')}: {t('bank.all')}
+                  </option>
+                  {QUESTION_VISUALS.map((v) => (
+                    <option key={v} value={v}>
+                      {t(`bank.visual.${v}`)}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
             <ChapterMaterials

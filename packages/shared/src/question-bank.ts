@@ -49,12 +49,18 @@ export const BankChaptersResponse = z.object({
   chapters: z.array(BankChapter),
 });
 
+/** Where a question's pictures are: in the question itself, only in its options, or nowhere. */
+export const QUESTION_VISUALS = ['figure', 'options', 'text'] as const;
+export type QuestionVisual = (typeof QUESTION_VISUALS)[number];
+
 export const BankQuestionsQuery = z.object({
   chapterId: z.string().min(1).max(64),
   difficulty: DifficultySchema.optional(),
   kind: QuestionKindSchema.exclude(['other']).optional(),
   /** Only questions with a figure or picture options. */
   figure: z.stringbool().optional(),
+  /** Only questions with a figure, with pictures only in the options, or with text only. */
+  visual: z.enum(QUESTION_VISUALS).optional(),
   /** Words in the question text. */
   q: z.string().trim().min(2).max(100).optional(),
   /** Only questions with this topic tag. */

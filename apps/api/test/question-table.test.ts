@@ -110,6 +110,10 @@ describe('question table', () => {
     );
     const noFigure = await table(`collectionId=${kb}&gaps=figure`);
     expect(noFigure.body.rows.map((r) => r.question.id)).toEqual([q.figure]);
+    const visuals = await Promise.all(
+      ['figure', 'options', 'text'].map((v) => table(`collectionId=${kb}&visual=${v}`)),
+    );
+    expect(visuals.reduce((n, r) => n + r.body.total, 0)).toBe(3);
     const search = await table(`collectionId=${kb}&q=bare`);
     expect(search.body.rows.map((r) => r.question.id)).toEqual([q.bare]);
     expect((await table('')).status).toBe(400);

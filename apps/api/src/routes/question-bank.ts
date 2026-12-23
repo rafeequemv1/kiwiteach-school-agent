@@ -11,6 +11,7 @@ import {
   LIVE_STATUS,
   storeType,
   toStoreDifficulty,
+  visualSql,
 } from '../lib/bank-store';
 import { decodeCursor, encodeCursor } from '../lib/cursor';
 import { usageCounts } from '../lib/question-usage';
@@ -77,7 +78,7 @@ export const questionBankRoutes = new Hono<AppEnv>()
     validate('query', BankQuestionsQuery),
     async (c) => {
       const { schoolId } = c.req.valid('param');
-      const { chapterId, difficulty, kind, figure, q, topic, batch, limit, cursor } =
+      const { chapterId, difficulty, kind, figure, visual, q, topic, batch, limit, cursor } =
         c.req.valid('query');
       const after = cursor === undefined ? null : decodeCursor(cursor, QuestionCursor);
       const {
@@ -98,6 +99,7 @@ export const questionBankRoutes = new Hono<AppEnv>()
         if (q) filtered = filtered.where('q.stem', 'like', `%${q}%`);
         if (kind) filtered = filtered.where('q.question_type', '=', storeType(kind));
         if (figure) filtered = filtered.where(hasFigureSql);
+        if (visual) filtered = filtered.where(visualSql(visual));
         let page = filtered
           .select(QUESTION_COLUMNS)
           .orderBy('q.created_at')
