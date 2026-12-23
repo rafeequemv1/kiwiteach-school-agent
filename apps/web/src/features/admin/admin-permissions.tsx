@@ -38,6 +38,15 @@ const builtInGrants = (role: (typeof ROLES)[number]) =>
  * and the chosen role's General, Permissions and Members tabs on the right.
  */
 export function AdminPermissions() {
+  return (
+    <div className="grid min-w-0 gap-4">
+      <RolesPanel />
+      <PlatformAuditList />
+    </div>
+  );
+}
+
+function RolesPanel() {
   const roles = useCustomRoles();
   const [pick, setPick] = useState<Pick>({ kind: 'builtin', role: 'owner' });
   const [tab, setTab] = useState<Tab>('permissions');
@@ -315,7 +324,7 @@ function BuiltInDetail({ role, tab }: { role: (typeof ROLES)[number]; tab: Tab }
 }
 
 /** The latest changes operators made outside any school (roles, models, prompts). */
-export function PlatformAuditList() {
+function PlatformAuditList() {
   const audit = usePlatformAudit();
   return (
     <AdminSection title={t('platform.audit.title')}>

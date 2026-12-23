@@ -14,7 +14,7 @@ export const enAdminNav = {
   'adminNav.about.schools': 'Businesses, schools (centres), classes and members',
   'adminNav.about.ai': 'Which AI model each feature uses',
   'adminNav.about.blueprints': 'Exam paper blueprints',
-  'adminNav.about.users': 'Every account: schools, roles, custom roles and suspension',
+  'adminNav.about.users': 'Signups and every account',
   'adminNav.about.permissions': 'Built-in roles and custom roles with their permissions',
   'adminNav.about.billing': 'Subscription tiers, subscriptions and payments',
 } as const;

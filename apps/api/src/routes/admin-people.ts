@@ -2,18 +2,20 @@ import { constraintOf, type TenantDb } from '@kiwiteach/db';
 import {
   ACCOUNTS_PAGE,
   AccountCustomRoleBody,
+  type AccountFilter,
   AccountParams,
   AdminAccountsQuery,
   routes,
   SuspendBody,
 } from '@kiwiteach/shared';
 import { type Context, Hono } from 'hono';
-import { endUserSessions, googleLinked } from '../auth/session';
+import { activeSince, endUserSessions, googleLinked, lastSeen } from '../auth/session';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { now } from '../exams/exam-info';
 import { inChunks } from '../lib/chunks';
 import { asPlatform, forgetCustomGrants } from '../lib/tenant';
+import { userStats } from '../lib/user-stats';
 import { validate } from '../lib/validate';
 import { platformAudit } from '../platform/audit';
 
@@ -25,6 +27,7 @@ import { platformAudit } from '../platform/audit';
 
 const OPERATOR = ['operator'] as const;
 const ok = { ok: true } as const;
+const WEEK = 7 * 86_400;
 /** Staff and suspended accounts are few; a filter by them reads at most this many ids. */
 const MAX_FILTER_IDS = 1000;
 
@@ -41,8 +44,8 @@ async function requireUser(db: TenantDb, userId: string) {
   if (!user) throw new ApiError(404, 'user_not_found', 'No such user.');
 }
 
-async function filterIds(db: TenantDb, filter: 'all' | 'staff' | 'suspended') {
-  if (filter === 'all') return null;
+async function filterIds(db: TenantDb, filter: AccountFilter) {
+  if (filter !== 'staff' && filter !== 'suspended') return null;
   const rows =
     filter === 'staff'
       ? await db.query
@@ -63,7 +66,7 @@ async function accountsPage(
   c: Context<AppEnv>,
   db: TenantDb,
   q: string | undefined,
-  filter: 'all' | 'staff' | 'suspended',
+  filter: AccountFilter,
   offset: number,
 ) {
   const ids = await filterIds(db, filter);
@@ -79,6 +82,9 @@ async function accountsPage(
         ]),
       );
     }
+    if (filter === 'teacher' || filter === 'student') {
+      query = query.where('account_type', '=', filter);
+    }
     if (ids) query = query.where('id', 'in', ids);
     return query;
   };
@@ -87,7 +93,7 @@ async function accountsPage(
       .select(({ fn }) => fn.countAll<number>().as('n'))
       .executeTakeFirst(),
     base()
-      .select(['id', 'email', 'display_name', 'created_at'])
+      .select(['id', 'email', 'display_name', 'account_type', 'created_at'])
       .orderBy('created_at', 'desc')
       .orderBy('id')
       .limit(ACCOUNTS_PAGE)
@@ -96,7 +102,7 @@ async function accountsPage(
   ]);
   const total = Number(count?.n ?? 0);
   const page = rows.map((r) => r.id);
-  const [roles, custom, suspended, members, google] = await Promise.all([
+  const [roles, custom, suspended, members, google, seen] = await Promise.all([
     inChunks(page, (part) =>
       db.query
         .selectFrom('platform_roles')
@@ -126,6 +132,7 @@ async function accountsPage(
         .execute(),
     ),
     googleLinked(c, page),
+    lastSeen(c, page),
   ]);
   const schoolIds = [...new Set(members.map((m) => m.school_id))];
   const schools = await inChunks(schoolIds, (part) =>
@@ -140,7 +147,9 @@ async function accountsPage(
       id: r.id,
       email: r.email,
       displayName: r.display_name,
+      accountType: r.account_type,
       createdAt: r.created_at,
+      lastSeenAt: seen.get(r.id) ?? null,
       signIn: google.has(r.id) ? (['email', 'google'] as const) : (['email'] as const),
       platformRoles: roles.filter((x) => x.user_id === r.id).map((x) => x.role),
       customRoleId: customOf.get(r.id) ?? null,
@@ -165,6 +174,13 @@ export const adminPeopleRoutes = new Hono<AppEnv>()
     const { q, filter, offset } = c.req.valid('query');
     const body = await asPlatform(c, OPERATOR, (db) => accountsPage(c, db, q, filter, offset));
     return c.json(routes.adminAccounts.response.parse(body));
+  })
+
+  .get(routes.userStats.path, async (c) => {
+    const at = now();
+    const stats = await asPlatform(c, OPERATOR, (db) => userStats(db, at));
+    const activeWeek = await activeSince(c, at - WEEK);
+    return c.json(routes.userStats.response.parse({ ...stats, activeWeek }));
   })
 
   .patch(

@@ -1,18 +1,24 @@
-import { ACCOUNTS_PAGE, type ResponseOf, type routes } from '@kiwiteach/shared';
-import { ChevronDown, ChevronLeft, ChevronRight, RefreshCw, UserX } from 'lucide-react';
+import {
+  ACCOUNT_FILTERS,
+  ACCOUNTS_PAGE,
+  type AccountFilter,
+  type ResponseOf,
+  type routes,
+} from '@kiwiteach/shared';
+import { ChevronDown, ChevronLeft, ChevronRight, UserX } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
 import { t } from '../../i18n';
 import { GoogleLogo } from '../../ui/google-logo';
 import { failureText } from '../review/errors';
 import { AccountControls, accountDate } from './admin-account';
-import { AdminLoading, Chip, EmptyState, ICON_BUTTON, INPUT, SECONDARY } from './admin-kit';
-import { PlatformAuditList } from './admin-permissions';
-import { type AccountFilter, useAccounts, useCustomRoles } from './use-people';
+import { AdminLoading, Chip, EmptyState, ICON_BUTTON, INPUT } from './admin-kit';
+import { UserSummary } from './signup-chart';
+import { useAccounts, useCustomRoles } from './use-people';
 
 type Account = ResponseOf<typeof routes.adminAccounts>['accounts'][number];
 type RoleOption = { id: string; name: string };
 
-/** Admin > Users, laid out like the old Users page: search and role filter, one card per account. */
+/** Admin > Users, totals and daily signups, then every account, newest first. */
 export function AdminUsers() {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<AccountFilter>('all');
@@ -24,19 +30,8 @@ export function AdminUsers() {
   const data = accounts.data;
   return (
     <div className="grid min-w-0 gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="min-w-0 flex-1 text-[12px] text-kiwi-muted">{t('people.usersHint')}</p>
-        <button
-          type="button"
-          className={SECONDARY}
-          disabled={accounts.isFetching}
-          onClick={() => void accounts.refetch()}
-        >
-          <RefreshCw aria-hidden="true" className="size-3.5" />
-          {t('adminUi.refresh')}
-        </button>
-      </div>
-      <div className="grid gap-3 md:grid-cols-2">
+      <UserSummary />
+      <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_14rem]">
         <input
           type="search"
           value={search}
@@ -55,11 +50,13 @@ export function AdminUsers() {
             setFilter(e.target.value as AccountFilter);
             setOffset(0);
           }}
-          className={`${INPUT} uppercase tracking-wide`}
+          className={INPUT}
         >
-          <option value="all">{t('people.filterAll')}</option>
-          <option value="staff">{t('people.filterStaff')}</option>
-          <option value="suspended">{t('people.filterSuspended')}</option>
+          {ACCOUNT_FILTERS.map((f) => (
+            <option key={f} value={f}>
+              {t(`people.show.${f}`)}
+            </option>
+          ))}
         </select>
       </div>
       {accounts.error && (
@@ -79,7 +76,7 @@ export function AdminUsers() {
               type="button"
               aria-expanded={open === a.id}
               onClick={() => setOpen(open === a.id ? null : a.id)}
-              className="grid w-full min-w-0 grid-cols-1 items-center gap-3 p-3 text-left md:grid-cols-[1.6fr_0.8fr_1fr_1fr_auto]"
+              className="grid w-full min-w-0 grid-cols-1 items-center gap-3 p-3 text-left md:grid-cols-[2fr_1fr_1fr_1fr_auto]"
             >
               <AccountSummary account={a} roles={roles.data?.roles ?? []} />
               <span
@@ -134,12 +131,11 @@ export function AdminUsers() {
           </span>
         </div>
       )}
-      <PlatformAuditList />
     </div>
   );
 }
 
-/** The old row's columns: name and email, joined date, roles, schools and sign-in. */
+/** One row: who they are, account type and roles, joined, and last active. */
 function AccountSummary({ account: a, roles }: { account: Account; roles: RoleOption[] }) {
   const custom = roles.find((r) => r.id === a.customRoleId)?.name;
   return (
@@ -150,10 +146,8 @@ function AccountSummary({ account: a, roles }: { account: Account; roles: RoleOp
         </span>
         <span className="truncate font-medium text-kiwi-muted text-xs">{a.email}</span>
       </span>
-      <span className="font-medium text-[10px] text-kiwi-faint uppercase tracking-wide">
-        {accountDate(a.createdAt)}
-      </span>
       <span className="flex min-w-0 flex-wrap items-center gap-1">
+        <Chip>{t(`people.type.${a.accountType ?? 'unset'}`)}</Chip>
         {a.suspendedAt !== null && <Chip tone="rose">{t('people.suspended')}</Chip>}
         {a.platformRoles.map((r) => (
           <Chip key={r} tone="violet">
@@ -161,18 +155,15 @@ function AccountSummary({ account: a, roles }: { account: Account; roles: RoleOp
           </Chip>
         ))}
         {custom && <Chip tone="teal">{custom}</Chip>}
-        {a.suspendedAt === null && a.platformRoles.length === 0 && !custom && (
-          <Chip>{t('adminUi.member')}</Chip>
-        )}
       </span>
-      <span className="grid min-w-0 text-[11px] text-kiwi-muted">
-        <span className="truncate font-medium text-kiwi-text-2">
-          {t('adminUi.schoolCount', { count: a.schools.length })}
-        </span>
-        <span className="flex min-w-0 items-center gap-1 truncate">
-          {a.signIn.includes('google') && <GoogleLogo />}
-          {a.signIn.map((m) => t(m === 'google' ? 'people.google' : 'people.email')).join(', ')}
-        </span>
+      <span className="flex items-center gap-1.5 text-kiwi-muted text-xs">
+        {a.signIn.includes('google') && <GoogleLogo />}
+        {t('people.joined', { date: accountDate(a.createdAt) })}
+      </span>
+      <span className="text-kiwi-muted text-xs">
+        {a.lastSeenAt === null
+          ? t('people.signedOut')
+          : t('people.lastSeen', { date: accountDate(a.lastSeenAt) })}
       </span>
     </>
   );

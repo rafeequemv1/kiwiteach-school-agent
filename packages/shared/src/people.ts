@@ -17,16 +17,22 @@ export const PermissionSchema = z.enum(PERMISSION_KEYS as [Permission, ...Permis
 // Users
 
 export const ACCOUNTS_PAGE = 50;
+export const ACCOUNT_FILTERS = ['all', 'teacher', 'student', 'staff', 'suspended'] as const;
+export type AccountFilter = (typeof ACCOUNT_FILTERS)[number];
 export const AdminAccountsQuery = z.object({
   q: z.string().trim().max(254).optional(),
-  filter: z.enum(['all', 'staff', 'suspended']).default('all'),
+  filter: z.enum(ACCOUNT_FILTERS).default('all'),
   offset: z.coerce.number().int().min(0).max(100_000).default(0),
 });
 export const AdminAccount = z.object({
   id: z.string(),
   email: z.string(),
   displayName: z.string().nullable(),
+  /** Null until they choose teacher or student. */
+  accountType: z.enum(['teacher', 'student']).nullable(),
   createdAt: z.number(),
+  /** Last use, to about a day; null when no sign-in is open any more. */
+  lastSeenAt: z.number().nullable(),
   /** How they can sign in: an email code always, Google when linked. */
   signIn: z.array(z.enum(['email', 'google'])),
   platformRoles: z.array(PlatformRoleSchema),
@@ -47,6 +53,18 @@ export const AdminAccountsResponse = z.object({
   total: z.number(),
   nextOffset: z.number().nullable(),
 });
+/** How many days of signups the Users page can show. */
+export const SIGNUP_DAYS = 90;
+export const UserStatsResponse = z.object({
+  total: z.number(),
+  teachers: z.number(),
+  students: z.number(),
+  /** People who used the site in the last 7 days and are still signed in. */
+  activeWeek: z.number(),
+  /** One entry per day (India time), oldest first, ending today. */
+  days: z.array(z.object({ date: z.string(), count: z.number() })),
+});
+export type UserStatsResponse = z.infer<typeof UserStatsResponse>;
 export const AccountParams = z.object({ userId: Id });
 export const AccountCustomRoleBody = z.strictObject({ roleId: Id.nullable() });
 export const SuspendBody = z.strictObject({
@@ -128,6 +146,11 @@ export const peopleRoutes = {
     path: '/api/admin/accounts',
     query: AdminAccountsQuery,
     response: AdminAccountsResponse,
+  },
+  userStats: {
+    method: 'GET',
+    path: '/api/admin/user-stats',
+    response: UserStatsResponse,
   },
   setAccountCustomRole: {
     method: 'PATCH',

@@ -81,6 +81,30 @@ export async function googleLinked(c: Ctx, userIds: string[]): Promise<Set<strin
   return new Set(rows.map((r) => r.user_id));
 }
 
+/** When each of `userIds` last used the site, from their open sessions (kept to about a day). */
+export async function lastSeen(c: Ctx, userIds: string[]): Promise<Map<string, number>> {
+  if (!userIds.length) return new Map();
+  const rows = await createAuthDb(c.env.DB)
+    .query.selectFrom('sessions')
+    .select(({ fn }) => ['user_id', fn.max('refreshed_at').as('at')])
+    .where('user_id', 'in', userIds)
+    .groupBy('user_id')
+    .execute();
+  return new Map(rows.map((r) => [r.user_id, Number(r.at)]));
+}
+
+/** How many people used the site since `since`; demo accounts are not counted. */
+export async function activeSince(c: Ctx, since: number): Promise<number> {
+  const row = await createAuthDb(c.env.DB)
+    .query.selectFrom('sessions as s')
+    .innerJoin('users as u', 'u.id', 's.user_id')
+    .select(({ fn }) => fn.count<number>('s.user_id').distinct().as('n'))
+    .where('s.refreshed_at', '>=', since)
+    .where('u.demo_expires_at', 'is', null)
+    .executeTakeFirst();
+  return Number(row?.n ?? 0);
+}
+
 /** Signs this browser out. Safe to call when there is no session. */
 export async function endSession(c: Ctx): Promise<void> {
   const token = getCookie(c, SESSION_COOKIE, 'host');

@@ -1,5 +1,9 @@
 import { env } from 'cloudflare:workers';
-import type { AdminAccountsResponse, CustomRolesResponse } from '@kiwiteach/shared';
+import type {
+  AdminAccountsResponse,
+  CustomRolesResponse,
+  UserStatsResponse,
+} from '@kiwiteach/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type * as z from 'zod';
 import type { Bindings } from '../src/env';
@@ -51,6 +55,7 @@ describe('operator only', () => {
   it('refuses the people routes to everyone else', async () => {
     const calls: [string, string, unknown?][] = [
       ['GET', '/api/admin/accounts'],
+      ['GET', '/api/admin/user-stats'],
       ['GET', '/api/admin/custom-roles'],
       ['POST', '/api/admin/custom-roles', { name: 'X', description: null }],
       ['PATCH', `/api/admin/accounts/${u.aStudent}/suspension`, { suspended: true }],
@@ -63,6 +68,40 @@ describe('operator only', () => {
       const res = await callAs<ErrorJson>(u.aOwner, path, { method, body });
       expect(res.status, `${method} ${path}`).toBe(403);
     }
+  });
+});
+
+describe('users page', () => {
+  it('counts signups per India day, without demo accounts, and filters by type', async () => {
+    const stats = async () =>
+      (await callAs<UserStatsResponse>(operator, '/api/admin/user-stats')).body;
+    const before = await stats();
+    const now = Math.floor(Date.now() / 1000);
+    const add = (at: number, type: string, demo: number | null) => {
+      const id = crypto.randomUUID();
+      const host = demo ? 'demo.kiwiteach.invalid' : 'example.com';
+      return env.DB.prepare(
+        'insert into users (id, email, account_type, created_at, demo_expires_at) values (?, ?, ?, ?, ?)',
+      ).bind(id, `${id}@${host}`, type, at, demo);
+    };
+    // 18:30 UTC is midnight in India: one second apart, two different days.
+    const midnight = Math.floor((now + 19_800) / 86_400) * 86_400 - 19_800;
+    await env.DB.batch([
+      add(midnight, 'teacher', null),
+      add(midnight - 1, 'student', null),
+      add(midnight, 'teacher', now + 3600),
+    ]);
+    const after = await stats();
+    expect(after.days).toHaveLength(90);
+    const gained = after.days.map((d, i) => d.count - (before.days[i]?.count ?? 0));
+    expect(gained.slice(-2)).toEqual([1, 1]);
+    expect(gained.reduce((a, b) => a + b, 0)).toBe(2);
+    expect(after.total - before.total).toBe(2);
+    expect(after.teachers - before.teachers).toBe(1);
+    expect(after.activeWeek).toBeGreaterThan(0);
+    const { body } = await callAs<Accounts>(operator, '/api/admin/accounts?filter=student');
+    expect(body.accounts.length).toBeGreaterThan(0);
+    expect(body.accounts.every((a) => a.accountType === 'student')).toBe(true);
   });
 });
 

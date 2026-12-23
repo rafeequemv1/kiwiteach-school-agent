@@ -1,12 +1,10 @@
-import type { PlanTierBody } from '@kiwiteach/shared';
+import type { AccountFilter, PlanTierBody } from '@kiwiteach/shared';
 import { type Permission, routes } from '@kiwiteach/shared';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type * as z from 'zod';
 import { api } from '../../lib/api';
 
 /** People & access: accounts, custom roles, businesses, school details, subscription tiers. */
-
-export type AccountFilter = 'all' | 'staff' | 'suspended';
 
 export function useAccounts(q: string, filter: AccountFilter, offset: number) {
   return useQuery({
