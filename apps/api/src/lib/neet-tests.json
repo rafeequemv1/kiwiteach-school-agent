@@ -1275,7 +1275,6 @@
         "5e95a242-9869-5927-a483-712f5a88c88a",
         "b0c3f405-866d-5821-a545-4320edefaba0",
         "5a61c763-19c1-5158-a50b-3b0b1b858c39",
-        "9b1f142b-592b-55cf-a8db-e5906ea39265",
         "e1841d01-5203-5410-a100-5353066fe156",
         "6b1af2e0-eb4f-58cc-a01e-b8dbf41928e8",
         "6a6a683f-bcff-5324-ac5f-aaedff97b14f",
@@ -1286,9 +1285,9 @@
       ],
       "stats": {
         "easy": 21,
-        "medium": 3,
+        "medium": 2,
         "hard": 0,
-        "class11": 24,
+        "class11": 23,
         "class12": 0,
         "chapters": 1,
         "from": 2012,
@@ -2076,7 +2075,6 @@
         "4fd6ebb8-15ff-5a15-aab6-506d12be2eb6",
         "5324ea94-ae62-5a5d-a949-c9e89d52633e",
         "e7ea3cc5-dac6-5e23-ad48-e2f60b58f256",
-        "dad52b7e-3290-5ba5-a605-aaf825f4f7bb",
         "72875bae-848a-55e5-a643-ad68d25cc218",
         "0a900fa9-8ac3-52b2-af74-43ac249a58f4",
         "ae3d5f1a-9be4-550d-ab94-262b7e65655e",
@@ -2091,10 +2089,10 @@
         "6fdb59cf-131d-59b4-a982-d97ba7721bc1"
       ],
       "stats": {
-        "easy": 11,
+        "easy": 10,
         "medium": 7,
         "hard": 0,
-        "class11": 18,
+        "class11": 17,
         "class12": 0,
         "chapters": 1,
         "from": 2012,
@@ -2151,7 +2149,6 @@
         "909c3c7a-c6c4-53c6-a9a7-01e98ad221b4",
         "ebb1537b-ea76-54d9-ae90-965c4b8ce2fa",
         "7577489a-1ae2-578e-ad9d-b540e652ae16",
-        "240eb7db-5b8b-58dd-abf9-3ca57bd670bc",
         "5d568d75-8fd4-5a02-a65c-19d0521c3804",
         "cef952e0-a9a2-5c2e-aece-27f1339754f0",
         "08513367-3654-52c7-a4ed-18b13c47874f",
@@ -2172,11 +2169,11 @@
         "b7f8927a-a042-582a-afb6-7fa00a4e12ab"
       ],
       "stats": {
-        "easy": 14,
+        "easy": 13,
         "medium": 8,
         "hard": 2,
         "class11": 0,
-        "class12": 24,
+        "class12": 23,
         "chapters": 1,
         "from": 2012,
         "to": 2026
@@ -2201,7 +2198,6 @@
         "ddbc2480-df5a-5e00-ac37-da2609d105e9",
         "e6931e16-888b-55b3-abbe-ede4b9b578ba",
         "4809b20b-1b5e-5871-ad3f-eaa9342ff01d",
-        "ed86f8f2-87d8-5767-a9ed-f6e11daf6b1b",
         "dc13e487-b3d3-5e86-adfb-d266245d858d",
         "e6220c3e-b2dc-584c-a40e-96d8ff241817",
         "407673c5-50e4-52c4-a0b9-b167f49ee70a",
@@ -2226,11 +2222,11 @@
         "f9a9fb3e-a155-53a8-a238-db02e3cdaba7"
       ],
       "stats": {
-        "easy": 17,
+        "easy": 16,
         "medium": 18,
         "hard": 0,
         "class11": 0,
-        "class12": 35,
+        "class12": 34,
         "chapters": 1,
         "from": 2012,
         "to": 2026
@@ -2949,7 +2945,6 @@
         "f20cd523-a944-5fdc-a771-13568385761b",
         "367ca53f-74ea-5aa4-a318-377f159f545c",
         "e94e9d17-c43a-5bcb-a49e-4041c466259d",
-        "37d1bda9-d5bd-5912-a2be-cde8832c9cd9",
         "3e4be25d-a24a-59c5-af55-dacbb4b60731",
         "18221615-39af-53f4-a3d1-573503afedd5",
         "3657a625-281c-5413-ad21-b0077eb487c5",
@@ -2967,11 +2962,11 @@
         "e86f0603-3fc2-5d59-a808-cc3b61286bc3"
       ],
       "stats": {
-        "easy": 13,
+        "easy": 12,
         "medium": 12,
         "hard": 0,
         "class11": 0,
-        "class12": 25,
+        "class12": 24,
         "chapters": 1,
         "from": 2012,
         "to": 2026

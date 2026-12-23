@@ -299,7 +299,7 @@ async function chapterSite(c: Context<AppEnv>) {
   const cache =
     typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
   const key = new Request(
-    new URL(`/neet/pyq/${subject}${chapter ? `/${chapter}` : ''}?v=6f`, c.req.url).toString(),
+    new URL(`/neet/pyq/${subject}${chapter ? `/${chapter}` : ''}?v=7f`, c.req.url).toString(),
   );
   const hit = await cache?.match(key);
   if (hit) return hit;
