@@ -9,7 +9,7 @@ import { optionImageUrlsAt } from '@kiwiteach/questions/option-images';
 import type { BankQuestion } from '@kiwiteach/shared';
 import { type ReactNode, useState } from 'react';
 import { t } from '../../i18n';
-import { EnlargeButton, ZoomableFigure } from './figure-viewer';
+import { EnlargeButton, OptionPicture, ZoomableFigure } from './figure-viewer';
 import { FlagQuestion } from './flag-question';
 import { MathText, renderMath } from './math';
 
@@ -165,11 +165,11 @@ export function QuestionCard({
                 <span className="grid min-w-0 gap-1">
                   {option && <MathText text={option} />}
                   {images.map((src) => (
-                    <img
+                    <OptionPicture
                       key={src}
                       src={src}
-                      alt={`${LETTERS[i] ?? i + 1}`}
-                      loading="lazy"
+                      alt={t('bank.figure', { label: LETTERS[i] ?? `${i + 1}` })}
+                      tapOpens={!onSelect}
                       className="max-h-40 w-auto max-w-full rounded bg-white object-contain"
                     />
                   ))}

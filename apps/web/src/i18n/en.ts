@@ -173,7 +173,6 @@ export const en = {
   'bank.hideExplanation': 'Hide explanation',
   'bank.answer': 'Answer',
   'bank.figure': 'Figure {label}',
-  'bank.enlarge': 'Enlarge',
   'bank.enlargeLabel': 'Enlarge: {label}',
   'bank.figureClose': 'Close figure',
   'bank.figureSmaller': 'Smaller',

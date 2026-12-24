@@ -5,7 +5,7 @@ import {
   resolveFigureGridKind,
 } from '@kiwiteach/questions/figures';
 import { useState } from 'react';
-import { EnlargeSign, FigureViewer } from './FigureViewer';
+import { EnlargeHint, FigureViewer } from './FigureViewer';
 
 export function QuestionFigureGrid({
   slots,
@@ -51,7 +51,7 @@ export function QuestionFigureGrid({
               if (onOpen) onOpen(slot.src);
               else setOpenSrc(slot.src);
             }}
-            className="relative flex min-w-0 flex-col items-center justify-center rounded border border-zinc-200 bg-white p-1 hover:border-zinc-400"
+            className="relative flex min-w-0 items-center justify-center rounded border border-zinc-200 bg-white p-1 hover:border-zinc-400"
           >
             {!hideLabel ? (
               <span className="absolute left-1 top-1 z-10 rounded bg-zinc-900/80 px-1 text-[9px] font-bold text-white">
@@ -63,7 +63,7 @@ export function QuestionFigureGrid({
               alt={hideLabel ? 'Figure' : `Figure ${slot.label}`}
               className={`${imgClass} cursor-zoom-in`}
             />
-            {variant === 'thumb' ? null : <EnlargeSign />}
+            {variant === 'thumb' ? null : <EnlargeHint />}
           </button>
         ))}
       </div>

@@ -166,16 +166,14 @@ export function FigureViewer({
   );
 }
 
-/** The small "enlarge" line under a figure that opens; it never covers the figure. */
-function EnlargeSign() {
+/** A faint corner mark that a figure opens: no word, no box. */
+function EnlargeHint() {
   return (
-    <span
+    <Expand
+      size={12}
       aria-hidden
-      className="mt-1 flex w-full items-center justify-center gap-1 text-kiwi-muted text-xs print:hidden"
-    >
-      <Expand size={13} />
-      {t('bank.enlarge')}
-    </span>
+      className="pointer-events-none absolute right-1 bottom-1 text-kiwi-muted opacity-60 print:hidden"
+    />
   );
 }
 
@@ -198,17 +196,52 @@ export function ZoomableFigure({
         type="button"
         onClick={() => setOpen(true)}
         aria-label={t('bank.enlargeLabel', { label: alt })}
-        className={`cursor-zoom-in ${className}`}
+        className={`relative cursor-zoom-in ${className}`}
       >
         <img src={src} alt={alt} loading="lazy" className={`mx-auto ${imageClassName}`} />
-        <EnlargeSign />
+        <EnlargeHint />
       </button>
       {open ? <FigureViewer src={src} label={alt} onClose={() => setOpen(false)} /> : null}
     </>
   );
 }
 
-/** The enlarge button on an option's figure: the figure itself still chooses the option. */
+/**
+ * The picture of an answer option. While answering, a tap on it chooses the
+ * option; once the option cannot be changed, a tap opens the picture.
+ */
+export function OptionPicture({
+  src,
+  alt,
+  className,
+  tapOpens,
+}: {
+  src: string;
+  alt: string;
+  className: string;
+  tapOpens: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: the enlarge button beside it does the same */}
+      <img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        className={`touch-manipulation ${tapOpens ? 'cursor-zoom-in' : ''} ${className}`}
+        onClick={(e) => {
+          if (!tapOpens) return;
+          e.preventDefault();
+          setOpen(true);
+        }}
+      />
+      {open ? <FigureViewer src={src} label={alt} onClose={() => setOpen(false)} /> : null}
+    </>
+  );
+}
+
+/** The same faint mark on an answer option, under its letter; it opens the option's picture. */
 export function EnlargeButton({ src, alt }: { src: string; alt: string }) {
   const [open, setOpen] = useState(false);
   return (
@@ -221,9 +254,9 @@ export function EnlargeButton({ src, alt }: { src: string; alt: string }) {
           setOpen(true);
         }}
         aria-label={t('bank.enlargeLabel', { label: alt })}
-        className="-m-1.5 flex size-11 items-center justify-center rounded-lg text-kiwi-muted hover:bg-kiwi-hover hover:text-kiwi-text print:hidden"
+        className="-m-2 flex size-10 items-center justify-center text-kiwi-muted opacity-60 hover:opacity-100 print:hidden"
       >
-        <Expand size={17} aria-hidden />
+        <Expand size={12} aria-hidden />
       </button>
       {open ? <FigureViewer src={src} label={alt} onClose={() => setOpen(false)} /> : null}
     </>

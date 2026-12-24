@@ -7,7 +7,7 @@ import { hasOptionImageUrls, optionImageUrlsAt } from '@kiwiteach/questions/opti
 import { Check as CheckIcon, X as XIcon } from 'lucide-react';
 import { renderWithSmiles } from '../../../../utils/smilesRenderer';
 import type { Question } from '../../types';
-import { EnlargeButton } from '../FigureViewer';
+import { EnlargeButton, OptionPicture } from '../FigureViewer';
 import { alpha } from './examSessionUtils';
 import { textRenderer } from './examText';
 
@@ -117,11 +117,12 @@ export function ExamOptions({
             <div className="min-w-0 flex-1 overflow-x-auto overflow-y-hidden py-0.5 text-[15px] leading-6 text-zinc-800">
               {opt?.trim() ? renderWithSmiles(parseQ(opt), embedded ? 72 : 100) : null}
               {optionImgs.map((optionImg) => (
-                <img
+                <OptionPicture
                   key={optionImg}
                   src={optionImg}
                   alt={`Option ${alpha(idx)}`}
                   className="mt-2 max-h-48 w-full rounded-lg bg-white object-contain p-1"
+                  tapOpens={review}
                 />
               ))}
             </div>
