@@ -32,8 +32,8 @@ export interface Scoring {
   rowNames?: string[];
   /** The official file prints no marks for this paper: these are ours. */
   plain?: boolean;
-  /** Everyone got the marks, or the question was cancelled. */
-  given?: 'all' | 'cancelled';
+  /** Everyone got the marks, the question was cancelled, or it is drawn on paper and not marked here. */
+  given?: 'all' | 'cancelled' | 'drawing';
 }
 
 /** What a student gave: options, a typed number, or the columns chosen in each row. */
@@ -91,7 +91,9 @@ export function scoringOf(
   if (isObject(marks.row) && typeof marks.row.right === 'number') {
     out.row = { right: marks.row.right, wrong: Number(marks.row.wrong) || 0 };
   }
-  if (marks.given === 'all' || marks.given === 'cancelled') out.given = marks.given;
+  if (marks.given === 'all' || marks.given === 'cancelled' || marks.given === 'drawing') {
+    out.given = marks.given;
+  }
 
   if (kind === 'number') {
     const ranges = Array.isArray(key.ranges) ? key.ranges.filter(isRange) : [];
@@ -135,7 +137,7 @@ export const rowIsRight = (accepted: readonly number[][] | undefined, given: rea
 
 /** One question's marks, by the paper's own rules. */
 export function markAnswer(s: Scoring, answer: PaperAnswer | undefined): Mark {
-  if (s.given === 'cancelled') return { state: 'given', marks: 0, max: 0 };
+  if (s.given === 'cancelled' || s.given === 'drawing') return { state: 'given', marks: 0, max: 0 };
   if (s.given === 'all') return { state: 'given', marks: s.full, max: s.full };
   const max = s.full;
   const skipped: Mark = { state: 'skipped', marks: 0, max };

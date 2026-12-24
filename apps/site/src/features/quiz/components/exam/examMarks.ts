@@ -40,6 +40,9 @@ const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
 export function outcomeText(q: Question, mark: Mark, answered: boolean) {
   if (q.scoring?.given === 'all') return { text: 'Marks given to all', tone: 'text-zinc-500' };
   if (q.scoring?.given === 'cancelled') return { text: 'Cancelled', tone: 'text-zinc-500' };
+  if (q.scoring?.given === 'drawing') {
+    return { text: 'Drawing task · not marked here', tone: 'text-zinc-500' };
+  }
   const { scoring } = q;
   const keyed = scoring ? !!(scoring.keys ?? scoring.ranges ?? scoring.rows) : q.correctIndex >= 0;
   if (!keyed) return { text: 'No answer key for this question', tone: 'text-zinc-500' };
@@ -57,6 +60,7 @@ export function outcomeText(q: Question, mark: Mark, answered: boolean) {
 export function marksText(q: Question): string | null {
   const s = q.scoring;
   if (!s) return null;
+  if (s.given === 'drawing') return `${s.full} marks in the exam`;
   if (s.row)
     return `${signed(s.row.right)} for each right row, ${signed(s.row.wrong)} for a wrong one`;
   return `${signed(s.full)} / ${signed(s.wrong)}${s.perOption ? ', part marks' : ''}`;

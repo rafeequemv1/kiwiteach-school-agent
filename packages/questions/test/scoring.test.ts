@@ -45,6 +45,12 @@ describe('past-paper marking', () => {
     expect(markAnswer(whole, picks(0)).marks).toBe(-2);
   });
 
+  it('never marks a drawing task', () => {
+    const s = scoring('numeric', {}, { full: 50, wrong: 0, given: 'drawing' });
+    expect(s.given).toBe('drawing');
+    expect(markAnswer(s, { value: '5' })).toEqual({ state: 'given', marks: 0, max: 0 });
+  });
+
   it('accepts every option set the key allows', () => {
     const s = scoring(
       'mcq_multi',

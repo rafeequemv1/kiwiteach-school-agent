@@ -382,6 +382,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
     }
     if (isSubmitted) return;
     const k = e.key.toLowerCase();
+    if (currentQuestion?.scoring?.given === 'drawing') return;
     if (currentQuestion?.scoring?.kind === 'number') {
       if (!/^[\d.-]$/.test(k) && k !== 'backspace') return;
       e.preventDefault();

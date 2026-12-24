@@ -89,15 +89,18 @@ export function ExamQuestionCard({
   const figureLayout = resolveFigureLayout(currentQ);
   const explanation = review ? currentQ.explanation?.trim() : '';
   const sectionLabel = resolveExamSectionLabel(currentQ);
-  const questionKind = currentQ.scoring
-    ? SCORED_KINDS[currentQ.scoring.kind]
-    : isMatchingQuestionType(currentQ.type)
-      ? 'Matching'
-      : currentQ.type === 'reasoning'
-        ? 'Assertion and reason'
-        : currentQ.type === 'statements'
-          ? 'Statements'
-          : 'Single correct answer';
+  const isDrawing = currentQ.scoring?.given === 'drawing';
+  const questionKind = isDrawing
+    ? 'Drawing task'
+    : currentQ.scoring
+      ? SCORED_KINDS[currentQ.scoring.kind]
+      : isMatchingQuestionType(currentQ.type)
+        ? 'Matching'
+        : currentQ.type === 'reasoning'
+          ? 'Assertion and reason'
+          : currentQ.type === 'statements'
+            ? 'Statements'
+            : 'Single correct answer';
   const marking = marksText(currentQ);
   const about = [sectionLabel, questionKind, marking].filter(Boolean).join(' · ');
   const chosen = answers[currentQuestionIndex];
@@ -145,7 +148,7 @@ export function ExamQuestionCard({
             <span className={`text-sm font-semibold ${outcome.tone}`}>{outcome.text}</span>
           )}
           {embedded ? null : <FlagQuestion key={currentQ.id} questionId={currentQ.id} />}
-          {onShowExplanation && !review ? (
+          {onShowExplanation && !review && !isDrawing ? (
             <button
               type="button"
               onClick={onShowExplanation}
@@ -271,7 +274,12 @@ export function ExamQuestionCard({
                 onSelect={handleOptionSelect}
               />
             ) : null}
-            {currentQ.scoring && currentQ.options.length === 0 ? (
+            {isDrawing ? (
+              <p className="mt-3 rounded-2xl border border-zinc-200 bg-white p-4 text-sm text-zinc-600 sm:px-6">
+                Draw this on paper. It is not marked here and does not count in your score.
+              </p>
+            ) : null}
+            {currentQ.scoring && !isDrawing && currentQ.options.length === 0 ? (
               <div className="mt-3 rounded-2xl border border-zinc-200 bg-white p-4 sm:px-6">
                 <PaperAnswerInput
                   question={currentQ}
