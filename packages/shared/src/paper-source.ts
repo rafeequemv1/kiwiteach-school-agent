@@ -35,6 +35,12 @@ const JEE = {
   url: 'https://jeeadv.ac.in/archive.html',
 };
 
+const JEE_MAIN = {
+  body: 'the National Testing Agency (NTA)',
+  short: 'NTA, jeemain.nta.nic.in',
+  url: 'https://jeemain.nta.nic.in/',
+};
+
 /** NTA's first NEET. */
 const NTA_FROM = 2019;
 /** Years in which the paper was called the All India Pre-Medical Test. */
@@ -47,6 +53,9 @@ export function paperSources(exam: string, year: number | null): PaperSource[] {
   }
   if (exam === 'jee-advanced') {
     return [{ ...JEE, papers: `JEE (Advanced)${year ? ` ${year}` : ' and IIT-JEE papers'}` }];
+  }
+  if (exam === 'jee-main') {
+    return [{ ...JEE_MAIN, papers: `JEE (Main)${year ? ` ${year}` : ' papers'}` }];
   }
   if (exam !== 'neet') return [];
   if (year === null) {

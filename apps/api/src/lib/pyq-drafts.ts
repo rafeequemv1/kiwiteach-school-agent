@@ -37,9 +37,11 @@ export async function draftYearRows(main: TenantDb, exam: string, year: number) 
     .where('p.year', '=', year)
     .where('q.status', '!=', 'retired')
     .select(COLUMNS)
+    .orderBy('p.exam_date')
     .orderBy('p.paper_code')
     .orderBy('pq.question_number')
-    .limit(500)
+    // A JEE Main year is up to a dozen shifts of 75 questions.
+    .limit(1500)
     .execute();
   return rows.map((r) => legacyRow(r));
 }

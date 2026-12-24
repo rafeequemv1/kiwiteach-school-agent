@@ -58,6 +58,12 @@ const EXAMS: Record<string, Exam> = {
     paperMinutes: 180,
     ownMarks: true,
   },
+  'jee-main': {
+    slug: 'jee-main',
+    name: 'JEE Main',
+    secondsPerQuestion: 144,
+    paperMinutes: 180,
+  },
   'iiser-iat': { slug: 'iiser-iat', name: 'IISER IAT', secondsPerQuestion: 180 },
 };
 const MARKS = '+4 / −1';

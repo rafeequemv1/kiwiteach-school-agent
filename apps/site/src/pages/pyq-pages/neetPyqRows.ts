@@ -104,9 +104,11 @@ export function splitByPaper(rows: PyqRow[]): PyqPaper[] {
     if (!paper) {
       const date = formatExamDate(row.metadata?.exam_date);
       const note = row.metadata?.paper_note;
+      // JEE Main papers are named by date and shift already ("2 April 2026, Shift 1").
+      const named = /, shift \d$/i.test(key);
       const label = [
-        date ? `Exam of ${date}` : null,
-        key ? (/^paper /i.test(key) ? key : `code ${key}`) : null,
+        date && !named ? `Exam of ${date}` : null,
+        key ? (named || /^paper /i.test(key) ? key : `code ${key}`) : null,
       ]
         .filter(Boolean)
         .join(', ');
