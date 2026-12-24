@@ -57,6 +57,9 @@ export function paperSources(exam: string, year: number | null): PaperSource[] {
   if (exam === 'jee-main') {
     return [{ ...JEE_MAIN, papers: `JEE (Main)${year ? ` ${year}` : ' papers'}` }];
   }
+  if (exam === 'jee-main-paper-2') {
+    return [{ ...JEE_MAIN, papers: `JEE (Main) Paper 2${year ? `, ${year}` : ' papers'}` }];
+  }
   if (exam !== 'neet') return [];
   if (year === null) {
     return [

@@ -64,6 +64,12 @@ const EXAMS: Record<string, Exam> = {
     secondsPerQuestion: 144,
     paperMinutes: 180,
   },
+  'jee-main-paper-2': {
+    slug: 'jee-main-paper-2',
+    name: 'JEE Main Paper 2',
+    // 100 questions in 180 minutes; the drawing test of B.Arch is not part of the online test.
+    secondsPerQuestion: 108,
+  },
   'iiser-iat': { slug: 'iiser-iat', name: 'IISER IAT', secondsPerQuestion: 180 },
 };
 const MARKS = '+4 / −1';
