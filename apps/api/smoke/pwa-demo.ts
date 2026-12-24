@@ -90,14 +90,22 @@ export async function pwaDemoChecks(ctx: SmokeContext) {
     },
   );
 
-  await check('"Try a demo" opens a bannered sample school without signing up', async () => {
+  await check('a demo start opens a bannered sample school without signing up', async () => {
     const context = await ctx.browser.newContext();
     const visitor = await context.newPage();
     ctx.watch(visitor);
     try {
       await visitor.goto(`${base}/signup`);
-      await visitor.getByRole('button', { name: /try a demo school/i }).click();
-      await visitor.waitForURL(/\/app\/overview$/);
+      // The sign-in pages no longer offer the demo; the API that starts one is kept.
+      if ((await visitor.getByRole('button', { name: /demo/i }).count()) > 0) {
+        throw new Error('the sign-up page still offers a demo');
+      }
+      const started = await visitor.evaluate(async () => {
+        const res = await fetch('/api/auth/demo', { method: 'POST' });
+        return res.status;
+      });
+      if (started !== 201) throw new Error(`demo start: ${started}`);
+      await visitor.goto(`${base}/app/overview`);
       await visitor.getByText('Demo — data resets').waitFor();
       await visitor.goto(`${base}/app/students`);
       await visitor.getByText('Aanya Sharma').first().waitFor();

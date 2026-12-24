@@ -47,7 +47,8 @@ schools could not try anything without an account.
 **Demo mode.** The old demo was admins-only and in the browser. We keep its
 sample institute, its look (the violet banner) and its canned assistant, but
 make it what prospective schools need: "Try a demo school" on `/login` and
-`/signup`, no sign-up.
+`/signup`, no sign-up. (The button was taken off both pages on 2026-12-24;
+the API stays.)
 
 - `POST /api/auth/demo` makes a throwaway teacher account and a school,
   "KiwiTeach Demo Institute", filled from fixtures (`apps/api/src/demo/`):
