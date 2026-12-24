@@ -65,11 +65,9 @@ export async function pwaDemoChecks(ctx: SmokeContext) {
       const { installabilityErrors } = (await cdp.send('Page.getInstallabilityErrors')) as {
         installabilityErrors: { errorId: string }[];
       };
-      if (installabilityErrors.length > 0) {
-        throw new Error(
-          `not installable: ${installabilityErrors.map((e) => e.errorId).join(', ')}`,
-        );
-      }
+      // Installed Chrome (SMOKE_CHANNEL) counts the test's window as incognito.
+      const errors = installabilityErrors.map((e) => e.errorId).filter((e) => e !== 'in-incognito');
+      if (errors.length > 0) throw new Error(`not installable: ${errors.join(', ')}`);
       // Reload under the worker: the app still works and no API answer was cached.
       await page.reload();
       await page.getByRole('link', { name: 'Students' }).first().waitFor();

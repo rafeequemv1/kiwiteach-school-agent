@@ -77,6 +77,8 @@ export async function startWorker(
       `APP_URL:${vars.APP_URL ?? `http://127.0.0.1:${port}`}`,
       `AUTH_SECRET:${randomBytes(32).toString('hex')}`,
       'AI_FAKE:1',
+      // The one sender the binding allows, whatever .dev.vars says.
+      'EMAIL_FROM:login@kiwiteach.com',
       ...Object.entries(vars)
         .filter(([name]) => name !== 'APP_URL')
         .map(([name, value]) => `${name}:${value}`),

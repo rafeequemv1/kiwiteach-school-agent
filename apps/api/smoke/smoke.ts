@@ -7,10 +7,11 @@
  * the question bank and question review. Run: pnpm build && pnpm --filter @kiwiteach/api smoke
  *
  * SMOKE_CHANNEL=chrome uses the installed Chrome instead of Playwright's Chromium;
+ * SMOKE_SEEDED=<folder> starts from a copy of an earlier run's database (migrating is slow on Windows);
  * SMOKE_SHOTS=<folder> saves pictures of a few screens.
  * SMOKE_HOLD=/tmp/session.json keeps it running afterwards, signed in.
  */
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
@@ -127,7 +128,9 @@ async function check(name: string, fn: () => Promise<void>) {
 async function main() {
   const dir = mkdtempSync(join(tmpdir(), 'kiwiteach-smoke-'));
   const worker = await (async () => {
-    seed(dir);
+    const seeded = process.env.SMOKE_SEEDED;
+    if (seeded) cpSync(seeded, dir, { recursive: true });
+    else seed(dir);
     return startWorker(dir, billingVars, { userLimit: 3000 });
   })();
   const browser = await chromium.launch({ channel: process.env.SMOKE_CHANNEL });
@@ -373,7 +376,12 @@ async function main() {
   } finally {
     await browser.close();
     stopWorker(worker.child);
-    rmSync(dir, { recursive: true, force: true });
+    try {
+      rmSync(dir, { recursive: true, force: true });
+    } catch {
+      // Windows can still hold the files; that must not hide a failed check.
+      console.warn(`left ${dir}`);
+    }
   }
 
   if (problems.length > 0) {

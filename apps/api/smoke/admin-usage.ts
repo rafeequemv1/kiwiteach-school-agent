@@ -8,24 +8,19 @@ export async function adminUsageChecks(ctx: SmokeContext) {
   const { page, base, check } = ctx;
 
   await check('the operator sees a submitted test in the test history', async () => {
-    const saved = await page.evaluate(async () => {
-      const post = (path: string, body: unknown) =>
-        fetch(path, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify(body),
-        });
-      const opened = await post('/api/me/tests', {
-        kind: 'pyq',
-        exam: 'neet',
-        year: 2012,
-        questionCount: 5,
-      });
-      const { attemptId } = (await opened.json()) as { attemptId: string };
-      const result = { correct: 3, wrong: 1, durationSeconds: 600 };
-      return (await post(`/api/me/tests/${attemptId}/finish`, result)).status;
-    });
-    if (saved !== 200) throw new Error(`finish: HTTP ${saved}`);
+    const post = (path: string, body: unknown) =>
+      page.evaluate(
+        async ([to, json]) => {
+          const headers = { 'content-type': 'application/json' };
+          const res = await fetch(to, { method: 'POST', headers, body: json });
+          return (await res.json()) as { attemptId?: string };
+        },
+        [path, JSON.stringify(body)] as const,
+      );
+    const test = { kind: 'pyq', exam: 'neet', year: 2012, questionCount: 5 };
+    const { attemptId } = await post('/api/me/tests', test);
+    const result = { correct: 3, wrong: 1, durationSeconds: 600 };
+    await post(`/api/me/tests/${attemptId}/finish`, result);
     await page.goto(`${base}/app/admin/test-history`);
     await page.getByText('3 right, 1 wrong, 1 left').waitFor();
     await page.getByText('11 of 20').waitFor();
