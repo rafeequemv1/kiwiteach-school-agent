@@ -34,6 +34,7 @@ export const MockCatalogResponse = z.object({
   groups: z.array(
     z.object({
       id: z.string(),
+      slug: z.string(),
       name: z.string(),
       description: z.string().nullable(),
       tests: z.array(MockTestSummary),

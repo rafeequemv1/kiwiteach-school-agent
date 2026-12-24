@@ -1,7 +1,7 @@
 import { normalizeOptionImageUrls } from '@kiwiteach/questions/option-images';
 import type { Question, QuestionType } from '../../features/quiz/types';
 
-type PyqRow = {
+export type PyqRow = {
   id: string;
   question_text: string;
   options: unknown;

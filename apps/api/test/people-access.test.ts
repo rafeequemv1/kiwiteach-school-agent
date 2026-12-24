@@ -174,6 +174,22 @@ describe('accounts', () => {
     expect(staff.body.accounts.every((a) => a.platformRoles.length > 0)).toBe(true);
   });
 
+  it('shows the exam a student chose and what a teacher teaches', async () => {
+    const ask = (id: string, body: unknown) =>
+      callAs(id, '/api/me/onboarding', { method: 'POST', body });
+    const [student, teacher] = [crypto.randomUUID(), crypto.randomUUID()];
+    for (const id of [student, teacher]) await sessionFor(id);
+    await ask(student, { accountType: 'student', exams: ['iiser', 'neet'], targetYear: 2027 });
+    await ask(teacher, { accountType: 'teacher', classes: ['11', '12'], subjects: ['physics'] });
+    const { body } = await callAs<Accounts>(operator, '/api/admin/accounts');
+    const of = (id: string) => body.accounts.find((a) => a.id === id);
+    expect(of(student)?.accountType).toBe('student');
+    expect(of(student)?.answers).toMatchObject({ exams: ['iiser', 'neet'], targetYear: 2027 });
+    expect(of(teacher)?.accountType).toBe('teacher');
+    expect(of(teacher)?.answers).toMatchObject({ classes: ['11', '12'], subjects: ['physics'] });
+    expect(of(operator)?.answers ?? null).toBeNull();
+  });
+
   it('suspends: sessions end, sign-in is refused, and it can be lifted', async () => {
     const target = crypto.randomUUID();
     const token = await sessionFor(target);

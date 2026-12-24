@@ -48,7 +48,8 @@ export async function classChecks(
     ctx.watch(student);
     await ctx.signIn(student, STUDENT_EMAIL, 'student');
     await student.goto(`${base}/app/`);
-    await student.waitForURL(/\/app\/online-tests$/);
+    await student.waitForURL(/\/app\/home$/);
+    await student.getByRole('link', { name: 'Enter code' }).click();
     await student.getByLabel('Enter a test code or class code').fill(code);
     await student.getByRole('button', { name: 'Open test' }).click();
     await student.getByRole('heading', { name: 'Join Smoke 12A' }).waitFor();

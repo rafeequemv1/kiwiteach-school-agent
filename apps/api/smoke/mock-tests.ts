@@ -12,6 +12,8 @@ export async function mockTestChecks(ctx: SmokeContext) {
       await ctx.signIn(page, EMAIL, 'student');
       await page.goto(`${ctx.base}/app/`);
       await page.goto(`${ctx.base}/app/mock-tests`);
+      // The fixture's test is in the IISER collection; this student chose NEET.
+      await page.getByRole('button', { name: 'IISER IAT' }).click();
       await page.getByRole('heading', { name: 'Smoke Mock Test' }).waitFor();
       await page.getByRole('button', { name: 'Start test' }).click();
       await page.getByRole('timer').waitFor();

@@ -16,6 +16,10 @@ export type SectionId =
   | 'settings'
   | 'admin'
   | 'question-bank-review'
+  | 'home'
+  | 'past-papers'
+  | 'chapter-tests'
+  | 'results'
   | 'online-tests'
   | 'mock-tests';
 
@@ -31,7 +35,11 @@ export type IconName =
   | 'admin'
   | 'review'
   | 'laptop'
-  | 'flask';
+  | 'flask'
+  | 'home'
+  | 'pastPapers'
+  | 'chapters'
+  | 'results';
 
 export interface Section {
   id: SectionId;
@@ -98,6 +106,25 @@ export const SECTIONS: Record<SectionId, Section> = {
     description: 'section.review.about',
     icon: 'review',
   },
+  home: { id: 'home', title: 'section.home', description: 'section.home.about', icon: 'home' },
+  'past-papers': {
+    id: 'past-papers',
+    title: 'section.pastPapers',
+    description: 'section.pastPapers.about',
+    icon: 'pastPapers',
+  },
+  'chapter-tests': {
+    id: 'chapter-tests',
+    title: 'section.chapterTests',
+    description: 'section.chapterTests.about',
+    icon: 'chapters',
+  },
+  results: {
+    id: 'results',
+    title: 'section.results',
+    description: 'section.results.about',
+    icon: 'results',
+  },
   'online-tests': {
     id: 'online-tests',
     title: 'section.onlineTests',
@@ -136,6 +163,16 @@ const STAFF_NAV: SectionId[] = [
   'skills',
 ];
 
+/** What every student sees: practice first, then the tests their teacher sets. */
+const STUDENT_NAV: SectionId[] = [
+  'home',
+  'mock-tests',
+  'past-papers',
+  'chapter-tests',
+  'results',
+  'online-tests',
+];
+
 /**
  * Everything this person may do in any of their schools: each school's
  * effective permissions from GET /api/me (school role plus custom role
@@ -164,13 +201,13 @@ export function workspaceNav(
 ): SectionId[] {
   if (accountType === 'student') {
     const extra = perms ? STAFF_NAV.filter((id) => NEEDS[id] && holds(id, perms)) : [];
-    return ['online-tests', 'mock-tests', ...extra];
+    return [...STUDENT_NAV, ...extra];
   }
   return perms ? STAFF_NAV.filter((id) => holds(id, perms)) : STAFF_NAV;
 }
 
 export function homeSection(accountType: AccountType): SectionId {
-  return accountType === 'student' ? 'online-tests' : 'ai-chat';
+  return accountType === 'student' ? 'home' : 'ai-chat';
 }
 
 /** Sections this person may open; others send them to their home section. */
@@ -184,10 +221,10 @@ export function canOpen(
   // The platform admin pages are for KiwiTeach operators; schools manage themselves in Settings.
   if (id === 'admin') return operator;
   if (accountType === 'student') {
-    if (id === 'online-tests' || id === 'mock-tests') return true;
+    if (STUDENT_NAV.includes(id)) return true;
     return perms !== null && NEEDS[id] !== undefined && holds(id, perms);
   }
-  if (id === 'online-tests' || id === 'mock-tests') return false;
+  if (STUDENT_NAV.includes(id)) return false;
   return perms === null || holds(id, perms);
 }
 

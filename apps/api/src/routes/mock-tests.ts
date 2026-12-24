@@ -150,7 +150,7 @@ export const mockTestRoutes = new Hono<AppEnv>()
       const [databases, tests, attempts] = await Promise.all([
         db.query
           .selectFrom('b2c_mock_databases')
-          .select(['id', 'name', 'description'])
+          .select(['id', 'slug', 'name', 'description'])
           .where('is_active', '=', 1)
           .orderBy('sort_order')
           .execute(),
@@ -172,6 +172,7 @@ export const mockTestRoutes = new Hono<AppEnv>()
       return databases
         .map((d) => ({
           id: d.id,
+          slug: d.slug,
           name: d.name,
           description: d.description,
           tests: tests

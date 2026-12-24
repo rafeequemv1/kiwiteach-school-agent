@@ -13,18 +13,22 @@ import { ComingSoon } from './coming-soon';
 import {
   Admin,
   AiChat,
+  ChapterTests,
   ClassTests,
   ExamTake,
   MockTake,
   MockTests,
+  MyResults,
   OnlineExams,
   OnlineTests,
   Overview,
+  PastPapers,
   PrintPaper,
   QuestionBank,
   Reports,
   Settings,
   Skills,
+  StudentHome,
   Students,
 } from './lazy-sections';
 import { SIDEBAR, useSidebarWidth } from './panel-width';
@@ -32,6 +36,7 @@ import { ResizeHandle } from './resize-handle';
 import { pathForSection, sectionFromPath, usePath } from './route';
 import { canOpen, homeSection, permissionsIn, SECTIONS, type SectionId } from './sections';
 import { Sidebar } from './sidebar';
+import { StudentTabs } from './student-tabs';
 
 type Me = ResponseOf<typeof routes.me>;
 
@@ -229,6 +234,14 @@ export function AppShell({ me }: { me: Me }) {
               <ClassTests me={me} />
             ) : active === 'online-exams' ? (
               <OnlineExams me={me} />
+            ) : active === 'home' ? (
+              <StudentHome me={me} />
+            ) : active === 'past-papers' ? (
+              <PastPapers />
+            ) : active === 'chapter-tests' ? (
+              <ChapterTests />
+            ) : active === 'results' ? (
+              <MyResults />
             ) : active === 'online-tests' ? (
               <OnlineTests />
             ) : active === 'students' ? (
@@ -250,6 +263,7 @@ export function AppShell({ me }: { me: Me }) {
             )}
           </Loading>
         </main>
+        {accountType === 'student' && <StudentTabs active={active} onOpen={open} />}
       </div>
     </div>
   );

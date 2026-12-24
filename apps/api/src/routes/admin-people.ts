@@ -102,7 +102,7 @@ async function accountsPage(
   ]);
   const total = Number(count?.n ?? 0);
   const page = rows.map((r) => r.id);
-  const [roles, custom, suspended, members, google, seen] = await Promise.all([
+  const [roles, custom, suspended, members, answers, google, seen] = await Promise.all([
     inChunks(page, (part) =>
       db.query
         .selectFrom('platform_roles')
@@ -131,6 +131,14 @@ async function accountsPage(
         .where('user_id', 'in', part)
         .execute(),
     ),
+    inChunks(page, (part) =>
+      db.query
+        .selectFrom('user_onboarding')
+        .select(['user_id', 'exams', 'target_year', 'classes', 'subjects'])
+        .where('user_id', 'in', part)
+        .where('skipped', '=', 0)
+        .execute(),
+    ),
     googleLinked(c, page),
     lastSeen(c, page),
   ]);
@@ -140,9 +148,11 @@ async function accountsPage(
   );
   const schoolName = new Map(schools.map((s) => [s.id, s.name]));
   const customOf = new Map(custom.map((r) => [r.user_id, r.role_id]));
+  const answersOf = new Map(answers.map((a) => [a.user_id, a]));
   const suspendedOf = new Map(suspended.map((s) => [s.user_id, s]));
   const accounts = rows.map((r) => {
     const s = suspendedOf.get(r.id);
+    const a = answersOf.get(r.id);
     return {
       id: r.id,
       email: r.email,
@@ -155,6 +165,14 @@ async function accountsPage(
       customRoleId: customOf.get(r.id) ?? null,
       suspendedAt: s?.created_at ?? null,
       suspendReason: s?.reason ?? null,
+      answers: a
+        ? {
+            exams: JSON.parse(a.exams),
+            targetYear: a.target_year,
+            classes: JSON.parse(a.classes),
+            subjects: JSON.parse(a.subjects),
+          }
+        : null,
       schools: members
         .filter((m) => m.user_id === r.id)
         .map((m) => ({

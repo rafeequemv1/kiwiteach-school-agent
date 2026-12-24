@@ -1,17 +1,21 @@
-import { FlaskConical, History, Sparkles } from 'lucide-react';
+import type { StudyExam } from '@kiwiteach/shared';
+import { History, Sparkles } from 'lucide-react';
 import { t } from '../../i18n';
-import { Button, CenteredMessage } from '../../ui';
+import { Button, QuietButton } from '../../ui';
+import { useMe } from '../auth/use-me';
 import { Practice } from '../practice/practice';
 import { PRACTICE_PATH } from '../practice/use-practice';
 import { failureText } from '../review/errors';
 import { usePath } from '../shell/route';
+import { MockSeries, SubjectTests } from '../study/mock-series';
+import { CARD, StudyPage } from '../study/study-page';
 import { MockResult } from './mock-result';
 import { MOCK_PATH, mockTarget, useMockCatalog, useMockHistory } from './use-mock-tests';
 
 const when = (iso: string) =>
   new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
-/** Mock tests: the free tests to take, and this student's past attempts. */
+/** Mock tests: the exam's full mocks and subject tests, then the ones taken inside the app. */
 export function MockTests() {
   const [path, navigate] = usePath();
   const target = mockTarget(path);
@@ -25,49 +29,56 @@ export function MockTests() {
       />
     );
   }
-  return <Catalog onTake={(id) => navigate(`${MOCK_PATH}/${id}/take`)} />;
+  return (
+    <StudyPage title={t('section.mockTests')} intro={t('study.mocks.intro')}>
+      {(data) => (
+        <>
+          <MockSeries data={data} />
+          <SubjectTests data={data} />
+          <MoreMocks exam={data.exam} onTake={(id) => navigate(`${MOCK_PATH}/${id}/take`)} />
+        </>
+      )}
+    </StudyPage>
+  );
 }
 
-function Catalog({ onTake }: { onTake: (testId: string) => void }) {
+/** The mock collection of each exam (b2c_mock_databases.slug). */
+const COLLECTION: Record<StudyExam, string> = { neet: 'neet', 'iiser-iat': 'iiser' };
+
+/** Tests taken inside the app (the b2c collections), practice from a school's bank, and past attempts. */
+function MoreMocks({ exam, onTake }: { exam: StudyExam; onTake: (testId: string) => void }) {
   const [, navigate] = usePath();
+  const me = useMe();
   const catalog = useMockCatalog();
   const history = useMockHistory();
-  if (catalog.isPending) return <CenteredMessage>{t('common.loading')}</CenteredMessage>;
+  if (catalog.isPending) return null;
   if (catalog.isError) {
     return (
-      <CenteredMessage>
-        <span className="grid justify-items-center gap-3">
-          {failureText(catalog.error)}
-          <Button onClick={() => catalog.refetch()}>{t('common.retry')}</Button>
-        </span>
-      </CenteredMessage>
+      <p role="alert" className="flex items-center gap-3 text-sm">
+        {failureText(catalog.error)}
+        <QuietButton onClick={() => catalog.refetch()}>{t('common.retry')}</QuietButton>
+      </p>
     );
   }
   const attempts = history.data?.attempts ?? [];
+  const groups = catalog.data.groups.filter(
+    (g) => g.slug === COLLECTION[exam] && g.tests.length > 0,
+  );
   return (
-    <div className="mx-auto grid w-full max-w-4xl grid-cols-[minmax(0,1fr)] content-start gap-6 p-4 sm:p-6">
-      <div className="grid gap-1">
-        <h1 className="font-semibold text-xl tracking-tight">{t('section.mockTests')}</h1>
-        <p className="text-kiwi-muted text-sm">{t('mock.intro')}</p>
-      </div>
-      <section className="flex flex-wrap items-center gap-3 rounded-2xl border border-kiwi-border bg-kiwi-surface p-4">
-        <Sparkles aria-hidden="true" className="size-6 text-brand-600" />
-        <div className="grid min-w-0 flex-1 gap-0.5">
-          <h2 className="font-semibold">{t('practice.title')}</h2>
-          <p className="text-kiwi-muted text-sm">{t('practice.card')}</p>
-        </div>
-        <Button onClick={() => navigate(PRACTICE_PATH)}>{t('practice.open')}</Button>
-      </section>
-      {catalog.data.groups.length === 0 && (
-        <div className="grid justify-items-center gap-3 rounded-2xl border border-kiwi-border border-dashed p-10 text-center">
-          <FlaskConical aria-hidden="true" className="size-8 text-kiwi-muted" />
-          <p className="text-sm">{t('mock.none')}</p>
-        </div>
+    <>
+      {(me.data?.schools.length ?? 0) > 0 && (
+        <section className={`${CARD} flex flex-wrap items-center gap-3 p-4`}>
+          <Sparkles aria-hidden="true" className="size-6 text-brand-600" />
+          <div className="grid min-w-0 flex-1 gap-0.5">
+            <h2 className="font-semibold">{t('practice.title')}</h2>
+            <p className="text-kiwi-muted text-sm">{t('practice.card')}</p>
+          </div>
+          <Button onClick={() => navigate(PRACTICE_PATH)}>{t('practice.open')}</Button>
+        </section>
       )}
-      {catalog.data.groups.map((g) => (
+      {groups.map((g) => (
         <section key={g.id} className="grid min-w-0 gap-3">
-          <h2 className="font-semibold">{g.name}</h2>
-          {g.description && <p className="text-kiwi-muted text-sm">{g.description}</p>}
+          <h2 className="font-semibold text-base">{t('study.more')}</h2>
           <ul className="grid gap-3 sm:grid-cols-2">
             {g.tests.map((test) => (
               <li
@@ -133,6 +144,6 @@ function Catalog({ onTake }: { onTake: (testId: string) => void }) {
           </ul>
         </section>
       )}
-    </div>
+    </>
   );
 }

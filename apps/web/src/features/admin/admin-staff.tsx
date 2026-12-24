@@ -5,20 +5,34 @@ import {
   type ResponseOf,
   type routes,
 } from '@kiwiteach/shared';
-import { ChevronDown, ChevronLeft, ChevronRight, UserX } from 'lucide-react';
+import { ChevronDown, UserX } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
 import { t } from '../../i18n';
 import { GoogleLogo } from '../../ui/google-logo';
 import { failureText } from '../review/errors';
 import { AccountControls, accountDate } from './admin-account';
-import { AdminLoading, Chip, EmptyState, ICON_BUTTON, INPUT } from './admin-kit';
+import { AdminLoading, Chip, EmptyState, INPUT, PANEL, TH, THEAD } from './admin-kit';
+import { Pager } from './pager';
 import { UserSummary } from './signup-chart';
 import { useAccounts, useCustomRoles } from './use-people';
 
 type Account = ResponseOf<typeof routes.adminAccounts>['accounts'][number];
 type RoleOption = { id: string; name: string };
 
-/** Admin > Users, totals and daily signups, then every account, newest first. */
+const COLUMNS = [
+  'name',
+  'email',
+  'role',
+  'exam',
+  'year',
+  'classes',
+  'subjects',
+  'joined',
+  'seen',
+  'more',
+] as const;
+
+/** Admin > Users, totals and daily signups, then every account in one sheet, newest first. */
 export function AdminUsers() {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<AccountFilter>('all');
@@ -66,105 +80,137 @@ export function AdminUsers() {
       )}
       {accounts.isPending && <AdminLoading>{t('adminUi.loadingUsers')}</AdminLoading>}
       {data?.accounts.length === 0 && <EmptyState icon={UserX}>{t('admin.noUsers')}</EmptyState>}
-      <ul className="grid gap-2">
-        {data?.accounts.map((a) => (
-          <li
-            key={a.id}
-            className="rounded-xl border border-kiwi-border bg-kiwi-surface transition-colors hover:border-kiwi-border-strong"
-          >
-            <button
-              type="button"
-              aria-expanded={open === a.id}
-              onClick={() => setOpen(open === a.id ? null : a.id)}
-              className="grid w-full min-w-0 grid-cols-1 items-center gap-3 p-3 text-left md:grid-cols-[2fr_1fr_1fr_1fr_auto]"
-            >
-              <AccountSummary account={a} roles={roles.data?.roles ?? []} />
-              <span
-                className={`grid size-8 place-items-center justify-self-end rounded-md border ${open === a.id ? 'border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-zinc-900' : 'border-kiwi-border text-kiwi-muted'}`}
-              >
-                <ChevronDown
-                  aria-hidden="true"
-                  className={`size-4 transition-transform ${open === a.id ? 'rotate-180' : ''}`}
+      {data && data.accounts.length > 0 && (
+        <div className={`${PANEL} overflow-x-auto`}>
+          <table className="w-full min-w-5xl border-collapse text-left text-xs">
+            <thead className={THEAD}>
+              <tr>
+                {COLUMNS.map((c) => (
+                  <th key={c} scope="col" className={`${TH} whitespace-nowrap px-3 py-2`}>
+                    {t(`people.col.${c}`)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {data.accounts.map((a) => (
+                <AccountRow
+                  key={a.id}
+                  account={a}
+                  roles={roles.data?.roles ?? []}
+                  open={open === a.id}
+                  onToggle={() => setOpen(open === a.id ? null : a.id)}
                 />
-              </span>
-            </button>
-            {open === a.id && (
-              <AccountControls
-                key={`${a.id}${a.platformRoles.join()}${a.customRoleId}${a.suspendedAt}`}
-                account={a}
-                roles={roles.data?.roles ?? []}
-              />
-            )}
-          </li>
-        ))}
-      </ul>
-      {data && data.total > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="font-medium text-kiwi-muted uppercase tracking-wide">
-            {t('people.range', {
-              from: offset + 1,
-              to: offset + data.accounts.length,
-              total: data.total,
-            })}
-          </span>
-          <span className="flex gap-1">
-            <button
-              type="button"
-              className={ICON_BUTTON}
-              aria-label={t('people.previous')}
-              title={t('people.previous')}
-              disabled={offset === 0}
-              onClick={() => setOffset(Math.max(0, offset - ACCOUNTS_PAGE))}
-            >
-              <ChevronLeft aria-hidden="true" className="size-4" />
-            </button>
-            <button
-              type="button"
-              className={ICON_BUTTON}
-              aria-label={t('people.next')}
-              title={t('people.next')}
-              disabled={data.nextOffset === null}
-              onClick={() => data.nextOffset !== null && setOffset(data.nextOffset)}
-            >
-              <ChevronRight aria-hidden="true" className="size-4" />
-            </button>
-          </span>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
+      <Pager
+        offset={offset}
+        shown={data?.accounts.length ?? 0}
+        total={data?.total ?? 0}
+        size={ACCOUNTS_PAGE}
+        onOffset={setOffset}
+      />
     </div>
   );
 }
 
-/** One row: who they are, account type and roles, joined, and last active. */
-function AccountSummary({ account: a, roles }: { account: Account; roles: RoleOption[] }) {
+const CELL =
+  'whitespace-nowrap border-kiwi-border border-t border-l px-3 py-1.5 align-middle first:border-l-0';
+
+/** One line of the sheet, and its controls under it when opened. */
+function AccountRow({
+  account: a,
+  roles,
+  open,
+  onToggle,
+}: {
+  account: Account;
+  roles: RoleOption[];
+  open: boolean;
+  onToggle: () => void;
+}) {
   const custom = roles.find((r) => r.id === a.customRoleId)?.name;
+  const name = a.displayName ?? t('adminUi.unnamed');
+  const { answers } = a;
+  const student = a.accountType === 'student';
+  const teacher = a.accountType === 'teacher';
+  /** What they answered; "Not answered" only where the question applies to them. */
+  const cell = (applies: boolean, text: string | undefined) =>
+    applies ? text || <span className="text-kiwi-faint">{t('people.notAnswered')}</span> : null;
   return (
     <>
-      <span className="grid min-w-0">
-        <span className="truncate font-semibold text-kiwi-text text-sm">
-          {a.displayName ?? t('adminUi.unnamed')}
-        </span>
-        <span className="truncate font-medium text-kiwi-muted text-xs">{a.email}</span>
-      </span>
-      <span className="flex min-w-0 flex-wrap items-center gap-1">
-        <Chip>{t(`people.type.${a.accountType ?? 'unset'}`)}</Chip>
-        {a.suspendedAt !== null && <Chip tone="rose">{t('people.suspended')}</Chip>}
-        {a.platformRoles.map((r) => (
-          <Chip key={r} tone="violet">
-            {t(r === 'reviewer' ? 'admin.reviewer' : 'admin.operator')}
-          </Chip>
-        ))}
-        {custom && <Chip tone="teal">{custom}</Chip>}
-      </span>
-      <span className="flex items-center gap-1.5 text-kiwi-muted text-xs">
-        {a.signIn.includes('google') && <GoogleLogo />}
-        {t('people.joined', { date: accountDate(a.createdAt) })}
-      </span>
-      <span className="text-kiwi-muted text-xs">
-        {a.lastSeenAt === null
-          ? t('people.signedOut')
-          : t('people.lastSeen', { date: accountDate(a.lastSeenAt) })}
-      </span>
+      <tr className={open ? 'bg-kiwi-surface-muted' : 'hover:bg-kiwi-hover'}>
+        <td className={CELL}>
+          <span className="font-semibold text-kiwi-text">{name}</span>
+        </td>
+        <td className={CELL}>
+          <span className="flex items-center gap-2">
+            {a.email}
+            {a.signIn.includes('google') && <GoogleLogo />}
+          </span>
+        </td>
+        <td className={CELL}>
+          <span className="flex items-center gap-1">
+            <Chip tone={student ? 'violet' : teacher ? 'teal' : undefined}>
+              {t(`people.type.${a.accountType ?? 'unset'}`)}
+            </Chip>
+            {a.suspendedAt !== null && <Chip tone="rose">{t('people.suspended')}</Chip>}
+            {a.platformRoles.map((r) => (
+              <Chip key={r}>{t(r === 'reviewer' ? 'admin.reviewer' : 'admin.operator')}</Chip>
+            ))}
+            {custom && <Chip>{custom}</Chip>}
+          </span>
+        </td>
+        <td className={CELL}>
+          {cell(student, answers?.exams.map((id) => t(`onboarding.exam.${id}`)).join(', '))}
+        </td>
+        <td className={`${CELL} tabular-nums`}>
+          {cell(
+            student,
+            answers?.exams.length
+              ? String(answers.targetYear ?? t('onboarding.notSure'))
+              : undefined,
+          )}
+        </td>
+        <td className={CELL}>
+          {cell(teacher, answers?.classes.map((id) => t(`onboarding.class.${id}`)).join(', '))}
+        </td>
+        <td className={CELL}>
+          {cell(teacher, answers?.subjects.map((id) => t(`onboarding.subject.${id}`)).join(', '))}
+        </td>
+        <td className={`${CELL} text-kiwi-muted tabular-nums`}>{accountDate(a.createdAt)}</td>
+        <td className={`${CELL} text-kiwi-muted tabular-nums`}>
+          {a.lastSeenAt === null ? t('people.signedOut') : accountDate(a.lastSeenAt)}
+        </td>
+        <td className={CELL}>
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-label={t('people.manage', { name })}
+            onClick={onToggle}
+            className="grid size-7 place-items-center rounded-md hover:bg-kiwi-hover focus-visible:outline-2 focus-visible:outline-brand-600"
+          >
+            <ChevronDown
+              aria-hidden="true"
+              className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`}
+            />
+          </button>
+        </td>
+      </tr>
+      {open && (
+        <tr>
+          <td colSpan={COLUMNS.length} className="p-0">
+            <AccountControls
+              key={`${a.platformRoles.join()}${a.customRoleId}${a.suspendedAt}`}
+              account={a}
+              roles={roles}
+            />
+          </td>
+        </tr>
+      )}
     </>
   );
 }

@@ -31,6 +31,18 @@ export const MockTests = lazy(() =>
 export const MockTake = lazy(() =>
   import('../mock-tests/mock-take').then((m) => ({ default: m.MockTake })),
 );
+export const StudentHome = lazy(() =>
+  import('../study/student-home').then((m) => ({ default: m.StudentHome })),
+);
+export const PastPapers = lazy(() =>
+  import('../study/past-papers').then((m) => ({ default: m.PastPapers })),
+);
+export const ChapterTests = lazy(() =>
+  import('../study/chapter-tests').then((m) => ({ default: m.ChapterTests })),
+);
+export const MyResults = lazy(() =>
+  import('../study/my-results').then((m) => ({ default: m.MyResults })),
+);
 export const Students = lazy(() =>
   import('../students/students').then((m) => ({ default: m.Students })),
 );

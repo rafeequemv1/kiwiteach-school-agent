@@ -1,5 +1,6 @@
 import * as z from 'zod';
 import type { RouteSpec } from './contract';
+import { ONBOARDING_CLASSES, ONBOARDING_EXAMS, ONBOARDING_SUBJECTS } from './onboarding';
 import { PlatformRoleSchema } from './review';
 import { PERMISSION_KEYS, type Permission, ROLES } from './roles';
 
@@ -39,6 +40,15 @@ export const AdminAccount = z.object({
   customRoleId: z.string().nullable(),
   suspendedAt: z.number().nullable(),
   suspendReason: z.string().nullable(),
+  /** What they told us when they joined (onboarding.ts); null when they have not been asked. */
+  answers: z
+    .object({
+      exams: z.array(z.enum(ONBOARDING_EXAMS)),
+      targetYear: z.number().nullable(),
+      classes: z.array(z.enum(ONBOARDING_CLASSES)),
+      subjects: z.array(z.enum(ONBOARDING_SUBJECTS)),
+    })
+    .nullable(),
   schools: z.array(
     z.object({
       id: z.string(),

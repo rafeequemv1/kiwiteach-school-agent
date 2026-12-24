@@ -29,6 +29,15 @@ export async function adminUsageChecks(ctx: SmokeContext) {
     }
   });
 
+  await check('the operator sees users in a table with what they chose', async () => {
+    await page.goto(`${base}/app/admin/users`);
+    await page.getByRole('columnheader', { name: 'Subjects taught' }).waitFor();
+    await page.getByRole('cell', { name: 'Class 11', exact: true }).first().waitFor();
+    if (process.env.SMOKE_SHOTS) {
+      await page.screenshot({ path: `${process.env.SMOKE_SHOTS}/users.png` });
+    }
+  });
+
   await check('the operator reads an AI chat from Users', async () => {
     await page.goto(`${base}/app/admin/users`);
     await page.getByRole('tab', { name: 'AI chats' }).click();

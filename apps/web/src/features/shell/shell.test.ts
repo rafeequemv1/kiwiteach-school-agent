@@ -4,6 +4,8 @@ import { initialsFor } from './account-menu';
 import { pathForSection, sectionFromPath } from './route';
 import { canOpen, homeSection, permissionsIn, SECTIONS, workspaceNav } from './sections';
 
+const STUDENT = ['home', 'mock-tests', 'past-papers', 'chapter-tests', 'results', 'online-tests'];
+
 describe('app addresses', () => {
   it('reads the section from /app/<section>/...', () => {
     expect(sectionFromPath('/app/paper-tests')).toBe('paper-tests');
@@ -32,9 +34,9 @@ describe('who sees what', () => {
       'reports',
       'skills',
     ]);
-    expect(workspaceNav('student')).toEqual(['online-tests', 'mock-tests']);
+    expect(workspaceNav('student')).toEqual(STUDENT);
     expect(homeSection('teacher')).toBe('ai-chat');
-    expect(homeSection('student')).toBe('online-tests');
+    expect(homeSection('student')).toBe('home');
   });
 
   it('keeps students out of teacher sections and admin to operators', () => {
@@ -42,6 +44,7 @@ describe('who sees what', () => {
     expect(canOpen('mock-tests', 'student', false)).toBe(true);
     expect(canOpen('settings', 'student', false)).toBe(true);
     expect(canOpen('mock-tests', 'teacher', false)).toBe(false);
+    expect(canOpen('home', 'teacher', false)).toBe(false);
     expect(canOpen('admin', 'teacher', false)).toBe(false);
     expect(canOpen('admin', 'teacher', true)).toBe(true);
   });
@@ -53,8 +56,7 @@ describe('custom role grants', () => {
       { permissions: effectivePermissions('student', ['tests.write', 'ai.use']) },
     ]);
     expect(workspaceNav('student', perms)).toEqual([
-      'online-tests',
-      'mock-tests',
+      ...STUDENT,
       'paper-tests',
       'online-exams',
       'skills',
@@ -66,7 +68,7 @@ describe('custom role grants', () => {
 
   it('keeps a plain student and a plain teacher where they were', () => {
     const student = permissionsIn([{ permissions: effectivePermissions('student') }]);
-    expect(workspaceNav('student', student)).toEqual(['online-tests', 'mock-tests']);
+    expect(workspaceNav('student', student)).toEqual(STUDENT);
     const teacher = permissionsIn([{ permissions: effectivePermissions('teacher') }]);
     expect(workspaceNav('teacher', teacher)).toEqual(workspaceNav('teacher'));
     // No school yet: the account type alone decides.

@@ -37,6 +37,7 @@ import { enSettings } from './en-settings';
 import { enSettingsExtras } from './en-settings-extras';
 import { enSkills } from './en-skills';
 import { enStudents } from './en-students';
+import { enStudy } from './en-study';
 import { enExamSyllabus } from './en-syllabus';
 import { enTestHistory } from './en-test-history';
 import { enUsage } from './en-usage';
@@ -166,9 +167,9 @@ export const en = {
   'bank.answer': 'Answer',
   'bank.figure': 'Figure {label}',
   'bank.questionNumber': 'Question {n}',
-  'section.onlineTests': 'Online Tests',
+  'section.onlineTests': 'Class tests',
   'section.onlineTests.about': 'Take and review the online tests your class assigns.',
-  'section.mockTests': 'Mock Tests',
+  'section.mockTests': 'Mock tests',
   'section.mockTests.about': 'Practise with full mock tests and see your score.',
   'review.tab.queue': 'Review queue',
   'review.tab.mine': 'My reviews',
@@ -341,6 +342,7 @@ export const en = {
   ...enUsage,
   ...enOnboarding,
   ...enTestHistory,
+  ...enStudy,
   ...enExamSyllabus,
   ...enAiOutputs,
   ...enExamManage,

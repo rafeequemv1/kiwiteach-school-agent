@@ -13,6 +13,7 @@ import { ownQuestionRoutes } from './own-questions';
 import { questionStatsRoutes } from './question-stats';
 import { questionTableRoutes } from './question-table';
 import { signupAttributionRoutes } from './signup-attribution';
+import { studyRoutes } from './study';
 import { writtenTestRoutes } from './written-tests';
 
 /** Route groups added after the contract reached its size limit; spread into `routes`. */
@@ -27,6 +28,7 @@ export const laterRoutes = {
   ...questionTableRoutes,
   ...questionStatsRoutes,
   ...onboardingRoutes,
+  ...studyRoutes,
   ...examSyllabusRoutes,
   ...aiForgeRoutes,
   ...figureImportRoutes,

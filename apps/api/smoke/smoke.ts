@@ -3,12 +3,11 @@
  * (wrangler dev, a local D1 database with a small fixture), opened in Chromium.
  *
  * Fails on any page error, any Content-Security-Policy violation, or a broken
- * main flow: public pages, mock tests, PYQ, sign-in by email code, /app,
- * the question bank and question review. Run: pnpm build && pnpm --filter @kiwiteach/api smoke
+ * main flow, from public pages to question review. Run: pnpm build && pnpm --filter @kiwiteach/api smoke
  *
  * SMOKE_CHANNEL=chrome uses the installed Chrome instead of Playwright's Chromium;
  * SMOKE_SEEDED=<folder> starts from a copy of an earlier run's database (migrating is slow on Windows);
- * SMOKE_SHOTS=<folder> saves pictures of a few screens.
+ * SMOKE_SHOTS=<folder> saves pictures of a few screens;
  * SMOKE_HOLD=/tmp/session.json keeps it running afterwards, signed in.
  */
 import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -34,6 +33,7 @@ import { pwaDemoChecks } from './pwa-demo';
 import { reviewNav } from './review-nav';
 import { settingsChecks } from './settings';
 import { waitForCode } from './sign-in-code';
+import { studentHomeChecks } from './student-home';
 import { classChecks, reportChecks } from './students';
 
 const NOW = '2026-01-01T00:00:00Z';
@@ -358,6 +358,7 @@ async function main() {
     await aiChatChecks(smoke);
     await adminUsageChecks(smoke);
     await iatTestChecks(smoke);
+    await studentHomeChecks(smoke);
     await aiAgentChecks(smoke);
     await aiSkillChecks(smoke);
     await settingsChecks(smoke);
@@ -392,7 +393,6 @@ async function main() {
   }
   console.log('\nsmoke test passed');
 }
-
 main().catch((e) => {
   console.error(e);
   process.exit(1);

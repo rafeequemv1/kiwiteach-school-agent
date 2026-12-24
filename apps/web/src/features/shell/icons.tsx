@@ -1,8 +1,11 @@
 import {
   BarChart3,
+  BookOpenCheck,
   ClipboardCheck,
+  FileClock,
   FileText,
   FlaskConical,
+  House,
   Laptop,
   LayoutDashboard,
   type LucideProps,
@@ -11,6 +14,7 @@ import {
   Puzzle,
   Settings,
   ShieldCheck,
+  TrendingUp,
   Users,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
@@ -30,6 +34,10 @@ const ICONS: Record<IconName, ComponentType<LucideProps>> = {
   review: ClipboardCheck,
   laptop: Laptop,
   flask: FlaskConical,
+  home: House,
+  pastPapers: FileClock,
+  chapters: BookOpenCheck,
+  results: TrendingUp,
 };
 
 export function SectionIcon({
