@@ -75,7 +75,7 @@ const GUIDES = [
   {
     href: '/iiser/mock-test',
     title: 'Mock tests',
-    text: 'The real IAT papers as free 3-hour timed tests.',
+    text: '10 full mocks, 104 chapter tests and the real papers, free.',
     icon: CalendarDays,
   },
   {

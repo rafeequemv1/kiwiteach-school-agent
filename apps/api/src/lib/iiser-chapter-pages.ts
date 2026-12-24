@@ -2,10 +2,11 @@
  * IISER Aptitude Test pages built from our tagged copies of the IAT papers:
  * a hub per subject (/iiser/pyq/<subject>), a page per NCERT chapter
  * (/iiser/pyq/<subject>/<chapter>), the chapter-wise weightage of all four
- * subjects (/iiser/chapter-weightage) and the mock-test page
- * (/iiser/mock-test). Each question's chapter, subject and class come from
+ * subjects (/iiser/chapter-weightage). The mock tests are in iiser-mock-pages.ts.
+ * Each question's chapter, subject and class come from
  * its meta (chapter, chapter_slug, chapter_subject, chapter_class).
  */
+import { iatChapterTest, iatTestHref } from './iat-tests';
 import type { ChapterYear } from './pyq-chapter-page';
 import { escapeHtml } from './pyq-page';
 import {
@@ -19,7 +20,7 @@ import {
 export const IAT_SUBJECTS = ['biology', 'chemistry', 'mathematics', 'physics'] as const;
 export type IatSubject = (typeof IAT_SUBJECTS)[number];
 
-type Faq = { q: string; a: string };
+export type Faq = { q: string; a: string };
 
 type IatChapter = {
   subject: IatSubject;
@@ -30,9 +31,9 @@ type IatChapter = {
   byYear: Map<number, number>;
 };
 
-const title = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+export const title = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const pct = (n: number, d: number) => (d ? Math.round((n / d) * 100) : 0);
-const span = (years: readonly number[]) =>
+export const span = (years: readonly number[]) =>
   years.length ? `${Math.min(...years)}–${Math.max(...years)}` : '';
 
 /** The chapters in the index, each with its total and per-year counts, most asked first. */
@@ -57,13 +58,13 @@ export function iatChapters(index: readonly ChapterYear[]): IatChapter[] {
   return [...by.values()].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
 }
 
-const crumbsFor = (extra: { name: string; item: string }[]) => [
+export const crumbsFor = (extra: { name: string; item: string }[]) => [
   { name: 'Home', item: `${ORIGIN}/` },
   { name: 'IISER', item: `${ORIGIN}/iiser` },
   ...extra,
 ];
 
-function ldFor(o: {
+export function ldFor(o: {
   url: string;
   title: string;
   description: string;
@@ -104,7 +105,7 @@ function ldFor(o: {
   ];
 }
 
-const faqHtml = (faqs: Faq[], heading: string) =>
+export const faqHtml = (faqs: Faq[], heading: string) =>
   `<h2>${escapeHtml(heading)}</h2>\n${faqs
     .map(
       (f) =>
@@ -112,7 +113,7 @@ const faqHtml = (faqs: Faq[], heading: string) =>
     )
     .join('\n')}`;
 
-const subjectChips = (current: string | null) =>
+export const subjectChips = (current: string | null) =>
   `<div class="row">${IAT_SUBJECTS.map((s) =>
     s === current
       ? `<span class="chip on">${title(s)}</span>`
@@ -120,6 +121,14 @@ const subjectChips = (current: string | null) =>
   ).join(
     '',
   )}<a class="chip" href="/iiser/chapter-weightage">Chapter weightage</a><a class="chip" href="/iiser/syllabus">Syllabus</a></div>`;
+
+/** A chapter page's button: its own mock test, or a full paper when it has none. */
+function chapterTestCta(subject: string, slug: string): string {
+  const test = iatChapterTest(subject, slug);
+  return test
+    ? `<a class="cta" href="${iatTestHref(test.slug)}">Take the free ${escapeHtml(test.name ?? '')} chapter test (${test.ids.length} new questions) →</a>`
+    : '<a class="cta" href="/iiser/pyq">Attend a full IAT paper as a timed test →</a>';
+}
 
 const papersNote = (years: readonly number[]) =>
   `Counted from our copies of the ${years.length} IAT papers (${years.join(', ')}; there was no IAT in 2020), each question tagged with the NCERT chapter it is drawn from.`;
@@ -270,7 +279,7 @@ export function iiserChapterPage(opts: {
     .join('');
   const main = `<h1>${escapeHtml(ch.name)}: IAT previous year questions</h1>
 <p class="lead"><strong>${n} IISER Aptitude Test questions</strong> on ${escapeHtml(ch.name)}, asked in ${ch.byYear.size} of the ${years.length} IAT papers from ${span(years)}. Class ${ch.cls} ${escapeHtml(Subject)}. Every question has its answer; the first ${opts.explained} have the full explanation.</p>
-<a class="cta" href="/iiser/pyq">Attend a full IAT paper as a timed test →</a>
+${chapterTestCta(subject, ch.slug)}
 <h2>Questions per year</h2>
 <table class="bars"><tbody>${bars}</tbody></table>
 <h2>All ${n} questions, newest first</h2>
@@ -397,65 +406,6 @@ ${faqHtml(faqs, 'Questions about IAT weightage')}
         },
       ],
     }),
-    nav: IISER_SUBJECTS,
-    main,
-  });
-}
-
-/** /iiser/mock-test: the real IAT papers as free full-length timed tests. */
-export function iiserMockTestPage(opts: {
-  papers: readonly { year: number; questions: number }[];
-}): string {
-  const papers = [...opts.papers].sort((a, b) => b.year - a.year);
-  const years = papers.map((p) => p.year);
-  const total = papers.reduce((s, p) => s + p.questions, 0);
-  const url = `${ORIGIN}/iiser/mock-test`;
-  const pageTitle = 'Free IAT mock tests: real IISER papers online | KiwiTeach';
-  const description = `Free IISER IAT mock tests: ${papers.length} real IAT papers (${span(years)}), 60 questions and 3 hours each, +4 / −1 marking, with answers and explanations.`;
-  const crumbs = crumbsFor([{ name: 'Mock test', item: url }]);
-  const faqs: Faq[] = [
-    {
-      q: 'Are these IAT mock tests free?',
-      a: `Yes. Each test is a real IAT paper. The first 10 questions open without signing in; sign in free with Google or an email code to attend the rest and see every explanation.`,
-    },
-    {
-      q: 'Is the mock test in the real IAT pattern?',
-      a: 'Yes: 60 questions, 15 each in Biology, Chemistry, Mathematics and Physics, 180 minutes, +4 for a correct answer, −1 for a wrong one, as in the IAT 2026 Information Brochure.',
-    },
-    {
-      q: 'Can I practise one subject or chapter instead of a full paper?',
-      a: 'Yes. Each paper has a page per subject, and the chapter-wise pages list every IAT question on one NCERT chapter with its answer.',
-    },
-  ];
-  const rows = papers
-    .map(
-      (p) =>
-        `<tr><td><a href="/iiser/pyq/${p.year}">IAT ${p.year} paper</a></td><td class="r">${p.questions}</td><td>${IAT_SUBJECTS.map((s) => `<a href="/iiser/pyq/${p.year}/${s}">${title(s)}</a>`).join(' · ')}</td></tr>`,
-    )
-    .join('');
-  const main = `<style>.chap td.r,.chap th.r{text-align:right}</style>
-<h1>Free IAT mock tests</h1>
-<p class="lead"><strong>${papers.length} free full-length IAT mock tests</strong>, each a real IISER Aptitude Test paper from ${span(years)}: ${total} questions with answers and explanations. Attend one as a timed online test in the exam pattern: 60 questions, 3 hours, +4 / −1.</p>
-<a class="cta" href="/iiser/pyq/${years[0] ?? ''}">Start the IAT ${years[0] ?? ''} mock test →</a>
-<h2>Choose a paper</h2>
-<table class="chap"><thead><tr><th>Mock test</th><th class="r">Questions</th><th>By subject</th></tr></thead><tbody>${rows}</tbody></table>
-<h2>Practise by subject and chapter</h2>
-${subjectChips(null)}
-<h2>How to use the mock tests</h2>
-<ul>
-<li>Sit a full paper in one go, timed, to practise the 3-hour pace.</li>
-<li>After submitting, read the explanation of every question you got wrong or skipped.</li>
-<li>Check the <a href="/iiser/chapter-weightage">chapter-wise weightage</a> and revise the chapters that carry the most questions.</li>
-<li>Read the <a href="/iiser/exam-pattern">exam pattern</a> for the marking and the calculator rules.</li>
-</ul>
-${faqHtml(faqs, 'Questions about IAT mock tests')}
-`;
-  return pageShell({
-    title: pageTitle,
-    description,
-    url,
-    crumbs,
-    ld: ldFor({ url, title: pageTitle, description, crumbs, faqs }),
     nav: IISER_SUBJECTS,
     main,
   });

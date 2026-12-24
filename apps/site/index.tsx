@@ -1,5 +1,5 @@
 import './src/index.css';
-import React, { useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import { HelmetProvider } from 'react-helmet-async';
 import SignInPage from './src/auth/SignInPage';
@@ -8,9 +8,13 @@ import { ErrorBoundary } from './src/components/ErrorBoundary';
 import LandingPage from './src/features/landing/LandingPage';
 import { parseAuthPath } from './src/features/landing/marketingRoutes';
 
+const IatTestPage = lazy(() => import('./src/pages/iat-tests/IatTestPage'));
+
 /** The signed-in app lives at /app; sign-in is on this site at /login and /signup. */
 const APP_PATH = '/app';
 const authMode = parseAuthPath(window.location.pathname);
+/** The IAT mock test screen: a page of its own, without the site's header and footer. */
+const isIatTest = /^\/iiser\/mock-test\/start\/?$/.test(window.location.pathname);
 
 /**
  * Static SEO pages ship a tiny inline stylesheet for the no-JS view. Once React
@@ -44,6 +48,13 @@ const signUp = toSignIn('/signup');
 
 const Site: React.FC = () => {
   if (authMode) return <SignInPage initialMode={authMode === 'signup' ? 'signup' : 'login'} />;
+  if (isIatTest) {
+    return (
+      <Suspense fallback={null}>
+        <IatTestPage />
+      </Suspense>
+    );
+  }
   return <Landing />;
 };
 

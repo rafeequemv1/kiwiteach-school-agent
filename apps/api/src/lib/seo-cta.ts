@@ -89,6 +89,21 @@ export function ctaFor(path: string, lang: 'en' | 'hi' = 'en'): Cta {
     'Free · sign in with Google',
   ];
   const base = { kind, exam, points, secondary: signup };
+  const mock = p.match(/^\/iiser\/mock-test(?:\/(\d+))?/);
+  if (mock) {
+    const n = mock[1] ?? '1';
+    return {
+      ...base,
+      points: ['10 full mocks, 3 hours each', points[1] as string, points[2] as string],
+      title: `Sit IAT mock test ${n} as the real exam`,
+      text: 'Sixty questions, three hours, +4 / −1 marking. Your score out of 240 at the end, then the answer and explanation for every question.',
+      primary: {
+        label: 'Start the test free',
+        href: `/iiser/mock-test/start#test=iat-full-mock-${n}`,
+      },
+      bar: `Free IAT mock test ${n}`,
+    };
+  }
   switch (kind) {
     case 'question':
       return {

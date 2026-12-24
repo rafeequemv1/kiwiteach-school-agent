@@ -44,10 +44,11 @@ export function PyqPdfButton({
       </button>
       {open
         ? createPortal(
-            <PyqPdfModal
-              examSlug={examSlug}
-              examName={examName}
-              year={year}
+            <PdfModal
+              title={`${examName} ${year} question paper`}
+              note="Two-column PDF with answer key"
+              href={pyqPdfHref(examSlug, year)}
+              downloadHref={pyqPdfHref(examSlug, year, true)}
               onClose={() => setOpen(false)}
             />,
             document.body,
@@ -57,20 +58,22 @@ export function PyqPdfButton({
   );
 }
 
-function PyqPdfModal({
-  examSlug,
-  examName,
-  year,
+/** A PDF behind sign-in: shown in the page, or offered to open and download on phones. */
+export function PdfModal({
+  title,
+  note,
+  href,
+  downloadHref,
   onClose,
 }: {
-  examSlug: string;
-  examName: string;
-  year: number;
+  title: string;
+  /** One line under the title. */
+  note: string;
+  href: string;
+  downloadHref: string;
   onClose: () => void;
 }) {
   const [state, setState] = useState<PdfState>('checking');
-  const href = pyqPdfHref(examSlug, year);
-  const downloadHref = pyqPdfHref(examSlug, year, true);
   // Phones and some browsers cannot show a PDF inside a page: offer Open and Download there.
   const inlineViewer =
     typeof navigator !== 'undefined' &&
@@ -103,7 +106,6 @@ function PyqPdfModal({
     };
   }, [onClose]);
 
-  const title = `${examName} ${year} question paper`;
   return (
     <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/55 p-3 md:p-6">
       <button
@@ -126,7 +128,7 @@ function PyqPdfModal({
           <FileText className="size-5 shrink-0 text-zinc-900" aria-hidden />
           <div className="min-w-0 flex-1">
             <p className="truncate font-heading text-base font-semibold text-zinc-900">{title}</p>
-            <p className="text-xs text-zinc-500">Two-column PDF with answer key</p>
+            <p className="text-xs text-zinc-500">{note}</p>
           </div>
           {state === 'ready' ? (
             <a
@@ -187,7 +189,9 @@ function PyqPdfModal({
                 </p>
                 <GoogleButton
                   className="mt-5"
-                  href={googleStartHref(window.location.pathname + window.location.search)}
+                  href={googleStartHref(
+                    window.location.pathname + window.location.search + window.location.hash,
+                  )}
                 />
               </>
             ) : state === 'missing' ? (

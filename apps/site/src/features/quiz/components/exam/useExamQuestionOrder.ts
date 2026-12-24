@@ -8,7 +8,7 @@ import {
 } from './examSessionUtils';
 
 /**
- * Display order of questions and options (NEET subject order, shuffled per attempt in strict
+ * Display order of questions and options (NEET subject order or the paper's own, shuffled per attempt in strict
  * exams) and the mapping of answers between display order and the server's order.
  */
 export function useExamQuestionOrder({
@@ -27,16 +27,19 @@ export function useExamQuestionOrder({
   const { displayQuestions, questionOrder, optionOrders } = useMemo(() => {
     // Sort into NEET subject order first so section buckets stay contiguous
     // (avoids Chemistry rows landing inside a Physics nav block when order is mixed).
+    // A paper with Mathematics is not NEET (the IAT): its sections stay in the paper's
+    // own order, so question numbers match its PDF.
+    const labels = questions.map((q) => resolveExamSectionLabel(q));
+    const ownOrder = labels.includes('Mathematics');
     const sectionSortedIndexes = Array.from({ length: questions.length }, (_, idx) => idx).sort(
       (a, b) =>
-        comparePaperSubjectSections(
-          resolveExamSectionLabel(questions[a]),
-          resolveExamSectionLabel(questions[b]),
-        ),
+        ownOrder
+          ? labels.indexOf(labels[a]) - labels.indexOf(labels[b])
+          : comparePaperSubjectSections(labels[a], labels[b]),
     );
     const contiguousSections: Array<{ label: string; indexes: number[] }> = [];
     sectionSortedIndexes.forEach((originalIdx) => {
-      const label = resolveExamSectionLabel(questions[originalIdx]);
+      const label = labels[originalIdx];
       const last = contiguousSections[contiguousSections.length - 1];
       if (!last || last.label !== label) contiguousSections.push({ label, indexes: [originalIdx] });
       else last.indexes.push(originalIdx);

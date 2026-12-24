@@ -18,6 +18,8 @@ export const IISER_LINKS = [
   { href: '/iiser/chapter-weightage', label: 'Chapter weightage' },
   { href: '/iiser/pyq/biology', label: 'Chapter-wise PYQs' },
   { href: '/iiser/mock-test', label: 'Mock tests' },
+  { href: '/iiser/mock-test/chapter-wise', label: 'Chapter-wise tests' },
+  { href: '/iiser/mock-test/book', label: 'Mock test book' },
   { href: '/iiser/exam-date', label: 'Exam date' },
   { href: '/iiser/registration', label: 'Registration' },
   { href: '/iiser/admit-card', label: 'Admit card' },

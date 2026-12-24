@@ -2,6 +2,7 @@ import { routes, TestAttemptParams, TestFinishBody, TestStartBody } from '@kiwit
 import { Hono } from 'hono';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
+import { IAT_EXAM, iatTest } from '../lib/iat-tests';
 import { neetMock } from '../lib/neet-mocks';
 import { neetTest } from '../lib/neet-tests';
 import { DEFAULT_EXAM } from '../lib/pyq-public';
@@ -34,11 +35,12 @@ export const testAttemptRoutes = new Hono<AppEnv>()
           questionCount: body.questionCount,
         };
       } else {
-        const found = body.kind === 'mock' ? neetMock(body.slug) : neetTest(body.slug);
+        const iat = iatTest(body.slug);
+        const found = iat ?? (body.kind === 'mock' ? neetMock(body.slug) : neetTest(body.slug));
         if (!found) throw new ApiError(404, 'test_not_available', 'Test not available.');
         test = {
-          kind: body.kind,
-          exam: DEFAULT_EXAM,
+          kind: iat ? (iat.kind === 'full' ? 'mock' : 'test') : body.kind,
+          exam: iat ? IAT_EXAM : DEFAULT_EXAM,
           key: found.slug,
           title: found.title,
           questionCount: found.ids.length,

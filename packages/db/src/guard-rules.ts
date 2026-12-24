@@ -18,6 +18,8 @@ export interface Rule {
    * may see that row without belonging to its school. Never allows writes.
    */
   secret?: readonly string[];
+  /** Values that open a row to any reader pinned to one (decision 0030). Never writes. */
+  open?: Readonly<Record<string, string>>;
   /** Readable by everyone, writable by no one (shared exam content). */
   public?: true;
   /** Never written through the API (licensed content, grants made by operators). */
@@ -112,6 +114,7 @@ export const RULES: Readonly<Record<string, Rule>> = {
       { column: 'id', through: 'paper_questions', throughColumn: 'question_id' },
       { column: 'chapter_id', through: 'chapters', throughColumn: 'id' },
     ],
+    open: { source: 'kiwiteach' }, // Our own; bought ones are 'import'.
     readOnly: true,
     platformRead: STAFF,
     platformWrite: STAFF,

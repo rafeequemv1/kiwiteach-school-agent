@@ -24,6 +24,7 @@ import { CHEMISTRY_QUESTIONS, PRACTICE_QUESTIONS } from './bank-seed';
 import { billingChecks, billingVars } from './billing';
 import { classTestWorkflowChecks } from './class-test-workflow';
 import { contentToolChecks } from './content-tools';
+import { iatTestChecks, seedIatMock } from './iat-tests';
 import { mockTestChecks } from './mock-tests';
 import { omrChecks } from './omr';
 import { onlineExamChecks } from './online-exam';
@@ -129,8 +130,8 @@ async function main() {
   const dir = mkdtempSync(join(tmpdir(), 'kiwiteach-smoke-'));
   const worker = await (async () => {
     const seeded = process.env.SMOKE_SEEDED;
-    if (seeded) cpSync(seeded, dir, { recursive: true });
-    else seed(dir);
+    seeded ? cpSync(seeded, dir, { recursive: true }) : seed(dir);
+    seedIatMock(dir, wrangler);
     return startWorker(dir, billingVars, { userLimit: 3000 });
   })();
   const browser = await chromium.launch({ channel: process.env.SMOKE_CHANNEL });
@@ -356,6 +357,7 @@ async function main() {
     await syllabusReportChecks(smoke, classUrl);
     await aiChatChecks(smoke);
     await adminUsageChecks(smoke);
+    await iatTestChecks(smoke);
     await aiAgentChecks(smoke);
     await aiSkillChecks(smoke);
     await settingsChecks(smoke);

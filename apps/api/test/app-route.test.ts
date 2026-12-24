@@ -16,6 +16,12 @@ function runWorkerFirst(): string[] {
   return config.assets.run_worker_first;
 }
 
+describe('the IAT mock test pages', () => {
+  it('are routed to the Worker, or they would be missing files', () => {
+    expect(runWorkerFirst()).toContain('/iiser/mock-test/*');
+  });
+});
+
 describe('/app without a trailing slash', () => {
   it('is routed to the Worker, not straight to the static files', () => {
     const routes = runWorkerFirst();

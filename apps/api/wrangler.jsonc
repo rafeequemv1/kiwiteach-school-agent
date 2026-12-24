@@ -68,6 +68,7 @@
       "/iiser/syllabus",
       "/iiser/chapter-weightage",
       "/iiser/mock-test",
+      "/iiser/mock-test/*",
       "/iiser/exam-date",
       "/iiser/registration",
       "/iiser/admit-card",

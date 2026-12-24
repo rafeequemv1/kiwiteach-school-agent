@@ -56,6 +56,7 @@ import { contentSuggestRoutes } from './routes/content-suggest';
 import { contentSyllabusRoutes } from './routes/content-syllabus';
 import { contentToolRoutes } from './routes/content-tools';
 import { examSyllabusApiRoutes } from './routes/exam-syllabus';
+import { iatTestRoutes } from './routes/iat-tests';
 import { inviteRoutes } from './routes/invites';
 import { materialRoutes } from './routes/materials';
 import { mcpRoutes } from './routes/mcp';
@@ -205,6 +206,7 @@ app.route('/', studentRoutes);
 app.route('/', codeRoutes);
 app.route('/', reportRoutes);
 app.route('/', contentRoutes);
+app.route('/', iatTestRoutes);
 app.route('/', staticRoutes);
 
 app.notFound((c) => errorResponse(c, new ApiError(404, 'not_found', 'Not found.')));

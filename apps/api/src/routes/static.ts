@@ -5,11 +5,11 @@ import type { AppEnv } from '../env';
 import {
   IAT_SUBJECTS,
   iiserChapterPage,
-  iiserMockTestPage,
   iiserSubjectPage,
   iiserWeightagePage,
 } from '../lib/iiser-chapter-pages';
 import * as iiserCycle from '../lib/iiser-cycle-pages';
+import { iiserMockTestPage } from '../lib/iiser-mock-pages';
 import { iiserPatternPage, type SubjectCount } from '../lib/iiser-pattern-page';
 import { type ChapterNameCount, iiserSyllabusPage } from '../lib/iiser-syllabus-page';
 import { cutoffPage } from '../lib/neet-cutoff-page';
@@ -471,7 +471,7 @@ function htmlPage(html: string) {
 async function iiserSite(c: Context<AppEnv>, page: 'exam-pattern' | 'syllabus') {
   const cache =
     typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
-  const key = new Request(new URL(`/iiser/${page}?v=1f`, c.req.url).toString());
+  const key = new Request(new URL(`/iiser/${page}?v=2`, c.req.url).toString());
   const hit = await cache?.match(key);
   if (hit) return hit;
   const html =

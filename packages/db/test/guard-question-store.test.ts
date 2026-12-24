@@ -112,6 +112,25 @@ describe('tenant guard: question store access', () => {
     await env.DB.prepare('delete from school_plans where school_id = ?').bind(s.schoolB).run();
   });
 
+  it('opens only KiwiTeach’s own questions to a visitor, and only pinned to that source', () => {
+    const from = (source: string) =>
+      visitor()
+        .query.selectFrom('questions')
+        .select('stem')
+        .where('source', '=', source as 'ai');
+    expect(() => from('kiwiteach').compile()).not.toThrow();
+    for (const source of ['import', 'ai', 'pyq']) {
+      expect(() => from(source).compile()).toThrow(/not limited/);
+    }
+    expect(() =>
+      visitor()
+        .query.updateTable('questions')
+        .set({ stem: 'x' })
+        .where('source', '=', 'kiwiteach')
+        .compile(),
+    ).toThrow();
+  });
+
   it('refuses an unlicensed school a bank question read by id or through its chapter', () => {
     const db = inSchool(s.users.bTeacher, s.schoolB).query;
     expect(() =>

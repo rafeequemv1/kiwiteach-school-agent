@@ -29,6 +29,7 @@ export const EXAM_MENU: ExamMenuGroup[] = [
     hub: { label: 'IISER hub', href: '/iiser', tab: 'iiser-hub' },
     items: [
       { label: 'Past papers 2017–2025', href: '/iiser/pyq', tab: 'iiser' },
+      { label: 'Mock tests', href: '/iiser/mock-test' },
       { label: 'Syllabus', href: '/iiser/syllabus' },
       { label: 'Exam pattern', href: '/iiser/exam-pattern' },
     ],

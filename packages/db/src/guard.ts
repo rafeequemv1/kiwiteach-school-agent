@@ -183,6 +183,7 @@ class Checker {
         if (column && v?.kind === 'ValueNode') {
           if (pins.some(([col, expected]) => col === column && v.value === expected)) return true;
           if (!write && isSecret(source.rule, column, v.value)) return true;
+          if (!write && source.rule.open?.[column] === v.value) return true;
         }
       }
       return false;
