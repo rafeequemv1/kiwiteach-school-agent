@@ -18,7 +18,7 @@ import { ExamOptions } from './ExamOptions';
 import { hasAnswer, markQuestion, marksText, outcomeText } from './examMarks';
 import { resolveExamSectionLabel } from './examSessionUtils';
 import { textRenderer } from './examText';
-import { FitToBox } from './FitToBox';
+import { FitToBox, READING_SCALE } from './FitToBox';
 import { FlagQuestion } from './FlagQuestion';
 import { PaperAnswerInput } from './PaperAnswerInput';
 
@@ -173,6 +173,7 @@ export function ExamQuestionCard({
 
       <FitToBox
         fitKey={`${currentQuestionIndex}:${review}`}
+        minScale={explanation ? READING_SCALE : undefined}
         className={`mx-auto w-full min-w-0 ${explanation ? 'max-w-6xl' : 'max-w-4xl'}`}
       >
         <div className={explanation ? 'lg:grid lg:grid-cols-2 lg:items-start lg:gap-6' : ''}>

@@ -1,7 +1,9 @@
 import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 
-/** Smallest the content may shrink to; below this it scrolls instead (very long items only). */
+/** Smallest a question may shrink to; below this it scrolls instead (very long items only). */
 const MIN_SCALE = 0.5;
+/** With an explanation to read, text stays close to full size and the page scrolls. */
+export const READING_SCALE = 0.9;
 
 /**
  * Shows its content whole in the space it has: when the content is taller,
@@ -11,10 +13,12 @@ const MIN_SCALE = 0.5;
  */
 export function FitToBox({
   fitKey,
+  minScale = MIN_SCALE,
   className,
   children,
 }: {
   fitKey: string;
+  minScale?: number;
   className: string;
   children: ReactNode;
 }) {
@@ -38,7 +42,7 @@ export function FitToBox({
       let s = 1;
       if (!fits(1)) {
         // Binary search the largest scale that fits.
-        let lo = MIN_SCALE;
+        let lo = minScale;
         let hi = 1;
         for (let i = 0; i < 8; i += 1) {
           const mid = (lo + hi) / 2;
@@ -70,7 +74,7 @@ export function FitToBox({
       observer.disconnect();
       inner.removeEventListener('load', schedule, true);
     };
-  }, [fitKey]);
+  }, [fitKey, minScale]);
 
   return (
     <div
