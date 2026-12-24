@@ -37,7 +37,7 @@ describe('NEET chapter and subject tests', () => {
     const t = chapterTest('physics', 'current-electricity');
     expect(t?.slug).toBe('neet-chapter-physics-current-electricity');
     expect(testHref(t?.slug ?? '')).toBe(
-      '/neet/mock-tests?test=neet-chapter-physics-current-electricity#neet-tests',
+      '/neet/mock-tests#test=neet-chapter-physics-current-electricity',
     );
   });
 

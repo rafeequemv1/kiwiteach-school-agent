@@ -4,6 +4,7 @@ import { Hono } from 'hono';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { asUser } from '../lib/tenant';
+import { mockExam, submittedMock } from '../lib/test-attempts';
 import { validate } from '../lib/validate';
 
 /**
@@ -304,9 +305,14 @@ export const mockTestRoutes = new Hono<AppEnv>()
           wrong * test.marks_wrong +
           unattempted * test.marks_unattempted;
         const now = new Date();
-        await db.query
-          .insertInto('b2c_mock_test_reports')
-          .values({
+        const maxScore = items.length * test.marks_correct;
+        const taken = submittedMock(
+          userId,
+          { id: testId, title: test.title, exam: await mockExam(db, test.database_id) },
+          { questions: items.length, correct, wrong, score, maxScore, durationSeconds },
+        );
+        await db.batch([
+          db.query.insertInto('b2c_mock_test_reports').values({
             id,
             user_id: userId,
             mock_test_id: testId,
@@ -314,14 +320,15 @@ export const mockTestRoutes = new Hono<AppEnv>()
             submitted_at: now.toISOString(),
             duration_seconds: durationSeconds,
             score,
-            max_score: items.length * test.marks_correct,
+            max_score: maxScore,
             correct_count: correct,
             wrong_count: wrong,
             unattempted_count: unattempted,
             answers: JSON.stringify(keyed),
             status: 'submitted',
-          })
-          .execute();
+          }),
+          db.query.insertInto('test_attempts').values(taken),
+        ]);
       });
       return c.json(routes.mockSubmit.response.parse({ attemptId: id }), 201);
     },

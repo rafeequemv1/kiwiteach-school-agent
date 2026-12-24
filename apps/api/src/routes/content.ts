@@ -14,6 +14,7 @@ import {
   yearQuestions,
 } from '../lib/pyq-public';
 import { asUser, asVisitor } from '../lib/tenant';
+import { mockExam, submittedMock } from '../lib/test-attempts';
 
 /**
  * Shared exam content: past papers (from the question store, lib/pyq-public.ts;
@@ -325,7 +326,22 @@ export const contentRoutes = new Hono<AppEnv>()
         answers: JSON.stringify(body.answers),
         status: 'submitted' as const,
       };
-      await db.query.insertInto('b2c_mock_test_reports').values(row).execute();
+      const taken = submittedMock(
+        userId,
+        { id, title: test.title, exam: await mockExam(db, test.database_id) },
+        {
+          questions: keys.length,
+          correct,
+          wrong,
+          score,
+          maxScore: row.max_score,
+          durationSeconds: row.duration_seconds ?? 0,
+        },
+      );
+      await db.batch([
+        db.query.insertInto('b2c_mock_test_reports').values(row),
+        db.query.insertInto('test_attempts').values(taken),
+      ]);
       return { ...row, answers: body.answers };
     });
     return c.json(report, 201);

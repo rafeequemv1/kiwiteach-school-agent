@@ -1,4 +1,5 @@
 import { accessTokenRoutes } from './access-tokens';
+import { adminUsageRoutes } from './admin-usage';
 import { aiFileRoutes } from './ai-files';
 import { aiForgeRoutes } from './ai-forge';
 import { aiMcqTestRoutes } from './ai-mcq-tests';
@@ -18,6 +19,7 @@ import { writtenTestRoutes } from './written-tests';
 export const laterRoutes = {
   ...signupAttributionRoutes,
   ...accessTokenRoutes,
+  ...adminUsageRoutes,
   ...businessOwnerRoutes,
   ...bgJobRoutes,
   ...aiFileRoutes,

@@ -7,6 +7,7 @@ import {
   ClipboardList,
   DatabaseZap,
   FileBarChart,
+  History,
   LayoutDashboard,
   ShieldCheck,
   Sparkles,
@@ -24,6 +25,7 @@ export const ADMIN_PAGES = [
   'blueprints',
   'syllabus',
   'users',
+  'test-history',
   'onboarding',
   'permissions',
   'billing',
@@ -73,6 +75,7 @@ export const ADMIN_NAV: { title: MessageKey; items: AdminNavItem[] }[] = [
     title: 'adminNav.group.people',
     items: [
       { kind: 'page', id: 'users', icon: UserCog },
+      { kind: 'page', id: 'test-history', icon: History },
       { kind: 'page', id: 'onboarding', icon: ClipboardList },
       { kind: 'page', id: 'permissions', icon: ShieldCheck },
       { kind: 'page', id: 'billing', icon: Ticket },

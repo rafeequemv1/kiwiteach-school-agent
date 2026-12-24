@@ -1,6 +1,9 @@
 /** The questions after signing up, and Admin > Onboarding. Spread into en.ts. */
 export const enOnboarding = {
-  'onboarding.roleHint': 'This sets up your workspace.',
+  'onboarding.step': 'Step {step} of 2',
+  'onboarding.roleTitle': 'Are you a student or a teacher?',
+  'onboarding.roleHint': 'Choose one. It decides what you see in KiwiTeach.',
+  'onboarding.current': 'Your current choice',
   'onboarding.studentTitle': 'What are you preparing for?',
   'onboarding.teacherTitle': 'What do you teach?',
   'onboarding.why': 'Two quick questions, so we know what to build for you.',
@@ -11,8 +14,8 @@ export const enOnboarding = {
   'onboarding.classes': 'Which classes do you teach?',
   'onboarding.subjects': 'Which subjects do you teach?',
   'onboarding.continue': 'Continue',
-  'onboarding.toTeacher': 'I am a teacher',
-  'onboarding.toStudent': 'I am a student',
+  'onboarding.notStudent': 'Not a student? Go back',
+  'onboarding.notTeacher': 'Not a teacher? Go back',
   'onboarding.exam.neet': 'NEET',
   'onboarding.exam.jee': 'JEE',
   'onboarding.exam.iiser': 'IISER (IAT)',

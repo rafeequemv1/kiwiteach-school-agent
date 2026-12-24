@@ -20,6 +20,7 @@ import { useExamIntegrity } from './exam/useExamIntegrity';
 import { useExamLifecycle } from './exam/useExamLifecycle';
 import { useExamQuestionOrder } from './exam/useExamQuestionOrder';
 import { useExamSubmit } from './exam/useExamSubmit';
+import { type TestRecord, useTestRecord } from './exam/useTestRecord';
 
 interface InteractiveQuizSessionProps {
   questions: Question[];
@@ -63,6 +64,8 @@ interface InteractiveQuizSessionProps {
    * explanation during the test. Showing them locks that question's choice.
    */
   showExplanations?: boolean;
+  /** Which test this is, when a signed-in person's attempt goes into their history. */
+  record?: TestRecord;
 }
 
 const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
@@ -85,6 +88,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
   resultAction,
   gate,
   showExplanations = false,
+  record,
 }) => {
   const embedded = layout === 'embedded';
   const initialSeconds = Math.max(60, examDurationSeconds ?? questions.length * 60);
@@ -381,6 +385,11 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
     });
     return { score, correct, wrong, attempted };
   };
+
+  useTestRecord(record, isSubmitted, () => {
+    const { correct, wrong } = calculateScore();
+    return { correct, wrong, durationSeconds: Math.max(0, initialSeconds - timeLeftRef.current) };
+  });
 
   const sections = useMemo(
     () => (isSubmitted ? sectionResults(displayQuestions, answers) : []),

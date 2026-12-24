@@ -90,7 +90,27 @@ export interface PeopleAuthDB {
   user_suspensions: UserSuspensionsTable;
 }
 
+/** A test someone took on the site or in the app (migration 0102). */
+export interface TestAttemptsTable {
+  id: string;
+  user_id: string;
+  kind: 'pyq' | 'mock' | 'test';
+  exam: string;
+  test_key: string;
+  title: string;
+  question_count: number;
+  correct_count: number | null;
+  wrong_count: number | null;
+  score: number | null;
+  max_score: number | null;
+  duration_seconds: number | null;
+  started_at: Generated<number>;
+  /** Null while open, or left without submitting. */
+  submitted_at: number | null;
+}
+
 export interface PeopleDB extends PeopleAuthDB {
+  test_attempts: TestAttemptsTable;
   custom_roles: CustomRolesTable;
   custom_role_grants: CustomRoleGrantsTable;
   user_custom_roles: UserCustomRolesTable;
@@ -100,6 +120,22 @@ export interface PeopleDB extends PeopleAuthDB {
 }
 
 export const PEOPLE_COLUMNS = {
+  test_attempts: [
+    'id',
+    'user_id',
+    'kind',
+    'exam',
+    'test_key',
+    'title',
+    'question_count',
+    'correct_count',
+    'wrong_count',
+    'score',
+    'max_score',
+    'duration_seconds',
+    'started_at',
+    'submitted_at',
+  ],
   user_onboarding: [
     'user_id',
     'exams',

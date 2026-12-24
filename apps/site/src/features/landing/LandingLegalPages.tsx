@@ -33,7 +33,7 @@ export const renderPrivacy = ({
             Privacy policy
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-            Last updated: April 2026. This summary explains how KiwiTeach Learning
+            Last updated: December 2026. This summary explains how KiwiTeach Learning
             (&ldquo;we&rdquo;, &ldquo;us&rdquo;) handles information when you use our websites and
             teaching tools. It is not legal advice; have qualified counsel review before you rely on
             it in contracts or compliance filings.
@@ -61,6 +61,21 @@ export const renderPrivacy = ({
               <li>
                 <strong className="text-foreground">Content you create:</strong> tests, questions,
                 assignments, files you upload, and messages or metadata needed to run the product.
+              </li>
+              <li>
+                <strong className="text-foreground">AI chats:</strong> the questions you ask our AI
+                assistant and its answers are saved to your account. Authorised KiwiTeach staff may
+                read them to give support, keep the service safe and improve it. A chat you delete
+                is removed from your account and from our staff&apos;s view.
+              </li>
+              <li>
+                <strong className="text-foreground">Tests you take:</strong> which tests you open
+                and submit, your score and the time you took.
+              </li>
+              <li>
+                <strong className="text-foreground">What you tell us when you join:</strong> whether
+                you are a student or a teacher, the exams and year you are preparing for, or the
+                classes and subjects you teach.
               </li>
               <li>
                 <strong className="text-foreground">Usage and technical data:</strong>{' '}

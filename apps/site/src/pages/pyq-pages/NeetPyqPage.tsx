@@ -164,6 +164,17 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
         exitButtonLabel="Back to past papers"
         layout="fullscreen"
         showExplanations
+        record={
+          session.preview
+            ? undefined
+            : {
+                kind: 'pyq',
+                exam: exam.slug,
+                year: session.year,
+                paper: session.paperLabel.slice(0, 80),
+                questionCount: session.questions.length,
+              }
+        }
         // The exam's own pace (NEET a minute a question, IAT three).
         examDurationSeconds={Math.max(60, session.questions.length * exam.secondsPerQuestion)}
         gate={

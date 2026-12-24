@@ -9,7 +9,7 @@ import type { Question } from '../../quiz/types';
 /**
  * NEET subject tests and chapter tests made of real past-paper questions
  * (apps/api lib/neet-tests.ts), in the same full-screen test as the past papers and
- * mocks: a minute a question, +4 / −1. A chapter page links here with ?test=<slug>,
+ * mocks: a minute a question, +4 / −1. A chapter page links here with #test=<slug>,
  * which opens that test straight away. Signed-out visitors attend the first
  * questions, then sign in.
  */
@@ -108,7 +108,10 @@ export function NeetTestsSection({
   // A chapter page asked for its test: open it once the list is in.
   useEffect(() => {
     if (autoStarted.current || tests.length === 0) return;
-    const slug = new URLSearchParams(window.location.search).get('test');
+    // Older links carry it as ?test=.
+    const slug =
+      new URLSearchParams(window.location.hash.slice(1)).get('test') ??
+      new URLSearchParams(window.location.search).get('test');
     const test = slug ? tests.find((t) => t.slug === slug) : undefined;
     if (!test) return;
     autoStarted.current = true;
@@ -133,6 +136,7 @@ export function NeetTestsSection({
         exitButtonLabel="Back to tests"
         layout="fullscreen"
         showExplanations
+        record={session.preview ? undefined : { kind: 'test', slug: test.slug }}
         examDurationSeconds={Math.max(60, test.question_count * 60)}
         gate={
           session.preview

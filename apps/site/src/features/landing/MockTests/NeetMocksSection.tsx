@@ -92,6 +92,7 @@ export function NeetMocksSection({
         exitButtonLabel="Back to mock tests"
         layout="fullscreen"
         showExplanations
+        record={session.preview ? undefined : { kind: 'mock', slug: session.mock.slug }}
         examDurationSeconds={180 * 60}
         gate={
           session.preview

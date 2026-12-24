@@ -34,6 +34,7 @@ import { adminPlatformRoutes } from './routes/admin-platform';
 import { adminQuestionStoreRoutes } from './routes/admin-question-store';
 import { adminRoleMemberRoutes } from './routes/admin-role-members';
 import { adminRoleRoutes } from './routes/admin-roles';
+import { adminUsageApiRoutes } from './routes/admin-usage';
 import { aiChatRoutes } from './routes/ai-chat';
 import { aiFileRoutes } from './routes/ai-files';
 import { aiMcqTestRoutes } from './routes/ai-mcq-tests';
@@ -84,6 +85,7 @@ import { siteDataRoutes } from './routes/site-data';
 import { staticRoutes } from './routes/static';
 import { studentRoutes } from './routes/students';
 import { syllabusRoutes } from './routes/syllabus';
+import { testAttemptRoutes } from './routes/test-attempts';
 import { writtenClassTestRoutes } from './routes/written-tests';
 
 /**
@@ -139,6 +141,8 @@ app.route('/', schoolRoutes);
 app.route('/', settingsRoutes);
 app.route('/', adminRoutes);
 app.route('/', adminExtraRoutes);
+app.route('/', testAttemptRoutes);
+app.route('/', adminUsageApiRoutes);
 app.route('/', adminPlatformRoutes);
 app.route('/', adminEmbeddingRoutes);
 app.route('/', adminBgJobRoutes);

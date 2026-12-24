@@ -38,6 +38,7 @@ import { enSettingsExtras } from './en-settings-extras';
 import { enSkills } from './en-skills';
 import { enStudents } from './en-students';
 import { enExamSyllabus } from './en-syllabus';
+import { enTestHistory } from './en-test-history';
 import { enUsage } from './en-usage';
 import { enWrittenTests } from './en-written-tests';
 import { enWsOverview } from './en-ws-overview';
@@ -339,6 +340,7 @@ export const en = {
   ...enPeople,
   ...enUsage,
   ...enOnboarding,
+  ...enTestHistory,
   ...enExamSyllabus,
   ...enAiOutputs,
   ...enExamManage,

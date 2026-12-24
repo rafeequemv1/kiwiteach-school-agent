@@ -12,7 +12,8 @@ import { AdminOnboarding } from './admin-onboarding';
 import { AdminPermissions } from './admin-permissions';
 import { AdminSchools } from './admin-schools';
 import { AdminSidebar } from './admin-sidebar';
-import { AdminUsers } from './admin-staff';
+import { AdminTestHistory } from './admin-test-history';
+import { AdminUsersPage } from './admin-users';
 import { useAdminLiveChat } from './live-chat';
 import { AdminQuestionDb } from './question-db/question-db-page';
 import { AdminSyllabus } from './syllabus/syllabus-page';
@@ -72,7 +73,9 @@ function AdminBody({ page }: { page: AdminPage }) {
     case 'onboarding':
       return <AdminOnboarding />;
     case 'users':
-      return <AdminUsers />;
+      return <AdminUsersPage />;
+    case 'test-history':
+      return <AdminTestHistory />;
     case 'permissions':
       return <AdminPermissions />;
     case 'ai':

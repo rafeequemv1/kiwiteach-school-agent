@@ -50,9 +50,12 @@ export function chapterTest(subject: string, chapter: string): NeetTest | undefi
   );
 }
 
-/** Where a test opens on the site: the mock-tests page starts it from ?test=. */
+/**
+ * Where a test opens on the site: the mock-tests page starts it from #test=.
+ * Not a ?test= query: search engines listed one duplicate page per test.
+ */
 export function testHref(slug: string): string {
-  return `/neet/mock-tests?test=${slug}#neet-tests`;
+  return `/neet/mock-tests#test=${slug}`;
 }
 
 /** The list the site shows: no question ids. */

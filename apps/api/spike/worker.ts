@@ -2,16 +2,20 @@
  * Starts the real Worker (wrangler dev, workerd, a local D1 database) on a free
  * port, for the spike and the browser smoke test.
  */
-import { execFileSync, spawn } from 'node:child_process';
+import { type ChildProcess, execFileSync, spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 
+/** Run by node itself, so it also works on Windows (where pnpm is a .cmd file). */
+const WRANGLER = 'node_modules/wrangler/bin/wrangler.js';
+
 export function wrangler(args: string[], dir: string) {
-  execFileSync('pnpm', ['exec', 'wrangler', ...args, '--persist-to', dir], {
+  execFileSync(process.execPath, [WRANGLER, ...args, '--persist-to', dir], {
     env: { ...process.env, WRANGLER_SEND_METRICS: 'false' },
     stdio: ['ignore', 'pipe', 'pipe'],
+    maxBuffer: 64 * 1024 * 1024,
   });
 }
 
@@ -40,6 +44,13 @@ function relaxedConfig(userLimit: number): string {
   return 'wrangler.smoke.jsonc';
 }
 
+/** Stops the Worker with the processes it started, which Windows leaves running. */
+export function stopWorker(child: ChildProcess) {
+  if (process.platform === 'win32' && child.pid) {
+    spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
+  } else child.kill();
+}
+
 export async function startWorker(
   dir: string,
   vars: Record<string, string> = {},
@@ -48,10 +59,9 @@ export async function startWorker(
   const port = await freePort();
   const config = options.userLimit ? ['--config', relaxedConfig(options.userLimit)] : [];
   const child = spawn(
-    'pnpm',
+    process.execPath,
     [
-      'exec',
-      'wrangler',
+      WRANGLER,
       'dev',
       ...config,
       '--ip=127.0.0.1',
@@ -95,6 +105,6 @@ export async function startWorker(
     } catch {}
     await new Promise((r) => setTimeout(r, 500));
   }
-  child.kill();
+  stopWorker(child);
   throw new Error(`wrangler did not start:\n${output}`);
 }

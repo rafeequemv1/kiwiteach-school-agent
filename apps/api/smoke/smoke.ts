@@ -6,13 +6,16 @@
  * main flow: public pages, mock tests, PYQ, sign-in by email code, /app,
  * the question bank and question review. Run: pnpm build && pnpm --filter @kiwiteach/api smoke
  *
+ * SMOKE_CHANNEL=chrome uses the installed Chrome instead of Playwright's Chromium;
+ * SMOKE_SHOTS=<folder> saves pictures of a few screens.
  * SMOKE_HOLD=/tmp/session.json keeps it running afterwards, signed in.
  */
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
-import { startWorker, wrangler } from '../spike/worker';
+import { startWorker, stopWorker, wrangler } from '../spike/worker';
+import { adminUsageChecks } from './admin-usage';
 import { aiAgentChecks, aiFailedStepCheck } from './ai-agent';
 import { aiChatChecks } from './ai-chat';
 import { aiSkillChecks } from './ai-skills';
@@ -127,7 +130,7 @@ async function main() {
     seed(dir);
     return startWorker(dir, billingVars, { userLimit: 3000 });
   })();
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ channel: process.env.SMOKE_CHANNEL });
   const problems: string[] = [];
   try {
     const page = await browser.newPage();
@@ -181,6 +184,10 @@ async function main() {
       // New people are asked two questions on the way; they must answer.
       await p.waitForURL(/\/app\/welcome|\/neet\/mock-tests$/);
       if (p.url().includes('/app/welcome')) {
+        await p.getByRole('heading', { name: 'Are you a student or a teacher?' }).waitFor();
+        if (process.env.SMOKE_SHOTS) {
+          await p.screenshot({ path: `${process.env.SMOKE_SHOTS}/welcome.png` });
+        }
         await p.getByRole('button', { name: new RegExp(`I am a ${role}`) }).click();
         const picks = role === 'student' ? ['NEET', 'Not sure yet'] : ['Class 11', 'Physics'];
         for (const name of picks) await p.getByRole('button', { name }).click();
@@ -345,6 +352,7 @@ async function main() {
     await reportChecks(smoke, classUrl);
     await syllabusReportChecks(smoke, classUrl);
     await aiChatChecks(smoke);
+    await adminUsageChecks(smoke);
     await aiAgentChecks(smoke);
     await aiSkillChecks(smoke);
     await settingsChecks(smoke);
@@ -364,7 +372,7 @@ async function main() {
     }
   } finally {
     await browser.close();
-    worker.child.kill();
+    stopWorker(worker.child);
     rmSync(dir, { recursive: true, force: true });
   }
 

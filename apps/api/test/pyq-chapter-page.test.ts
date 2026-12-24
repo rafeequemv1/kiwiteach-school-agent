@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
+import { forgetChapterIndex } from '../src/lib/page-guard';
 import { type ChapterYear, chapterPage, subjectHubPage } from '../src/lib/pyq-chapter-page';
 import type { SubjectRow } from '../src/lib/pyq-subject-page';
 import { call } from './support';
@@ -178,6 +179,7 @@ describe('chapter index', () => {
     await tag(1, 'index-one', 'Index One');
     await tag(2, 'index-one', 'Index One');
     await tag(3, 'index-two', 'Index Two');
+    forgetChapterIndex('neet');
     const html = await (await call('/neet/pyq/chemistry')).text();
     expect(html).toMatch(
       /index-one">Index One<\/a><\/td><td>12<\/td><td>1 of \d+<\/td><td>[0-9.]+<\/td><td>2<\/td>/,

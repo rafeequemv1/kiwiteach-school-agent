@@ -42,6 +42,7 @@ import {
   questionPageBySlug,
   similarPages,
 } from '../lib/neet-question-pages';
+import { chapterIndex, forPage, sparePages, yearCounts } from '../lib/page-guard';
 import { type AnalysisRow, analysisPage } from '../lib/pyq-analysis-page';
 import {
   CHAPTER_SUBJECTS,
@@ -60,7 +61,6 @@ import {
 import { type PaperCount, patternPage } from '../lib/pyq-pattern-page';
 import {
   analysisRows,
-  chapterIndex,
   chapterNameCounts,
   chapterRows,
   DEFAULT_EXAM,
@@ -70,7 +70,6 @@ import {
   removedChapterIndex,
   subjectCounts,
   syllabusChangeRows,
-  yearCounts,
   yearQuestions,
   yearRows,
 } from '../lib/pyq-public';
@@ -83,12 +82,11 @@ import {
 } from '../lib/pyq-subject-page';
 import { syllabusPage } from '../lib/pyq-syllabus-page';
 import { type RemovedYear, weightagePage } from '../lib/pyq-weightage-page';
-import { asVisitor } from '../lib/tenant';
 
 /** Questions of a past-paper page that show their answer (the free preview's count). */
 const PAPER_PAGE_ANSWERS = 10;
-/** How long a year page with its questions is kept in the edge cache. */
-const PAPER_PAGE_CACHE = 'public, max-age=3600';
+/** Browsers keep a page an hour, the edge cache a day (purged after each deploy or data change). */
+const PAPER_PAGE_CACHE = 'public, max-age=3600, s-maxage=86400';
 
 /**
  * Buckets that were public in Supabase Storage. Their files are served to
@@ -110,6 +108,10 @@ const FILE_CACHE = 'public, max-age=86400, stale-while-revalidate=604800';
 
 /** Non-API paths the Worker answers: the app's deep links and moved files. */
 export const staticRoutes = new Hono<AppEnv>()
+  // Pages built from the database stay up when it is busy (lib/page-guard.ts).
+  .use('/neet/*', sparePages)
+  .use('/iiser/*', sparePages)
+  .use('/hi/neet/*', sparePages)
   // The app is a single page: /app/<section>/... gets the app's page, files come from the build.
   // (Asking the assets for a missing path answers with the website's not-found page, an HTML
   // page, so pages and files are told apart by name.)
@@ -237,7 +239,7 @@ async function paperPage(c: Context<AppEnv>, exam: string, paper: PaperExam) {
   if (hit) return hit;
   let section = '';
   try {
-    const rows = (await asVisitor(c, (db) =>
+    const rows = (await forPage(c, (db) =>
       yearQuestions(db, exam, year, 500),
     )) as unknown as PaperRow[];
     section = paperSection(year, rows, PAPER_PAGE_ANSWERS, paper);
@@ -270,7 +272,7 @@ async function subjectPaperPage(c: Context<AppEnv>, exam: string, info: SubjectE
   const key = new Request(new URL(`${info.path}/${year}/${subject}?v=3f`, c.req.url).toString());
   const hit = await cache?.match(key);
   if (hit) return hit;
-  const [rows, counts] = await asVisitor(c, (db) =>
+  const [rows, counts] = await forPage(c, (db) =>
     Promise.all([yearRows(db, exam, year), yearCounts(db, exam, 2000, 2100)]),
   );
   const html = subjectPage({
@@ -304,7 +306,7 @@ async function chapterSite(c: Context<AppEnv>) {
   const hit = await cache?.match(key);
   if (hit) return hit;
   const Subject = subject.charAt(0).toUpperCase() + subject.slice(1);
-  const [index, counts, rows] = await asVisitor(c, (db) =>
+  const [index, counts, rows] = await forPage(c, (db) =>
     Promise.all([
       chapterIndex(db, DEFAULT_EXAM),
       yearCounts(db, DEFAULT_EXAM, 2000, 2100),
@@ -340,7 +342,7 @@ async function weightageSite(c: Context<AppEnv>) {
   const key = new Request(new URL('/neet/chapter-weightage?v=5f', c.req.url).toString());
   const hit = await cache?.match(key);
   if (hit) return hit;
-  const [index, removed] = await asVisitor(c, (db) =>
+  const [index, removed] = await forPage(c, (db) =>
     Promise.all([chapterIndex(db, DEFAULT_EXAM), removedChapterIndex(db, DEFAULT_EXAM)]),
   );
   const html = weightagePage({
@@ -367,7 +369,7 @@ async function syllabusSite(c: Context<AppEnv>, lang: 'en' | 'hi' = 'en') {
   const key = new Request(new URL(path, c.req.url).toString());
   const hit = await cache?.match(key);
   if (hit) return hit;
-  const index = (await asVisitor(c, (db) =>
+  const index = (await forPage(c, (db) =>
     chapterIndex(db, DEFAULT_EXAM),
   )) as unknown as ChapterYear[];
   const html = lang === 'hi' ? hiSyllabusPage({ index }) : syllabusPage({ index });
@@ -386,7 +388,7 @@ async function patternSite(c: Context<AppEnv>, lang: 'en' | 'hi' = 'en') {
   const key = new Request(new URL(path, c.req.url).toString());
   const hit = await cache?.match(key);
   if (hit) return hit;
-  const [index, papers] = await asVisitor(c, (db) =>
+  const [index, papers] = await forPage(c, (db) =>
     Promise.all([chapterIndex(db, DEFAULT_EXAM), paperCounts(db, DEFAULT_EXAM)]),
   );
   const opts = {
@@ -418,7 +420,7 @@ async function dataSite(
   if (hit) return hit;
   let html: string;
   if (page === 'most-repeated-topics') {
-    const [index, papers] = await asVisitor(c, (db) =>
+    const [index, papers] = await forPage(c, (db) =>
       Promise.all([chapterIndex(db, DEFAULT_EXAM), paperCounts(db, DEFAULT_EXAM)]),
     );
     const names = new Map<string, string>();
@@ -429,15 +431,15 @@ async function dataSite(
     );
     html = mostRepeatedPage({ names, papers: papers.length, years });
   } else if (page === 'deleted-syllabus') {
-    const rows = await asVisitor(c, (db) => syllabusChangeRows(db, DEFAULT_EXAM));
+    const rows = await forPage(c, (db) => syllabusChangeRows(db, DEFAULT_EXAM));
     html = deletedSyllabusPage({ rows: rows as unknown as SubjectRow[], ...DELETED_SYLLABUS });
   } else if (page === 'best-books' || page === 'preparation-strategy') {
-    const index = (await asVisitor(c, (db) =>
+    const index = (await forPage(c, (db) =>
       chapterIndex(db, DEFAULT_EXAM),
     )) as unknown as ChapterYear[];
     html = page === 'best-books' ? bestBooksPage({ index }) : preparationPage({ index });
   } else {
-    const rows = await asVisitor(c, (db) => figureRows(db, DEFAULT_EXAM, ['Botany', 'Zoology']));
+    const rows = await forPage(c, (db) => figureRows(db, DEFAULT_EXAM, ['Botany', 'Zoology']));
     html = biologyDiagramsPage({
       rows: rows as unknown as SubjectRow[],
       hidden: MOCK_QUESTION_IDS,
@@ -475,12 +477,12 @@ async function iiserSite(c: Context<AppEnv>, page: 'exam-pattern' | 'syllabus') 
   const html =
     page === 'exam-pattern'
       ? iiserPatternPage({
-          counts: (await asVisitor(c, (db) =>
+          counts: (await forPage(c, (db) =>
             subjectCounts(db, 'iiser-iat'),
           )) as unknown as SubjectCount[],
         })
       : iiserSyllabusPage({
-          counts: (await asVisitor(c, (db) =>
+          counts: (await forPage(c, (db) =>
             chapterNameCounts(db, 'iiser-iat'),
           )) as unknown as ChapterNameCount[],
         });
@@ -516,7 +518,7 @@ async function iiserDataSite(
   const hit = await cache?.match(key);
   if (hit) return hit;
   const Subject = subject.charAt(0).toUpperCase() + subject.slice(1);
-  const [index, counts, rows] = await asVisitor(c, (db) =>
+  const [index, counts, rows] = await forPage(c, (db) =>
     Promise.all([
       chapterIndex(db, 'iiser-iat'),
       yearCounts(db, 'iiser-iat', 2000, 2100),
@@ -573,7 +575,7 @@ async function questionSite(c: Context<AppEnv>, slug: string | null) {
   let html: string | null;
   if (page) {
     const similar = similarPages(page);
-    const rows = (await asVisitor(c, (db) =>
+    const rows = (await forPage(c, (db) =>
       questionPageRows(db, DEFAULT_EXAM, [page.id, ...similar.map((p) => p.id)]),
     )) as unknown as QuestionPageRow[];
     const byId = new Map(rows.map((r) => [r.id, r]));
@@ -586,7 +588,7 @@ async function questionSite(c: Context<AppEnv>, slug: string | null) {
       }),
     });
   } else {
-    const rows = (await asVisitor(c, (db) =>
+    const rows = (await forPage(c, (db) =>
       questionPageRows(
         db,
         DEFAULT_EXAM,
@@ -617,7 +619,7 @@ async function analysisSite(c: Context<AppEnv>) {
   const key = new Request(new URL(`/neet/pyq/${year}/analysis?v=2f`, c.req.url).toString());
   const hit = await cache?.match(key);
   if (hit) return hit;
-  const [rows, counts] = await asVisitor(c, (db) =>
+  const [rows, counts] = await forPage(c, (db) =>
     Promise.all([
       analysisRows(db, DEFAULT_EXAM, [year - 1, year]),
       yearCounts(db, DEFAULT_EXAM, 2000, 2100),

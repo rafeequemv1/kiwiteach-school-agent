@@ -266,9 +266,6 @@ export const RULES: Readonly<Record<string, Rule>> = {
   syllabus_exclusions: { ...SCHOOL_OWNED, keys: ['id', 'school_id'] },
   // Teachers' notes for parents on a student's report card.
   report_notes: { ...SCHOOL_OWNED, keys: ['school_id', 'student_id'] },
-  // AI chats are private to the teacher who started them, even within a school.
-  ai_chats: { user: ['user_id'], keys: ['id', 'user_id', 'school_id'] },
-  ai_messages: { user: ['user_id'], keys: ['id', 'chat_id', 'user_id'] },
   ai_skills: { user: ['user_id'], keys: ['id', 'user_id'] },
   ai_memories: { user: ['user_id'], keys: ['id', 'user_id'] },
   // Paid plans (decision 0017). Written only by the payment webhook (after its

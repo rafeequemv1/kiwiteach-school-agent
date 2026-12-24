@@ -12,6 +12,7 @@ import {
   WELCOME_PATH,
 } from '@kiwiteach/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { GraduationCap, type LucideIcon, Presentation } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import type * as z from 'zod';
 import { type MessageKey, t } from '../../i18n';
@@ -23,9 +24,19 @@ import { ME_KEY } from './use-me';
 type Me = ResponseOf<typeof routes.me>;
 type Answers = z.output<typeof OnboardingBody>;
 
-const ROLES: { type: AccountType; title: MessageKey; hint: MessageKey }[] = [
-  { type: 'student', title: 'accountType.student', hint: 'accountType.studentHint' },
-  { type: 'teacher', title: 'accountType.teacher', hint: 'accountType.teacherHint' },
+const ROLES: { type: AccountType; title: MessageKey; hint: MessageKey; icon: LucideIcon }[] = [
+  {
+    type: 'student',
+    title: 'accountType.student',
+    hint: 'accountType.studentHint',
+    icon: GraduationCap,
+  },
+  {
+    type: 'teacher',
+    title: 'accountType.teacher',
+    hint: 'accountType.teacherHint',
+    icon: Presentation,
+  },
 ];
 
 /** Where the welcome page hands over to: the page they came from, never itself. */
@@ -47,7 +58,7 @@ export function LeaveWelcome() {
  */
 export function Onboarding({ me }: { me: Me }) {
   const queryClient = useQueryClient();
-  const [role, setRole] = useState<AccountType | null>(me.user.accountType);
+  const [role, setRole] = useState<AccountType | null>(null);
   const [exams, setExams] = useState<Answers['exams']>([]);
   const [year, setYear] = useState<number | null | undefined>(undefined);
   const [classes, setClasses] = useState<Answers['classes']>([]);
@@ -64,17 +75,27 @@ export function Onboarding({ me }: { me: Me }) {
 
   if (!role) {
     return (
-      <Screen title={t('accountType.title')} subtitle={t('onboarding.roleHint')}>
-        <div className="grid gap-3 sm:grid-cols-2">
+      <Screen step={1} title={t('onboarding.roleTitle')} subtitle={t('onboarding.roleHint')}>
+        <div className="grid gap-4 sm:grid-cols-2">
           {ROLES.map((r) => (
             <button
               key={r.type}
               type="button"
               onClick={() => setRole(r.type)}
-              className="grid gap-1 rounded-xl border-2 border-kiwi-border bg-kiwi-surface p-4 text-left hover:border-brand-500 focus-visible:outline-2 focus-visible:outline-brand-500 focus-visible:outline-offset-2"
+              className="group flex items-center gap-4 rounded-2xl border-2 border-kiwi-border-strong bg-kiwi-surface p-5 text-left shadow-sm transition hover:border-brand-600 hover:shadow-md focus-visible:outline-2 focus-visible:outline-brand-500 focus-visible:outline-offset-2 sm:flex-col sm:items-start sm:p-6"
             >
-              <span className="font-semibold">{t(r.title)}</span>
-              <span className="text-kiwi-muted text-sm">{t(r.hint)}</span>
+              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand-500/15 text-brand-700 dark:text-brand-500">
+                <r.icon aria-hidden="true" className="size-7" />
+              </span>
+              <span className="grid gap-1">
+                <span className="font-semibold text-lg">{t(r.title)}</span>
+                <span className="text-kiwi-muted text-sm">{t(r.hint)}</span>
+                {me.user.accountType === r.type && (
+                  <span className="font-medium text-brand-700 text-xs dark:text-brand-500">
+                    {t('onboarding.current')}
+                  </span>
+                )}
+              </span>
             </button>
           ))}
         </div>
@@ -88,6 +109,7 @@ export function Onboarding({ me }: { me: Me }) {
     : classes.length > 0 && subjects.length > 0;
   return (
     <Screen
+      step={2}
       title={t(student ? 'onboarding.studentTitle' : 'onboarding.teacherTitle')}
       subtitle={t('onboarding.why')}
     >
@@ -169,11 +191,11 @@ export function Onboarding({ me }: { me: Me }) {
             disabled={busy}
             onClick={() => {
               save.reset();
-              setRole(student ? 'teacher' : 'student');
+              setRole(null);
             }}
             className="ml-auto text-kiwi-muted text-sm underline underline-offset-2 hover:text-kiwi-text"
           >
-            {t(student ? 'onboarding.toTeacher' : 'onboarding.toStudent')}
+            {t(student ? 'onboarding.notStudent' : 'onboarding.notTeacher')}
           </button>
         </div>
       </form>
@@ -186,19 +208,22 @@ function toggle<T>(list: T[], id: T): T[] {
 }
 
 function Screen({
+  step,
   title,
   subtitle,
   children,
 }: {
+  step: 1 | 2;
   title: string;
   subtitle: string;
   children: ReactNode;
 }) {
   return (
-    <main className="mx-auto grid min-h-dvh max-w-lg content-center gap-6 px-4 py-12">
+    <main className="mx-auto grid min-h-dvh max-w-xl content-center gap-6 px-4 py-12">
       <Logo />
       <div className="grid gap-1">
-        <h1 className="font-semibold text-xl">{title}</h1>
+        <p className="font-medium text-kiwi-muted text-xs">{t('onboarding.step', { step })}</p>
+        <h1 className="font-semibold text-2xl">{title}</h1>
         <p className="text-kiwi-muted text-sm">{subtitle}</p>
       </div>
       {children}
