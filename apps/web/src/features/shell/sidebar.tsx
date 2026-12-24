@@ -142,7 +142,7 @@ export function Sidebar({
         </button>
       )}
 
-      <div className="mb-1.5 shrink-0">
+      <div className="mb-1.5 min-h-0 overflow-y-auto">
         {!narrow && (
           <p className="mb-0.5 px-1 font-medium text-[10px] text-kiwi-muted uppercase tracking-[0.08em]">
             {t('shell.workspace')}
@@ -180,7 +180,9 @@ export function Sidebar({
         </ul>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col">{teacher && !narrow && chats}</div>
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        {teacher && !narrow && chats}
+      </div>
 
       <div className="mt-2 grid min-w-0 shrink-0 gap-0.5 border-kiwi-border border-t pt-2">
         <a

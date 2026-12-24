@@ -1,8 +1,25 @@
-import type { BrowserContext } from 'playwright';
+import type { BrowserContext, Page } from 'playwright';
 import type { SmokeContext } from './online-exam';
 
 /** The chapter seeded for practice (smoke.ts), apart from the one the other checks use. */
 export const PRACTICE_CHAPTER = 'Smoke Practice Chapter';
+
+/** Only the panel inside the app scrolls, never the page around it. */
+export async function pageStaysStill(page: Page) {
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 1280, height: 400 });
+  const spill = await page.evaluate<number>(
+    'document.documentElement.scrollHeight - window.innerHeight',
+  );
+  if (spill > 0) {
+    // The elements that reach below the window, to say what to fix.
+    const low = await page.evaluate<string>(
+      '[...document.querySelectorAll("body *")].filter((e) => { let p = e; while ((p = p.parentElement)) if (/auto|scroll|hidden/.test(getComputedStyle(p).overflowY)) return false; return e.getBoundingClientRect().bottom > innerHeight; }).map((e) => e.tagName + "." + String(e.getAttribute("class")).slice(0, 70)).slice(-6).join(" | ")',
+    );
+    throw new Error(`the whole page scrolls by ${spill}px at ${page.url()}: ${low}`);
+  }
+  if (size) await page.setViewportSize(size);
+}
 
 /**
  * The student (signed in by classChecks) makes a practice set and sees
@@ -23,6 +40,7 @@ export async function practiceChecks(ctx: SmokeContext, studentContext: BrowserC
     await student.getByRole('button', { name: 'Start practice' }).click();
     await student.waitForURL(/\/practice\/[^/]+\/[^/]+$/);
     await student.getByText('0 of 3 answered', { exact: false }).waitFor();
+    await pageStaysStill(student);
     await student.getByRole('article').first().getByRole('radio').first().click({ force: true });
     await student
       .getByText(/^(Right!|Not quite)/)
@@ -30,6 +48,7 @@ export async function practiceChecks(ctx: SmokeContext, studentContext: BrowserC
       .waitFor();
     await student.getByRole('button', { name: 'Finish and see score' }).click();
     await student.getByText(/You scored \d+ out of 3/).waitFor({ timeout: 10_000 });
+    await pageStaysStill(student);
     await student.getByRole('button', { name: 'All practice' }).click();
     await student.getByRole('heading', { name: 'Your practice' }).waitFor();
     await student.close();
@@ -50,6 +69,23 @@ export async function syllabusReportChecks(ctx: SmokeContext, classUrl: string) 
     await page.getByText('1 left out').waitFor();
     await toggle.click();
     await page.getByText('0 left out').waitFor();
+  });
+
+  await check('no app page scrolls as a whole, only its panel', async () => {
+    for (const path of [
+      'overview',
+      'question-bank-review',
+      'paper-tests',
+      'students',
+      'settings',
+      'admin/flags',
+      'admin/question-db',
+      'admin/users',
+    ]) {
+      await page.goto(`${base}/app/${path}`);
+      await page.waitForLoadState('networkidle');
+      await pageStaysStill(page);
+    }
   });
 
   await check('the report card shows practice and keeps a note for parents', async () => {

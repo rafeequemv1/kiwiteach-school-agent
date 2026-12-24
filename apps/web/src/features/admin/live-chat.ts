@@ -17,6 +17,13 @@ export function useAdminLiveChat(): void {
       const widget = document.createElement('charla-widget');
       widget.id = WIDGET_ID;
       widget.setAttribute('p', PROPERTY);
+      // Its button floats, but the element itself would add a strip under the app and make it scroll.
+      Object.assign(widget.style, {
+        position: 'fixed',
+        width: '0',
+        height: '0',
+        zIndex: '2147483000',
+      });
       document.body.appendChild(widget);
     }
     if (!document.getElementById(SCRIPT_ID)) {

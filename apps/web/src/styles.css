@@ -85,6 +85,15 @@
   body {
     @apply bg-kiwi-bg font-sans text-kiwi-text antialiased;
   }
+
+  /*
+   * A panel that scrolls holds its absolutely placed content. Without this, hidden
+   * radio buttons and sr-only text stretch the page, and the whole app scrolls.
+   */
+  .overflow-auto,
+  .overflow-y-auto {
+    position: relative;
+  }
 }
 
 /* A printed question paper is always black on white, whatever the theme. */
