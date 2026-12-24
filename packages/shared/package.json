@@ -7,7 +7,9 @@
     "./plans": "./src/plans.ts",
     "./contact": "./src/contact.ts",
     "./iat": "./src/iat.ts",
-    "./founders": "./src/founders.ts"
+    "./founders": "./src/founders.ts",
+    "./paper-source": "./src/paper-source.ts",
+    "./question-flags": "./src/question-flags.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

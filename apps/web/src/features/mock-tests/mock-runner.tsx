@@ -86,6 +86,7 @@ export function MockRunner({
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.ctrlKey || e.metaKey || e.altKey || !question || confirming) return;
+      if ((e.target as HTMLElement).closest('textarea, select')) return;
       const key = e.key.toLowerCase();
       const option = KEYS.indexOf(key) >= 0 ? KEYS.indexOf(key) : Number(key) - 1;
       if (option >= 0 && option < question.options.length) choose(question.id, option);
@@ -131,6 +132,7 @@ export function MockRunner({
             {t('take.question', { n: index + 1, total: questions.length })}
           </p>
           <QuestionCard
+            flaggable
             key={question.id}
             question={{ ...question, correctIndex: null, explanation: null }}
             number={index + 1}

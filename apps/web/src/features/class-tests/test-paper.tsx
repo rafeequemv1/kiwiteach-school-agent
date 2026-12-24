@@ -264,6 +264,7 @@ export function TestPaper({
             className={dragFrom === i ? 'opacity-50' : ''}
           >
             <QuestionCard
+              flaggable
               question={q}
               number={i + 1}
               answers={answers}

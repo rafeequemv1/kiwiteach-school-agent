@@ -191,13 +191,7 @@ export const classTestFolderRoutes = new Hono<AppEnv>()
         const questions = () =>
           bank(db, schoolId)
             .innerJoin('questions as q', 'q.chapter_id', 'c.id')
-            .where('q.status', '=', LIVE_STATUS)
-            .where('q.id', 'not in', (eb) =>
-              eb
-                .selectFrom('question_flags as f')
-                .select('f.question_id')
-                .where('f.school_id', '=', schoolId),
-            );
+            .where('q.status', '=', LIVE_STATUS);
         let usedQuery = questions()
           .innerJoin('class_test_questions as t', 't.question_id', 'q.id')
           .where('t.school_id', '=', schoolId);

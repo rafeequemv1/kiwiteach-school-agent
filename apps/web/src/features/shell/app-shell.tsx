@@ -37,6 +37,7 @@ import { pathForSection, sectionFromPath, usePath } from './route';
 import { canOpen, homeSection, permissionsIn, SECTIONS, type SectionId } from './sections';
 import { Sidebar } from './sidebar';
 import { StudentTabs } from './student-tabs';
+import { StudentViewBar, useStudentView } from './student-view';
 
 type Me = ResponseOf<typeof routes.me>;
 
@@ -50,10 +51,12 @@ function Loading({ children }: { children: ReactNode }) {
 }
 
 /** The signed-in app: the old dashboard's frame, with each section at /app/<section>. */
-export function AppShell({ me }: { me: Me }) {
+export function AppShell({ me: self }: { me: Me }) {
+  const [path, navigate] = usePath();
+  const view = useStudentView(self, navigate);
+  const me = view.me;
   const accountType = me.user.accountType ?? 'teacher';
   const operator = me.platformRoles.includes('operator');
-  const [path, navigate] = usePath();
   const requested = sectionFromPath(path);
   const perms = permissionsIn(me.schools);
   const active =
@@ -121,6 +124,7 @@ export function AppShell({ me }: { me: Me }) {
     active,
     onOpen: open,
     onToggleCollapsed: sidebar.toggle,
+    onStudentView: view.on ? null : view.enter,
     chats: <ChatRecents me={me} onOpened={() => setDrawerOpen(false)} />,
   };
 
@@ -209,6 +213,7 @@ export function AppShell({ me }: { me: Me }) {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
+        {view.on && <StudentViewBar onLeave={view.leave} />}
         <DemoBanner me={me} />
         <InstallBanner />
         <UpdatePrompt />

@@ -9,6 +9,7 @@
  * fixed in neet-question-pages.json, made by scripts/neet-question-pages-pick.cjs.
  * Questions used in the NEET full mocks are never given a page.
  */
+
 import pages from './neet-question-pages.json';
 import { escapeHtml, plainText } from './pyq-page';
 import {
@@ -23,6 +24,7 @@ import {
   type SubjectRow,
   subjectSlug,
 } from './pyq-subject-page';
+import { sourceCredit } from './source-credit';
 
 /** `from` is the page's earlier slug, which now redirects here. */
 export type QuestionPage = { id: string; slug: string; chapter: string; from?: string };
@@ -260,6 +262,7 @@ ${similar ? `<h2>Similar NEET questions${chapter ? ` on ${escapeHtml(chapter)}` 
 <p>${chapterLink ? `<a href="${chapterLink}">Every NEET question on ${escapeHtml(chapter ?? '')} since 2012 →</a><br>` : ''}<a href="/neet/pyq/${r.year}/${subjectSlug(r)}">All ${escapeHtml(Subject)} questions of NEET ${r.year} →</a><br><a href="/neet/questions">NEET question bank →</a></p>
 <p><a class="cta" href="/neet/pyq/${r.year}">Attend the NEET ${r.year} paper as a timed test →</a></p>
 <p class="meta">The question is copied from the official NEET ${r.year} paper, with any figure redrawn. The answer was checked and the explanation written by KiwiTeach.</p>
+${sourceCredit('neet', r.year)}
 `;
   return pageShell({
     title: pageTitle,

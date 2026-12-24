@@ -1,7 +1,7 @@
 import * as z from 'zod';
 import type { RouteSpec } from './contract';
 import { ONBOARDING_CLASSES, ONBOARDING_EXAMS, ONBOARDING_SUBJECTS } from './onboarding';
-import { PlatformRoleSchema } from './review';
+import { PlatformRoleSchema } from './platform-roles';
 import { PERMISSION_KEYS, type Permission, ROLES } from './roles';
 
 /**

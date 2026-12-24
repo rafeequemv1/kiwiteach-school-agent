@@ -60,11 +60,6 @@ export const enStudents = {
   'error.roll_taken': 'Another student already has that roll number.',
   'error.code_not_found': 'No test or class has that code. Check it with your teacher.',
   // Reports
-  'reports.noSchool': 'Join or create a school to see reports.',
-  'reports.pickClass': 'Pick a class to see how its students did in online tests.',
-  'reports.noClasses':
-    'Reports follow classes. Add a class in Students, and set online tests for it.',
-  'reports.openStudents': 'Open Students',
   'reports.noExams':
     'No online tests for this class yet. Set a test for the class when you publish it.',
   'reports.downloadCsv': 'Download CSV',
@@ -82,7 +77,6 @@ export const enStudents = {
   'reports.best': 'Best',
   'reports.trend': 'Score over time',
   'reports.subjects': 'By subject',
-  'reports.subjectLine': '{correct} right · {wrong} wrong · {blank} blank',
   'reports.history': 'Every test',
   'reports.col.test': 'Test',
   'reports.col.date': 'Date',

@@ -28,8 +28,7 @@ function useRefreshBank() {
       'content-syllabus',
       'content-retired',
       'content-duplicates',
-      'admin-question-reports',
-      'admin-reviews',
+      'admin-flags',
     ]) {
       void client.invalidateQueries({ queryKey: [key] });
     }

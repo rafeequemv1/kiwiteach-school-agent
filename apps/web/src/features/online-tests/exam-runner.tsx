@@ -160,6 +160,7 @@ export function ExamRunner({
             {t('take.question', { n: index + 1, total: questions.length })}
           </p>
           <QuestionCard
+            flaggable
             key={question.id}
             question={{ ...question, correctIndex: null, explanation: null, topicTag: null }}
             number={index + 1}

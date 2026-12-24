@@ -172,7 +172,6 @@ describe('GET question bank questions', () => {
       questions: [],
       total: 0,
       nextCursor: null,
-      reports: {},
       used: [],
       usedCounts: {},
     });

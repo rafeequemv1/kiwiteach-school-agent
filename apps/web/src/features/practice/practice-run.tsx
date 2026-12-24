@@ -45,6 +45,7 @@ function Answering({ schoolId, set }: { schoolId: string; set: PracticeSetRespon
         const shown = instant && chosen !== null;
         return (
           <QuestionCard
+            flaggable
             key={q.id}
             question={q}
             number={i + 1}
@@ -121,6 +122,7 @@ function PracticeResult({ set }: { set: PracticeSetResponse }) {
         if (filter === 'blank' && chosen !== null) return null;
         return (
           <QuestionCard
+            flaggable
             key={q.id}
             question={q}
             number={i + 1}

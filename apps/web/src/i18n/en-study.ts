@@ -78,6 +78,7 @@ export const enStudy = {
   'study.mocks.series.iiser-iat.about':
     'KiwiTeach questions in the style of the IAT, 15 from each subject. Not real IAT papers.',
   'study.free': 'Free',
+  'study.source': 'Source:',
   'study.subjects.title': 'Subject tests',
   'study.more': 'More mock tests',
   'study.chapters.intro':

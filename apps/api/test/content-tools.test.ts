@@ -4,7 +4,6 @@ import type {
   DuplicatesResponse,
   ImportResponse,
   RetiredResponse,
-  ReviewQueueResponse,
 } from '@kiwiteach/shared';
 import { stemHash } from '@kiwiteach/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -16,7 +15,6 @@ type Imported = z.infer<typeof ImportResponse> & ErrorJson;
 type Retired = z.infer<typeof RetiredResponse> & ErrorJson;
 type Duplicates = z.infer<typeof DuplicatesResponse> & ErrorJson;
 type Bank = z.infer<typeof BankQuestionsResponse> & ErrorJson;
-type Queue = z.infer<typeof ReviewQueueResponse> & ErrorJson;
 
 const id = () => crypto.randomUUID();
 const kb = id();
@@ -116,9 +114,6 @@ describe('content tools: import', () => {
       format: 'csv',
       created_by: operator,
     });
-    // Imported questions wait in the review queue (seeded ones have no hash yet).
-    const queue = await callAs<Queue>(reviewer, `/api/review/queue?chapterId=${chapter}&limit=20`);
-    expect(queue.body.remaining).toBe(26);
   });
 
   it('skips stems already in the collection, so a chunk sent twice adds nothing', async () => {
@@ -209,8 +204,6 @@ describe('content tools: retire and duplicates', () => {
     const bank = await callAs<Bank>(reviewer, bankPath);
     expect(bank.body.questions.map((q) => q.id)).not.toContain(seeded[1]);
     expect(bank.body.total).toBe(26);
-    const queue = await callAs<Queue>(reviewer, `/api/review/queue?chapterId=${chapter}&limit=20`);
-    expect(queue.body.remaining).toBe(26);
     const fresh = await callAs<{ test: { questions: { id: string }[] } }>(
       reviewer,
       `/api/schools/${school}/tests`,
@@ -227,19 +220,13 @@ describe('content tools: retire and duplicates', () => {
     expect(dupes.body.groups).toEqual([]);
   });
 
-  it('lists retired questions and restores them; retiring clears reports', async () => {
-    await callAs(reviewer, `/api/schools/${school}/question-bank/reports`, {
-      method: 'POST',
-      body: { questionId: seeded[2], reason: 'out_of_syllabus' },
-    });
+  it('lists retired questions and restores them', async () => {
     const retired = await callAs<{ retired: number }>(operator, '/api/admin/content/retire', {
       method: 'POST',
       body: { questionIds: [seeded[2], seeded[2], seeded[1]], reason: 'out_of_syllabus' },
     });
     // seeded[1] was retired already.
     expect(retired.body.retired).toBe(1);
-    const inbox = await callAs<{ reports: unknown[] }>(operator, '/api/admin/question-reports');
-    expect(inbox.body.reports).toEqual([]);
 
     const list = await callAs<Retired>(operator, `/api/admin/content/retired?kbId=${kb}&limit=1`);
     expect(list.body.total).toBe(2);

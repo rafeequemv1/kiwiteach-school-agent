@@ -5,7 +5,9 @@
  * subject asked that year. A plain page written in full by the server, light
  * on phones; math is MathML from KaTeX, which browsers draw without fonts.
  */
+
 import katex from 'katex';
+import { creditForPath } from './source-credit';
 import 'katex/contrib/mhchem';
 import { FOUNDER_REFS, founderNodes } from '@kiwiteach/shared/founders';
 import { escapeHtml, plainText } from './pyq-page';
@@ -666,6 +668,7 @@ math{font-size:1.06em}
 .kt-bar{position:fixed;left:10px;right:10px;bottom:10px;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ink);color:#fff;border-radius:14px;padding:9px 9px 9px 14px;font-size:.86rem;box-shadow:0 8px 24px rgba(16,35,71,.28)}
 .kt-bar a{background:#fff;color:var(--ink);border-radius:999px;padding:7px 14px;font-weight:700;text-decoration:none;white-space:nowrap}
 @media(min-width:760px){.kt-bar{display:none}}
+.source{margin:20px 0 0;font-size:.8rem;color:#71717a}.source a{color:inherit}
 footer.site{background:#0b1220;color:#9aa3b8;font-size:.9rem;margin-top:0}
 footer.site .in{max-width:1040px;margin:0 auto;padding:40px 20px 28px;display:grid;gap:26px;grid-template-columns:1fr 1fr}
 @media(min-width:760px){footer.site .in{grid-template-columns:1.4fr 1fr 1fr 1fr}}
@@ -701,6 +704,7 @@ ${split ? split.hero : ''}
 </div></section>
 <main class="wrap">
 ${body}
+${creditForPath(new URL(o.url).pathname)}
 ${byline}
 </main>
 ${ctaBand(cta, true)}

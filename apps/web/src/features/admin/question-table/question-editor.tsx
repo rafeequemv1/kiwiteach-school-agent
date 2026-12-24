@@ -12,7 +12,7 @@ import {
   questionDraftOf,
   questionDraftValid,
 } from '../../review/question-fields';
-import { useAdminEditQuestion } from '../../review/use-review-admin';
+import { useAdminEditQuestion } from '../../review/use-question-edit';
 import { ChapterSelect } from './chapter-select';
 import { FigureEditor } from './figure-editor';
 import { useRefreshTable } from './use-question-table';

@@ -3,12 +3,13 @@ import {
   BookMarked,
   BookOpen,
   Briefcase,
-  ClipboardCheck,
   ClipboardList,
   DatabaseZap,
   FileBarChart,
+  Flag,
   History,
   LayoutDashboard,
+  Library,
   ShieldCheck,
   Sparkles,
   Ticket,
@@ -31,6 +32,7 @@ export const ADMIN_PAGES = [
   'billing',
   'knowledge',
   'question-db',
+  'flags',
 ] as const;
 export type AdminPage = (typeof ADMIN_PAGES)[number];
 
@@ -59,8 +61,8 @@ export const ADMIN_NAV: { title: MessageKey; items: AdminNavItem[] }[] = [
       {
         kind: 'link',
         section: 'question-bank-review',
-        label: 'adminNav.review',
-        icon: ClipboardCheck,
+        label: 'section.review',
+        icon: Library,
       },
     ],
   },
@@ -69,6 +71,7 @@ export const ADMIN_NAV: { title: MessageKey; items: AdminNavItem[] }[] = [
     items: [
       { kind: 'page', id: 'knowledge', icon: BookOpen },
       { kind: 'page', id: 'question-db', icon: DatabaseZap },
+      { kind: 'page', id: 'flags', icon: Flag },
     ],
   },
   {

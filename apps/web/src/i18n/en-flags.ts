@@ -1,0 +1,22 @@
+/** Flagging a question, and Admin > Flags. Spread into en.ts. */
+export const enFlags = {
+  'flag.button': 'Flag',
+  'flag.sent': 'Flagged',
+  'flag.title': 'Flag a problem with this question',
+  'flag.reason': 'What is wrong?',
+  'flag.note': 'Add a note (optional)',
+  'flag.send': 'Send flag',
+  'flag.sending': 'Sending…',
+  'admin.tab.flags': 'Flags',
+  'adminNav.about.flags': 'Questions people flagged, from every exam',
+  'flags.status': 'Status',
+  'flags.status.open': 'Open ({count})',
+  'flags.status.done': 'Done ({count})',
+  'flags.exam': 'Exam',
+  'flags.allExams': 'All exams',
+  'flags.allReasons': 'All reasons',
+  'flags.none': 'No flagged questions here',
+  'flags.item': 'Flagged question {n}',
+  'flags.done': 'Mark done',
+  'flags.reopen': 'Open again',
+} as const;

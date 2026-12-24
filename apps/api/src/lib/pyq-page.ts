@@ -8,6 +8,8 @@
  * for the first questions, the same ones a signed-out visitor can attend.
  */
 
+import { sourceCredit } from './source-credit';
+
 /** The row shape lib/pyq-public.ts sends (legacyRow), as far as this page reads it. */
 export type PaperRow = {
   question_text: string;
@@ -275,6 +277,7 @@ export function paperSection(
       parts.push('</ol>');
     }
   }
+  parts.push(sourceCredit(exam.path === IISER_PAPER.path ? 'iiser-iat' : 'neet', year));
   parts.push('</section>');
   return parts.join('\n');
 }

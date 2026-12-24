@@ -1,5 +1,7 @@
 # 0006: Question reviewers are platform staff, not school members
 
+> The review workspace was replaced by one flag on every question: see 0032.
+
 Status: accepted, December 2026
 
 ## Context

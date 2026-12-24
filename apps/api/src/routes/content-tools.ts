@@ -83,12 +83,10 @@ export const contentToolRoutes = new Hono<AppEnv>()
             .where('id', 'in', part)
             .where('status', '!=', 'retired')
             .returning('id'),
-          // Reports on a retired question are settled: it is gone from every school's bank.
-          db.query.deleteFrom('question_flags').where('question_id', 'in', part),
         );
       }
       const results = await db.batch(statements);
-      return results.filter((_, i) => i % 2 === 0).reduce((n, rows) => n + rows.length, 0);
+      return results.reduce((n, rows) => n + rows.length, 0);
     });
     return c.json(routes.retireQuestions.response.parse({ retired }));
   })

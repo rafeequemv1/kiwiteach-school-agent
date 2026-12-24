@@ -27,6 +27,7 @@ import { renderWithSmiles } from '../../../../utils/smilesRenderer';
 import type { Question } from '../../types';
 import { QuestionFigureGrid } from '../QuestionFigureGrid';
 import { alpha, resolveExamSectionLabel } from './examSessionUtils';
+import { FlagQuestion } from './FlagQuestion';
 
 const parseQ = (s: string) => parsePseudoLatexAndMathAllowTables(s);
 
@@ -165,6 +166,7 @@ export function ExamQuestionCard({
           {review && (
             <span className={`text-sm font-semibold ${outcome.tone}`}>{outcome.text}</span>
           )}
+          {embedded ? null : <FlagQuestion key={currentQ.id} questionId={currentQ.id} />}
           {onShowExplanation && !review ? (
             <button
               type="button"

@@ -27,6 +27,8 @@ interface SidebarProps {
   onOpen: (id: SectionId) => void;
   /** The Chats list (search and recent chats), shown to teachers. */
   chats?: ReactNode;
+  /** Operators: look at the app as a student. */
+  onStudentView: (() => void) | null;
 }
 
 /** The old app's left panel: brand, New chat, Workspace, Chats, Settings and the account menu. */
@@ -41,6 +43,7 @@ export function Sidebar({
   onClose,
   onOpen,
   chats,
+  onStudentView,
 }: SidebarProps) {
   const accountType = me.user.accountType ?? 'teacher';
   const teacher = accountType === 'teacher';
@@ -209,6 +212,7 @@ export function Sidebar({
           collapsed={narrow}
           onAdmin={canAdmin ? () => onOpen('admin') : null}
           onQuestionBank={teacher ? () => onOpen('question-bank-review') : null}
+          onStudentView={onStudentView}
         />
       </div>
     </nav>

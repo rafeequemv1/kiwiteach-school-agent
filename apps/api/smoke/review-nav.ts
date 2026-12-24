@@ -1,6 +1,6 @@
 import type { Page } from 'playwright';
 
-/** A page of the review workspace's side list (Review, Flags, Review queue, Browse …). */
+/** The question bank's two views for operators: Browse and Content. */
 export const reviewNav = (page: Page, name: string) =>
   page
     .getByRole('navigation', { name: 'Question bank views' })

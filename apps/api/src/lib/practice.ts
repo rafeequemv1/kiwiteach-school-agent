@@ -49,12 +49,6 @@ export async function pickPractice(
     .where(currentSyllabusSql)
     .where('q.id', 'not in', (eb) =>
       eb
-        .selectFrom('question_flags as f')
-        .select('f.question_id')
-        .where('f.school_id', '=', schoolId),
-    )
-    .where('q.id', 'not in', (eb) =>
-      eb
         .selectFrom('online_exams as e')
         .innerJoin('class_test_questions as t', 't.test_id', 'e.test_id')
         .select('t.question_id')

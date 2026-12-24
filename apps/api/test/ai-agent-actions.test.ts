@@ -343,7 +343,7 @@ describe('agent action tools', () => {
     expect(other.steps[0]?.ok).toBe(false);
   });
 
-  it('reports a question by its number in a test, after approval', async () => {
+  it('flags a question by its number in a test, after approval', async () => {
     const testId = await newTest('Report paper', 2);
     const r = await proposeOnly([
       'report_question',
@@ -352,12 +352,13 @@ describe('agent action tools', () => {
     expect(r.card.change).toMatchObject({ reason: 'out_of_syllabus' });
     expect(r.card.change?.question).toMatch(/^Lens question/);
     expect([r.outsider, r.student]).toEqual([404, 403]);
-    expect(await row('select * from question_flags where school_id = ?', school)).toBeNull();
+    const flags = 'select reason from question_user_flags where user_id = ?';
+    expect(await row(flags, seed.users.aTeacher)).toBeNull();
     const ok = await approve(r.chatId, r.card.token);
     expect(ok.body.result).toMatchObject({ tool: 'report_question', day: 'out_of_syllabus' });
-    expect(await row('select * from question_flags where school_id = ?', school)).not.toBeNull();
+    expect(await row(flags, seed.users.aTeacher)).toEqual({ reason: 'out_of_syllabus' });
     const other = await ask([
-      ['report_question', { testId: testB, number: 1, reason: 'incorrect_figure' }],
+      ['report_question', { testId: testB, number: 1, reason: 'wrong_figure' }],
     ]);
     expect(other.steps[0]?.ok).toBe(false);
   });

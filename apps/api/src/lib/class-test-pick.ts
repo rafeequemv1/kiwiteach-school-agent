@@ -58,12 +58,6 @@ export async function candidates(
     .where('c.id', '=', f.chapterId)
     .where('q.status', '=', LIVE_STATUS)
     .where(currentSyllabusSql)
-    .where('q.id', 'not in', (eb) =>
-      eb
-        .selectFrom('question_flags as f')
-        .select('f.question_id')
-        .where('f.school_id', '=', schoolId),
-    )
     .where((eb) => eb.not(eb.exists(excludedFor(db, schoolId, f.classId))));
   if (f.avoidSince !== undefined) {
     const since = f.avoidSince;

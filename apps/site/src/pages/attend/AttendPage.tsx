@@ -1,3 +1,4 @@
+import { shortSource } from '@kiwiteach/shared/paper-source';
 import { Loader2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import InteractiveQuizSession from '../../features/quiz/components/InteractiveQuizSession';
@@ -71,7 +72,7 @@ async function loadTest(exam: Exam, slug: string): Promise<Session> {
   const questions = toQuestions(await getJson<PyqRow[]>(`/api/content/${list}/${slug}`));
   return {
     title: info.title,
-    subtitle: `${questions.length} questions · ${info.minutes} minutes · ${MARKS}`,
+    subtitle: `${questions.length} questions · ${info.minutes} minutes · ${MARKS}${exam.slug === 'neet' ? ` · ${shortSource('neet', null)}` : ''}`,
     questions,
     seconds: info.minutes * 60,
     record: { kind: isMock ? 'mock' : 'test', slug },
@@ -87,7 +88,7 @@ function paperSession(exam: Exam, year: number, paper: PyqPaper): Session {
   const questions = toQuestions(sortRowsInPaperOrder(paper.rows));
   return {
     title: `${exam.name} ${year}`,
-    subtitle: `${paper.label} · ${MARKS}`,
+    subtitle: `${paper.label} · ${MARKS} · ${shortSource(exam.slug, year)}`,
     questions,
     seconds: questions.length * exam.secondsPerQuestion,
     record: {

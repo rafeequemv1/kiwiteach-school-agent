@@ -84,7 +84,6 @@ export const questionBankRoutes = new Hono<AppEnv>()
       const {
         rows,
         total,
-        flags,
         used: usedCounts,
       } = await inSchool(c, schoolId, 'questions.read', async (db) => {
         let filtered = bank(db, schoolId)
@@ -113,33 +112,19 @@ export const questionBankRoutes = new Hono<AppEnv>()
           .executeTakeFirstOrThrow();
         const [rows, counted] = await Promise.all([page.execute(), count]);
         const ids = rows.map((r) => r.id);
-        const [flags, used] =
-          ids.length === 0
-            ? [[], {}]
-            : await Promise.all([
-                db.query
-                  .selectFrom('question_flags')
-                  .select(['question_id', 'reason'])
-                  .where('school_id', '=', schoolId)
-                  .where('question_id', 'in', ids)
-                  .execute(),
-                usageCounts(db, schoolId, ids),
-              ]);
-        return { rows, total: counted.n, flags, used };
+        const used = ids.length === 0 ? {} : await usageCounts(db, schoolId, ids);
+        return { rows, total: counted.n, used };
       });
       const shown = rows.slice(0, limit);
       const last = shown.at(-1);
       const nextCursor =
         rows.length > limit && last ? encodeCursor([last.created_at, last.id]) : null;
       const questions = shown.map(toBankQuestion);
-      const reports: Record<string, string[]> = {};
-      for (const f of flags) reports[f.question_id] = [...(reports[f.question_id] ?? []), f.reason];
       return c.json(
         routes.bankQuestions.response.parse({
           questions,
           total,
           nextCursor,
-          reports,
           used: Object.keys(usedCounts),
           usedCounts,
         }),

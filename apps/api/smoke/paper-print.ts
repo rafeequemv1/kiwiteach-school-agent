@@ -23,12 +23,6 @@ export async function paperPrintChecks(ctx: SmokeContext) {
     const testId: string = await page.evaluate(`(async () => {
       const me = await (await fetch('/api/me')).json();
       const school = me.schools.find((s) => s.name === 'Smoke School').id;
-      // Earlier checks reported a bank question; bring it back so the test has two.
-      for (const q of ['310', '311']) {
-        for (const reason of ['out_of_syllabus', 'incorrect_figure']) {
-          await fetch('/api/schools/' + school + '/question-bank/reports/00000000-0000-4000-8000-000000000' + q + '/' + reason, { method: 'DELETE' });
-        }
-      }
       const { chapters } = await (await fetch('/api/schools/' + school + '/question-bank/chapters')).json();
       const made = await (await fetch('/api/schools/' + school + '/tests', {
         method: 'POST',

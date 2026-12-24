@@ -7,6 +7,7 @@ import { AdminAiModels } from './admin-ai-models';
 import { AdminBilling } from './admin-billing';
 import { AdminBlueprints } from './admin-blueprints';
 import { AdminOverview } from './admin-extras';
+import { AdminFlags } from './admin-flags';
 import { ADMIN_ICON, type AdminPage, isAdminPage } from './admin-nav';
 import { AdminOnboarding } from './admin-onboarding';
 import { AdminPermissions } from './admin-permissions';
@@ -86,6 +87,8 @@ function AdminBody({ page }: { page: AdminPage }) {
       return <AdminSyllabus />;
     case 'knowledge':
       return <AdminKnowledge />;
+    case 'flags':
+      return <AdminFlags />;
     case 'question-db':
       return <AdminQuestionDb />;
   }

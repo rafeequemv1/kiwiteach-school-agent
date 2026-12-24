@@ -234,7 +234,7 @@ async function paperPage(c: Context<AppEnv>, exam: string, paper: PaperExam) {
   const year = Number(c.req.param('year'));
   const cache =
     typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
-  const key = new Request(new URL(`${paper.path}/${year}?v=6f`, c.req.url).toString());
+  const key = new Request(new URL(`${paper.path}/${year}?v=7f`, c.req.url).toString());
   const hit = await cache?.match(key);
   if (hit) return hit;
   let section = '';
@@ -269,7 +269,7 @@ async function subjectPaperPage(c: Context<AppEnv>, exam: string, info: SubjectE
   if (!info.subjects.includes(subject)) return notFound();
   const cache =
     typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
-  const key = new Request(new URL(`${info.path}/${year}/${subject}?v=3f`, c.req.url).toString());
+  const key = new Request(new URL(`${info.path}/${year}/${subject}?v=4f`, c.req.url).toString());
   const hit = await cache?.match(key);
   if (hit) return hit;
   const [rows, counts] = await forPage(c, (db) =>
@@ -301,7 +301,7 @@ async function chapterSite(c: Context<AppEnv>) {
   const cache =
     typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
   const key = new Request(
-    new URL(`/neet/pyq/${subject}${chapter ? `/${chapter}` : ''}?v=7f`, c.req.url).toString(),
+    new URL(`/neet/pyq/${subject}${chapter ? `/${chapter}` : ''}?v=8f`, c.req.url).toString(),
   );
   const hit = await cache?.match(key);
   if (hit) return hit;
@@ -415,7 +415,7 @@ async function dataSite(
 ) {
   const cache =
     typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
-  const key = new Request(new URL(`/neet/${page}?v=2f`, c.req.url).toString());
+  const key = new Request(new URL(`/neet/${page}?v=3f`, c.req.url).toString());
   const hit = await cache?.match(key);
   if (hit) return hit;
   let html: string;
@@ -514,7 +514,7 @@ async function iiserDataSite(
       : page === 'mock-test'
         ? '/iiser/mock-test'
         : `/iiser/pyq/${subject}${chapter ? `/${chapter}` : ''}`;
-  const key = new Request(new URL(`${path}?v=1f`, c.req.url).toString());
+  const key = new Request(new URL(`${path}?v=2f`, c.req.url).toString());
   const hit = await cache?.match(key);
   if (hit) return hit;
   const Subject = subject.charAt(0).toUpperCase() + subject.slice(1);
@@ -569,7 +569,7 @@ async function questionSite(c: Context<AppEnv>, slug: string | null) {
   }
   const cache =
     typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
-  const key = new Request(new URL(`/neet/questions/${slug ?? ''}?v=3f`, c.req.url).toString());
+  const key = new Request(new URL(`/neet/questions/${slug ?? ''}?v=4f`, c.req.url).toString());
   const hit = await cache?.match(key);
   if (hit) return hit;
   let html: string | null;
@@ -616,7 +616,7 @@ async function analysisSite(c: Context<AppEnv>) {
   const year = Number(c.req.param('year'));
   const cache =
     typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
-  const key = new Request(new URL(`/neet/pyq/${year}/analysis?v=2f`, c.req.url).toString());
+  const key = new Request(new URL(`/neet/pyq/${year}/analysis?v=3f`, c.req.url).toString());
   const hit = await cache?.match(key);
   if (hit) return hit;
   const [rows, counts] = await forPage(c, (db) =>

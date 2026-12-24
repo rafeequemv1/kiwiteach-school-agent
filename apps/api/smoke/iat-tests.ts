@@ -35,6 +35,19 @@ export async function iatTestChecks({ page, base, check }: SmokeContext) {
     await page.getByText('of 60').first().waitFor();
     // The paper's own order (Biology first), as in its PDF.
     await page.getByText('IAT smoke question 1', { exact: true }).waitFor();
+    // Flagging during the test: letters typed in the note choose no option.
+    await page.getByRole('button', { name: 'Flag a problem with this question' }).click();
+    await page.getByLabel('What is wrong?').selectOption('wrong_figure');
+    await page.getByLabel('Add a note (optional)').fill('');
+    await page.getByLabel('Add a note (optional)').press('b');
+    if (process.env.SMOKE_SHOTS) {
+      await page.screenshot({ path: `${process.env.SMOKE_SHOTS}/site-flag.png` });
+    }
+    await page.getByRole('button', { name: 'Send flag' }).click();
+    await page.getByRole('button', { name: 'Question flagged' }).waitFor();
+    if ((await page.locator('input[type=radio]:checked').count()) > 0) {
+      throw new Error('typing a note chose an option');
+    }
     await page.keyboard.press('a');
     await page.getByRole('button', { name: 'Submit test' }).click();
     await page

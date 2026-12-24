@@ -47,6 +47,7 @@ export function ExamReview({
           )}
           {review.data.questions.map((q, i) => (
             <QuestionCard
+              flaggable
               key={q.id}
               question={q}
               number={i + 1}

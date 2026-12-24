@@ -1,8 +1,10 @@
+import { shortSource } from '@kiwiteach/shared/paper-source';
 import { ClipboardList, Play } from 'lucide-react';
 import type React from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { GoogleButton, googleStartHref } from '../../auth/GoogleButton';
+import { SourceCredit } from '../../components/SourceCredit';
 import { LandingCtaButton } from '../../features/landing/LandingCtaButton';
 import { landingTheme } from '../../features/landing/theme';
 import InteractiveQuizSession from '../../features/quiz/components/InteractiveQuizSession';
@@ -159,7 +161,7 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
         questions={session.questions}
         topic={`${exam.name} ${session.year} PYQ`}
         title={`${exam.name} ${session.year}`}
-        subtitle={`${session.paperLabel} · +4 / −1`}
+        subtitle={`${session.paperLabel} · +4 / −1 · ${shortSource(exam.slug, session.year)}`}
         onExit={() => setSession(null)}
         exitButtonLabel="Back to past papers"
         layout="fullscreen"
@@ -443,6 +445,7 @@ const NeetPyqPage: React.FC<NeetPyqPageProps> = ({
               })}
             </ul>
           </nav>
+          <SourceCredit exam={exam.slug} year={selectedYear} />
         </div>
       </section>
     </div>

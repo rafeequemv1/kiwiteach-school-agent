@@ -1,7 +1,6 @@
 import { t } from '../../i18n';
 import { Button, QuietButton } from '../../ui';
 import { QuestionCard } from './question-card';
-import { ReportButtons } from './report-buttons';
 import { type BankFilters, useBankQuestions } from './use-bank';
 
 export function QuestionList({
@@ -23,10 +22,6 @@ export function QuestionList({
   }
   const total = list.data.pages[0]?.total ?? 0;
   const questions = list.data.pages.flatMap((p) => p.questions);
-  const reports = Object.assign({}, ...list.data.pages.map((p) => p.reports)) as Record<
-    string,
-    string[]
-  >;
   const usedCounts = Object.assign({}, ...list.data.pages.map((p) => p.usedCounts)) as Record<
     string,
     number
@@ -39,18 +34,16 @@ export function QuestionList({
       {questions.length === 0 && <p className="py-6 text-sm">{t('bank.noQuestions')}</p>}
       {questions.map((q, i) => (
         <QuestionCard
+          flaggable
           key={q.id}
           question={q}
           number={i + 1}
           footer={
-            <div className="grid gap-2">
-              {(usedCounts[q.id] ?? 0) > 0 && (
-                <span className="justify-self-start rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] text-amber-700 dark:text-amber-300">
-                  {t('usage.usedTimes', { count: usedCounts[q.id] ?? 0 })}
-                </span>
-              )}
-              <ReportButtons schoolId={schoolId} question={q} reported={reports[q.id] ?? []} />
-            </div>
+            (usedCounts[q.id] ?? 0) > 0 && (
+              <span className="justify-self-start rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] text-amber-700 dark:text-amber-300">
+                {t('usage.usedTimes', { count: usedCounts[q.id] ?? 0 })}
+              </span>
+            )
           }
         />
       ))}

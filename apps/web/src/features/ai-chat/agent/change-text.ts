@@ -1,4 +1,4 @@
-import type { ApprovalCard } from '@kiwiteach/shared';
+import { type ApprovalCard, FLAG_REASON_TEXT, type FlagReason } from '@kiwiteach/shared';
 import { t } from '../../../i18n';
 import { describeMore } from './change-more';
 
@@ -25,7 +25,7 @@ export const when = (seconds: number) =>
 
 const numbers = (list: readonly number[] | null | undefined) => (list ?? []).join(', ');
 const reasonText = (reason: string | null | undefined) =>
-  reason === 'incorrect_figure' ? t('agent.reason.figure') : t('agent.reason.syllabus');
+  FLAG_REASON_TEXT[reason as FlagReason] ?? reason ?? '';
 
 /** The card line for the tools added after the first four (edit, cancel, roster, reports). */
 export function describeChange(card: ApprovalCard): string | null {

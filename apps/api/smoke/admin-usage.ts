@@ -38,6 +38,20 @@ export async function adminUsageChecks(ctx: SmokeContext) {
     }
   });
 
+  await check('the operator looks at the app as a student and comes back', async () => {
+    await page.goto(`${base}/app/ai-chat`);
+    await page.getByRole('button', { name: 'smoke@example.com' }).click();
+    await page.getByRole('menuitem', { name: 'Student view' }).click();
+    await page.getByRole('heading', { name: 'NEET full mock test 1' }).waitFor();
+    if (process.env.SMOKE_SHOTS) {
+      await page.screenshot({ path: `${process.env.SMOKE_SHOTS}/student-view.png` });
+    }
+    await page.goto(`${base}/app/past-papers`);
+    await page.getByRole('link', { name: 'NTA' }).waitFor();
+    await page.getByRole('button', { name: 'Leave student view' }).click();
+    await page.waitForURL(/\/app\/ai-chat$/);
+  });
+
   await check('the operator reads an AI chat from Users', async () => {
     await page.goto(`${base}/app/admin/users`);
     await page.getByRole('tab', { name: 'AI chats' }).click();

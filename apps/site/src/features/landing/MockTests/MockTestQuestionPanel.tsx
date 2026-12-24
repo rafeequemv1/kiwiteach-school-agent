@@ -1,6 +1,7 @@
 import { Lock } from 'lucide-react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { B2cMockQuestion } from '../../../services/b2cMockTests';
+import { FlagQuestion } from '../../quiz/components/exam/FlagQuestion';
 import { LandingCtaButton } from '../LandingCtaButton';
 import {
   GUEST_PREVIEW_LIMIT,
@@ -99,9 +100,12 @@ export function MockTestQuestionPanel({
                     .join(' · ')}
                 </p>
               )}
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Question {index + 1}
-              </p>
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  Question {index + 1}
+                </p>
+                <FlagQuestion key={current.id} questionId={current.id} />
+              </div>
               <div
                 className={RICH_HTML_CLASS}
                 dangerouslySetInnerHTML={{

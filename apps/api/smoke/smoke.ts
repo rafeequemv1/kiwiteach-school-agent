@@ -41,6 +41,13 @@ const DB_ID = '00000000-0000-4000-8000-000000000001';
 const TEST_ID = '00000000-0000-4000-8000-000000000002';
 const TEST_TITLE = 'Smoke Mock Test';
 const TEST_SLUG = 'smoke-mock';
+/** A picture for a person to look at, when SMOKE_SHOTS names a folder. */
+const shot = async (page: Page, name: string) => {
+  if (process.env.SMOKE_SHOTS) {
+    await page.screenshot({ path: `${process.env.SMOKE_SHOTS}/${name}.png` });
+  }
+};
+
 const EMAIL = 'smoke@example.com';
 const BANK_CHAPTER = 'Some Basic Concepts of Chemistry';
 
@@ -244,38 +251,7 @@ async function main() {
       await page.getByText('Sum:').waitFor();
     });
 
-    await check('a question reviewer reviews a question and sees it in My reviews', async () => {
-      wrangler(
-        [
-          'd1',
-          'execute',
-          'DB',
-          '--local',
-          '--command',
-          `insert into platform_roles (user_id, role) select id, 'reviewer' from users where email = '${EMAIL}'`,
-        ],
-        dir,
-      );
-      await page.reload();
-      await reviewNav(page, 'Review queue').waitFor();
-      await page.getByRole('button', { name: new RegExp(BANK_CHAPTER) }).click();
-      await page.getByText('2 left to review').waitFor();
-      const submit = page.getByRole('button', { name: 'Submit review' });
-      if (await submit.isEnabled()) throw new Error('submit enabled before rating');
-      await page.getByRole('button', { name: '4 of 5' }).click();
-      await page.getByRole('button', { name: 'Medium', exact: true }).click();
-      await page.getByRole('button', { name: 'LaTeX' }).click();
-      await submit.click({ timeout: 10_000 });
-      await page.getByText('1 left to review').waitFor();
-      await reviewNav(page, 'My reviews').click();
-      await page.getByText('Waiting for KiwiTeach').waitFor();
-      // The reviewer's difficulty replaces the question's (it was Easy).
-      const medium = await page.getByText('Medium', { exact: true }).count();
-      if (medium !== 2) throw new Error(`difficulty shown ${medium} times`);
-      await page.getByText('LaTeX', { exact: true }).waitFor();
-    });
-
-    await check('an operator approves the review and records a payment', async () => {
+    await check('an operator gets the content tools beside the question bank', async () => {
       wrangler(
         [
           'd1',
@@ -288,33 +264,29 @@ async function main() {
         dir,
       );
       await page.reload();
-      await reviewNav(page, 'Review').click();
-      await page.getByText('Reviews: 1').waitFor();
-      await page.getByRole('button', { name: 'Approve', exact: true }).click();
-      await page.getByText('Reviews: 0').waitFor();
-      await reviewNav(page, 'Reviewers & pay').click();
-      // One review earns ₹1 (₹500 per 300, rounded down).
-      await page.getByRole('table').getByRole('button', { name: EMAIL }).click();
-      await page.getByText('₹1 is due now.').waitFor();
-      const save = page.getByRole('button', { name: 'Record payment' });
-      if (await save.isEnabled()) throw new Error('payment saved without confirmation');
-      await page.getByLabel(/I have sent ₹1/).check();
-      await save.click();
-      await page.getByText('₹0 is due now.').waitFor();
-      await page.getByText(/^by /).waitFor();
+      await reviewNav(page, 'Content').waitFor();
     });
 
-    await check('a teacher reports a question; operators see the report', async () => {
+    await check('a question is flagged with a note; an operator settles it', async () => {
       await reviewNav(page, 'Browse').click();
       await page.getByRole('button', { name: new RegExp(BANK_CHAPTER) }).click();
       await page.getByText('2 questions').waitFor();
-      await page.getByRole('button', { name: 'Out of syllabus?' }).first().click();
-      await page.getByRole('button', { name: 'Reported: out of syllabus' }).waitFor();
-      await reviewNav(page, 'Flags').click();
-      await page.getByText('1 reported questions').waitFor();
+      await page.getByRole('button', { name: 'Flag', exact: true }).first().click();
+      const form = page.getByRole('form', { name: 'Flag a problem with this question' });
+      await form.getByLabel('What is wrong?').selectOption('wrong_options');
+      await form.getByLabel('Add a note (optional)').fill('B and C are the same');
+      await shot(page, 'flag-form');
+      await form.getByRole('button', { name: 'Send flag' }).click();
+      await page.getByRole('button', { name: 'Flagged' }).waitFor();
+      await page.goto(`${worker.base}/app/admin/flags`);
+      await page.getByText('B and C are the same').waitFor();
+      await shot(page, 'admin-flags');
+      await page.getByRole('button', { name: 'Mark done' }).click();
+      await page.getByText('No flagged questions here').waitFor();
+      await page.getByRole('button', { name: 'Done (1)' }).waitFor();
     });
 
-    await check('a class test is built, skips the reported question, and prints', async () => {
+    await check('a class test is built and prints', async () => {
       await page.goto(`${worker.base}/app/paper-tests`);
       await page.getByText('No tests yet', { exact: false }).waitFor();
       await page.getByRole('button', { name: 'New test' }).first().click();
@@ -322,10 +294,8 @@ async function main() {
       await page.getByRole('button', { name: new RegExp(BANK_CHAPTER) }).click();
       await page.getByLabel('Questions').fill('2');
       await page.getByRole('button', { name: 'Create test (2 questions)' }).click();
-      // One of the two questions was reported, so only one is picked.
-      await page.getByText('only 1 of 2 questions were available', { exact: false }).waitFor();
       await page.getByRole('button', { name: 'Print' }).waitFor({ timeout: 10_000 });
-      await page.getByText('1 questions ·', { exact: false }).waitFor();
+      await page.getByText('2 questions ·', { exact: false }).waitFor();
       await page.getByRole('button', { name: 'Print' }).click();
       await page.waitForURL(/\/print$/);
       await page.getByRole('heading', { name: 'Answer key · Smoke unit test' }).waitFor();

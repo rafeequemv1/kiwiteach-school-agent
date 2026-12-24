@@ -1,16 +1,11 @@
 import { env } from 'cloudflare:workers';
-import type {
-  ClassTestResponse,
-  ClassTestsResponse,
-  QuestionReportsResponse,
-} from '@kiwiteach/shared';
+import type { ClassTestResponse, ClassTestsResponse } from '@kiwiteach/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type * as z from 'zod';
 import { callAs, type ErrorJson, seed } from './support';
 
 type One = z.infer<typeof ClassTestResponse> & ErrorJson;
 type List = z.infer<typeof ClassTestsResponse> & ErrorJson;
-type Reports = z.infer<typeof QuestionReportsResponse> & ErrorJson;
 
 const id = () => crypto.randomUUID();
 const kb = id();
@@ -18,7 +13,6 @@ const chapter = id();
 const other = id();
 // Six questions: four Easy, two Hard.
 const questions = Array.from({ length: 6 }, () => id());
-const operator = seed.users.outsider;
 const teacher = seed.users.aTeacher;
 const school = seed.schoolA;
 
@@ -39,8 +33,8 @@ beforeAll(async () => {
            '{}', 'auto', '[]')`,
       ).bind(q, chapter, `Question ${i + 1}`, i < 4 ? 'Easy' : 'Hard'),
     ),
-    env.DB.prepare(`insert into platform_roles (user_id, role) values (?, 'operator')`).bind(
-      operator,
+    env.DB.prepare(`update questions set status = 'retired', retired_at = 1 where id = ?`).bind(
+      questions[0],
     ),
   ]);
 });
@@ -49,61 +43,10 @@ const tests = `/api/schools/${school}/tests`;
 const create = (body: unknown, userId = teacher) =>
   callAs<One>(userId, tests, { method: 'POST', body });
 
-describe('question reports', () => {
-  const reports = `/api/schools/${school}/question-bank/reports`;
-
-  it('lets a teacher report and unreport a question; operators see and dismiss reports', async () => {
-    const q = questions[0];
-    const reported = await callAs(teacher, reports, {
-      method: 'POST',
-      body: { questionId: q, reason: 'out_of_syllabus' },
-    });
-    expect(reported.status).toBe(200);
-    // Twice is fine.
-    await callAs(teacher, reports, {
-      method: 'POST',
-      body: { questionId: q, reason: 'out_of_syllabus' },
-    });
-    const bank = await callAs<{ reports: Record<string, string[]> }>(
-      teacher,
-      `/api/schools/${school}/question-bank/questions?chapterId=${chapter}`,
-    );
-    expect(bank.body.reports).toEqual({ [q as string]: ['out_of_syllabus'] });
-
-    expect((await callAs(teacher, '/api/admin/question-reports')).status).toBe(403);
-    const inbox = await callAs<Reports>(operator, '/api/admin/question-reports');
-    expect(inbox.body.reports.map((r) => [r.question.id, r.reasons, r.schools])).toEqual([
-      [q, ['out_of_syllabus'], ['Alpha School']],
-    ]);
-    await callAs(teacher, reports, {
-      method: 'POST',
-      body: { questionId: questions[1], reason: 'incorrect_figure' },
-    });
-    await callAs(teacher, `${reports}/${questions[1]}/incorrect_figure`, { method: 'DELETE' });
-    expect(
-      (await callAs<Reports>(operator, '/api/admin/question-reports')).body.reports,
-    ).toHaveLength(1);
-    // Kept for the class test checks below; dismissed at the end.
-  });
-
-  it("refuses reports from a school that can't see the question, and from students", async () => {
-    const student = await callAs(seed.users.aStudent, reports, {
-      method: 'POST',
-      body: { questionId: questions[2], reason: 'out_of_syllabus' },
-    });
-    expect(student.status).toBe(403);
-    const missing = await callAs(teacher, reports, {
-      method: 'POST',
-      body: { questionId: id(), reason: 'out_of_syllabus' },
-    });
-    expect(missing.status).toBe(404);
-  });
-});
-
 describe('class tests', () => {
   let testId = '';
 
-  it('builds a test from chapters, skipping reported questions', async () => {
+  it('builds a test from chapters, skipping retired questions', async () => {
     const res = await create({
       name: 'Optics unit test',
       chapters: [{ chapterId: chapter, count: 10 }],
@@ -135,7 +78,7 @@ describe('class tests', () => {
     const renamed = await callAs<One>(teacher, path, { method: 'PATCH', body: { name: 'Unit 1' } });
     expect(renamed.body.test.name).toBe('Unit 1');
 
-    // All five unreported questions are already in the test: no replacement left.
+    // All five live questions are already in the test: no replacement left.
     const first = renamed.body.test.questions[0];
     const none = await callAs<One>(teacher, `${path}/questions/${first?.id}/replace`, {
       method: 'POST',
@@ -199,15 +142,5 @@ describe('class tests', () => {
     expect(wrongSchool.status).toBe(404);
     const student = await callAs(seed.users.aStudent, tests);
     expect(student.status).toBe(403);
-  });
-
-  it('lets an operator dismiss reports', async () => {
-    const res = await callAs(operator, `/api/admin/question-reports/${questions[0]}`, {
-      method: 'DELETE',
-    });
-    expect(res.status).toBe(200);
-    expect((await callAs<Reports>(operator, '/api/admin/question-reports')).body.reports).toEqual(
-      [],
-    );
   });
 });

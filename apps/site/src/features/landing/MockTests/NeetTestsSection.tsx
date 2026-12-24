@@ -1,6 +1,8 @@
+import { shortSource } from '@kiwiteach/shared/paper-source';
 import { ArrowRight, Loader2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { kiwiApi } from '@/lib/kiwiApi';
+import { SourceCredit } from '../../../components/SourceCredit';
 import { SignInToContinue } from '../../../pages/pyq-pages/NeetPyqPage';
 import { pyqRowToQuestion } from '../../../pages/pyq-pages/neetPyqRows';
 import InteractiveQuizSession from '../../quiz/components/InteractiveQuizSession';
@@ -131,7 +133,7 @@ export function NeetTestsSection({
         questions={session.questions}
         topic={test.title}
         title={test.title}
-        subtitle={`${test.question_count} questions from NEET papers ${test.stats.from}–${test.stats.to} · +4 / −1`}
+        subtitle={`${test.question_count} questions from NEET papers ${test.stats.from}–${test.stats.to} · +4 / −1 · ${shortSource('neet', null)}`}
         onExit={() => setSession(null)}
         exitButtonLabel="Back to tests"
         layout="fullscreen"
@@ -264,6 +266,7 @@ export function NeetTestsSection({
           whole test.
         </p>
       ) : null}
+      <SourceCredit exam="neet" year={null} />
     </div>
   );
 }

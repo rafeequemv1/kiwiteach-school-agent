@@ -37,12 +37,6 @@ export async function pickQuestions(
     // Only finished questions are picked; tests that already have a retired one keep it.
     .where('q.status', '=', LIVE_STATUS)
     .where(currentSyllabusSql)
-    .where('q.id', 'not in', (eb) =>
-      eb
-        .selectFrom('question_flags as f')
-        .select('f.question_id')
-        .where('f.school_id', '=', schoolId),
-    )
     .where((eb) => eb.not(eb.exists(excludedFor(db, schoolId, pick.classId))));
   if (pick.difficulty) query = query.where('q.difficulty', '=', toStoreDifficulty(pick.difficulty));
   // A subquery, not a list: D1 allows only 100 bound values in one statement.

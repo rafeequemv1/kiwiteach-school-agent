@@ -169,6 +169,7 @@ export function ManualPickModal({
                 const already = exclude.has(q.id);
                 return (
                   <QuestionCard
+                    flaggable
                     key={q.id}
                     question={q}
                     number={i + 1}

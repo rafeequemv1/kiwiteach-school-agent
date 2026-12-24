@@ -1,6 +1,8 @@
+import { shortSource } from '@kiwiteach/shared/paper-source';
 import { ArrowRight, Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { kiwiApi } from '@/lib/kiwiApi';
+import { SourceCredit } from '../../../components/SourceCredit';
 import { SignInToContinue } from '../../../pages/pyq-pages/NeetPyqPage';
 import { pyqRowToQuestion } from '../../../pages/pyq-pages/neetPyqRows';
 import InteractiveQuizSession from '../../quiz/components/InteractiveQuizSession';
@@ -87,7 +89,7 @@ export function NeetMocksSection({
         questions={session.questions}
         topic={session.mock.title}
         title={session.mock.title}
-        subtitle="180 questions from NEET papers 2012–2026 · +4 / −1"
+        subtitle={`180 questions from NEET papers 2012–2026 · +4 / −1 · ${shortSource('neet', null)}`}
         onExit={() => setSession(null)}
         exitButtonLabel="Back to mock tests"
         layout="fullscreen"
@@ -180,6 +182,7 @@ export function NeetMocksSection({
           The first 10 questions are open to everyone; sign in free to attend the whole mock.
         </p>
       ) : null}
+      <SourceCredit exam="neet" year={null} />
     </div>
   );
 }

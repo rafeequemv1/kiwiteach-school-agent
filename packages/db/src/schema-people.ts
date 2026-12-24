@@ -109,7 +109,28 @@ export interface TestAttemptsTable {
   submitted_at: number | null;
 }
 
+/** A problem a person flagged on a question (migration 0103). */
+export interface QuestionUserFlagsTable {
+  id: string;
+  question_id: string;
+  user_id: string;
+  reason:
+    | 'out_of_syllabus'
+    | 'wrong_question'
+    | 'wrong_options'
+    | 'wrong_answer'
+    | 'wrong_figure'
+    | 'wrong_explanation'
+    | 'other';
+  note: Generated<string>;
+  status: Generated<'open' | 'done'>;
+  created_at: Generated<number>;
+  resolved_at: number | null;
+  resolved_by: string | null;
+}
+
 export interface PeopleDB extends PeopleAuthDB {
+  question_user_flags: QuestionUserFlagsTable;
   test_attempts: TestAttemptsTable;
   custom_roles: CustomRolesTable;
   custom_role_grants: CustomRoleGrantsTable;
@@ -120,6 +141,17 @@ export interface PeopleDB extends PeopleAuthDB {
 }
 
 export const PEOPLE_COLUMNS = {
+  question_user_flags: [
+    'id',
+    'question_id',
+    'user_id',
+    'reason',
+    'note',
+    'status',
+    'created_at',
+    'resolved_at',
+    'resolved_by',
+  ],
   test_attempts: [
     'id',
     'user_id',

@@ -21,6 +21,13 @@ export const LAB_RULES: Readonly<Record<string, Rule>> = {
   },
   // Every test a person took (migration 0102); operators read all of them.
   test_attempts: { user: ['user_id'], platformRead: ['operator'], keys: ['id', 'user_id'] },
+  // Problems people flag on questions (migration 0103); operators settle them.
+  question_user_flags: {
+    user: ['user_id'],
+    platformRead: ['operator'],
+    platformWrite: ['operator'],
+    keys: ['id', 'question_id', 'user_id'],
+  },
   // Each exam's syllabus by year (migration 0101), loaded outside the API.
   exam_syllabuses: OPERATOR_READ,
   syllabus_topics: OPERATOR_READ,

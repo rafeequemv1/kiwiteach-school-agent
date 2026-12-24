@@ -3,8 +3,22 @@ import { describe, expect, it } from 'vitest';
 import { initialsFor } from './account-menu';
 import { pathForSection, sectionFromPath } from './route';
 import { canOpen, homeSection, permissionsIn, SECTIONS, workspaceNav } from './sections';
+import { asStudent } from './student-view';
 
 const STUDENT = ['home', 'mock-tests', 'past-papers', 'chapter-tests', 'results', 'online-tests'];
+
+it('shows an operator the plain student app in student view', () => {
+  const me = {
+    user: { accountType: 'teacher', email: 'a@b.c' },
+    schools: [{ id: 's' }],
+    platformRoles: ['operator'],
+  } as unknown as Parameters<typeof asStudent>[0];
+  expect(asStudent(me)).toMatchObject({
+    user: { accountType: 'student', email: 'a@b.c' },
+    schools: [],
+    platformRoles: [],
+  });
+});
 
 describe('app addresses', () => {
   it('reads the section from /app/<section>/...', () => {

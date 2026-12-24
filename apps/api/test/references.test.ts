@@ -5,7 +5,6 @@ import type {
   RefImportResponse,
   RefListResponse,
   RefResponse,
-  ReviewQueueResponse,
 } from '@kiwiteach/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type * as z from 'zod';
@@ -175,12 +174,6 @@ describe('reference questions: promote to the question bank', () => {
       .bind(res.body.questionId)
       .first<{ n: number }>();
     expect(marks?.n).toBe(0);
-    // It waits in the review queue.
-    const queue = await callAs<z.infer<typeof ReviewQueueResponse>>(
-      reviewer,
-      `/api/review/queue?chapterId=${chapter}`,
-    );
-    expect(JSON.stringify(queue.body)).toContain(res.body.questionId);
 
     const after = await callAs<List>(operator, '/api/admin/references?status=promoted');
     expect(after.body.questions.map((q) => q.promotedQuestionId)).toEqual([res.body.questionId]);

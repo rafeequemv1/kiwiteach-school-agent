@@ -9,6 +9,7 @@ import { optionImageUrlsAt } from '@kiwiteach/questions/option-images';
 import type { BankQuestion } from '@kiwiteach/shared';
 import { type ReactNode, useState } from 'react';
 import { t } from '../../i18n';
+import { FlagQuestion } from './flag-question';
 import { MathText, renderMath } from './math';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
@@ -24,6 +25,7 @@ export function QuestionCard({
   footer,
   selected,
   onSelect,
+  flaggable = false,
 }: {
   question: BankQuestion;
   number: number;
@@ -37,6 +39,8 @@ export function QuestionCard({
   selected?: number | null;
   /** Makes the options a choice the student can change (an online test). */
   onSelect?: (index: number) => void;
+  /** Offer to flag a problem with the question. */
+  flaggable?: boolean;
 }) {
   const [explain, setExplain] = useState(false);
   const matching =
@@ -70,6 +74,7 @@ export function QuestionCard({
         {tags && question.topicTag && (
           <span className={`${PILL} truncate`}>{question.topicTag}</span>
         )}
+        {flaggable && <FlagQuestion questionId={question.id} />}
       </header>
 
       <div className="overflow-x-auto text-[15px] leading-relaxed">

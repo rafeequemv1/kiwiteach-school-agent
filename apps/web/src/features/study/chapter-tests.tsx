@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { t } from '../../i18n';
 import { StartLink, timeText } from './bits';
+import { SourceCredit } from './source-credit';
 import { attendHref, doneCount, percentOf, statusOf, subjectName } from './study-model';
 import { CARD, type StudyData, StudyPage } from './study-page';
 
@@ -104,6 +105,7 @@ function Chapters({ data: { exam, catalog, status } }: { data: StudyData }) {
           </section>
         );
       })}
+      {exam === 'neet' && <SourceCredit exam="neet" />}
     </div>
   );
 }

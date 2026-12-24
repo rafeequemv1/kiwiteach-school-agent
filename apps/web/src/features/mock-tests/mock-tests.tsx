@@ -8,6 +8,7 @@ import { PRACTICE_PATH } from '../practice/use-practice';
 import { failureText } from '../review/errors';
 import { usePath } from '../shell/route';
 import { MockSeries, SubjectTests } from '../study/mock-series';
+import { SourceCredit } from '../study/source-credit';
 import { CARD, StudyPage } from '../study/study-page';
 import { MockResult } from './mock-result';
 import { MOCK_PATH, mockTarget, useMockCatalog, useMockHistory } from './use-mock-tests';
@@ -35,6 +36,8 @@ export function MockTests() {
         <>
           <MockSeries data={data} />
           <SubjectTests data={data} />
+          {/* NEET tests are made of past questions; the IAT ones are our own. */}
+          {data.exam === 'neet' && <SourceCredit exam="neet" />}
           <MoreMocks exam={data.exam} onTake={(id) => navigate(`${MOCK_PATH}/${id}/take`)} />
         </>
       )}

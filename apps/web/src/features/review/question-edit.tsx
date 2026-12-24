@@ -12,12 +12,12 @@ import {
   questionDraftOf,
   questionDraftValid,
 } from './question-fields';
-import { useAdminEditQuestion } from './use-review-admin';
+import { useAdminEditQuestion } from './use-question-edit';
 
 type Difficulty = (typeof DIFFICULTIES)[number];
 type Style = (typeof STYLE_KINDS)[number];
 
-/** An operator correcting a bank question. The review itself stays as the reviewer left it. */
+/** An operator correcting a bank question. */
 export function QuestionEdit({
   question,
   onClose,

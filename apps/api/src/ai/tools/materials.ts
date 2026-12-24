@@ -3,7 +3,7 @@ import * as z from 'zod';
 import { ApiError } from '../../errors';
 import { bank, loadTest } from '../../lib/class-test';
 import { schoolMaterials } from '../../lib/materials';
-import { reachableQuestion, reportQuestion } from '../../lib/question-reports';
+import { flagQuestion, reachableQuestion } from '../../lib/question-flags';
 import { blankCard, readTool, shortStem, type ToolEnv, writeTool } from './types';
 
 /** Study materials for a chapter, and reporting a faulty bank question. */
@@ -73,7 +73,7 @@ export const reportQuestionTool = writeTool({
   kind: 'write',
   permission: 'questions.read',
   description:
-    "Reports a faulty question in the school's bank (reason out_of_syllabus or incorrect_figure); the school's tests then skip it and KiwiTeach reviews it. Give the questionId from search_questions, or a class test id and the question's number. The teacher must approve it first.",
+    "Reports a faulty question in the school's bank to KiwiTeach, which checks it. Give the questionId from search_questions, or a class test id and the question's number. The teacher must approve it first.",
   parameters: {
     type: 'object',
     properties: {
@@ -96,7 +96,7 @@ export const reportQuestionTool = writeTool({
   },
   async execute({ db, schoolId, userId }, args) {
     const q = await reachableQuestion(db, schoolId, args.questionId ?? '');
-    await reportQuestion(db, schoolId, userId, q.id, args.reason);
+    await flagQuestion(db, userId, { questionId: q.id, reason: args.reason, note: '' });
     return {
       kind: 'change',
       tool: 'report_question',

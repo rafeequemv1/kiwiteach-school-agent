@@ -67,8 +67,8 @@ describe('change cards', () => {
     ).toBe('Add to 9A: new students Ravi (21); move Priya from the roster.');
     expect(
       describeCard(
-        card('report_question', { change: { reason: 'incorrect_figure', question: 'A lens…' } }),
+        card('report_question', { change: { reason: 'wrong_figure', question: 'A lens…' } }),
       ),
-    ).toBe('Report the question “A lens…” as having a wrong figure.');
+    ).toBe('Flag the question “A lens…”: Wrong or missing figure.');
   });
 });

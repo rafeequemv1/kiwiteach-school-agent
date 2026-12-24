@@ -9,7 +9,6 @@ export const enAdminNav = {
   'adminNav.group.organization': 'Organization',
   'adminNav.group.curriculum': 'Curriculum',
   'adminNav.group.people': 'People & access',
-  'adminNav.review': 'Review & flags',
   'adminNav.about.overview': 'Platform numbers at a glance',
   'adminNav.about.schools': 'Businesses, schools (centres), classes and members',
   'adminNav.about.ai': 'Which AI model each feature uses',

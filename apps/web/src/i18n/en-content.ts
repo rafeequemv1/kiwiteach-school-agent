@@ -1,6 +1,5 @@
 /** Strings for the operators' content tools (decision 0016). */
 export const enContent = {
-  'review.tab.content': 'Content',
   'content.tools': 'Content tools',
   'content.tool.import': 'Import',
   'content.tool.duplicates': 'Duplicates',

@@ -1,5 +1,14 @@
 import type { ResponseOf, routes } from '@kiwiteach/shared';
-import { ChevronsUpDown, Globe, Library, LogOut, Moon, ShieldCheck, Sun } from 'lucide-react';
+import {
+  ChevronsUpDown,
+  Globe,
+  GraduationCap,
+  Library,
+  LogOut,
+  Moon,
+  ShieldCheck,
+  Sun,
+} from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { t } from '../../i18n';
 import { signOutAndLeave } from '../auth/use-me';
@@ -23,12 +32,15 @@ export function AccountMenu({
   collapsed,
   onAdmin,
   onQuestionBank,
+  onStudentView,
 }: {
   me: Me;
   collapsed: boolean;
   onAdmin: (() => void) | null;
   /** Teachers: the old menu's "Reviewer view", now the question bank. */
   onQuestionBank: (() => void) | null;
+  /** Operators: see the app as a student does. */
+  onStudentView: (() => void) | null;
 }) {
   const [open, setOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -105,6 +117,20 @@ export function AccountMenu({
               >
                 <ShieldCheck aria-hidden="true" className="size-4" />
                 <span>{t('section.admin')}</span>
+              </button>
+            )}
+            {onStudentView && (
+              <button
+                type="button"
+                role="menuitem"
+                className={ITEM}
+                onClick={() => {
+                  setOpen(false);
+                  onStudentView();
+                }}
+              >
+                <GraduationCap aria-hidden="true" className="size-4" />
+                <span>{t('shell.studentView')}</span>
               </button>
             )}
             <a role="menuitem" className={ITEM} href="/">

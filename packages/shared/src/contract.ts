@@ -23,35 +23,15 @@ import { paperPrintRoutes } from './paper-print';
 import { paperResultRoutes } from './paper-results';
 import { peopleRoutes } from './people';
 import { planTierRoutes } from './plan-tiers';
+import { PlatformRoleSchema } from './platform-roles';
 import { platformSettingsRoutes } from './platform-settings';
 import { practiceRoutes } from './practice';
 import { BankChaptersResponse, BankQuestionsQuery, BankQuestionsResponse } from './question-bank';
+import { AdminEditQuestionBody, AdminQuestionResponse } from './question-edit';
+import { questionFlagRoutes } from './question-flags';
 import { questionStoreRoutes } from './question-store';
 import { referenceRoutes } from './references';
 import { reportExtraRoutes } from './report-extras';
-import {
-  EditReviewBody,
-  MyReviewsQuery,
-  MyReviewsResponse,
-  PlatformRoleSchema,
-  ReviewChaptersResponse,
-  ReviewMarkResponse,
-  ReviewQueueQuery,
-  ReviewQueueResponse,
-  SubmitReviewBody,
-} from './review';
-import {
-  AdminEditQuestionBody,
-  AdminQuestionResponse,
-  AdminReviewersResponse,
-  AdminReviewsQuery,
-  AdminReviewsResponse,
-  PayoutResponse,
-  PayoutsResponse,
-  RecordPayoutBody,
-  ResolveReviewBody,
-  ResolveReviewResponse,
-} from './review-admin';
 import { PERMISSION_KEYS, type Permission, ROLES } from './roles';
 import { settingsRoutes } from './settings';
 import { settingsExtraRoutes } from './settings-extras';
@@ -286,69 +266,13 @@ export const routes = {
     query: BankQuestionsQuery,
     response: BankQuestionsResponse,
   },
-  reviewChapters: {
-    method: 'GET',
-    path: '/api/review/chapters',
-    response: ReviewChaptersResponse,
-  },
-  reviewQueue: {
-    method: 'GET',
-    path: '/api/review/queue',
-    query: ReviewQueueQuery,
-    response: ReviewQueueResponse,
-  },
-  submitReview: {
-    method: 'POST',
-    path: '/api/review/marks',
-    body: SubmitReviewBody,
-    response: ReviewMarkResponse,
-  },
-  myReviews: {
-    method: 'GET',
-    path: '/api/review/marks/mine',
-    query: MyReviewsQuery,
-    response: MyReviewsResponse,
-  },
-  editReview: {
-    method: 'PATCH',
-    path: '/api/review/marks/:markId',
-    body: EditReviewBody,
-    response: ReviewMarkResponse,
-  },
-  adminReviews: {
-    method: 'GET',
-    path: '/api/admin/reviews',
-    query: AdminReviewsQuery,
-    response: AdminReviewsResponse,
-  },
-  resolveReview: {
-    method: 'POST',
-    path: '/api/admin/reviews/:markId/status',
-    body: ResolveReviewBody,
-    response: ResolveReviewResponse,
-  },
   adminEditQuestion: {
     method: 'PATCH',
     path: '/api/admin/questions/:questionId',
     body: AdminEditQuestionBody,
     response: AdminQuestionResponse,
   },
-  adminReviewers: {
-    method: 'GET',
-    path: '/api/admin/reviewers',
-    response: AdminReviewersResponse,
-  },
-  reviewerPayouts: {
-    method: 'GET',
-    path: '/api/admin/reviewers/:userId/payouts',
-    response: PayoutsResponse,
-  },
-  recordPayout: {
-    method: 'POST',
-    path: '/api/admin/reviewers/:userId/payouts',
-    body: RecordPayoutBody,
-    response: PayoutResponse,
-  },
+  ...questionFlagRoutes,
   ...classTestRoutes,
   ...classTestWorkflowRoutes,
   ...onlineExamRoutes,

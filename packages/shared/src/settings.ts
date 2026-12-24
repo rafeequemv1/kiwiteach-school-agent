@@ -1,6 +1,6 @@
 import * as z from 'zod';
 import type { RouteSpec } from './contract';
-import { PlatformRoleSchema } from './review';
+import { PlatformRoleSchema } from './platform-roles';
 import { ROLES } from './roles';
 
 /**

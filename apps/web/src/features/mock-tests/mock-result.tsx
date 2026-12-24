@@ -76,6 +76,7 @@ export function MockResult({ attemptId, onBack }: { attemptId: string; onBack: (
             if (filter === 'blank' && q.chosen !== null) return null;
             return (
               <QuestionCard
+                flaggable
                 key={q.id}
                 question={q}
                 number={i + 1}

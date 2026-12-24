@@ -9,11 +9,11 @@ import { useState } from 'react';
 import { t } from '../../i18n';
 import { Button, CenteredMessage, QuietButton } from '../../ui';
 import { BankMapView } from '../bank-map/bank-map-view';
-import { ReviewWorkspace } from '../review/review-workspace';
 import { type Chapter, ChapterPicker, SELECT } from './chapter-picker';
 import { ChapterMaterials } from './materials/chapter-materials';
 import { OwnQuestions } from './own/own-questions';
 import { QuestionList } from './question-list';
+import { ContentTools } from './tools/content-tools';
 import { type BankFilters, useBankChapters } from './use-bank';
 
 type Me = ResponseOf<typeof routes.me>;
@@ -22,17 +22,38 @@ const KINDS = ['mcq', 'assertion', 'matching', 'statements'] as const;
 
 /**
  * The question bank. Teachers browse what their school can use; KiwiTeach's
- * question reviewers and operators get the review workspace (review-workspace.tsx).
+ * operators also get the content tools.
  */
 export function QuestionBank({ me }: { me: Me }) {
-  const reviewer = me.platformRoles.length > 0;
+  const operator = me.platformRoles.includes('operator');
   const canBrowse = me.schools.some((s) => STAFF.has(s.role));
-  if (!reviewer) return <Browse me={me} />;
+  const [tab, setTab] = useState<'browse' | 'content'>(canBrowse ? 'browse' : 'content');
+  if (!operator) return <Browse me={me} />;
+  if (!canBrowse) return <ContentTools />;
   return (
-    <ReviewWorkspace
-      operator={me.platformRoles.includes('operator')}
-      browse={canBrowse ? <Browse me={me} /> : null}
-    />
+    <div className="grid min-h-full grid-cols-[minmax(0,1fr)] content-start">
+      <nav
+        aria-label={t('bank.views')}
+        className="flex gap-1 border-kiwi-border border-b bg-kiwi-surface px-4 py-2"
+      >
+        {(['browse', 'content'] as const).map((v) => (
+          <button
+            key={v}
+            type="button"
+            aria-current={tab === v ? 'page' : undefined}
+            onClick={() => setTab(v)}
+            className={`rounded-lg px-3 py-1.5 font-medium text-sm ${
+              tab === v
+                ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
+                : 'text-kiwi-text-2 hover:bg-kiwi-hover'
+            }`}
+          >
+            {t(`bank.view.${v}`)}
+          </button>
+        ))}
+      </nav>
+      {tab === 'browse' ? <Browse me={me} /> : <ContentTools />}
+    </div>
   );
 }
 
