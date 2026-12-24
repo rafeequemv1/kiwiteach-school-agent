@@ -22,7 +22,7 @@ async function shape(id: string, set: Record<string, string>) {
 type Row = {
   id: string;
   scoring?: { kind: string; full: number; keys?: number[][]; rows?: number[][][] };
-  table?: { head: string[] };
+  table?: { head: string[]; after?: string };
   explanation_figure?: { url: string; note?: string };
 };
 
@@ -63,7 +63,8 @@ beforeAll(async () => {
     question_type: 'match',
     options: '[]',
     answer: '{"rows":[[[0,1]],[[2]]]}',
-    match_columns: '{"head":["Column I","Column II"],"rows":[["(A) a","(P) b"]]}',
+    match_columns:
+      '{"head":["Column I","Column II"],"rows":[["(A) a","(P) b"]],"after":"Which is right?"}',
     meta: '{"scoring":{"full":8,"wrong":0,"columns":["P","Q","R"],"rows":["A","B"]}}',
   });
 });
@@ -100,6 +101,7 @@ describe('private past papers', () => {
     expect(rows[1]?.scoring).toMatchObject({ kind: 'number', ranges: [[3.9, 4.1]] });
     expect(rows[2]?.scoring?.rows).toEqual([[[0, 1]], [[2]]]);
     expect(rows[2]?.table?.head).toEqual(['Column I', 'Column II']);
+    expect(rows[2]?.table?.after).toBe('Which is right?');
     expect(rows[3]?.scoring).toBeUndefined();
   });
 });

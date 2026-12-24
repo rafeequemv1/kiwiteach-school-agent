@@ -21,7 +21,7 @@ export interface Question {
   /** How a past paper marks this question; without it a right answer is +4 and a wrong one −1. */
   scoring?: Scoring | null;
   /** A table printed in the question, with its headings. */
-  table?: { head: string[]; rows: string[][] } | null;
+  table?: { head: string[]; rows: string[][]; after?: string } | null;
   /** A diagram shown inside the explanation. */
   explanationFigure?: { url: string; note?: string } | null;
   difficulty: 'Easy' | 'Medium' | 'Hard';

@@ -19,7 +19,7 @@ export function splitAtFigures(text: string, slots: readonly FigureSlot[]) {
   return { parts, rest: slots.slice(pieces.length - 1) };
 }
 
-/** A table printed in the paper (lists to match, data), with any number of columns. */
+/** A table printed in the paper (lists to match, data), with any number of columns, and the words under it. */
 export function ExamTable({
   table,
   parse,
@@ -28,30 +28,37 @@ export function ExamTable({
   parse: Parse;
 }) {
   return (
-    <div className="mt-4 overflow-x-auto">
-      <table className="w-full min-w-[280px] border-collapse text-sm text-zinc-800">
-        <thead>
-          <tr className="border-b border-zinc-300">
-            {table.head.map((h, i) => (
-              <th key={i} className="py-1.5 pr-4 text-left text-xs font-semibold text-zinc-500">
-                {renderWithSmiles(parse(h), 90)}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {table.rows.map((row, r) => (
-            <tr key={r} className="border-b border-zinc-100 last:border-zinc-300">
-              {row.map((cell, i) => (
-                <td key={i} className="min-w-36 py-2 pr-4 align-top">
-                  {cell ? renderWithSmiles(parse(cell), 90) : null}
-                </td>
+    <>
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full min-w-[280px] border-collapse text-sm text-zinc-800">
+          <thead>
+            <tr className="border-b border-zinc-300">
+              {table.head.map((h, i) => (
+                <th key={i} className="py-1.5 pr-4 text-left text-xs font-semibold text-zinc-500">
+                  {renderWithSmiles(parse(h), 90)}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {table.rows.map((row, r) => (
+              <tr key={r} className="border-b border-zinc-100 last:border-zinc-300">
+                {row.map((cell, i) => (
+                  <td key={i} className="min-w-36 py-2 pr-4 align-top">
+                    {cell ? renderWithSmiles(parse(cell), 90) : null}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {table.after ? (
+        <div className="mt-4 text-[15px] leading-7 text-zinc-900 wrap-anywhere sm:text-base">
+          {renderWithSmiles(parse(table.after), 100)}
+        </div>
+      ) : null}
+    </>
   );
 }
 

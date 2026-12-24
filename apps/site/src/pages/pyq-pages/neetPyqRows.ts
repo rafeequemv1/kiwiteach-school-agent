@@ -29,7 +29,7 @@ export type PyqRow = {
   source_figure_url: string | null;
   /** Papers with their own marking (JEE Advanced); others are +4 / −1. */
   scoring?: Scoring;
-  table?: { head: string[]; rows: string[][] };
+  table?: { head: string[]; rows: string[][]; after?: string };
   explanation_figure?: { url: string; note?: string };
   metadata: Record<string, unknown> | null;
 };

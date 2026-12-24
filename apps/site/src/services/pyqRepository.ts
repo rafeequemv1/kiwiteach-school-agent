@@ -41,7 +41,7 @@ export type PyqYearQuestionRow = PyqPracticeRow & {
   column_b?: string[] | null;
   source_figure_url: string | null;
   scoring?: Scoring;
-  table?: { head: string[]; rows: string[][] };
+  table?: { head: string[]; rows: string[][]; after?: string };
   explanation_figure?: { url: string; note?: string };
   metadata: Record<string, unknown> | null;
 };
