@@ -90,23 +90,24 @@ export function ExamOptions({
         return (
           <label
             key={idx}
+            // Named, or the label would press its first control: the enlarge button.
+            htmlFor={`q-${index}-option-${idx}`}
             className={`group relative flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors sm:px-4 ${
               review ? 'cursor-default' : 'cursor-pointer'
             } ${tone.row}`}
           >
-            <span className="flex shrink-0 flex-col items-center gap-2">
-              <span
-                className={`flex size-8 shrink-0 items-center justify-center border text-sm font-semibold ${
-                  several ? 'rounded-lg' : 'rounded-full'
-                } ${tone.badge}`}
-              >
-                {alpha(idx)}
-              </span>
-              {optionImgs[0] ? (
-                <EnlargeButton src={optionImgs[0]} alt={`Option ${alpha(idx)}`} />
-              ) : null}
+            <span
+              className={`flex size-8 shrink-0 items-center justify-center border text-sm font-semibold ${
+                several ? 'rounded-lg' : 'rounded-full'
+              } ${tone.badge}`}
+            >
+              {alpha(idx)}
             </span>
+            {optionImgs[0] ? (
+              <EnlargeButton src={optionImgs[0]} alt={`Option ${alpha(idx)}`} />
+            ) : null}
             <input
+              id={`q-${index}-option-${idx}`}
               type={several ? 'checkbox' : 'radio'}
               name={`q-${index}`}
               checked={isSelected}

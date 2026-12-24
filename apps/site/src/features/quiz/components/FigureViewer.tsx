@@ -240,7 +240,10 @@ export function OptionPicture({
   );
 }
 
-/** The same faint mark on an answer option, under its letter; it opens the option's picture. */
+/**
+ * The same faint mark in the bottom corner of an answer option. Its tap area is no bigger than
+ * the mark needs and stays clear of the letter, so a tap on the option always chooses it.
+ */
 export function EnlargeButton({ src, alt }: { src: string; alt: string }) {
   const [open, setOpen] = useState(false);
   return (
@@ -253,9 +256,9 @@ export function EnlargeButton({ src, alt }: { src: string; alt: string }) {
           setOpen(true);
         }}
         aria-label={`Enlarge: ${alt}`}
-        className="-m-2 flex size-10 items-center justify-center text-zinc-400 hover:text-zinc-700"
+        className="absolute right-0.5 bottom-0.5 z-10 flex size-5 items-center justify-center text-zinc-400 hover:text-zinc-700"
       >
-        <Expand size={12} aria-hidden />
+        <Expand size={10} aria-hidden />
       </button>
       {open ? <FigureViewer src={src} label={alt} onClose={() => setOpen(false)} /> : null}
     </>
