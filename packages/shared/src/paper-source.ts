@@ -28,6 +28,13 @@ const IISER = {
   url: 'https://www.iiseradmission.in/',
 };
 
+/** The archive of JEE (Advanced) papers names the exam office of the IITs as their owner. */
+const JEE = {
+  body: 'the Joint Admission Board of the IITs, JEE (Advanced)',
+  short: 'JEE (Advanced), jeeadv.ac.in',
+  url: 'https://jeeadv.ac.in/archive.html',
+};
+
 /** NTA's first NEET. */
 const NTA_FROM = 2019;
 /** Years in which the paper was called the All India Pre-Medical Test. */
@@ -37,6 +44,9 @@ const AIPMT_YEARS = [2012, 2014, 2015];
 export function paperSources(exam: string, year: number | null): PaperSource[] {
   if (exam === 'iiser-iat') {
     return [{ ...IISER, papers: `IISER Aptitude Test${year ? ` ${year}` : ' papers'}` }];
+  }
+  if (exam === 'jee-advanced') {
+    return [{ ...JEE, papers: `JEE (Advanced)${year ? ` ${year}` : ' and IIT-JEE papers'}` }];
   }
   if (exam !== 'neet') return [];
   if (year === null) {

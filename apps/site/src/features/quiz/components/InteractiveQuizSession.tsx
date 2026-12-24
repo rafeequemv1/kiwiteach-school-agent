@@ -1,3 +1,4 @@
+import type { PaperAnswer } from '@kiwiteach/questions/scoring';
 import type React from 'react';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SubmitAttemptResult } from '../services/studentTestService';
@@ -14,7 +15,17 @@ import {
   useExamPaletteParts,
 } from './exam/ExamQuestionPalette';
 import { ExamSavingScreen, ExamScorecard } from './exam/ExamResultScreen';
+import {
+  hasAnswer,
+  isPaperQuestion,
+  markingNote,
+  markQuestion,
+  type PaperAnswers,
+  togglePick,
+  totalMarks,
+} from './exam/examMarks';
 import { type QuestionStatus, STATUS_STYLE, sectionResults } from './exam/examSessionUtils';
+import { typeKey } from './exam/PaperAnswerInput';
 import { useExamDraftSync } from './exam/useExamDraftSync';
 import { useExamIntegrity } from './exam/useExamIntegrity';
 import { useExamLifecycle } from './exam/useExamLifecycle';
@@ -105,6 +116,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
 
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
+  const [paperAnswers, setPaperAnswers] = useState<PaperAnswers>({});
   const [visited, setVisited] = useState<Set<number>>(new Set([0]));
   const [marked, setMarked] = useState<Set<number>>(new Set());
   const [timeLeft, setTimeLeft] = useState(initialSeconds);
@@ -248,27 +260,40 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
   const [revealed, setRevealed] = useState<Set<number>>(new Set());
   const isRevealed = (index: number) => showExplanations && revealed.has(index);
   const lastIndex = displayQuestions.length - 1;
+  const answeredCount = displayQuestions.filter((q, i) =>
+    hasAnswer(q, answers[i], paperAnswers[i]),
+  ).length;
 
   const getStatus = useCallback(
     (index: number): QuestionStatus => {
-      const hasAnswer = answers[index] !== undefined;
+      const q = displayQuestions[index];
+      const answered = hasAnswer(q, answers[index], paperAnswers[index]);
       if (isSubmitted) {
-        const key = displayQuestions[index]?.correctIndex ?? -1;
-        if (!hasAnswer || key < 0) return 'skipped';
-        return answers[index] === key ? 'correct' : 'wrong';
+        const state = q ? markQuestion(q, answers[index], paperAnswers[index]).state : 'skipped';
+        return state === 'given' ? 'skipped' : state;
       }
       const isMarked = marked.has(index);
-      if (hasAnswer && isMarked) return 'marked_answered';
-      if (hasAnswer) return 'answered';
+      if (answered && isMarked) return 'marked_answered';
+      if (answered) return 'answered';
       if (isMarked) return 'marked';
       if (visited.has(index)) return 'not_answered';
       return 'not_visited';
     },
-    [answers, visited, marked, isSubmitted, displayQuestions],
+    [answers, paperAnswers, visited, marked, isSubmitted, displayQuestions],
   );
+
+  const currentQuestion = displayQuestions[currentQuestionIndex];
+  const handlePaperAnswer = (answer: PaperAnswer) => {
+    if (isSubmitted || isRevealed(currentQuestionIndex)) return;
+    setPaperAnswers((prev) => ({ ...prev, [currentQuestionIndex]: answer }));
+  };
 
   const handleOptionSelect = (optIndex: number) => {
     if (isSubmitted || isRevealed(currentQuestionIndex)) return;
+    if (isPaperQuestion(currentQuestion)) {
+      handlePaperAnswer(togglePick(paperAnswers[currentQuestionIndex], optIndex));
+      return;
+    }
     setAnswers((prev) => ({ ...prev, [currentQuestionIndex]: optIndex }));
   };
 
@@ -277,6 +302,8 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
     const newAnswers = { ...answers };
     delete newAnswers[currentQuestionIndex];
     setAnswers(newAnswers);
+    const { [currentQuestionIndex]: _cleared, ...others } = paperAnswers;
+    setPaperAnswers(others);
   };
 
   const handleSaveNext = () => {
@@ -304,7 +331,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
   };
 
   const handleQuit = () => {
-    if (isSubmitted || Object.keys(answers).length === 0) onExit();
+    if (isSubmitted || answeredCount === 0) onExit();
     else setConfirm('quit');
   };
 
@@ -335,6 +362,8 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
     if (embedded || confirm || questionMapOpen || fullscreenGateOpen || integrityWarning) return;
     if (isSubmitted && !reviewing) return;
     if (e.altKey || e.ctrlKey || e.metaKey) return;
+    // An enlarged figure has its own keys.
+    if (document.querySelector('dialog[open]')) return;
     const target = e.target;
     if (
       target instanceof Element &&
@@ -353,7 +382,15 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
     }
     if (isSubmitted) return;
     const k = e.key.toLowerCase();
-    const options = displayQuestions[currentQuestionIndex]?.options.length ?? 0;
+    if (currentQuestion?.scoring?.kind === 'number') {
+      if (!/^[\d.-]$/.test(k) && k !== 'backspace') return;
+      e.preventDefault();
+      const before = paperAnswers[currentQuestionIndex];
+      const value = before && 'value' in before ? before.value : '';
+      handlePaperAnswer({ value: typeKey(value, e.key) });
+      return;
+    }
+    const options = currentQuestion?.options.length ?? 0;
     const pick = /^[a-f]$/.test(k) ? k.charCodeAt(0) - 97 : /^[1-6]$/.test(k) ? Number(k) - 1 : -1;
     if (pick >= 0 && pick < options) {
       e.preventDefault();
@@ -366,25 +403,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const calculateScore = () => {
-    let score = 0;
-    let correct = 0;
-    let wrong = 0;
-    let attempted = 0;
-    displayQuestions.forEach((q, idx) => {
-      if (answers[idx] !== undefined) {
-        attempted++;
-        if (q.correctIndex >= 0 && answers[idx] === q.correctIndex) {
-          score += 4;
-          correct++;
-        } else if (q.correctIndex >= 0) {
-          score -= 1;
-          wrong++;
-        }
-      }
-    });
-    return { score, correct, wrong, attempted };
-  };
+  const calculateScore = () => totalMarks(displayQuestions, answers, paperAnswers);
 
   useTestRecord(record, isSubmitted, () => {
     const { correct, wrong } = calculateScore();
@@ -392,8 +411,8 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
   });
 
   const sections = useMemo(
-    () => (isSubmitted ? sectionResults(displayQuestions, answers) : []),
-    [isSubmitted, displayQuestions, answers],
+    () => (isSubmitted ? sectionResults(displayQuestions, answers, paperAnswers) : []),
+    [isSubmitted, displayQuestions, answers, paperAnswers],
   );
 
   const paletteParts = useExamPaletteParts({
@@ -404,8 +423,6 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
     setQuestionMapOpen,
     review,
   });
-
-  const answeredCount = Object.keys(answers).length;
 
   if (isSavingResult && !isSubmitted) {
     return <ExamSavingScreen embedded={embedded} />;
@@ -419,6 +436,7 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
         testId={testId}
         serverSummary={serverSummary}
         local={calculateScore()}
+        marking={markingNote(displayQuestions)}
         questionCount={displayQuestions.length}
         sections={sections}
         onExit={exitExam}
@@ -488,6 +506,8 @@ const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
             displayQuestions={displayQuestions}
             currentQuestionIndex={currentQuestionIndex}
             answers={answers}
+            paperAnswer={paperAnswers[currentQuestionIndex]}
+            onPaperAnswer={handlePaperAnswer}
             handleOptionSelect={handleOptionSelect}
             setQuestionMapOpen={setQuestionMapOpen}
             review={review || isRevealed(currentQuestionIndex)}

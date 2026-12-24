@@ -1,8 +1,8 @@
 import type { FigureLayout } from '@kiwiteach/questions/figures';
 import type { OptionImageUrlMap } from '@kiwiteach/questions/option-images';
+import type { Scoring } from '@kiwiteach/questions/scoring';
 import type { QuestionBankStudentBatchFilter } from '../../services/questionBankStudentBatch';
 import type { QuestionSourcePassage } from '../../services/questionSourcePassages';
-
 export type QuestionType = 'mcq' | 'reasoning' | 'matching' | 'statements' | 'descriptive';
 
 export interface Question {
@@ -18,6 +18,12 @@ export interface Question {
   visual_type?: 'none' | 'figure' | 'option_board' | 'option_images' | null;
   correctIndex: number;
   explanation: string;
+  /** How a past paper marks this question; without it a right answer is +4 and a wrong one −1. */
+  scoring?: Scoring | null;
+  /** A table printed in the question, with its headings. */
+  table?: { head: string[]; rows: string[][] } | null;
+  /** A diagram shown inside the explanation. */
+  explanationFigure?: { url: string; note?: string } | null;
   difficulty: 'Easy' | 'Medium' | 'Hard';
   figurePrompt?: string;
   sourceImageIndex?: number;

@@ -91,6 +91,10 @@ export const enContent = {
   'pyq.allYears': 'All years',
   'pyq.allSubjects': 'All subjects',
   'pyq.search': 'Search text',
+  'pyq.drafts': 'Private papers',
+  'pyq.draftsHint':
+    'Only KiwiTeach operators can open these. Choose a year to attend it as a test.',
+  'pyq.draftLink': '{year} ({count})',
   'pyq.count': '{count} questions',
   'syllabus.add': 'Add chapter',
   'syllabus.field.className': 'Class',

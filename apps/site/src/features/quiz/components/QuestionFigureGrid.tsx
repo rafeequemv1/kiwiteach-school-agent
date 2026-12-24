@@ -5,35 +5,7 @@ import {
   resolveFigureGridKind,
 } from '@kiwiteach/questions/figures';
 import { useState } from 'react';
-
-export function QuestionFigureLightbox({
-  src,
-  onClose,
-  label,
-}: {
-  src: string;
-  onClose: () => void;
-  label?: string;
-}) {
-  return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: click-outside-to-close is a pointer convenience; kept as in the original site
-    <div
-      className="fixed inset-0 z-220 flex items-center justify-center bg-black/55 p-4"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label={label || 'Figure'}
-    >
-      {/* biome-ignore lint/a11y/useKeyWithClickEvents: only stops the backdrop click from closing the dialog */}
-      <img
-        src={src}
-        alt={label || 'Figure'}
-        className="max-h-[90vh] max-w-[92vw] rounded-lg bg-white object-contain shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      />
-    </div>
-  );
-}
+import { EnlargeSign, FigureViewer } from './FigureViewer';
 
 export function QuestionFigureGrid({
   slots,
@@ -79,7 +51,7 @@ export function QuestionFigureGrid({
               if (onOpen) onOpen(slot.src);
               else setOpenSrc(slot.src);
             }}
-            className="relative flex min-w-0 items-center justify-center rounded border border-zinc-200 bg-white p-1 hover:border-zinc-400"
+            className="relative flex min-w-0 flex-col items-center justify-center rounded border border-zinc-200 bg-white p-1 hover:border-zinc-400"
           >
             {!hideLabel ? (
               <span className="absolute left-1 top-1 z-10 rounded bg-zinc-900/80 px-1 text-[9px] font-bold text-white">
@@ -91,10 +63,11 @@ export function QuestionFigureGrid({
               alt={hideLabel ? 'Figure' : `Figure ${slot.label}`}
               className={`${imgClass} cursor-zoom-in`}
             />
+            {variant === 'thumb' ? null : <EnlargeSign />}
           </button>
         ))}
       </div>
-      {openSrc ? <QuestionFigureLightbox src={openSrc} onClose={() => setOpenSrc(null)} /> : null}
+      {openSrc ? <FigureViewer src={openSrc} onClose={() => setOpenSrc(null)} /> : null}
     </>
   );
 }

@@ -5,7 +5,7 @@ import { ExamCountList } from './ExamConfirmDialog';
 import { type QuestionStatus, resolveExamSectionLabel, STATUS_STYLE } from './examSessionUtils';
 
 const EXAM_LEGEND: QuestionStatus[] = ['answered', 'not_answered', 'marked', 'not_visited'];
-const REVIEW_LEGEND: QuestionStatus[] = ['correct', 'wrong', 'skipped'];
+const REVIEW_LEGEND: QuestionStatus[] = ['correct', 'partial', 'wrong', 'skipped'];
 
 /** Section buttons, status legend and per-question buttons, shared by the sidebar and the sheet. */
 export function useExamPaletteParts({
@@ -110,13 +110,15 @@ export function useExamPaletteParts({
     </div>
   );
 
-  const legend = review ? REVIEW_LEGEND : EXAM_LEGEND;
   const counts = new Map<QuestionStatus, number>();
   displayQuestions.forEach((_, idx) => {
     let s = getStatus(idx);
     if (s === 'marked_answered') s = 'answered';
     counts.set(s, (counts.get(s) ?? 0) + 1);
   });
+  const legend = (review ? REVIEW_LEGEND : EXAM_LEGEND).filter(
+    (s) => s !== 'partial' || counts.has('partial'),
+  );
   const questionMapLegend = (
     <ExamCountList
       items={legend.map((s) => ({

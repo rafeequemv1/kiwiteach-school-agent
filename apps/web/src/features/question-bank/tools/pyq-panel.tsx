@@ -6,9 +6,39 @@ import { DARK_BUTTON, LIGHT_BUTTON } from '../../../workspace';
 import { SELECT } from '../chapter-picker';
 import { MathText } from '../math';
 import { PyqForm } from './pyq-form';
-import { type PyqFilters, usePyqFacets, usePyqList } from './use-content';
+import { type PyqFilters, usePaperDrafts, usePyqFacets, usePyqList } from './use-content';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+/** Papers kept private until they may be shown, each opening in the test screen. */
+function DraftPapers() {
+  const papers = usePaperDrafts().data?.papers ?? [];
+  if (papers.length === 0) return null;
+  const exams = [...new Set(papers.map((p) => p.exam))];
+  return (
+    <section className="grid gap-2 rounded-md border border-kiwi-border bg-kiwi-surface p-3 text-sm">
+      <h3 className="font-medium">{t('pyq.drafts')}</h3>
+      <p className="text-kiwi-muted text-xs">{t('pyq.draftsHint')}</p>
+      {exams.map((exam) => {
+        const own = papers.filter((p) => p.exam === exam);
+        return (
+          <div key={exam} className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 text-kiwi-muted">{own[0]?.examName}</span>
+            {own.map((p) => (
+              <a
+                key={p.year}
+                href={`/attend#exam=${exam}&year=${p.year}&draft=1&from=admin`}
+                className={LIGHT_BUTTON}
+              >
+                {t('pyq.draftLink', { year: p.year, count: p.questions })}
+              </a>
+            ))}
+          </div>
+        );
+      })}
+    </section>
+  );
+}
 
 /** Past-year questions by year and subject: browse, correct, add (the old PYQ manager). */
 export function PyqPanel() {
@@ -27,6 +57,7 @@ export function PyqPanel() {
 
   return (
     <div className="grid gap-4">
+      <DraftPapers />
       <div className="flex flex-wrap items-center gap-2">
         <select
           aria-label={t('pyq.year')}

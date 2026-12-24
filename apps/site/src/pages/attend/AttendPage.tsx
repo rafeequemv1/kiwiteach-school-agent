@@ -15,7 +15,8 @@ import {
  * /attend: runs one test for a signed-in person who opened it from their
  * dashboard at /app, and goes back there afterwards. The part after the # says
  * which: exam=neet|iiser-iat with test=<slug> or year=<year>, and from=<the
- * dashboard page to go back to>. Signed-out visitors are sent to sign in.
+ * dashboard page to go back to>; draft=1 opens a paper still private, for
+ * KiwiTeach operators. Signed-out visitors are sent to sign in.
  */
 type Catalog = {
   mocks: TestInfo[];
@@ -28,11 +29,20 @@ type Session = {
   subtitle: string;
   questions: Question[];
   seconds: number;
-  record:
+  /** Kept in the student's history; a private draft is not. */
+  record?:
     | { kind: 'mock' | 'test'; slug: string }
     | { kind: 'pyq'; exam: string; year: number; paper: string; questionCount: number };
 };
-type Exam = { slug: 'neet' | 'iiser-iat'; name: string; secondsPerQuestion: number };
+type Exam = {
+  slug: string;
+  name: string;
+  secondsPerQuestion: number;
+  /** Papers with a fixed length whatever their number of questions. */
+  paperMinutes?: number;
+  /** Marks and question types differ by paper, so the title bar gives none. */
+  ownMarks?: boolean;
+};
 type State =
   | { step: 'loading' }
   | { step: 'failed' }
@@ -41,6 +51,13 @@ type State =
 
 const EXAMS: Record<string, Exam> = {
   neet: { slug: 'neet', name: 'NEET', secondsPerQuestion: 60 },
+  'jee-advanced': {
+    slug: 'jee-advanced',
+    name: 'JEE Advanced',
+    secondsPerQuestion: 180,
+    paperMinutes: 180,
+    ownMarks: true,
+  },
   'iiser-iat': { slug: 'iiser-iat', name: 'IISER IAT', secondsPerQuestion: 180 },
 };
 const MARKS = '+4 / −1';
@@ -79,36 +96,52 @@ async function loadTest(exam: Exam, slug: string): Promise<Session> {
   };
 }
 
-const loadPapers = async (exam: Exam, year: number) =>
+const loadPapers = async (exam: Exam, year: number, draft: boolean) =>
   splitByPaper(
-    await getJson<PyqRow[]>(`/api/content/pyq/years/${year}?exam=${exam.slug}&limit=500`),
+    await getJson<PyqRow[]>(
+      draft
+        ? `/api/admin/paper-drafts/${exam.slug}/${year}`
+        : `/api/content/pyq/years/${year}?exam=${exam.slug}&limit=500`,
+    ),
   );
 
-function paperSession(exam: Exam, year: number, paper: PyqPaper): Session {
+function paperSession(exam: Exam, year: number, paper: PyqPaper, draft: boolean): Session {
   const questions = toQuestions(sortRowsInPaperOrder(paper.rows));
   return {
     title: `${exam.name} ${year}`,
-    subtitle: `${paper.label} · ${MARKS} · ${shortSource(exam.slug, year)}`,
+    subtitle: [
+      draft ? 'Private draft' : null,
+      paper.label,
+      exam.ownMarks ? null : MARKS,
+      shortSource(exam.slug, year),
+    ]
+      .filter(Boolean)
+      .join(' · '),
     questions,
-    seconds: questions.length * exam.secondsPerQuestion,
-    record: {
-      kind: 'pyq',
-      exam: exam.slug,
-      year,
-      paper: paper.label.slice(0, 80),
-      questionCount: questions.length,
-    },
+    seconds: exam.paperMinutes
+      ? exam.paperMinutes * 60
+      : questions.length * exam.secondsPerQuestion,
+    record: draft
+      ? undefined
+      : {
+          kind: 'pyq',
+          exam: exam.slug,
+          year,
+          paper: paper.label.slice(0, 80),
+          questionCount: questions.length,
+        },
   };
 }
 
 export default function AttendPage() {
-  const { exam, slug, year, back } = useMemo(() => {
+  const { exam, slug, year, draft, back } = useMemo(() => {
     const q = new URLSearchParams(window.location.hash.slice(1));
     const from = q.get('from') ?? '';
     return {
       exam: EXAMS[q.get('exam') ?? ''],
       slug: q.get('test'),
       year: Number(q.get('year')) || null,
+      draft: q.get('draft') === '1',
       back: /^[a-z-]{1,30}$/.test(from) ? `/app/${from}` : '/app',
     };
   }, []);
@@ -128,12 +161,12 @@ export default function AttendPage() {
       if (!exam) throw new Error('no exam');
       if (slug) return { step: 'test', session: await loadTest(exam, slug) };
       if (!year) throw new Error('no test');
-      const papers = await loadPapers(exam, year);
+      const papers = await loadPapers(exam, year, draft);
       const [only] = papers;
       if (!only) throw new Error('empty');
       return papers.length > 1
         ? { step: 'choose', papers }
-        : { step: 'test', session: paperSession(exam, year, only) };
+        : { step: 'test', session: paperSession(exam, year, only, draft) };
     }
     load()
       .then((next) => live && setState(next))
@@ -149,7 +182,7 @@ export default function AttendPage() {
     return () => {
       live = false;
     };
-  }, [exam, slug, year]);
+  }, [exam, slug, year, draft]);
 
   if (state.step === 'test') {
     const { session } = state;
@@ -193,7 +226,9 @@ export default function AttendPage() {
               <li key={p.key}>
                 <button
                   type="button"
-                  onClick={() => setState({ step: 'test', session: paperSession(exam, year, p) })}
+                  onClick={() =>
+                    setState({ step: 'test', session: paperSession(exam, year, p, draft) })
+                  }
                   className="grid w-full gap-0.5 rounded-xl border border-zinc-300 px-5 py-4 text-left hover:border-zinc-900"
                 >
                   <span className="font-semibold text-zinc-900">{p.label}</span>

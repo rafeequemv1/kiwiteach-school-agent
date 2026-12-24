@@ -119,6 +119,8 @@ export function ExamRunner({
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.ctrlKey || e.metaKey || e.altKey || !question || confirming) return;
+      // An enlarged figure has its own keys.
+      if (document.querySelector('dialog[open]')) return;
       if ((e.target as HTMLElement).closest('input, textarea, select')) return;
       const key = e.key.toLowerCase();
       const option = KEYS.indexOf(key) >= 0 ? KEYS.indexOf(key) : Number(key) - 1;

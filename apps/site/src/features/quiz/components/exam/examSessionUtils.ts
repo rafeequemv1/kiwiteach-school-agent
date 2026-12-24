@@ -3,6 +3,7 @@ import {
   type OptionImageUrlMap,
 } from '@kiwiteach/questions/option-images';
 import type { Question } from '../../types';
+import { markQuestion, type PaperAnswers } from './examMarks';
 
 /** Helpers and constants shared by the online exam session (InteractiveQuizSession). */
 
@@ -14,6 +15,7 @@ export type QuestionStatus =
   | 'marked_answered'
   // After submit, while reviewing answers:
   | 'correct'
+  | 'partial'
   | 'wrong'
   | 'skipped';
 
@@ -52,6 +54,11 @@ export const STATUS_STYLE: Record<
     swatch: 'rounded-sm bg-emerald-600',
     label: 'Correct',
   },
+  partial: {
+    button: 'rounded-lg border border-amber-500 bg-amber-500 text-white',
+    swatch: 'rounded-sm bg-amber-500',
+    label: 'Partly correct',
+  },
   wrong: {
     button: 'rounded-lg border border-rose-600 bg-rose-600 text-white',
     swatch: 'rounded-sm bg-rose-600',
@@ -69,34 +76,36 @@ export interface SectionResult {
   label: string;
   total: number;
   correct: number;
+  /** Some marks, not all (several correct options, a grid marked by row). */
+  partial: number;
   wrong: number;
   skipped: number;
   marks: number;
+  max: number;
 }
 
-/** Results per section (+4 correct, −1 wrong), in paper order. */
+/** Results per section, in paper order. */
 export function sectionResults(
   questions: Question[],
   answers: Record<number, number>,
+  paperAnswers: PaperAnswers = {},
 ): SectionResult[] {
   const out: SectionResult[] = [];
   questions.forEach((q, idx) => {
     const label = resolveExamSectionLabel(q);
     let row = out.find((r) => r.label === label);
     if (!row) {
-      row = { label, total: 0, correct: 0, wrong: 0, skipped: 0, marks: 0 };
+      row = { label, total: 0, correct: 0, partial: 0, wrong: 0, skipped: 0, marks: 0, max: 0 };
       out.push(row);
     }
     row.total += 1;
-    const a = answers[idx];
-    if (a === undefined || q.correctIndex < 0) row.skipped += 1;
-    else if (a === q.correctIndex) {
-      row.correct += 1;
-      row.marks += 4;
-    } else {
-      row.wrong += 1;
-      row.marks -= 1;
-    }
+    const mark = markQuestion(q, answers[idx], paperAnswers[idx]);
+    row.marks += mark.marks;
+    row.max += mark.max;
+    if (mark.state === 'correct') row.correct += 1;
+    else if (mark.state === 'partial') row.partial += 1;
+    else if (mark.state === 'wrong') row.wrong += 1;
+    else row.skipped += 1;
   });
   return out;
 }

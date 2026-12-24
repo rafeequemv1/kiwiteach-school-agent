@@ -20,6 +20,14 @@ export function useSyllabus(kbId: string | null) {
   });
 }
 
+/** Past papers not published yet. */
+export function usePaperDrafts() {
+  return useQuery({
+    queryKey: ['paper-drafts'],
+    queryFn: ({ signal }) => api(routes.paperDrafts, { signal }),
+  });
+}
+
 /** Everything a change to the bank may have made stale. */
 function useRefreshBank() {
   const client = useQueryClient();

@@ -1,4 +1,11 @@
-import { PyqBody, PyqFacetsQuery, PyqParams, PyqQuery, routes } from '@kiwiteach/shared';
+import {
+  PaperDraftParams,
+  PyqBody,
+  PyqFacetsQuery,
+  PyqParams,
+  PyqQuery,
+  routes,
+} from '@kiwiteach/shared';
 import { Hono } from 'hono';
 import * as z from 'zod';
 import type { AppEnv } from '../env';
@@ -6,6 +13,7 @@ import { ApiError } from '../errors';
 import { decodeCursor, encodeCursor } from '../lib/cursor';
 import { reembed } from '../lib/embed-refresh';
 import { createPyq, editPyq, pyqFacets, pyqPage, readOne, toPyq } from '../lib/pyq-admin';
+import { draftPapers, draftYearRows } from '../lib/pyq-drafts';
 import { asPlatform } from '../lib/tenant';
 import { validate } from '../lib/validate';
 
@@ -47,6 +55,17 @@ export const contentPyqRoutes = new Hono<AppEnv>()
         nextCursor,
       }),
     );
+  })
+
+  .get(routes.paperDrafts.path, async (c) => {
+    const papers = await asPlatform(c, OPERATOR, (db) => draftPapers(db));
+    return c.json(routes.paperDrafts.response.parse({ papers }));
+  })
+
+  .get(routes.paperDraft.path, validate('param', PaperDraftParams), async (c) => {
+    const { exam, year } = c.req.valid('param');
+    const rows = await asPlatform(c, OPERATOR, (db) => draftYearRows(db, exam, year));
+    return c.json(routes.paperDraft.response.parse(rows));
   })
 
   .post(routes.createPyq.path, validate('json', PyqBody), async (c) => {

@@ -1,4 +1,5 @@
 import { normalizeOptionImageUrls } from '@kiwiteach/questions/option-images';
+import type { Scoring } from '@kiwiteach/questions/scoring';
 import type { Question, QuestionType } from '../../features/quiz/types';
 
 export type PyqRow = {
@@ -26,6 +27,10 @@ export type PyqRow = {
   column_a?: string[] | null;
   column_b?: string[] | null;
   source_figure_url: string | null;
+  /** Papers with their own marking (JEE Advanced); others are +4 / −1. */
+  scoring?: Scoring;
+  table?: { head: string[]; rows: string[][] };
+  explanation_figure?: { url: string; note?: string };
   metadata: Record<string, unknown> | null;
 };
 
@@ -99,7 +104,10 @@ export function splitByPaper(rows: PyqRow[]): PyqPaper[] {
     if (!paper) {
       const date = formatExamDate(row.metadata?.exam_date);
       const note = row.metadata?.paper_note;
-      const label = [date ? `Exam of ${date}` : null, key ? `code ${key}` : null]
+      const label = [
+        date ? `Exam of ${date}` : null,
+        key ? (/^paper /i.test(key) ? key : `code ${key}`) : null,
+      ]
         .filter(Boolean)
         .join(', ');
       paper = {
@@ -141,7 +149,8 @@ export function sortRowsInPaperOrder(rows: PyqRow[]): PyqRow[] {
 
 export function pyqRowToQuestion(row: PyqRow): Question | null {
   const options = getOptions(row);
-  if (options.length < 2) return null;
+  // A typed number or a matching grid has no options.
+  if (options.length < 2 && !row.scoring) return null;
 
   const difficultyRaw = (row.difficulty || 'medium').toLowerCase();
   const difficulty: 'Easy' | 'Medium' | 'Hard' =
@@ -161,7 +170,10 @@ export function pyqRowToQuestion(row: PyqRow): Question | null {
     stemImageUrls: row.stem_image_urls || undefined,
     columnA: row.column_a || undefined,
     columnB: row.column_b || undefined,
-    correctIndex: answerIndex(row, options.length),
+    correctIndex: row.scoring ? (row.correct_index ?? -1) : answerIndex(row, options.length),
+    scoring: row.scoring,
+    table: row.table,
+    explanationFigure: row.explanation_figure,
     explanation: row.explanation || '',
     difficulty,
     figureDataUrl: row.image_url || undefined,

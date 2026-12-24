@@ -1,6 +1,7 @@
 import type { TenantDb } from '@kiwiteach/db';
 import { sql } from 'kysely';
 import { inChunks } from './chunks';
+import { paperExtras } from './pyq-extras';
 import {
   answerIndex,
   answerLetter,
@@ -20,7 +21,7 @@ import {
 
 export const DEFAULT_EXAM = 'neet';
 
-const COLUMNS = [
+export const COLUMNS = [
   'q.id',
   'q.stem',
   'q.options',
@@ -93,6 +94,7 @@ export function legacyRow(r: Row, tags: readonly string[] = []) {
     correct_answer: answerLetter(index),
     correct_index: index,
     ...matchColumns(r.match_columns),
+    ...paperExtras(r),
     explanation: r.explanation,
     question_type: r.question_type === 'assertion_reason' ? 'reasoning' : 'mcq',
     question_format: images.length > 0 ? 'figure' : 'text',

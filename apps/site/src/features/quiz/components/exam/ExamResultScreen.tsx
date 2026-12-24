@@ -31,6 +31,7 @@ export function ExamScorecard({
   testId,
   serverSummary,
   local,
+  marking = '+4 for a correct answer, −1 for a wrong one',
   questionCount,
   sections,
   onExit,
@@ -42,7 +43,16 @@ export function ExamScorecard({
   topic: string;
   testId?: string | null;
   serverSummary: SubmitAttemptResult | null;
-  local: { score: number; correct: number; wrong: number; attempted: number };
+  local: {
+    score: number;
+    correct: number;
+    wrong: number;
+    attempted: number;
+    max: number;
+    partial: number;
+  };
+  /** The line beside the total: how the paper is marked. */
+  marking?: string;
   questionCount: number;
   sections: SectionResult[];
   onExit: () => void;
@@ -55,7 +65,7 @@ export function ExamScorecard({
   const correct = fromServer ? fromServer.correct_count : local.correct;
   const wrong = fromServer ? fromServer.wrong_count : local.wrong;
   const attempted = fromServer ? fromServer.attempted_count : local.attempted;
-  const maxMarks = fromServer ? fromServer.max_score : questionCount * 4;
+  const maxMarks = fromServer ? fromServer.max_score : local.max;
   const unanswered = fromServer ? fromServer.unanswered_count : questionCount - attempted;
   const accuracy = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
 
@@ -82,7 +92,7 @@ export function ExamScorecard({
               <span className="ml-2 text-xl font-normal text-zinc-400">/ {maxMarks}</span>
             </p>
           </div>
-          <p className="text-sm text-zinc-500">+4 for a correct answer, −1 for a wrong one</p>
+          <p className="text-sm text-zinc-500">{marking}</p>
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -93,6 +103,9 @@ export function ExamScorecard({
         </div>
         {unanswered > 0 ? (
           <p className="mt-3 text-sm text-zinc-500">{unanswered} not answered</p>
+        ) : null}
+        {!fromServer && local.partial > 0 ? (
+          <p className="mt-1 text-sm text-amber-700">{local.partial} partly correct</p>
         ) : null}
 
         {!fromServer && sections.length > 1 ? (
@@ -115,7 +128,7 @@ export function ExamScorecard({
                     <td className="px-4 py-3 text-right text-rose-700">{s.wrong}</td>
                     <td className="px-4 py-3 text-right text-zinc-500">{s.skipped}</td>
                     <td className="px-4 py-3 text-right font-semibold text-zinc-900">
-                      {s.marks} <span className="font-normal text-zinc-400">/ {s.total * 4}</span>
+                      {s.marks} <span className="font-normal text-zinc-400">/ {s.max}</span>
                     </td>
                   </tr>
                 ))}

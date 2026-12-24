@@ -66,6 +66,24 @@ export const PyqFacetsResponse = z.object({
   subjects: z.array(z.object({ name: z.string(), count: z.number() })),
 });
 
+/** Papers kept private until they may be shown (draft exam papers), one line per exam and year. */
+export const PaperDraftsResponse = z.object({
+  papers: z.array(
+    z.object({
+      exam: z.string(),
+      examName: z.string(),
+      year: z.number(),
+      questions: z.number(),
+    }),
+  ),
+});
+export const PaperDraftParams = z.object({
+  exam: z.string().regex(/^[a-z0-9-]{2,40}$/),
+  year: z.coerce.number<number>().int().min(1980).max(2100),
+});
+/** Rows as the test screen reads them (the past-paper row shape of the public API). */
+export const PaperDraftResponse = z.array(z.looseObject({ id: z.string() }));
+
 export const PyqBody = z
   .strictObject({
     year: z.number().int().min(1980).max(2100),
@@ -159,6 +177,16 @@ export const contentAdminRoutes = {
   },
   pyqList: { method: 'GET', path: '/api/admin/pyq', query: PyqQuery, response: PyqListResponse },
   createPyq: { method: 'POST', path: '/api/admin/pyq', body: PyqBody, response: PyqResponse },
+  paperDrafts: {
+    method: 'GET',
+    path: '/api/admin/paper-drafts',
+    response: PaperDraftsResponse,
+  },
+  paperDraft: {
+    method: 'GET',
+    path: '/api/admin/paper-drafts/:exam/:year',
+    response: PaperDraftResponse,
+  },
   editPyq: { method: 'PATCH', path: '/api/admin/pyq/:pyqId', body: PyqBody, response: PyqResponse },
   contentCollections: {
     method: 'GET',

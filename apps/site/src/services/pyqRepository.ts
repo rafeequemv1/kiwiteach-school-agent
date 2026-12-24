@@ -1,3 +1,4 @@
+import type { Scoring } from '@kiwiteach/questions/scoring';
 import { kiwiApi } from '@/lib/kiwiApi';
 
 export type PyqFilterOptions = {
@@ -39,6 +40,9 @@ export type PyqYearQuestionRow = PyqPracticeRow & {
   column_a?: string[] | null;
   column_b?: string[] | null;
   source_figure_url: string | null;
+  scoring?: Scoring;
+  table?: { head: string[]; rows: string[][] };
+  explanation_figure?: { url: string; note?: string };
   metadata: Record<string, unknown> | null;
 };
 

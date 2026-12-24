@@ -9,6 +9,7 @@ import { optionImageUrlsAt } from '@kiwiteach/questions/option-images';
 import type { BankQuestion } from '@kiwiteach/shared';
 import { type ReactNode, useState } from 'react';
 import { t } from '../../i18n';
+import { EnlargeButton, ZoomableFigure } from './figure-viewer';
 import { FlagQuestion } from './flag-question';
 import { MathText, renderMath } from './math';
 
@@ -121,12 +122,12 @@ export function QuestionCard({
       {figures.length > 0 && (
         <div className={`grid gap-2 ${grid || figures.length > 1 ? 'grid-cols-2' : ''}`}>
           {figures.map((f) => (
-            <img
+            <ZoomableFigure
               key={f.index}
               src={f.src}
               alt={t('bank.figure', { label: f.label })}
-              loading="lazy"
-              className="max-h-72 w-auto max-w-full rounded-lg border border-kiwi-border bg-white object-contain"
+              className="justify-self-start"
+              imageClassName="max-h-72 w-auto max-w-full rounded-lg border border-kiwi-border bg-white object-contain"
             />
           ))}
         </div>
@@ -152,7 +153,15 @@ export function QuestionCard({
                   : 'border-kiwi-border';
             const body = (
               <>
-                <span className="font-semibold text-kiwi-muted">{LETTERS[i] ?? i + 1}</span>
+                <span className="flex shrink-0 flex-col items-center gap-2">
+                  <span className="font-semibold text-kiwi-muted">{LETTERS[i] ?? i + 1}</span>
+                  {images[0] && (
+                    <EnlargeButton
+                      src={images[0]}
+                      alt={t('bank.figure', { label: LETTERS[i] ?? `${i + 1}` })}
+                    />
+                  )}
+                </span>
                 <span className="grid min-w-0 gap-1">
                   {option && <MathText text={option} />}
                   {images.map((src) => (
