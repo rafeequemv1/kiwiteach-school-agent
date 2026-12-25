@@ -8,6 +8,7 @@ import {
   printOrder,
   questionStats,
   rollKey,
+  unmarkedNumbers,
 } from './paper-grading';
 
 const q = (id: string, correctIndex: number | null, subjectName = 'Physics') => ({
@@ -105,5 +106,22 @@ describe('paper grading', () => {
     expect(rollKey(' 00123 ')).toBe('123');
     expect(rollKey('a 12')).toBe('A12');
     expect(rollKey('0')).toBe('0');
+  });
+
+  it('leaves out questions a sheet cannot mark, and names them', () => {
+    const mixed = [
+      q('q1', 0),
+      { ...q('n', null), kind: 'numeric' as const, options: [] },
+      { ...q('m', null), kind: 'multi' as const, acceptedOptions: [[0, 2]] },
+      q('q4', 3),
+    ];
+    const key = answerKey(mixed, undefined, 'none');
+    expect(unmarkedNumbers(key)).toEqual([2, 3]);
+    expect(grade(key, 'ABBD', DEFAULT_MARKING)).toMatchObject({
+      score: 8,
+      maxScore: 8,
+      correct: 2,
+      wrong: 0,
+    });
   });
 });

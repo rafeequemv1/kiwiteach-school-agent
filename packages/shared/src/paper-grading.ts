@@ -1,5 +1,5 @@
 import { applyVariant, isPermutation, type VariantOrder } from './paper-variants';
-import type { BankQuestion } from './question-bank';
+import { type BankQuestion, isWideKind } from './question-bank';
 
 /**
  * Grading filled OMR sheets of a class test (decision 0020). Pure functions,
@@ -25,7 +25,11 @@ export interface Marking {
 export const DEFAULT_MARKING: Marking = { correct: 4, wrong: -1, blank: 0 };
 
 type SectionBy = 'none' | 'subject' | 'chapter';
-type Orderable = Pick<BankQuestion, 'id' | 'options' | 'correctIndex' | 'optionImageUrls'> & {
+type Orderable = Pick<
+  BankQuestion,
+  'id' | 'options' | 'correctIndex' | 'acceptedOptions' | 'optionImageUrls'
+> & {
+  kind?: BankQuestion['kind'];
   subjectName: string | null;
   chapterName: string | null;
 };
@@ -62,7 +66,13 @@ export interface KeyItem {
   subject: string;
   /** Position on this set's paper -> original option index (identity when not shuffled). */
   original: number[];
+  /** Answered with a number or several options: a sheet of A to D cannot mark it. */
+  unmarked?: true;
 }
+
+/** Numbers (from 1) of the questions a sheet cannot mark, in the key's order. */
+export const unmarkedNumbers = (key: readonly KeyItem[]): number[] =>
+  key.flatMap((item, i) => (item.unmarked ? [i + 1] : []));
 
 /** The answer key of one set, in printed order. */
 export function answerKey(
@@ -78,6 +88,7 @@ export function answerKey(
       subject: q.subjectName ?? '',
       original:
         order && isPermutation(order, q.options.length) ? [...order] : q.options.map((_, i) => i),
+      ...(isWideKind(q.kind) && { correctIndex: null, unmarked: true as const }),
     };
   });
 }
@@ -195,6 +206,7 @@ export function questionStats(
 ): SheetQuestionStat[] {
   const stats = new Map<string, SheetQuestionStat>();
   testKey.forEach((item, i) => {
+    if (item.unmarked) return;
     stats.set(item.questionId, {
       questionId: item.questionId,
       number: i + 1,

@@ -10,7 +10,7 @@ import {
 import type { Bindings } from '../env';
 import { asUserId } from '../lib/tenant';
 import { errorFields, log } from '../log';
-import { bySubject, cleanAnswers, grade, type Marking } from './grade';
+import { type AnswerKinds, bySubject, cleanAnswers, grade, type Marking } from './grade';
 import { type OptionOrders, toPublished } from './option-order';
 import { getKey } from './paper-store';
 
@@ -41,6 +41,8 @@ export interface AttemptStart {
   /** Question ids in this student's order. */
   order: string[];
   optionCounts: Record<string, number>;
+  /** Questions not answered with one option; missing: none. */
+  answerKinds?: AnswerKinds;
   marking: Marking;
   /** For writing the result when the D1 row from the start is missing. */
   schoolId?: string;
@@ -132,6 +134,7 @@ export class ExamAttempt extends DurableObject<Bindings> {
       answers: cleanAnswers(
         meta.optionOrders ? toPublished(answers, meta.optionOrders) : answers,
         meta.optionCounts,
+        meta.answerKinds,
       ),
       ...(counted ? { integrity: counted } : {}),
     });

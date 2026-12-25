@@ -1,10 +1,16 @@
-import { DIFFICULTIES, QUESTION_GAPS, QUESTION_VISUALS, type QuestionGap } from '@kiwiteach/shared';
+import {
+  DIFFICULTIES,
+  QUESTION_GAPS,
+  QUESTION_VISUALS,
+  type QuestionGap,
+  STYLE_KINDS,
+} from '@kiwiteach/shared';
 import { useMemo } from 'react';
 import { t } from '../../../i18n';
 import { SELECT } from '../../question-bank/chapter-picker';
 import { useCollectionChapters } from './use-question-table';
 
-const KINDS = ['mcq', 'assertion', 'matching', 'statements', 'other'] as const;
+const KINDS = [...STYLE_KINDS, 'other'] as const;
 
 export interface FilterState {
   collectionId: string;

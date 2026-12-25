@@ -244,6 +244,9 @@ export const parsePseudoLatexAndMath = (text: string): string => {
   processedText = processedText.replace(/\*(.*?)\*/g, '<i>$1</i>');
   processedText = processedText.replace(/\n/g, '<br />');
 
+  // An answer blank (a run of full-width low lines) never breaks across two lines.
+  processedText = processedText.replace(/\uFF3F(?=\uFF3F)/g, '\uFF3F\u2060');
+
   // 4. Inject KaTeX HTML (sentinel → span; must run after escaping so markup is not mangled)
   const ktxSlotRe = new RegExp(`${KTX_START}([\\uE000-\\uF8FF])${KTX_END}`, 'g');
   // Sweeper blocks can contain nested sentinels (math rendered inside a repaired span) — resolve iteratively.

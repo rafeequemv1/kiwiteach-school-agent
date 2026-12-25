@@ -37,6 +37,7 @@ export function viewStatus(exam: ExamRow, view: AttemptView, attemptNo: number):
             correct: f.correct,
             wrong: f.wrong,
             unattempted: f.unattempted,
+            ...(f.partial && { partial: f.partial }),
           }
         : null,
   };

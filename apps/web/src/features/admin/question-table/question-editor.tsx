@@ -1,4 +1,9 @@
-import { DIFFICULTIES, type QuestionTableRow, STYLE_KINDS } from '@kiwiteach/shared';
+import {
+  DIFFICULTIES,
+  isWideKind,
+  ONE_OPTION_KINDS,
+  type QuestionTableRow,
+} from '@kiwiteach/shared';
 import { type FormEvent, useState } from 'react';
 import { Dialog } from '../../../dialog';
 import { t } from '../../../i18n';
@@ -18,7 +23,7 @@ import { FigureEditor } from './figure-editor';
 import { useRefreshTable } from './use-question-table';
 
 type Difficulty = (typeof DIFFICULTIES)[number];
-type Style = (typeof STYLE_KINDS)[number];
+type Style = (typeof ONE_OPTION_KINDS)[number];
 
 /**
  * The full question editor: text, options, answer, explanation, difficulty,
@@ -38,7 +43,9 @@ export function QuestionEditorDialog({
   const [fields, setFields] = useState(() => questionDraftOf(question));
   const [difficulty, setDifficulty] = useState(question.difficulty ?? '');
   const [topic, setTopic] = useState(question.topicTag ?? '');
-  const [kind, setKind] = useState<Style | ''>(question.kind === 'other' ? '' : question.kind);
+  const [kind, setKind] = useState<Style | ''>(
+    ONE_OPTION_KINDS.find((k) => k === question.kind) ?? '',
+  );
   const [chapterId, setChapterId] = useState('');
   const [time, setTime] = useState(row.timeToSolve === null ? '' : String(row.timeToSolve));
   const edit = useAdminEditQuestion();
@@ -118,11 +125,14 @@ export function QuestionEditorDialog({
             {t('qtable.questionType')}
             <select
               value={kind}
+              disabled={isWideKind(question.kind)}
               onChange={(e) => setKind(e.target.value as Style | '')}
               className={`${SELECT} w-full text-kiwi-text`}
             >
-              {question.kind === 'other' && <option value="">{t('bank.kind.other')}</option>}
-              {STYLE_KINDS.map((k) => (
+              {!ONE_OPTION_KINDS.some((k) => k === question.kind) && (
+                <option value="">{t(`bank.kind.${question.kind}`)}</option>
+              )}
+              {ONE_OPTION_KINDS.map((k) => (
                 <option key={k} value={k}>
                   {t(`bank.kind.${k}`)}
                 </option>

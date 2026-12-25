@@ -1,5 +1,11 @@
 import type { TenantDb } from '@kiwiteach/db';
-import { MockAttemptParams, MockSubmitBody, MockTestParams, routes } from '@kiwiteach/shared';
+import {
+  MockAttemptParams,
+  MockSubmitBody,
+  MockTestParams,
+  routes,
+  withoutAnswer,
+} from '@kiwiteach/shared';
 import { Hono } from 'hono';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
@@ -268,7 +274,7 @@ export const mockTestRoutes = new Hono<AppEnv>()
       const items = await questionsOf(db, testId);
       return {
         test: testOut(test),
-        questions: items.map(({ question: { correctIndex, explanation, ...q } }) => q),
+        questions: items.map(({ question }) => withoutAnswer(question)),
       };
     });
     return c.json(routes.mockPaper.response.parse(body));

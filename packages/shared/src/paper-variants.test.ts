@@ -108,4 +108,15 @@ describe('paper variants', () => {
     expect(PaperLayout.parse({}).columns).toBe(2);
     expect(PaperLayout.safeParse({ fontSize: 40 }).success).toBe(false);
   });
+
+  it('moves every right option of a several-right question, and leaves a number alone', () => {
+    const multi = { ...question('m', null), acceptedOptions: [[0, 2]] };
+    const moved = permuteOptions(multi, [3, 2, 1, 0]);
+    expect(moved.options).toEqual(['yellow', 'blue', 'green', 'red']);
+    expect(moved.acceptedOptions).toEqual([[1, 3]]);
+    expect(moved.correctIndex).toBeNull();
+    const number = { id: 'n', options: [], kind: 'numeric' as const, group: 'Physics' };
+    expect(canShuffleOptions(number)).toBe(false);
+    expect(makeVariant([number], 'seed', true).optionOrders).toEqual({});
+  });
 });

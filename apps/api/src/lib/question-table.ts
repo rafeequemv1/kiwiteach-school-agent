@@ -1,5 +1,5 @@
 import type { TenantDb } from '@kiwiteach/db';
-import { normalizeSubject, type QuestionTableQuery } from '@kiwiteach/shared';
+import { normalizeSubject, type QuestionTableQuery, STYLE_KINDS } from '@kiwiteach/shared';
 import type * as z from 'zod';
 import { ApiError } from '../errors';
 import { QUESTION_COLUMNS, toBankQuestion } from './bank-question';
@@ -54,7 +54,7 @@ export function filtered(db: TenantDb, f: Filters) {
   if (f.kind) {
     query =
       f.kind === 'other'
-        ? query.where('q.question_type', 'in', ['mcq_multi', 'numeric'])
+        ? query.where('q.question_type', 'not in', STYLE_KINDS.map(storeType))
         : query.where('q.question_type', '=', storeType(f.kind));
   }
   if (f.q) {

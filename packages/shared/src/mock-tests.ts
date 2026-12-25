@@ -1,7 +1,7 @@
 import * as z from 'zod';
 import type { RouteSpec } from './contract';
 import { ExamScore } from './online-exams';
-import { BankQuestion } from './question-bank';
+import { ANSWER_FIELDS, BankQuestion } from './question-bank';
 
 /**
  * Mock tests inside the app, for students: the free NEET/JEE-style mock tests
@@ -45,7 +45,7 @@ export const MockCatalogResponse = z.object({
 export const MockTestParams = z.object({ testId: z.uuid() });
 export const MockAttemptParams = z.object({ attemptId: z.uuid() });
 
-const MockQuestion = BankQuestion.omit({ correctIndex: true, explanation: true });
+const MockQuestion = BankQuestion.omit(ANSWER_FIELDS);
 export const MockPaperResponse = z.object({
   test: MockTestSummary.omit({ lastAttempt: true, attempts: true }),
   questions: z.array(MockQuestion),

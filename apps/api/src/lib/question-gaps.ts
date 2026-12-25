@@ -24,7 +24,7 @@ const CONDITIONS: Record<Exclude<QuestionGap, 'chapter'>, RawBuilder<boolean>> =
   topic: sql<boolean>`(q.topic is null or trim(q.topic) = '')`,
   figure: sql<boolean>`(q.visual_type in (${sql.join(FIGURE_VISUAL_TYPES.map((v) => sql.lit(v)))})
     and q.images = '[]' and q.options not like '%"image_key"%')`,
-  answer: sql<boolean>`(q.answer is null and ${hasOptions})`,
+  answer: sql<boolean>`(q.answer is null and (${hasOptions} or q.question_type = 'numeric'))`,
   rating: sql<boolean>`(q.quality_rating is null)`,
   time: sql<boolean>`(q.time_to_solve is null)`,
 };

@@ -118,6 +118,7 @@ export const examResultsTool = readTool({
           correct: s.correct,
           wrong: s.wrong,
           blank: s.unattempted,
+          ...(s.partial && { partlyRight: s.partial }),
           status: s.status === 'submitted' ? 'submitted' : 'writing',
           attempts: s.attempts,
         })),

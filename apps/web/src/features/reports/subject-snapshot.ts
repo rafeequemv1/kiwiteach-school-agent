@@ -46,20 +46,21 @@ function impressionOf(correctPct: number): Impression {
 }
 
 export function subjectSnapshots(attempts: Attempt[]): SubjectSnapshot[] {
-  const by = new Map<string, { series: number[]; c: number; w: number; b: number }>();
+  const by = new Map<string, { series: number[]; c: number; w: number; b: number; p: number }>();
   for (const a of attempts) {
     if (!a.counted) continue;
     for (const [name, s] of Object.entries(a.subjects)) {
-      const row = by.get(name) ?? { series: [], c: 0, w: 0, b: 0 };
+      const row = by.get(name) ?? { series: [], c: 0, w: 0, b: 0, p: 0 };
       row.c += s.correct;
       row.w += s.wrong;
       row.b += s.unattempted;
-      row.series.push(pct(s.correct, s.correct + s.wrong + s.unattempted));
+      row.p += s.partial ?? 0;
+      row.series.push(pct(s.correct, s.correct + s.wrong + s.unattempted + (s.partial ?? 0)));
       by.set(name, row);
     }
   }
   const rows: SubjectSnapshot[] = [...by].map(([subject, r]) => {
-    const questions = r.c + r.w + r.b;
+    const questions = r.c + r.w + r.b + r.p;
     const correctPct = pct(r.c, questions);
     const points: Point[] = [];
     if (r.b > questions * 0.25) points.push('blanks');

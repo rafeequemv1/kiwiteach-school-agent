@@ -78,16 +78,17 @@ export type StoreQuestionType =
   | 'match'
   | 'statement';
 
-/** The store's type for an API kind (mcq, assertion, matching, statements). */
-export function storeType(kind: Exclude<QuestionKind, 'other'>): StoreQuestionType {
-  return kind === 'assertion'
-    ? 'assertion_reason'
-    : kind === 'matching'
-      ? 'match'
-      : kind === 'statements'
-        ? 'statement'
-        : 'mcq_single';
-}
+const STORE_TYPES: Record<Exclude<QuestionKind, 'other'>, StoreQuestionType> = {
+  mcq: 'mcq_single',
+  assertion: 'assertion_reason',
+  matching: 'match',
+  statements: 'statement',
+  numeric: 'numeric',
+  multi: 'mcq_multi',
+};
+
+/** The store's type for an API kind (mcq, assertion, matching, ...). */
+export const storeType = (kind: Exclude<QuestionKind, 'other'>) => STORE_TYPES[kind];
 
 /** The store's type for any older spelling (drafts: mcq, assertion, statements, matching). */
 export function storeTypeOf(raw: string | null | undefined): StoreQuestionType {

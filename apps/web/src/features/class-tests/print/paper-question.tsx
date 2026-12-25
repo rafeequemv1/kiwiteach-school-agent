@@ -6,10 +6,11 @@ import {
   resolveMatchingPaperColumns,
 } from '@kiwiteach/questions/matching';
 import { optionImageUrlsAt } from '@kiwiteach/questions/option-images';
-import type { PaperLayout, PrintQuestion, PrintQuestionMeta } from '@kiwiteach/shared';
+import type { MatchTable, PaperLayout, PrintQuestion, PrintQuestionMeta } from '@kiwiteach/shared';
 import type { ReactNode } from 'react';
 import { t } from '../../../i18n';
 import { MathText, renderMath } from '../../question-bank/math';
+import { shortColumns } from '../../question-bank/question-extras';
 
 export const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
@@ -77,7 +78,7 @@ export function PaperQuestionView({
   text?: ((text: string) => ReactNode) | undefined;
 }) {
   const matching =
-    q.kind === 'matching'
+    q.kind === 'matching' && !q.matchTable
       ? resolveMatchingPaperColumns({
           text: q.questionText,
           columnA: q.columnA ?? undefined,
@@ -113,6 +114,7 @@ export function PaperQuestionView({
                 </span>
               )}
         </div>
+        {q.matchTable && <PrintedTable table={q.matchTable} />}
         {matching && (
           <table className="w-full border-collapse text-[0.95em]">
             <thead>
@@ -161,6 +163,7 @@ export function PaperQuestionView({
             ))}
           </div>
         )}
+        {q.kind === 'multi' && <p className="text-[0.9em] italic">{t('paper.severalHint')}</p>}
         {q.options.length > 0 && (
           <ol
             className="grid gap-x-4 gap-y-[0.2em]"
@@ -192,13 +195,21 @@ export function PaperQuestionView({
             className="paper-figure paper-keep justify-self-center"
           />
         )}
-        {q.options.length === 0 && (written?.lines ?? layout.answerLines) > 0 && (
-          <div aria-hidden="true" className="grid gap-[0.2em] pt-[0.3em]">
-            {Array.from({ length: written?.lines ?? layout.answerLines }, (_, i) => (
-              <span key={i} className="h-[1.5em] border-black border-b-[0.5pt]" />
-            ))}
-          </div>
+        {q.kind === 'numeric' && !written && (
+          <p className="flex items-end gap-[0.5em] pt-[0.3em]">
+            <span className="font-semibold">{t('paper.answerLine')}</span>
+            <span aria-hidden="true" className="h-[1.5em] w-[38mm] border-black border-b-[0.5pt]" />
+          </p>
         )}
+        {(q.kind !== 'numeric' || written) &&
+          q.options.length === 0 &&
+          (written?.lines ?? layout.answerLines) > 0 && (
+            <div aria-hidden="true" className="grid gap-[0.2em] pt-[0.3em]">
+              {Array.from({ length: written?.lines ?? layout.answerLines }, (_, i) => (
+                <span key={i} className="h-[1.5em] border-black border-b-[0.5pt]" />
+              ))}
+            </div>
+          )}
         <QuestionDetails question={q} layout={layout} meta={meta} />
       </div>
     </div>
@@ -232,6 +243,38 @@ function QuestionDetails({
   ].filter(Boolean);
   if (parts.length === 0) return null;
   return <p className="text-[0.8em] italic opacity-80">{parts.join(' · ')}</p>;
+}
+
+/** A table printed in the question, and the words under it. */
+function PrintedTable({ table }: { table: MatchTable }) {
+  const short = shortColumns(table);
+  return (
+    <>
+      <table className="w-full border-collapse text-[0.95em]">
+        <thead>
+          <tr className="border-black border-b">
+            {table.head.map((h, i) => (
+              <th key={i} className="py-0.5 pr-2 text-left font-bold">
+                <MathText text={h} />
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {table.rows.map((row, r) => (
+            <tr key={r} className="align-top">
+              {row.map((cell, i) => (
+                <td key={i} className={`py-0.5 pr-2 ${short[i] ? 'whitespace-nowrap' : ''}`}>
+                  {cell && <MathText text={cell} />}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {table.after && <MathText text={table.after} />}
+    </>
+  );
 }
 
 function Cell({ html }: { html: string }) {

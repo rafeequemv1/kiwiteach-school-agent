@@ -84,6 +84,16 @@ export function answersAt(e: ExamRow): number {
   return e.closes_at + EXAM_GRACE_SECONDS;
 }
 
+/**
+ * Partly right questions of a graded attempt. They are not stored: they are
+ * what the right, wrong and blank counts leave of the exam's questions.
+ */
+export function partialOf(questionCount: number, a: AttemptRow): { partial?: number } {
+  if (a.correct_count === null) return {};
+  const counted = a.correct_count + (a.wrong_count ?? 0) + (a.unattempted_count ?? 0);
+  return questionCount > counted ? { partial: questionCount - counted } : {};
+}
+
 export function attemptStatus(e: ExamRow, a: AttemptRow): AttemptStatus {
   const graded = a.status === 'submitted' && a.score !== null;
   return {
@@ -100,6 +110,7 @@ export function attemptStatus(e: ExamRow, a: AttemptRow): AttemptStatus {
             correct: a.correct_count ?? 0,
             wrong: a.wrong_count ?? 0,
             unattempted: a.unattempted_count ?? 0,
+            ...partialOf(e.question_count, a),
           }
         : null,
   };

@@ -1,6 +1,6 @@
 import * as z from 'zod';
 import type { RouteSpec } from './contract';
-import { BankQuestion } from './question-bank';
+import { ANSWER_FIELDS, BankQuestion } from './question-bank';
 
 /**
  * Online exams: a school publishes a class test as a timed exam and shares its
@@ -28,6 +28,8 @@ export const RESULTS_RELEASE = ['on_submit', 'after_close'] as const;
 export const ResultsRelease = z.enum(RESULTS_RELEASE);
 export type ResultsRelease = z.infer<typeof ResultsRelease>;
 
+/** Most characters of a typed number. */
+export const MAX_TYPED_NUMBER = 16;
 /** Most questions one exam may have. */
 export const MAX_EXAM_QUESTIONS = 300;
 
@@ -150,6 +152,8 @@ export const AttemptResult = z.object({
   correct: z.number().nullable(),
   wrong: z.number().nullable(),
   unattempted: z.number().nullable(),
+  /** Questions with only some of the right options; missing: none. */
+  partial: z.number().optional(),
   /** Null until the attempt is graded. */
   integrity: Integrity.nullable(),
 });
@@ -213,6 +217,8 @@ export const ExamScore = z.object({
   correct: z.number(),
   wrong: z.number(),
   unattempted: z.number(),
+  /** Some of the right options and no wrong one: neither right nor wrong. Missing: none. */
+  partial: z.number().optional(),
 });
 export type ExamScore = z.infer<typeof ExamScore>;
 
@@ -240,15 +246,28 @@ export const ExamLobbyResponse = z.object({
 });
 
 /** A question as a student sees it during the exam: no answer, no explanation. */
-export const PaperQuestion = BankQuestion.omit({
-  correctIndex: true,
-  explanation: true,
-  topicTag: true,
-});
+export const PaperQuestion = BankQuestion.omit({ ...ANSWER_FIELDS, topicTag: true });
 export type PaperQuestion = z.infer<typeof PaperQuestion>;
 
-/** Question id → chosen option index. */
-export const Answers = z.record(z.string().min(1).max(64), z.number().int().min(0).max(9));
+const OptionIndex = z.number().int().min(0).max(9);
+const QuestionKey = z.string().min(1).max(64);
+/** Question id → chosen option index: practice, where every question has one right option. */
+export const ChosenOptions = z.record(QuestionKey, OptionIndex);
+export type ChosenOptions = z.infer<typeof ChosenOptions>;
+
+/** One answer: an option's index, several indexes (kind multi), or what was typed (kind numeric). */
+export const AnswerValue = z.union([
+  OptionIndex,
+  z.array(OptionIndex).max(10),
+  // Half-typed numbers ("-", "2.") may be saved on the way; grading reads whole ones only.
+  z
+    .string()
+    .max(MAX_TYPED_NUMBER)
+    .regex(/^-?\d*\.?\d*$/),
+]);
+export type AnswerValue = z.infer<typeof AnswerValue>;
+/** Question id → the student's answer. */
+export const Answers = z.record(QuestionKey, AnswerValue);
 export type Answers = z.infer<typeof Answers>;
 
 export const ExamSessionResponse = z.object({
@@ -287,7 +306,13 @@ export const MyExam = z.object({
 });
 export const MyExamsResponse = z.object({ exams: z.array(MyExam), now: z.number() });
 
-export const ReviewQuestion = BankQuestion.extend({ chosen: z.number().nullable() });
+export const ReviewQuestion = BankQuestion.extend({
+  chosen: AnswerValue.nullable(),
+  /** The marks of a numeric or multi question, once its right answer shows. */
+  outcome: z
+    .object({ state: z.enum(['correct', 'partial', 'wrong', 'skipped']), marks: z.number() })
+    .optional(),
+});
 export type ReviewQuestion = z.infer<typeof ReviewQuestion>;
 export const ExamReviewResponse = z.object({
   exam: ExamInfo,
@@ -295,7 +320,7 @@ export const ExamReviewResponse = z.object({
   result: ExamScore,
   /**
    * When right answers and explanations show, Unix seconds (the close plus
-   * the grace). Before then each question's correctIndex and explanation are null.
+   * the grace). Before then no answer, marks or explanation is sent (null or missing).
    */
   answersAt: z.number(),
   questions: z.array(ReviewQuestion),

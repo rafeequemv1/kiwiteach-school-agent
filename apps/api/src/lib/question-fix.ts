@@ -1,4 +1,4 @@
-import { type QuestionCorrection, stemHash } from '@kiwiteach/shared';
+import { isWideKind, type QuestionCorrection, questionKind, stemHash } from '@kiwiteach/shared';
 import { sql } from 'kysely';
 import type * as z from 'zod';
 import { ApiError } from '../errors';
@@ -13,9 +13,21 @@ import { storedOptions } from './question-store';
 export function questionUpdate(
   fix: z.output<typeof QuestionCorrection>,
   difficulty: 'Easy' | 'Medium' | 'Hard' | undefined,
-  current: Pick<StoreQuestionRow, 'options' | 'answer' | 'images'>,
+  current: Pick<StoreQuestionRow, 'question_type' | 'options' | 'answer' | 'images'>,
 ) {
-  const optionCount = fix.options?.length ?? storedOptions(current.options).length;
+  const stored = storedOptions(current.options).length;
+  const optionCount = fix.options?.length ?? stored;
+  // A correction holds one right option: it must not replace a number or several options.
+  if (
+    isWideKind(questionKind(current.question_type)) &&
+    (fix.correctIndex !== undefined || optionCount !== stored)
+  ) {
+    throw new ApiError(
+      409,
+      'answer_not_editable',
+      'The answer and the number of options of this question cannot be changed here.',
+    );
+  }
   if (fix.correctIndex !== undefined && fix.correctIndex >= optionCount) {
     throw new ApiError(400, 'invalid_input', 'The answer must be one of the options.', {
       details: { correctIndex: ['Pick one of the options.'] },

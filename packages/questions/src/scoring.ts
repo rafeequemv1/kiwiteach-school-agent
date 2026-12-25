@@ -68,6 +68,24 @@ const KINDS: Record<string, ScoringKind> = {
   match: 'matrix',
 };
 
+/** The accepted options or numbers in a stored answer; empty when it has none that can be read. */
+export function storedKey(
+  kind: ScoringKind,
+  answer: string | null,
+): Pick<Scoring, 'keys' | 'ranges'> {
+  const a = parse(answer);
+  const key = isObject(a) ? a : {};
+  if (kind === 'number') {
+    const ranges = Array.isArray(key.ranges) ? key.ranges.filter(isRange) : [];
+    return ranges.length > 0 ? { ranges } : {};
+  }
+  const sets = Array.isArray(key.accepted) ? key.accepted.filter(isIndexList) : [];
+  if (sets.length > 0) return { keys: sets };
+  if (isIndexList(key.indices)) return { keys: [key.indices] };
+  if (typeof key.index === 'number') return { keys: [[key.index]] };
+  return {};
+}
+
 /** The stored question's marking, or null when it is marked the usual way or its key is unreadable. */
 export function scoringOf(
   questionType: string,
@@ -79,8 +97,6 @@ export function scoringOf(
   if (!isObject(marks) || typeof marks.full !== 'number') return null;
   const kind = KINDS[typeof marks.kind === 'string' ? marks.kind : questionType] ?? null;
   if (!kind) return null;
-  const a = parse(answer);
-  const key = isObject(a) ? a : {};
   const out: Scoring = {
     kind,
     full: marks.full,
@@ -95,10 +111,9 @@ export function scoringOf(
     out.given = marks.given;
   }
 
-  if (kind === 'number') {
-    const ranges = Array.isArray(key.ranges) ? key.ranges.filter(isRange) : [];
-    if (ranges.length > 0) out.ranges = ranges;
-  } else if (kind === 'matrix') {
+  if (kind === 'matrix') {
+    const a = parse(answer);
+    const key = isObject(a) ? a : {};
     const columns = Array.isArray(marks.columns) ? marks.columns.map(String) : [];
     out.columns = columns;
     out.rowNames = Array.isArray(marks.rows) ? marks.rows.map(String) : ['A', 'B', 'C', 'D'];
@@ -107,10 +122,7 @@ export function scoringOf(
       : [];
     if (rows.length > 0 && rows.every((r) => r.length > 0)) out.rows = rows;
   } else {
-    const sets = Array.isArray(key.accepted) ? key.accepted.filter(isIndexList) : [];
-    if (sets.length > 0) out.keys = sets;
-    else if (isIndexList(key.indices)) out.keys = [key.indices];
-    else if (typeof key.index === 'number') out.keys = [[key.index]];
+    Object.assign(out, storedKey(kind, answer));
   }
   return out;
 }
@@ -185,3 +197,25 @@ export function numberKeyText(ranges: readonly [number, number][] | undefined): 
     .map(([lo, hi]) => (lo === hi ? trim(lo) : `${trim(lo)} to ${trim(hi)}`))
     .join(' or ');
 }
+
+/** A question's answer as the school app holds it (BankQuestion): one option, sets of options, or numbers. */
+export interface KnownAnswer {
+  correctIndex: number | null;
+  acceptedOptions?: readonly (readonly number[])[] | undefined;
+  acceptedNumbers?: readonly [number, number][] | undefined;
+}
+
+const letters = (set: readonly number[]) =>
+  [...set]
+    .sort((a, b) => a - b)
+    .map((i) => String.fromCharCode(65 + i))
+    .join(', ');
+
+/** The right answer in words: "B", "A, C" or "3.9 to 4.1"; null when it is not known. */
+export function answerText(q: KnownAnswer): string | null {
+  if (q.acceptedNumbers?.length) return numberKeyText(q.acceptedNumbers);
+  if (q.acceptedOptions?.length) return q.acceptedOptions.map(letters).join(' or ');
+  return q.correctIndex === null ? null : letters([q.correctIndex]);
+}
+
+export const hasAnswer = (q: KnownAnswer): boolean => answerText(q) !== null;

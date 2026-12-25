@@ -1,4 +1,4 @@
-import { type QuestionStatsResponse, routes } from '@kiwiteach/shared';
+import { type QuestionStatsResponse, routes, STYLE_KINDS } from '@kiwiteach/shared';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { t } from '../../../i18n';
@@ -100,7 +100,7 @@ export function AdminQuestionDb() {
 }
 
 const SOURCES = ['pyq', 'import', 'kiwiteach', 'ai', 'reference'] as const;
-const KINDS = ['mcq', 'assertion', 'matching', 'statements', 'other'] as const;
+const KINDS = [...STYLE_KINDS, 'other'] as const;
 const VISUALS = ['text', 'figure', 'options'] as const;
 const LEVELS = ['easy', 'medium', 'hard', 'unrated'] as const;
 

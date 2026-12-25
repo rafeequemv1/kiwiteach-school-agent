@@ -1,5 +1,5 @@
 import type { TenantDb } from '@kiwiteach/db';
-import { DIFFICULTIES, QUESTION_KINDS } from '@kiwiteach/shared';
+import { DIFFICULTIES, STYLE_KINDS } from '@kiwiteach/shared';
 import { sql } from 'kysely';
 import * as z from 'zod';
 import {
@@ -137,7 +137,11 @@ export const searchQuestions = readTool({
     properties: {
       chapterId: { type: 'string' },
       difficulty: { type: 'string', enum: [...DIFFICULTIES] },
-      type: { type: 'string', enum: Object.keys(QUESTION_KINDS) },
+      type: {
+        type: 'string',
+        enum: [...STYLE_KINDS],
+        description: 'numeric: answered with a number; multi: one or more options are right',
+      },
       topic: { type: 'string', description: 'Words in the question or its topic tag' },
     },
     required: ['chapterId'],
@@ -145,7 +149,7 @@ export const searchQuestions = readTool({
   args: z.object({
     chapterId: z.string().min(1).max(64),
     difficulty: z.enum(DIFFICULTIES).optional(),
-    type: z.enum(['mcq', 'assertion', 'matching', 'statements']).optional(),
+    type: z.enum(STYLE_KINDS).optional(),
     topic: z.string().max(80).optional(),
   }),
   async run({ db, schoolId }, { chapterId, difficulty, type, topic }) {

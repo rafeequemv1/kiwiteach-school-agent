@@ -1,5 +1,5 @@
 import * as z from 'zod';
-import { BankQuestion, DifficultySchema, QuestionKindSchema } from './question-bank';
+import { BankQuestion, DifficultySchema, ONE_OPTION_KINDS } from './question-bank';
 
 /** KiwiTeach operators correct any bank question. */
 
@@ -15,8 +15,8 @@ export const AdminEditQuestionBody = QuestionCorrection.extend({
   difficulty: DifficultySchema.optional(),
   /** The question's topic (content tools); '' clears it. */
   topicTag: z.string().trim().max(200).optional(),
-  /** The question's style; stored in the bank's main spelling. */
-  questionType: QuestionKindSchema.exclude(['other']).optional(),
+  /** The question's style; stored in the bank's main spelling. Only between one-option kinds. */
+  questionType: z.enum(ONE_OPTION_KINDS).optional(),
   /** Move (or re-attach an orphaned question) to this chapter. */
   chapterId: z.string().min(1).max(64).optional(),
   /** Estimated seconds to solve; null clears it. */

@@ -100,7 +100,10 @@ export function isPermutation(order: readonly number[], n: number): boolean {
   return order.length === n && new Set(order).size === n && order.every((i) => i >= 0 && i < n);
 }
 
-type Printable = Pick<BankQuestion, 'id' | 'options' | 'correctIndex' | 'optionImageUrls'>;
+type Printable = Pick<
+  BankQuestion,
+  'id' | 'options' | 'correctIndex' | 'acceptedOptions' | 'optionImageUrls'
+>;
 
 /** One question with its options in `order`; the correct answer and option pictures follow. */
 export function permuteOptions<Q extends Printable>(q: Q, order: readonly number[] | undefined): Q {
@@ -117,6 +120,11 @@ export function permuteOptions<Q extends Printable>(q: Q, order: readonly number
     ...q,
     options: order.map((i) => q.options[i] as string),
     correctIndex: q.correctIndex === null ? null : (newIndex.get(q.correctIndex) ?? null),
+    ...(q.acceptedOptions && {
+      acceptedOptions: q.acceptedOptions.map((set) =>
+        set.map((i) => newIndex.get(i) ?? i).sort((a, b) => a - b),
+      ),
+    }),
     optionImageUrls: images,
   };
 }

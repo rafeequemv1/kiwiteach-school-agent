@@ -52,7 +52,14 @@ function Cells({ a }: { a: AttemptResult }) {
     <>
       <td className={TD}>{statusText(a)}</td>
       <td className={`${TD} font-semibold`}>{a.score ?? '—'}</td>
-      <td className={TD}>{a.correct ?? '—'}</td>
+      <td className={TD}>
+        {a.correct ?? '—'}
+        {a.partial ? (
+          <span className="ml-1 text-kiwi-muted text-xs">
+            {t('exams.partly', { n: a.partial })}
+          </span>
+        ) : null}
+      </td>
       <td className={TD}>{a.wrong ?? '—'}</td>
       <td className={TD}>{a.unattempted ?? '—'}</td>
       <td className={TD}>{a.submittedAt ? clock(a.submittedAt - a.startedAt) : '—'}</td>

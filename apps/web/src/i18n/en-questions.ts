@@ -101,6 +101,9 @@ export const enQuestions = {
   'qtable.printNow': 'Print',
   'qtable.popupBlocked': 'The browser blocked the print window. Allow pop-ups for this site.',
   'qtable.answerIs': 'Answer: ({letter})',
+  'review.answerFixed': 'Answer: {value}. It and the number of options cannot be changed here.',
+  'error.answer_not_editable':
+    'The answer, type and number of options of this question cannot be changed here.',
 
   'figure.title': 'Figure',
   'figure.none': 'No figure.',

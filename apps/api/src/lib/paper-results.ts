@@ -12,6 +12,7 @@ import {
   questionStats,
   rollKey,
   type SetCode,
+  unmarkedNumbers,
 } from '@kiwiteach/shared';
 import { loadVariants, parsed, schoolSettings } from '../routes/paper-print';
 import { loadTest } from './class-test';
@@ -182,6 +183,7 @@ export async function resultsBody(
       id: ctx.test.id,
       name: ctx.test.name,
       questionCount: ctx.test.questions.length,
+      unmarked: unmarkedNumbers(ctx.testKey),
       sets: [...ctx.keys.keys()],
     },
     classId: ctx.classId,

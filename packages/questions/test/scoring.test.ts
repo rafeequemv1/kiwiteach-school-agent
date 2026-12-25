@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { isAnswered, markAnswer, numberKeyText, scoringOf, typedNumber } from '../src/scoring';
+import {
+  answerText,
+  hasAnswer,
+  isAnswered,
+  markAnswer,
+  numberKeyText,
+  scoringOf,
+  storedKey,
+  typedNumber,
+} from '../src/scoring';
 
 const scoring = (type: string, answer: unknown, marks: unknown) => {
   const s = scoringOf(type, JSON.stringify(answer), JSON.stringify({ scoring: marks }));
@@ -118,5 +127,21 @@ describe('past-paper marking', () => {
     const s = scoring('mcq_multi', null, { full: 4, wrong: -2 });
     expect(markAnswer(s, picks(1)).state).toBe('skipped');
     expect(isAnswered({ rows: [[], []] })).toBe(false);
+  });
+});
+
+describe('answers as the school app shows them', () => {
+  it('reads the stored key with or without its own marks', () => {
+    expect(storedKey('number', '{"ranges":[[1,2]]}')).toEqual({ ranges: [[1, 2]] });
+    expect(storedKey('multi', '{"accepted":[[0,2]]}')).toEqual({ keys: [[0, 2]] });
+    expect(storedKey('multi', 'broken')).toEqual({});
+  });
+
+  it('writes one option, several, or a number', () => {
+    expect(answerText({ correctIndex: 1 })).toBe('B');
+    expect(answerText({ correctIndex: null, acceptedOptions: [[2, 0]] })).toBe('A, C');
+    expect(answerText({ correctIndex: null, acceptedOptions: [[0], [0, 1]] })).toBe('A or A, B');
+    expect(answerText({ correctIndex: null, acceptedNumbers: [[12, 12]] })).toBe('12');
+    expect(hasAnswer({ correctIndex: null })).toBe(false);
   });
 });

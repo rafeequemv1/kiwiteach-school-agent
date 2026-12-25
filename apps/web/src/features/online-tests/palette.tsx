@@ -1,5 +1,6 @@
 import type { Answers, PaperQuestion } from '@kiwiteach/shared';
 import { t } from '../../i18n';
+import { isGiven } from '../question-bank/answer-value';
 
 /** Every question as a numbered button: answered, marked for review, current. */
 export function Palette({
@@ -15,7 +16,7 @@ export function Palette({
   current: number;
   onOpen: (index: number) => void;
 }) {
-  const answered = questions.filter((q) => answers[q.id] !== undefined).length;
+  const answered = questions.filter((q) => isGiven(answers[q.id])).length;
   const markedCount = questions.filter((q) => marked.has(q.id)).length;
   return (
     <nav aria-label={t('take.palette')} className="grid gap-3">
@@ -29,7 +30,7 @@ export function Palette({
       </p>
       <ol className="grid grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] gap-1.5">
         {questions.map((q, i) => {
-          const done = answers[q.id] !== undefined;
+          const done = isGiven(answers[q.id]);
           const flag = marked.has(q.id);
           return (
             <li key={q.id}>

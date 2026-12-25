@@ -1,3 +1,5 @@
+import { hasAnswer } from '@kiwiteach/questions/scoring';
+import type { ReviewQuestion } from '@kiwiteach/shared';
 import { ArrowLeft } from 'lucide-react';
 import { t } from '../../i18n';
 import { CenteredMessage, QuietButton } from '../../ui';
@@ -52,11 +54,18 @@ export function ExamReview({
               question={q}
               number={i + 1}
               tags={false}
-              answers={q.correctIndex !== null}
+              answers={hasAnswer(q)}
               selected={q.chosen}
               footer={
-                q.chosen === null && (
+                q.chosen === null ? (
                   <p className="text-kiwi-muted text-sm">{t('take.notAnswered')}</p>
+                ) : (
+                  q.outcome &&
+                  q.outcome.state !== 'skipped' && (
+                    <p className="font-medium text-sm">
+                      {t(`take.outcome.${q.outcome.state}`, { marks: q.outcome.marks })}
+                    </p>
+                  )
                 )
               }
             />
@@ -68,6 +77,6 @@ export function ExamReview({
 }
 
 /** The server leaves the answers out until the test has closed for everyone. */
-function keyHidden(questions: { correctIndex: number | null }[]): boolean {
-  return questions.length > 0 && questions.every((q) => q.correctIndex === null);
+function keyHidden(questions: ReviewQuestion[]): boolean {
+  return questions.length > 0 && !questions.some(hasAnswer);
 }

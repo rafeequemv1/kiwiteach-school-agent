@@ -1,5 +1,6 @@
 import {
   type Answers,
+  type AnswerValue,
   ApiCallError,
   type AttemptStatus,
   type Integrity,
@@ -146,11 +147,11 @@ export function useExamAnswers(
   }, [send]);
 
   const choose = useCallback(
-    (questionId: string, option: number | null) => {
+    (questionId: string, answer: AnswerValue | null) => {
       setAnswers((prev) => {
         const next = { ...prev };
-        if (option === null) delete next[questionId];
-        else next[questionId] = option;
+        if (answer === null) delete next[questionId];
+        else next[questionId] = answer;
         return next;
       });
       version.current++;

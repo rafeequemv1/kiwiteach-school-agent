@@ -12,7 +12,7 @@ import { recordUsage } from '../lib/question-usage';
 import { requireMcqTest } from '../lib/written-test';
 import { requireFolder } from './exam-folders';
 import { EXAM_COLUMNS, type ExamRow, newExamCode, now } from './exam-info';
-import { deletePaper, putPaper, splitPaper } from './paper-store';
+import { deletePaper, keyEntry, putPaper, splitPaper } from './paper-store';
 
 /**
  * Publishing a class test as an online exam, and reading exams with their
@@ -118,9 +118,7 @@ export async function createExam(
   const test = await loadTest(db, schoolId, body.testId);
   requireMcqTest(test, 'an online exam');
   // Only questions with a right answer can be graded.
-  const gradable = test.questions.filter(
-    (q) => q.correctIndex !== null && q.correctIndex < q.options.length,
-  );
+  const gradable = test.questions.filter((q) => keyEntry(q) !== null);
   if (gradable.length === 0) {
     throw new ApiError(409, 'no_gradable_questions', 'None of these questions has an answer.');
   }

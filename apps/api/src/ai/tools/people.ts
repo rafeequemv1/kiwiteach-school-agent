@@ -184,16 +184,21 @@ export function accuracy(breakdowns: Record<string, SubjectTally>[]) {
         correct: s.correct + t.correct,
         wrong: s.wrong + t.wrong,
         unattempted: s.unattempted + t.unattempted,
+        partial: (s.partial ?? 0) + (t.partial ?? 0),
       });
     }
   }
   return [...sum.entries()]
-    .map(([subject, s]) => ({
-      subject,
-      accuracyPercent: percent(s.correct, s.correct + s.wrong),
-      attemptedPercent: percent(s.correct + s.wrong, s.correct + s.wrong + s.unattempted),
-      questions: s.correct + s.wrong + s.unattempted,
-    }))
+    .map(([subject, s]) => {
+      const attempted = s.correct + s.wrong + (s.partial ?? 0);
+      const questions = attempted + s.unattempted;
+      return {
+        subject,
+        accuracyPercent: percent(s.correct, attempted),
+        attemptedPercent: percent(attempted, questions),
+        questions,
+      };
+    })
     .sort((a, b) => (a.accuracyPercent ?? 0) - (b.accuracyPercent ?? 0));
 }
 

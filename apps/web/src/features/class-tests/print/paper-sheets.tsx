@@ -1,4 +1,10 @@
-import type { PaperBranding, PaperLayout, PrintQuestionMeta } from '@kiwiteach/shared';
+import { answerText, hasAnswer } from '@kiwiteach/questions/scoring';
+import type {
+  PaperBranding,
+  PaperLayout,
+  PrintQuestion,
+  PrintQuestionMeta,
+} from '@kiwiteach/shared';
 import type { ReactNode } from 'react';
 import { t } from '../../../i18n';
 import { MathText } from '../../question-bank/math';
@@ -120,6 +126,7 @@ export function CoverSheet({ ctx }: { ctx: SheetContext }) {
     .split('\n')
     .map((l) => l.trim())
     .filter(Boolean);
+  if (ctx.set.questions.some((q) => q.kind === 'multi')) lines.push(t('paper.severalInstruction'));
   return (
     <Sheet ctx={ctx} label={t('paper.cover')} watermark={ctx.branding.onTest}>
       <PaperHeader ctx={ctx} showLogo={ctx.branding.onTest} />
@@ -207,13 +214,29 @@ export function QuestionSheet({ ctx }: { ctx: SheetContext }) {
   );
 }
 
+const isExplained = (q: PrintQuestion) => !!(q.explanation || q.explanationFigure);
+
+/** The key's cell: "(B)", "(A, C)" for several options, or the number itself. */
+export function keyCell(q: PrintQuestion): string {
+  const answer = answerText(q);
+  if (answer === null) return '—';
+  return q.kind === 'numeric' ? answer : `(${answer})`;
+}
+
+function explainedAnswer(q: PrintQuestion): string {
+  const answer = answerText(q) ?? '';
+  return q.kind === 'numeric'
+    ? t('paper.ansNumber', { value: answer })
+    : t('paper.ans', { letter: answer });
+}
+
 /** Answers in a compact grid, then explanations if asked for. */
 export function AnswerKeySheet({ ctx }: { ctx: SheetContext }) {
   const { layout, set } = ctx;
   const title = set.setCode
     ? t('paper.answerKeySet', { name: ctx.examName, code: set.setCode })
     : t('paper.answerKeyFor', { name: ctx.examName });
-  const explained = layout.explanations ? set.questions.filter((q) => q.explanation) : [];
+  const explained = layout.explanations ? set.questions.filter(isExplained) : [];
   return (
     <Sheet ctx={ctx} kind="answer-key" label={title} watermark={ctx.branding.onKey}>
       <header className="paper-keep mb-[0.8em] flex items-center gap-3 border-black border-b-[1pt] pb-[0.4em]">
@@ -225,13 +248,15 @@ export function AnswerKeySheet({ ctx }: { ctx: SheetContext }) {
           <h2 className="font-bold text-[1.15em]">{title}</h2>
         </div>
       </header>
-      <ol className="grid grid-cols-5 gap-x-4 gap-y-[0.15em] tabular-nums">
+      <ol
+        className={`grid gap-x-4 gap-y-[0.15em] tabular-nums ${
+          // An accepted range of numbers needs more room than a letter.
+          set.questions.some((q) => keyCell(q).length > 9) ? 'grid-cols-3' : 'grid-cols-5'
+        }`}
+      >
         {set.questions.map((q, i) => (
           <li key={q.id}>
-            {i + 1}.{' '}
-            <strong>
-              {q.correctIndex === null ? '—' : `(${String.fromCharCode(65 + q.correctIndex)})`}
-            </strong>
+            {i + 1}. <strong>{keyCell(q)}</strong>
           </li>
         ))}
       </ol>
@@ -240,15 +265,24 @@ export function AnswerKeySheet({ ctx }: { ctx: SheetContext }) {
           <h3 className="font-bold">{t('tests.explanations')}</h3>
           {set.shuffledOptions && <p className="text-[0.85em] italic">{t('paper.shuffledNote')}</p>}
           {set.questions.map((q, i) =>
-            q.explanation && layout.explanations ? (
+            isExplained(q) && layout.explanations ? (
               <div key={q.id} className="paper-keep">
-                <strong>{i + 1}.</strong>{' '}
-                {q.correctIndex !== null && (
-                  <strong>
-                    {t('paper.ans', { letter: String.fromCharCode(65 + q.correctIndex) })}{' '}
-                  </strong>
+                <strong>{i + 1}.</strong> {hasAnswer(q) && <strong>{explainedAnswer(q)} </strong>}
+                {q.explanation && <MathText text={q.explanation} />}
+                {q.explanationFigure && (
+                  <figure className="mt-[0.4em] grid justify-items-center gap-[0.2em]">
+                    <img
+                      src={q.explanationFigure.url}
+                      alt={t('bank.explanationFigure')}
+                      className="paper-figure paper-keep"
+                    />
+                    {q.explanationFigure.note && (
+                      <figcaption className="text-center text-[0.85em]">
+                        <MathText text={q.explanationFigure.note} />
+                      </figcaption>
+                    )}
+                  </figure>
                 )}
-                <MathText text={q.explanation} />
               </div>
             ) : null,
           )}

@@ -4,6 +4,7 @@ import {
   type QuestionVisual,
   type ResponseOf,
   type routes,
+  STYLE_KINDS,
 } from '@kiwiteach/shared';
 import { useState } from 'react';
 import { t } from '../../i18n';
@@ -18,7 +19,7 @@ import { type BankFilters, useBankChapters } from './use-bank';
 
 type Me = ResponseOf<typeof routes.me>;
 const STAFF = new Set(['owner', 'admin', 'teacher']);
-const KINDS = ['mcq', 'assertion', 'matching', 'statements'] as const;
+const KINDS = STYLE_KINDS;
 
 /**
  * The question bank. Teachers browse what their school can use; KiwiTeach's

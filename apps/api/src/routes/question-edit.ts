@@ -1,5 +1,11 @@
 import type { TenantDb } from '@kiwiteach/db';
-import { AdminEditQuestionBody, AdminQuestionParams, routes } from '@kiwiteach/shared';
+import {
+  AdminEditQuestionBody,
+  AdminQuestionParams,
+  isWideKind,
+  questionKind,
+  routes,
+} from '@kiwiteach/shared';
 import { Hono } from 'hono';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
@@ -32,10 +38,17 @@ export const questionEditRoutes = new Hono<AppEnv>().patch(
     const question = await asPlatform(c, OPERATOR, async (db) => {
       const current = await db.query
         .selectFrom('questions as q')
-        .select(['q.id', 'q.options', 'q.answer', 'q.images', 'q.source'])
+        .select(['q.id', 'q.question_type', 'q.options', 'q.answer', 'q.images', 'q.source'])
         .where('q.id', '=', questionId)
         .executeTakeFirst();
       if (!current) throw new ApiError(404, 'question_not_found', 'Question not found.');
+      if (questionType !== undefined && isWideKind(questionKind(current.question_type))) {
+        throw new ApiError(
+          409,
+          'answer_not_editable',
+          'The type of this question cannot be changed here.',
+        );
+      }
       const update = {
         ...questionUpdate(fix, difficulty, current),
         ...(topicTag !== undefined ? { topic: topicTag || null } : {}),

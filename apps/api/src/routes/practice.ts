@@ -1,6 +1,6 @@
 import type { TenantDb } from '@kiwiteach/db';
 import {
-  type Answers,
+  type ChosenOptions,
   PRACTICE_DAILY_LIMIT,
   PracticeParams,
   routes,
@@ -202,7 +202,7 @@ export const practiceRoutes = new Hono<AppEnv>()
         if (row.status === 'submitted') return practiceSet(db, row);
         const ids = JSON.parse(row.question_ids) as string[];
         const questions = await practiceQuestions(db, schoolId, ids);
-        const kept: Answers = {};
+        const kept: ChosenOptions = {};
         let correct = 0;
         let wrong = 0;
         for (const q of questions) {

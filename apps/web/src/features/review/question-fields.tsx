@@ -1,4 +1,5 @@
-import type { BankQuestion, QuestionCorrection } from '@kiwiteach/shared';
+import { answerText } from '@kiwiteach/questions/scoring';
+import { type BankQuestion, isWideKind, type QuestionCorrection } from '@kiwiteach/shared';
 import type * as z from 'zod';
 import { t } from '../../i18n';
 
@@ -26,7 +27,9 @@ const optionLines = (d: QuestionDraft) => d.options.split('\n').map((o) => o.tri
 export function questionDraftValid(q: BankQuestion, d: QuestionDraft): boolean {
   const lines = optionLines(d);
   const optionsOk = lines.length >= 2 && lines.length <= 6 && lines.every(Boolean);
-  return !!d.text.trim() && (q.options.length === 0 || optionsOk);
+  // Several right options are kept by position, so none may be added or taken away.
+  const countOk = q.kind !== 'multi' || lines.length === q.options.length;
+  return !!d.text.trim() && (q.options.length === 0 || (optionsOk && countOk));
 }
 
 /** Only what changed, as the API's correction body. */
@@ -38,7 +41,8 @@ export function correctionOf(
   const fix: z.input<typeof QuestionCorrection> = {};
   if (d.text.trim() !== q.questionText.trim()) fix.questionText = d.text;
   if (q.options.length > 0 && lines.join('\n') !== q.options.join('\n')) fix.options = lines;
-  if (q.options.length > 0 && d.correct !== q.correctIndex) fix.correctIndex = d.correct;
+  if (!isWideKind(q.kind) && q.options.length > 0 && d.correct !== q.correctIndex)
+    fix.correctIndex = d.correct;
   if (d.explanation !== (q.explanation ?? '')) fix.explanation = d.explanation;
   return fix;
 }
@@ -55,6 +59,7 @@ export function QuestionFields({
 }) {
   const set = (patch: Partial<QuestionDraft>) => onChange({ ...draft, ...patch });
   const lines = optionLines(draft);
+  const wide = isWideKind(question.kind);
   return (
     <>
       <label className="grid gap-1 font-medium text-kiwi-muted text-xs">
@@ -77,21 +82,28 @@ export function QuestionFields({
               className={BOX}
             />
           </label>
-          <label className="flex items-center gap-2 font-medium text-kiwi-muted text-xs">
-            {t('review.correctOption')}
-            <select
-              value={draft.correct}
-              onChange={(e) => set({ correct: Number(e.target.value) })}
-              className={`${BOX} py-1`}
-            >
-              {lines.map((_, i) => (
-                <option key={LETTERS[i] ?? i} value={i}>
-                  {LETTERS[i]}
-                </option>
-              ))}
-            </select>
-          </label>
+          {!wide && (
+            <label className="flex items-center gap-2 font-medium text-kiwi-muted text-xs">
+              {t('review.correctOption')}
+              <select
+                value={draft.correct}
+                onChange={(e) => set({ correct: Number(e.target.value) })}
+                className={`${BOX} py-1`}
+              >
+                {lines.map((_, i) => (
+                  <option key={LETTERS[i] ?? i} value={i}>
+                    {LETTERS[i]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
         </>
+      )}
+      {wide && (
+        <p className="text-kiwi-muted text-xs">
+          {t('review.answerFixed', { value: answerText(question) ?? '—' })}
+        </p>
       )}
       <label className="grid gap-1 font-medium text-kiwi-muted text-xs">
         {t('review.explanation')}

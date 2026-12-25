@@ -65,6 +65,11 @@ export const paperResultsTool = readTool({
         test: body.test.name,
         questions: body.test.questionCount,
         marking: body.marking,
+        ...(body.test.unmarked.length > 0 && {
+          notMarkedOnSheets: body.test.unmarked,
+          notMarkedNote:
+            'These question numbers need a typed number or several options, so sheets are not marked on them and the scores leave them out.',
+        }),
         sheets: body.results.length,
         unmatched: body.results.filter((r) => r.studentId === null).length,
         summary: scores.length

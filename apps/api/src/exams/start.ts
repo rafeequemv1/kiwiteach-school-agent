@@ -1,5 +1,5 @@
 import type { TenantDb } from '@kiwiteach/db';
-import type { PaperQuestion } from '@kiwiteach/shared';
+import { isWideKind, type PaperQuestion } from '@kiwiteach/shared';
 import type { Context } from 'hono';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
@@ -92,6 +92,9 @@ export async function beginAttempt(
     deadline,
     order: exam.shuffle ? shuffled(ids) : ids,
     optionCounts: Object.fromEntries(paper.map((q) => [q.id, q.options.length])),
+    answerKinds: Object.fromEntries(
+      paper.flatMap((q) => (isWideKind(q.kind) ? [[q.id, q.kind]] : [])),
+    ),
     marking: { correct: exam.marks_correct, wrong: exam.marks_wrong },
     ...(optionsShuffled && { optionOrders: optionsShuffled }),
   });

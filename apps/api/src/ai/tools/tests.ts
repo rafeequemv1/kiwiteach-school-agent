@@ -1,3 +1,4 @@
+import { hasAnswer } from '@kiwiteach/questions/scoring';
 import * as z from 'zod';
 import { examsWithCounts, withNames } from '../../exams/create-exam';
 import { now } from '../../exams/exam-info';
@@ -68,7 +69,7 @@ export const getClassTest = readTool({
   kind: 'read',
   permission: 'tests.write',
   description:
-    'Reads one class test: its chapters, difficulty mix, how many questions have answers, and the start of the first questions.',
+    'Reads one class test: its chapters, difficulty mix, question types (numeric: a typed number; multi: one or more right options), how many questions have answers, and the start of the first questions.',
   parameters: {
     type: 'object',
     properties: { testId: { type: 'string' } },
@@ -79,8 +80,10 @@ export const getClassTest = readTool({
     const test = await loadTest(db, schoolId, testId);
     const chapters: Record<string, number> = {};
     const difficulty: Record<string, number> = {};
+    const types: Record<string, number> = {};
     for (const q of test.questions) {
       chapters[q.chapterName] = (chapters[q.chapterName] ?? 0) + 1;
+      types[q.kind] = (types[q.kind] ?? 0) + 1;
       const d = q.difficulty ?? 'Unrated';
       difficulty[d] = (difficulty[d] ?? 0) + 1;
     }
@@ -91,9 +94,10 @@ export const getClassTest = readTool({
         testId: test.id,
         name: test.name,
         questions: test.questionCount,
-        withAnswers: test.questions.filter((q) => q.correctIndex !== null).length,
+        withAnswers: test.questions.filter(hasAnswer).length,
         chapters,
         difficulty,
+        types,
         firstQuestions: test.questions.slice(0, QUESTIONS_SHOWN).map((q, i) => ({
           n: i + 1,
           difficulty: q.difficulty,

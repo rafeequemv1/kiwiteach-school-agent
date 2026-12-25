@@ -61,7 +61,7 @@ export async function examResults(env: Bindings, db: TenantDb, schoolId: string,
   const tally = questionTally(attempts, key?.answers);
   return {
     exam,
-    students: studentResults(attempts),
+    students: studentResults(attempts, exam.questionCount),
     notStarted: notStarted.map((n) => ({
       name: n.name,
       rollNumber: n.roll_number,

@@ -1,4 +1,4 @@
-import type { Answers } from '@kiwiteach/shared';
+import type { Answers, AnswerValue } from '@kiwiteach/shared';
 
 /**
  * Per-student option order for exams with shuffle_options (decision 0008).
@@ -82,12 +82,15 @@ export function toPublished(answers: Answers, orders: OptionOrders): Answers {
   const out: Answers = {};
   for (const [id, shown] of Object.entries(answers)) {
     const order = orders[id];
-    if (!order) {
+    // A typed number has no options to put back.
+    if (!order || typeof shown === 'string') {
       out[id] = shown;
-      continue;
+    } else if (typeof shown === 'number') {
+      const published = order[shown];
+      if (published !== undefined) out[id] = published;
+    } else {
+      out[id] = shown.flatMap((i) => order[i] ?? []).sort((a, b) => a - b);
     }
-    const published = order[shown];
-    if (published !== undefined) out[id] = published;
   }
   return out;
 }
@@ -99,11 +102,21 @@ export function shownIndex(order: readonly number[] | undefined, published: numb
   return at < 0 ? published : at;
 }
 
+/** Several published indexes → where the student saw them, in their order. */
+export const shownSet = (order: readonly number[] | undefined, published: readonly number[]) =>
+  published.map((i) => shownIndex(order, i)).sort((a, b) => a - b);
+
+/** One answer in the published order → as this student sees it. */
+export function shownAnswer(order: readonly number[] | undefined, value: AnswerValue): AnswerValue {
+  if (typeof value === 'string') return value;
+  return typeof value === 'number' ? shownIndex(order, value) : shownSet(order, value);
+}
+
 /** Answers in the published order → as this student sees them. */
 export function toShown(answers: Answers, orders: OptionOrders): Answers {
   const out: Answers = {};
   for (const [id, published] of Object.entries(answers)) {
-    out[id] = shownIndex(orders[id], published);
+    out[id] = shownAnswer(orders[id], published);
   }
   return out;
 }

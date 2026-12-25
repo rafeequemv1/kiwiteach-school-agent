@@ -1,6 +1,6 @@
 import * as z from 'zod';
 import type { RouteSpec } from './contract';
-import { Answers } from './online-exams';
+import { ChosenOptions } from './online-exams';
 import { BankQuestion, DifficultySchema } from './question-bank';
 
 /**
@@ -68,11 +68,11 @@ export const PracticeHistoryResponse = z.object({
 export const PracticeSetResponse = z.object({
   practice: PracticeSummary,
   questions: z.array(BankQuestion),
-  answers: Answers,
+  answers: ChosenOptions,
 });
 export type PracticeSetResponse = z.infer<typeof PracticeSetResponse>;
 
-export const SubmitPracticeBody = z.strictObject({ answers: Answers });
+export const SubmitPracticeBody = z.strictObject({ answers: ChosenOptions });
 
 export const practiceRoutes = {
   practiceChapters: {

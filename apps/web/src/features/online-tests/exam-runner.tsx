@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Dialog } from '../../dialog';
 import { t } from '../../i18n';
 import { Button, QuietButton } from '../../ui';
+import { isGiven, toggled } from '../question-bank/answer-value';
 import { QuestionCard } from '../question-bank/question-card';
 import { failureText } from '../review/errors';
 import { FullscreenGate, IntegrityNotice, useNeedsFullscreen } from './integrity-gate';
@@ -81,7 +82,7 @@ export function ExamRunner({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const question = questions[index];
-  const answered = questions.filter((q) => work.answers[q.id] !== undefined).length;
+  const answered = questions.filter((q) => isGiven(work.answers[q.id])).length;
   const left = questions.length - answered;
 
   const submit = useCallback(async () => {
@@ -124,8 +125,10 @@ export function ExamRunner({
       if ((e.target as HTMLElement).closest('input, textarea, select')) return;
       const key = e.key.toLowerCase();
       const option = KEYS.indexOf(key) >= 0 ? KEYS.indexOf(key) : Number(key) - 1;
-      if (option >= 0 && option < question.options.length) work.choose(question.id, option);
-      else if (e.key === 'ArrowRight') go(index + 1);
+      if (option >= 0 && option < question.options.length) {
+        const several = question.kind === 'multi';
+        work.choose(question.id, several ? toggled(work.answers[question.id], option) : option);
+      } else if (e.key === 'ArrowRight') go(index + 1);
       else if (e.key === 'ArrowLeft') go(index - 1);
     }
     window.addEventListener('keydown', onKey);
@@ -170,6 +173,14 @@ export function ExamRunner({
             tags={false}
             selected={chosen}
             onSelect={(i) => work.choose(question.id, i)}
+            onAnswer={(value) => work.choose(question.id, value)}
+            footer={
+              question.kind === 'multi' && (
+                <p className="text-kiwi-muted text-sm">
+                  {t(exam.marksCorrect >= 4 ? 'take.severalPartMarks' : 'take.severalHint')}
+                </p>
+              )
+            }
           />
           <div className="flex flex-wrap items-center gap-2">
             <QuietButton onClick={() => go(index - 1)} disabled={index === 0}>

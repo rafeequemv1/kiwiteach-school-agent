@@ -82,6 +82,11 @@ export const enPaper = {
   'paper.answerKeyFor': 'Answer key · {name}',
   'paper.answerKeySet': 'Answer key · {name} · Set {code}',
   'paper.ans': 'Ans: ({letter})',
+  'paper.ansNumber': 'Ans: {value}',
+  'paper.answerLine': 'Answer:',
+  'paper.severalHint': 'One or more options may be right.',
+  'paper.severalInstruction':
+    'In questions that say "One or more options may be right", mark every right option.',
   'paper.shuffledNote':
     'Options in this set were shuffled; explanations may name the options as they were written.',
   'paper.omr': 'OMR sheet',

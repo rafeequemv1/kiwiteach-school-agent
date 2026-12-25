@@ -119,6 +119,8 @@ export const SubjectTally = z.object({
   correct: z.number(),
   wrong: z.number(),
   unattempted: z.number(),
+  /** Questions with part of the right options; missing: none. */
+  partial: z.number().optional(),
 });
 export type SubjectTally = z.infer<typeof SubjectTally>;
 

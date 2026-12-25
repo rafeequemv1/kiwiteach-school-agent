@@ -1,4 +1,4 @@
-import type { PaperLayout } from '@kiwiteach/shared';
+import { isWideKind, type PaperLayout } from '@kiwiteach/shared';
 import { ArrowLeft, Printer } from 'lucide-react';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { t } from '../../i18n';
@@ -103,6 +103,7 @@ function PrintPaperLoaded({
         ? variants
         : [variants.find((v) => v.setCode === chosen) ?? variants[0]];
   const sets = printed.map((v) => buildSet(data.test.questions, v, layout));
+  const unmarked = data.test.questions.filter((q) => isWideKind(q.kind)).length;
   const ctx = (set: (typeof sets)[number]): SheetContext => ({
     layout,
     branding,
@@ -168,6 +169,11 @@ function PrintPaperLoaded({
               onChoose={setChosen}
             />
             <PaperLayoutPanel layout={layout} onChange={change} />
+            {layout.omrSheet && unmarked > 0 && (
+              <p role="status" className="rounded-md bg-amber-500/10 px-3 py-2 text-xs">
+                {t('omr.unmarkedPrint', { count: unmarked })}
+              </p>
+            )}
             {layout.omrSheet && (
               <OmrRosterPanel
                 schoolId={schoolId}

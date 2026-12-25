@@ -1,5 +1,6 @@
-import type { BankQuestion, PaperQuestion } from '@kiwiteach/shared';
+import { type BankQuestion, type PaperQuestion, withoutAnswer } from '@kiwiteach/shared';
 import type { Bindings } from '../env';
+import type { AnswerKey, KeyEntry } from './grade';
 
 /**
  * Exam papers and answer keys in R2, written once when an exam is published.
@@ -9,10 +10,13 @@ import type { Bindings } from '../env';
  */
 
 export interface StoredKey {
-  answers: Record<string, number>;
+  /** Exams published before numeric and multi questions hold option indexes only. */
+  answers: AnswerKey;
   /** Option counts, to refuse answers that point past the last option. */
   optionCounts: Record<string, number>;
   explanations: Record<string, string | null>;
+  /** The explanations' diagrams, for the questions that have one. */
+  explanationFigures?: Record<string, NonNullable<BankQuestion['explanationFigure']>>;
   /** Subject of each question, for the per-subject breakdown (exams published since 0009). */
   subjects?: Record<string, string | null>;
 }
@@ -20,17 +24,32 @@ export interface StoredKey {
 const paperPath = (examId: string) => `online-exams/${examId}/paper.json`;
 const keyPath = (examId: string) => `online-exams/${examId}/key.json`;
 
+/** What an answer is marked against, or null when the question cannot be marked. */
+export function keyEntry(q: BankQuestion): KeyEntry | null {
+  if (q.acceptedNumbers?.length) return { numbers: q.acceptedNumbers };
+  if (q.acceptedOptions?.length) return { options: q.acceptedOptions };
+  return q.correctIndex !== null && q.correctIndex < q.options.length ? q.correctIndex : null;
+}
+
 /** Splits questions into the paper students see and the key only the server reads. */
 export function splitPaper(questions: readonly (BankQuestion & { subjectName?: string | null })[]) {
   const paper: PaperQuestion[] = [];
-  const key: StoredKey = { answers: {}, optionCounts: {}, explanations: {}, subjects: {} };
-  for (const { correctIndex, explanation, topicTag: _topic, subjectName, ...q } of questions) {
+  const answers: Record<string, KeyEntry> = {};
+  const figures: NonNullable<StoredKey['explanationFigures']> = {};
+  const subjects: NonNullable<StoredKey['subjects']> = {};
+  const key: StoredKey = { answers, optionCounts: {}, explanations: {}, subjects };
+  for (const full of questions) {
+    const { topicTag: _topic, subjectName, ...q } = withoutAnswer(full);
+    const entry = keyEntry(full);
+    if (entry === null) continue;
     paper.push(q);
-    key.answers[q.id] = correctIndex as number;
+    answers[q.id] = entry;
     key.optionCounts[q.id] = q.options.length;
-    key.explanations[q.id] = explanation;
-    if (key.subjects) key.subjects[q.id] = subjectName ?? null;
+    key.explanations[q.id] = full.explanation;
+    if (full.explanationFigure) figures[q.id] = full.explanationFigure;
+    subjects[q.id] = subjectName ?? null;
   }
+  if (Object.keys(figures).length > 0) key.explanationFigures = figures;
   return { paper, key };
 }
 

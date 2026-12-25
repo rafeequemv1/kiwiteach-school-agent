@@ -1,8 +1,10 @@
-import type { QuestionTableRow } from '@kiwiteach/shared';
+import { answerText } from '@kiwiteach/questions/scoring';
+import type { BankQuestion, MatchTable, QuestionTableRow } from '@kiwiteach/shared';
 import { useState } from 'react';
 import { Dialog } from '../../../dialog';
 import { t } from '../../../i18n';
 import { Button, QuietButton } from '../../../ui';
+import { rightOptions } from '../../question-bank/answer-value';
 import { renderMath } from '../../question-bank/math';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
@@ -15,6 +17,25 @@ interface PrintOptions {
 }
 
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** A table printed in the question, and the words under it. */
+function tableHtml(table: MatchTable): string {
+  const row = (cells: readonly string[], tag: 'th' | 'td') =>
+    `<tr>${cells.map((c) => `<${tag}>${renderMath(c)}</${tag}>`).join('')}</tr>`;
+  const after = table.after ? `<p>${renderMath(table.after)}</p>` : '';
+  return `<table class="match"><thead>${row(table.head, 'th')}</thead><tbody>${table.rows
+    .map((r) => row(r, 'td'))
+    .join('')}</tbody></table>${after}`;
+}
+
+/** The explanation, then its diagram with the diagram's note. */
+function explanationHtml(q: BankQuestion): string {
+  const text = q.explanation ? `<p class="exp">${renderMath(q.explanation)}</p>` : '';
+  const f = q.explanationFigure;
+  if (!f) return text;
+  const note = f.note ? `<p class="exp">${renderMath(f.note)}</p>` : '';
+  return `${text}<img src="${escapeHtml(f.url)}" alt="" class="fig" />${note}`;
+}
 
 /** The printable page: questions as numbered blocks, with what the operator asked for. */
 export function printHtml(rows: readonly QuestionTableRow[], o: PrintOptions, title: string) {
@@ -36,19 +57,24 @@ export function printHtml(rows: readonly QuestionTableRow[], o: PrintOptions, ti
       : '';
     const figure =
       o.figures && q.figureUrl ? `<img src="${escapeHtml(q.figureUrl)}" alt="" class="fig" />` : '';
+    const right = rightOptions(q, null);
+    const known = answerText(q);
     const options = q.options
       .map(
         (opt, j) =>
-          `<li class="${o.answers && j === q.correctIndex ? 'right' : ''}">(${LETTERS[j]}) ${renderMath(opt)}</li>`,
+          `<li class="${o.answers && right.includes(j) ? 'right' : ''}">(${LETTERS[j]}) ${renderMath(opt)}</li>`,
       )
       .join('');
     const answer =
-      o.answers && q.correctIndex !== null && q.options.length > 0
-        ? `<p class="ans">${escapeHtml(t('qtable.answerIs', { letter: LETTERS[q.correctIndex] ?? '?' }))}</p>`
+      o.answers && known !== null && (q.options.length > 0 || q.kind === 'numeric')
+        ? `<p class="ans">${escapeHtml(
+            q.kind === 'numeric'
+              ? t('bank.answerIs', { value: known })
+              : t('qtable.answerIs', { letter: known }),
+          )}</p>`
         : '';
-    const explanation =
-      o.explanations && q.explanation ? `<p class="exp">${renderMath(q.explanation)}</p>` : '';
-    return `<section class="q"><p><b>${i + 1}.</b> ${renderMath(q.questionText)}</p>${figure}<ol>${options}</ol>${answer}${explanation}${details}</section>`;
+    const explanation = o.explanations ? explanationHtml(q) : '';
+    return `<section class="q"><p><b>${i + 1}.</b> ${renderMath(q.questionText)}</p>${q.matchTable ? tableHtml(q.matchTable) : ''}${figure}<ol>${options}</ol>${answer}${explanation}${details}</section>`;
   });
   const styles = [...document.querySelectorAll('link[rel="stylesheet"], style')]
     .map((el) => el.outerHTML)
@@ -62,6 +88,8 @@ h1{font-size:14pt;margin:0 0 8mm}
 .right{font-weight:bold}
 .ans,.exp,.meta{margin:1mm 0;font-size:9.5pt}
 .meta{color:#555}
+.match{border-collapse:collapse;margin:2mm 0}
+.match th,.match td{text-align:left;vertical-align:top;padding:0.5mm 4mm 0.5mm 0}
 .fig{max-width:60%;max-height:60mm;display:block;margin:2mm 0}
 @page{size:A4;margin:12mm}
 </style></head><body><h1>${escapeHtml(title)}</h1>${items.join('\n')}</body></html>`;

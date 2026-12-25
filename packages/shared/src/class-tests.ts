@@ -3,6 +3,7 @@ import type { RouteSpec } from './contract';
 import {
   BankQuestion,
   DifficultySchema,
+  ONE_OPTION_KINDS,
   QuestionKindSchema,
   StudentBatchSchema,
 } from './question-bank';
@@ -22,7 +23,7 @@ export const TestStatusSchema = z.enum(TEST_STATUSES);
 export type TestStatus = z.infer<typeof TestStatusSchema>;
 
 /** The bank's question styles a paper can mix (QUESTION_KINDS without 'other'). */
-export const STYLE_KINDS = ['mcq', 'assertion', 'matching', 'statements'] as const;
+export const STYLE_KINDS = [...ONE_OPTION_KINDS, 'numeric', 'multi'] as const;
 const Count = z.number().int().min(0).max(100);
 export const DifficultyMix = z.partialRecord(DifficultySchema, Count);
 export const StyleMix = z.partialRecord(QuestionKindSchema.exclude(['other']), Count);

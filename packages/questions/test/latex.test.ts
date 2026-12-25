@@ -11,6 +11,12 @@ describe('question text renderer', () => {
     expect(parsePseudoLatexAndMath('$\\ce{H2O}$')).toContain('class="katex"');
   });
 
+  it('keeps an answer blank on one line', () => {
+    expect(parsePseudoLatexAndMath('is \uFF3F\uFF3F\uFF3F.')).toBe(
+      'is \uFF3F\u2060\uFF3F\u2060\uFF3F.',
+    );
+  });
+
   it('escapes HTML in plain text', () => {
     const html = parsePseudoLatexAndMath('<img src=x onerror=alert(1)> & "q"');
     expect(html).not.toContain('<img');

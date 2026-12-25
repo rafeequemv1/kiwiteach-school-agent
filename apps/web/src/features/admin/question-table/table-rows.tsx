@@ -1,8 +1,8 @@
+import { answerText } from '@kiwiteach/questions/scoring';
 import type { QuestionTableRow } from '@kiwiteach/shared';
 import { t } from '../../../i18n';
 import { QuietButton } from '../../../ui';
 
-const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 // The old QDB table: a cell grid, small type, an uppercase header.
 const CELL = 'border border-kiwi-border-strong px-2 py-1.5 align-top';
 const MISSING = <span className="text-rose-600">—</span>;
@@ -90,11 +90,9 @@ export function TableRows({
               <td className={CELL}>{r.question.difficulty || MISSING}</td>
               <td className={CELL}>{r.question.topicTag || MISSING}</td>
               <td className={CELL}>
-                {r.question.options.length === 0
+                {r.question.options.length === 0 && r.question.kind !== 'numeric'
                   ? '·'
-                  : r.question.correctIndex === null
-                    ? MISSING
-                    : LETTERS[r.question.correctIndex]}
+                  : (answerText(r.question) ?? MISSING)}
               </td>
               <td className={CELL}>{r.question.explanation?.trim() ? '✓' : MISSING}</td>
               <td className={CELL}>{hasFigure(r) ? '✓' : '·'}</td>

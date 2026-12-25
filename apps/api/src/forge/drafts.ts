@@ -96,6 +96,7 @@ async function bankMix(f: ForgeEnv, chapterIds: readonly string[], count: number
       ...(await pickQuestions(f.db, f.schoolId, {
         chapterId,
         count: Math.min(per, count - ids.length),
+        oneOption: true,
       })),
     );
   }

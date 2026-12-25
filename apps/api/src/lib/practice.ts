@@ -1,9 +1,15 @@
 import type { PracticeSessionsTable, TenantDb } from '@kiwiteach/db';
-import { type Answers, EXAM_GRACE_SECONDS, type PracticeSummary } from '@kiwiteach/shared';
+import {
+  type ChosenOptions,
+  EXAM_GRACE_SECONDS,
+  type PracticeSummary,
+  withoutAnswer,
+} from '@kiwiteach/shared';
 import { type Selectable, sql } from 'kysely';
 import { QUESTION_COLUMNS, toBankQuestion } from './bank-question';
 import { currentSyllabusSql, LIVE_STATUS, toStoreDifficulty } from './bank-store';
 import { bank } from './class-test';
+import { oneOptionSql } from './question-view';
 import { excludedFor } from './syllabus';
 
 /** Student practice: choosing questions, and reading a practice set back. */
@@ -45,6 +51,7 @@ export async function pickPractice(
     .select('q.id')
     .where('c.id', 'in', pick.chapterIds)
     .where(sql<boolean>`json_extract(q.answer, '$.index') is not null`)
+    .where(oneOptionSql)
     .where('q.status', '=', LIVE_STATUS)
     .where(currentSyllabusSql)
     .where('q.id', 'not in', (eb) =>
@@ -109,8 +116,10 @@ export async function practiceSet(db: TenantDb, r: PracticeRow) {
   const open = r.feedback === 'instant' || r.status === 'submitted';
   return {
     practice: toPracticeSummary(r),
-    questions: open ? all : all.map((q) => ({ ...q, correctIndex: null, explanation: null })),
-    answers: (r.answers ? JSON.parse(r.answers) : {}) as Answers,
+    questions: open
+      ? all
+      : all.map((q) => ({ ...withoutAnswer(q), correctIndex: null, explanation: null })),
+    answers: (r.answers ? JSON.parse(r.answers) : {}) as ChosenOptions,
   };
 }
 

@@ -1,4 +1,4 @@
-import { type BankQuestion, DIFFICULTIES, STYLE_KINDS } from '@kiwiteach/shared';
+import { type BankQuestion, DIFFICULTIES, isWideKind, ONE_OPTION_KINDS } from '@kiwiteach/shared';
 import { type FormEvent, useState } from 'react';
 import { t } from '../../i18n';
 import { Button, QuietButton } from '../../ui';
@@ -15,7 +15,7 @@ import {
 import { useAdminEditQuestion } from './use-question-edit';
 
 type Difficulty = (typeof DIFFICULTIES)[number];
-type Style = (typeof STYLE_KINDS)[number];
+type Style = (typeof ONE_OPTION_KINDS)[number];
 
 /** An operator correcting a bank question. */
 export function QuestionEdit({
@@ -28,7 +28,9 @@ export function QuestionEdit({
   const [fields, setFields] = useState(() => questionDraftOf(question));
   const [difficulty, setDifficulty] = useState(question.difficulty ?? '');
   const [topic, setTopic] = useState(question.topicTag ?? '');
-  const [kind, setKind] = useState<Style | ''>(question.kind === 'other' ? '' : question.kind);
+  const [kind, setKind] = useState<Style | ''>(
+    ONE_OPTION_KINDS.find((k) => k === question.kind) ?? '',
+  );
   const [chapterId, setChapterId] = useState('');
   const edit = useAdminEditQuestion();
 
@@ -90,11 +92,14 @@ export function QuestionEdit({
         {t('qtable.questionType')}
         <select
           value={kind}
+          disabled={isWideKind(question.kind)}
           onChange={(e) => setKind(e.target.value as Style | '')}
           className="rounded-lg border border-kiwi-border bg-kiwi-surface px-3 py-1 text-kiwi-text text-sm"
         >
-          {question.kind === 'other' && <option value="">{t('bank.kind.other')}</option>}
-          {STYLE_KINDS.map((k) => (
+          {!ONE_OPTION_KINDS.some((k) => k === question.kind) && (
+            <option value="">{t(`bank.kind.${question.kind}`)}</option>
+          )}
+          {ONE_OPTION_KINDS.map((k) => (
             <option key={k} value={k}>
               {t(`bank.kind.${k}`)}
             </option>

@@ -1,11 +1,20 @@
 import { reservePlatformAiSpend, settlePlatformAiSpend } from '@kiwiteach/db';
-import { DIFFICULTIES, routes, SuggestBody, SuggestParams } from '@kiwiteach/shared';
+import { answerText } from '@kiwiteach/questions/scoring';
+import {
+  DIFFICULTIES,
+  isWideKind,
+  questionKind,
+  routes,
+  SuggestBody,
+  SuggestParams,
+} from '@kiwiteach/shared';
 import { Hono } from 'hono';
 import { chatModel, costMicros, estimateTokens, type Turn, type Usage } from '../ai/model';
 import { modelFor } from '../ai/model-choice';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { answerIndex, optionTexts } from '../lib/question-store';
+import { questionExtras } from '../lib/question-view';
 import { asPlatform } from '../lib/tenant';
 import { validate } from '../lib/validate';
 import { errorFields, log } from '../log';
@@ -53,6 +62,9 @@ export const contentSuggestRoutes = new Hono<AppEnv>().post(
           'q.stem',
           'q.options',
           'q.answer',
+          'q.question_type',
+          'q.meta',
+          'q.match_columns',
           'q.chapter_id',
           'ch.name as chapter_name',
           'ch.subject_name',
@@ -73,12 +85,16 @@ export const contentSuggestRoutes = new Hono<AppEnv>().post(
         : [];
 
       const options = optionTexts(q.options);
-      const correct = answerIndex(q.answer);
+      const style = questionKind(q.question_type);
+      const answer = answerText({
+        correctIndex: isWideKind(style) ? null : answerIndex(q.answer),
+        ...questionExtras(q, options.length),
+      });
       const question = [
         `Subject: ${q.subject_name ?? 'unknown'}. Chapter: ${q.chapter_name ?? 'unknown'}.`,
         `Question: ${q.stem}`,
         ...options.map((o, i) => `(${LETTERS[i]}) ${o}`),
-        correct === null ? '' : `Correct answer: (${LETTERS[correct]})`,
+        answer === null ? '' : `Correct answer: ${answer}`,
       ].join('\n');
       const system =
         kind === 'explanation'

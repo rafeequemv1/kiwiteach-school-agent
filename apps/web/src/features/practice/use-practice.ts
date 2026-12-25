@@ -1,4 +1,4 @@
-import { type Answers, routes } from '@kiwiteach/shared';
+import { type ChosenOptions, routes } from '@kiwiteach/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import { MOCK_PATH } from '../mock-tests/use-mock-tests';
@@ -53,7 +53,7 @@ export function useStartPractice(schoolId: string) {
 export function useSubmitPractice(schoolId: string, practiceId: string) {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (answers: Answers) =>
+    mutationFn: (answers: ChosenOptions) =>
       api(routes.submitPractice, { params: { schoolId, practiceId }, body: { answers } }),
     onSuccess: (data) => {
       client.setQueryData(['practice-set', practiceId], data);
@@ -66,16 +66,16 @@ export function useSubmitPractice(schoolId: string, practiceId: string) {
 /** Answers in progress stay on this device until submitted. */
 const draftKey = (id: string) => `kiwi_practice_${id}`;
 
-export function readDraft(id: string): Answers {
+export function readDraft(id: string): ChosenOptions {
   try {
     const raw = localStorage.getItem(draftKey(id));
-    return raw ? (JSON.parse(raw) as Answers) : {};
+    return raw ? (JSON.parse(raw) as ChosenOptions) : {};
   } catch {
     return {};
   }
 }
 
-export function writeDraft(id: string, answers: Answers) {
+export function writeDraft(id: string, answers: ChosenOptions) {
   try {
     localStorage.setItem(draftKey(id), JSON.stringify(answers));
   } catch {

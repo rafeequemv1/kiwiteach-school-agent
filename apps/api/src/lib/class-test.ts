@@ -5,6 +5,7 @@ import { QUESTION_COLUMNS, toBankQuestion } from './bank-question';
 import { currentSyllabusSql, LIVE_STATUS, toStoreDifficulty } from './bank-store';
 import { inChunks } from './chunks';
 import { ownTestQuestions } from './own-questions';
+import { oneOptionSql } from './question-view';
 import { excludedFor } from './syllabus';
 import { writtenQuestions } from './written-questions';
 
@@ -27,7 +28,14 @@ export async function pickQuestions(
   db: TenantDb,
   schoolId: string,
   /** `classId`: also skip what that class's syllabus leaves out (the school's always applies). */
-  pick: { chapterId: string; count: number; difficulty?: string | null; classId?: string | null },
+  pick: {
+    chapterId: string;
+    count: number;
+    difficulty?: string | null;
+    classId?: string | null;
+    /** Only questions with one right option. */
+    oneOption?: boolean;
+  },
   /** Skip the questions already in this test. */
   excludeTest?: string,
 ): Promise<string[]> {
@@ -38,6 +46,7 @@ export async function pickQuestions(
     .where('q.status', '=', LIVE_STATUS)
     .where(currentSyllabusSql)
     .where((eb) => eb.not(eb.exists(excludedFor(db, schoolId, pick.classId))));
+  if (pick.oneOption) query = query.where(oneOptionSql);
   if (pick.difficulty) query = query.where('q.difficulty', '=', toStoreDifficulty(pick.difficulty));
   // A subquery, not a list: D1 allows only 100 bound values in one statement.
   if (excludeTest) {

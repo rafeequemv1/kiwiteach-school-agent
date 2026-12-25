@@ -1,4 +1,4 @@
-import type { Answers, BankQuestion, PracticeSetResponse } from '@kiwiteach/shared';
+import type { BankQuestion, ChosenOptions, PracticeSetResponse } from '@kiwiteach/shared';
 import { useState } from 'react';
 import { t } from '../../i18n';
 import { Button, CenteredMessage, QuietButton } from '../../ui';
@@ -19,7 +19,7 @@ export function PracticeRun({ schoolId, practiceId }: { schoolId: string; practi
 function Answering({ schoolId, set }: { schoolId: string; set: PracticeSetResponse }) {
   const { practice, questions } = set;
   const submit = useSubmitPractice(schoolId, practice.id);
-  const [answers, setAnswers] = useState<Answers>(() => readDraft(practice.id));
+  const [answers, setAnswers] = useState<ChosenOptions>(() => readDraft(practice.id));
   const instant = practice.feedback === 'instant';
   const done = Object.keys(answers).length;
 

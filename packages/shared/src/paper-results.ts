@@ -58,6 +58,8 @@ export const PaperResultsResponse = z.object({
     id: z.string(),
     name: z.string(),
     questionCount: z.number(),
+    /** Numbers of the questions left out of the marks: a sheet has no place for their answers. */
+    unmarked: z.array(z.number()).default([]),
     /** Sets the test has; empty when it prints in its own order only. */
     sets: z.array(SetCodeSchema),
   }),

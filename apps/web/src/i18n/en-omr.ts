@@ -18,6 +18,10 @@ export const enOmr = {
   'omr.regrading': 'Regrading…',
   'omr.setsNote':
     'Each sheet is graded with its own set ({sets}); a sheet without a set is graded as set A.',
+  'omr.unmarkedNote':
+    'Not marked from answer sheets: question {numbers}. These need a typed number or several options, so the scores here leave them out. Mark them by hand.',
+  'omr.unmarkedPrint':
+    '{count} of these questions need a typed number or several options. Answer sheets cannot be marked on them, so mark them by hand.',
   'omr.noSetsNote': 'This test prints in one order, so every sheet uses the same key.',
   'omr.sheets': 'Sheets',
   'omr.matched': 'Matched',

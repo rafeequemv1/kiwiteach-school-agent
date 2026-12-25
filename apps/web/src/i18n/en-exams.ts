@@ -84,6 +84,8 @@ export const enExams = {
   'take.grading': 'Time is up. Your answers are being marked.',
   'take.score': 'You scored {score} out of {max}',
   'take.breakdown': '{right} right · {wrong} wrong · {blank} not answered',
+  'take.breakdownPartial':
+    '{right} right · {partial} partly right · {wrong} wrong · {blank} not answered',
   'take.review': 'Review answers',
   'take.backToTests': 'Your tests',
   'take.backToTest': 'Back to the test',
@@ -109,6 +111,14 @@ export const enExams = {
   'take.saving': 'Saving…',
   'take.offline': 'Offline: answers are kept on this device and sent when you reconnect.',
   'take.yourAnswer': 'Your answer',
+  'take.typeNumber': 'Type a number',
+  'take.changeSign': 'Change the sign',
+  'take.severalHint': 'One or more options are right. Choose every right one.',
+  'take.severalPartMarks':
+    'One or more options are right. Choose every right one. Some of the right ones and no wrong one still earn 1 mark each.',
+  'take.outcome.correct': 'Right: {marks} marks',
+  'take.outcome.partial': 'Partly right: {marks} marks',
+  'take.outcome.wrong': 'Wrong: {marks} marks',
   'take.notAnswered': 'Not answered',
   'take.answersLater': 'Right answers and explanations show after the test closes, at {time}.',
   'error.exam_not_found': 'No test has that code. Check it with your teacher.',
@@ -118,6 +128,7 @@ export const enExams = {
   'error.time_up': 'Time is up for this test.',
   'error.already_submitted': 'This test was already submitted.',
   'error.results_not_ready': 'Results for this test are not out yet.',
+  'exams.partly': '+{n} partly',
   'error.no_gradable_questions': 'None of these questions has an answer to mark against.',
   'error.exam_not_assigned':
     'This test is not set for you. Ask your teacher to add you to its class.',

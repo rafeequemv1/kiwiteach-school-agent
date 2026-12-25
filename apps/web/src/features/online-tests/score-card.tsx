@@ -13,7 +13,8 @@ export function ScoreCard({ result }: { result: ExamScore }) {
         <div className="h-full rounded-full bg-brand-600" style={{ width: `${pct * 100}%` }} />
       </div>
       <p className="text-kiwi-muted text-sm">
-        {t('take.breakdown', {
+        {t(result.partial ? 'take.breakdownPartial' : 'take.breakdown', {
+          partial: result.partial ?? 0,
           right: result.correct,
           wrong: result.wrong,
           blank: result.unattempted,
