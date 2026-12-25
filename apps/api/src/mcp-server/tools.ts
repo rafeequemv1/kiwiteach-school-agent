@@ -3,16 +3,21 @@ import type { Role } from '@kiwiteach/shared';
 import type { Context } from 'hono';
 import { TOOLS } from '../ai/tools';
 import type { ReadTool } from '../ai/tools/types';
+import { requirePaid } from '../billing/paid';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { allowed, inSchool } from '../lib/tenant';
 import { errorFields, log } from '../log';
+import { limit } from '../middleware/rate-limit';
+import { createPaper, getTestQuestions } from './paper-tools';
+import type { McpTool } from './types';
 
 /**
- * The School Agent tools KiwiTeach's MCP server offers: its read tools only.
- * Changes (tests, exams, classes) need a teacher to press Approve on a card
- * inside KiwiTeach, which an outside app cannot show safely, so none are
- * offered here. make_chart draws from data read in the same chat answer, and
+ * The tools KiwiTeach's MCP server offers: the School Agent's read tools, and
+ * two of its own (paper-tools.ts): reading a paper in full and making a draft
+ * paper. Every other change (exams, classes, editing, deleting) needs a teacher
+ * to press Approve on a card inside KiwiTeach, which an outside app cannot
+ * show, so none is offered here (decision 0033). make_chart draws from data read in the same chat answer, and
  * draft_questions_from_file works on files attached to a KiwiTeach chat (and
  * spends AI and saves a draft), so they are left out too. Any other read tool
  * added to the registry is offered automatically. Each call checks the membership and the tool's own
@@ -21,15 +26,20 @@ import { errorFields, log } from '../log';
 
 const LEFT_OUT = new Set(['make_chart', 'mcp_call', 'draft_questions_from_file']);
 
-export const MCP_TOOLS: readonly ReadTool[] = TOOLS.filter(
-  (t): t is ReadTool => t.kind === 'read' && !LEFT_OUT.has(t.name),
-);
+export const MCP_TOOLS: readonly McpTool[] = [
+  ...TOOLS.filter((t): t is ReadTool => t.kind === 'read' && !LEFT_OUT.has(t.name)).map((t) => ({
+    ...t,
+    readOnly: true,
+  })),
+  getTestQuestions,
+  createPaper,
+];
 
 const byName = new Map(MCP_TOOLS.map((t) => [t.name as string, t]));
 
 /** The tools `role` (with any custom role) may use in the school. */
-export async function toolsFor(c: Context<AppEnv>, role: Role): Promise<ReadTool[]> {
-  const out: ReadTool[] = [];
+export async function toolsFor(c: Context<AppEnv>, role: Role): Promise<McpTool[]> {
+  const out: McpTool[] = [];
   for (const tool of MCP_TOOLS) if (await allowed(c, role, tool.permission)) out.push(tool);
   return out;
 }
@@ -84,13 +94,18 @@ export async function callMcpTool(
   input: unknown,
 ): Promise<McpToolResult> {
   const tool = byName.get(name);
-  if (!tool) return errorResult(`Unknown tool: ${name}. KiwiTeach offers read-only tools here.`);
+  if (!tool) return errorResult(`Unknown tool: ${name}.`);
   const parsed = tool.args.safeParse(input ?? {});
   if (!parsed.success) {
     const issues = parsed.error.issues.slice(0, 4).map((i) => `${i.path.join('.')}: ${i.message}`);
     return errorResult(`Invalid arguments. ${issues.join('; ')}`);
   }
   try {
+    // The plan is read on every call: when it ends, so does this.
+    await inSchool(c, schoolId, 'ai.use', (db) => requirePaid(db, schoolId));
+    if (!tool.readOnly && !(await limit(c.env.AI_LIMITER, `mcp-write:${c.var.user.id}`))) {
+      return errorResult('Too many papers in a minute. Please wait a little and try again.');
+    }
     return await inSchool(c, schoolId, tool.permission, async (db) => {
       try {
         const out = await tool.run(

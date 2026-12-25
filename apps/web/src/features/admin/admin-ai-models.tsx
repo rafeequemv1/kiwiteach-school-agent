@@ -64,6 +64,7 @@ function ModelsForm({
       ? t('platform.ai.price', { input: dollars(o.inputMicros), output: dollars(o.outputMicros) })
       : '';
   };
+  const nameOf = (id: string) => data.options.find((o) => o.id === id)?.name ?? id;
   const inUse = new Set(
     AI_MODEL_SLOTS.map((s) => {
       const slot = data.slots.find((x) => x.slot === s);
@@ -90,10 +91,11 @@ function ModelsForm({
               key={o.id}
               className={`flex min-w-0 flex-col gap-1 rounded-lg border px-3 py-2.5 ${inUse.has(o.id) ? 'border-zinc-800 bg-kiwi-surface-muted dark:border-zinc-300' : 'border-kiwi-border'}`}
             >
-              <span className="break-all font-semibold text-[12px] text-kiwi-text">{o.id}</span>
+              <span className="break-words font-semibold text-[12px] text-kiwi-text">{o.name}</span>
               <span className="text-[11px] text-kiwi-muted">{price(o.id)}</span>
               <span className="flex flex-wrap gap-1">
                 {inUse.has(o.id) && <Chip tone="emerald">{t('adminUi.ai.inUse')}</Chip>}
+                {o.needsKey && <Chip>{t('platform.ai.needsKey')}</Chip>}
                 {o.streams && <Chip>{t('adminUi.ai.streams')}</Chip>}
                 {o.tools && <Chip>{t('adminUi.ai.tools')}</Chip>}
               </span>
@@ -116,7 +118,7 @@ function ModelsForm({
                   {t(`platform.ai.slot.${slot}`)}
                 </span>
                 <span className="text-[11px] text-kiwi-muted">
-                  {t('platform.ai.running', { model: current?.effective ?? fallback })} ·{' '}
+                  {t('platform.ai.running', { model: nameOf(current?.effective ?? fallback) })} ·{' '}
                   {price(draft[slot] || fallback)}
                 </span>
                 <select
@@ -128,10 +130,10 @@ function ModelsForm({
                   }}
                   className="h-10 rounded-lg border border-kiwi-border bg-kiwi-surface px-3 text-[13px] text-kiwi-text"
                 >
-                  <option value="">{t('platform.ai.fallback', { model: fallback })}</option>
+                  <option value="">{t('platform.ai.fallback', { model: nameOf(fallback) })}</option>
                   {options.map((o) => (
-                    <option key={o.id} value={o.id}>
-                      {o.id}
+                    <option key={o.id} value={o.id} disabled={o.needsKey}>
+                      {o.needsKey ? `${o.name} (${t('platform.ai.needsKey')})` : o.name}
                     </option>
                   ))}
                 </select>

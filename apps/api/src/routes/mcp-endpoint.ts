@@ -8,7 +8,7 @@ import { limit, rateLimitByIp, tooMany } from '../middleware/rate-limit';
 
 /**
  * KiwiTeach as an MCP server: POST /api/mcp with `Authorization: Bearer
- * kt_pat_…` (Settings, Connect Claude / Cursor). The token, not a cookie,
+ * kt_pat_…` (from signing in, routes/mcp-oauth.ts, or pasted from Settings). The token, not a cookie,
  * signs the caller in, so this path skips the session and same-origin checks
  * (app.ts). Limited per address before the token is checked and per person
  * after, sharing the person's usual request budget.
@@ -21,7 +21,9 @@ export const mcpEndpointRoutes = new Hono<AppEnv>()
       caller = await tokenCaller(c);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
-        c.header('WWW-Authenticate', 'Bearer realm="kiwiteach"');
+        // Tells the app where to sign the teacher in (routes/mcp-oauth.ts).
+        const metadata = `${c.var.config.appUrl}/.well-known/oauth-protected-resource${MCP_ENDPOINT_PATH}`;
+        c.header('WWW-Authenticate', `Bearer realm="kiwiteach", resource_metadata="${metadata}"`);
       }
       throw err;
     }

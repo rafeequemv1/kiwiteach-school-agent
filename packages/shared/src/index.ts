@@ -30,6 +30,7 @@ export * from './knowledge';
 export * from './knowledge-gen';
 export * from './knowledge-prompts';
 export * from './materials';
+export * from './mcp-connect';
 export * from './mock-tests';
 export * from './onboarding';
 export * from './online-exam-manage';

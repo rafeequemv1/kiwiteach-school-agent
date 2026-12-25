@@ -37,7 +37,11 @@ export const ChatMessage = z.object({
 });
 export type ChatMessage = z.infer<typeof ChatMessage>;
 
-export const ChatsResponse = z.object({ chats: z.array(ChatSummary) });
+export const ChatsResponse = z.object({
+  chats: z.array(ChatSummary),
+  /** The name of the model that answers now, shown beside the message box. */
+  model: z.string(),
+});
 export const ChatParams = z.object({ schoolId: z.uuid(), chatId: z.uuid() });
 export const ChatResponse = z.object({
   chat: ChatSummary.extend({ chapterName: z.string().nullable() }),

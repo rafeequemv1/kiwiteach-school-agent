@@ -73,7 +73,7 @@ export const DRAWN_FORMATS = [
  * goes to the tools whatever skill or format the chat has switched on.
  */
 const MCQ_STRONG =
-  /\b(mcqs?|multiple[\s-]choice|objective|quiz\w*|neet|jee|mock[\s-]tests?|online[\s-](tests?|exams?))\b/;
+  /\b(mcqs?|multiple[\s-]choice|objective|quiz\w*|neet|jee|iiser|iat|mock[\s-]tests?|online[\s-](tests?|exams?))\b/;
 /** A paper or test without saying which kind: MCQs, unless a skill says otherwise. */
 const MCQ_WEAK =
   /\b(sample[\s-](test|question[\s-])?papers?|question[\s-]papers?|test[\s-]papers?|class[\s-]tests?)\b/;

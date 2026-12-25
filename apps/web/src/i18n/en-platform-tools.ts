@@ -1,12 +1,36 @@
 /** Strings for the MCP server tokens, and business owners. */
 export const enPlatformTools = {
-  'wsSettings.nav.connect': 'Connect Claude / Cursor',
+  'wsSettings.nav.connect': 'Connect Claude / ChatGPT',
   'wsSettings.nav.business': 'Business',
-  'mcpConnect.subtitle':
-    'Use KiwiTeach from Claude Desktop, Cursor or Claude Code. Make a personal access token for a school, then paste the setup into the app.',
+  'mcpConnect.subtitle': 'Use KiwiTeach inside Claude, ChatGPT, Cursor and other AI apps.',
   'mcpConnect.readOnly':
-    'Read-only: outside apps can look up chapters, questions, tests, exams, results, classes and students that your role may see. They cannot change anything; to make or change tests, exams or classes, use the KiwiTeach AI chat, where you approve each change.',
-  'mcpConnect.create': 'New access token',
+    'A connected app can read what your role may see and make draft question papers from the bank. It cannot publish, edit or delete anything.',
+  'mcpConnect.paidOnly':
+    "Connecting AI apps is part of the paid plans (Pro and Enterprise). Ask your school's admin to upgrade.",
+  'mcpConnect.easy': 'Connect by signing in',
+  'mcpConnect.easy1':
+    'In Claude, open Settings, then Connectors, and choose Add custom connector. In ChatGPT, add a connector in its settings.',
+  'mcpConnect.easy2': 'Paste this address:',
+  'mcpConnect.easy3': 'Press Connect, sign in to KiwiTeach, choose your school and press Allow.',
+  'connectApp.title': '{app} wants to use KiwiTeach for you',
+  'connectApp.sendsTo':
+    'Access will be sent to {site}. Only allow it if you started this yourself from that app.',
+  'connectApp.sendsHere':
+    'Access will be sent to an app on this computer. Only allow it if you started this yourself.',
+  'connectApp.notPaid': '{school} (needs a paid plan)',
+  'connectApp.canRead':
+    'It can read what you can see: question bank, tests, classes, students and results.',
+  'connectApp.canMake': 'It can make draft question papers in your name.',
+  'connectApp.cannot': 'It cannot publish exams, or edit or delete anything.',
+  'connectApp.stop':
+    'Access lasts 90 days. You can stop it any time in Settings, Connect Claude / ChatGPT.',
+  'connectApp.allow': 'Allow',
+  'connectApp.deny': "Don't allow",
+  'connectApp.again': 'This connection request has ended. Go back to the app and connect again.',
+  'error.plan_paid_only': 'This needs a paid plan (Pro or Enterprise).',
+  'error.connect_expired':
+    'This connection request has ended. Go back to the app and connect again.',
+  'mcpConnect.create': 'Access token, for apps that cannot sign in',
   'mcpConnect.name': 'Name',
   'mcpConnect.expires': 'Expires',
   'mcpConnect.never': 'Never',

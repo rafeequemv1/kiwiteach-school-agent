@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { promisesTool } from '../src/ai/agent-loop';
 import { skillKind } from '../src/ai/intent';
+import { promisesTool } from '../src/ai/nudges';
 
 describe('installed skills open the matching panel', () => {
   it('maps the starter skills', () => {

@@ -11,6 +11,8 @@ export type Bindings = Env & {
   GOOGLE_CLIENT_SECRET?: string;
   /** Secret. When set, email goes through Resend instead of the EMAIL binding. */
   RESEND_API_KEY?: string;
+  /** Secret. Claude's API key (decision 0034); without it no Claude model is offered. */
+  ANTHROPIC_API_KEY?: string;
   /** Google's signing keys for tests. Refused when APP_ENV is production. */
   GOOGLE_JWKS_JSON?: string;
   /** Workers AI model for the chat; see ai/model.ts for the default. */

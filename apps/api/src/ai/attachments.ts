@@ -12,7 +12,7 @@ import type { Bindings } from '../env';
 import { pdfLiteralText, tidy } from '../knowledge/extract';
 import { sniffKbFile } from '../knowledge/files';
 import { csvToMarkdown, docTextRuns } from './csv';
-import { DEFAULT_MODEL, estimateTokens, type Usage } from './model';
+import { estimateTokens, type Usage } from './model';
 
 /**
  * Files attached in the teacher chat: reading their text once at upload, and
@@ -23,8 +23,8 @@ import { DEFAULT_MODEL, estimateTokens, type Usage } from './model';
  * and writes a fixed transcription for photos.
  */
 
-/** The model that reads photos: the chat's default model is multimodal. */
-export const VISION_MODEL = DEFAULT_MODEL;
+/** The model that reads photos: the chat's default model sees text only. */
+export const VISION_MODEL = '@cf/meta/llama-4-scout-17b-16e-instruct';
 const VISION_MAX_TOKENS = 2500;
 /** Characters of file text sent with one question, across its files. */
 export const CONTEXT_CHARS = 48_000;

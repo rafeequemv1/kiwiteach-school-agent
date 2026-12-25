@@ -8,6 +8,7 @@ import { bgJobRoutes } from './bg-jobs';
 import { businessOwnerRoutes } from './business-owner';
 import { examSyllabusRoutes } from './exam-syllabus';
 import { figureImportRoutes } from './figure-import';
+import { mcpConnectRoutes } from './mcp-connect';
 import { onboardingRoutes } from './onboarding';
 import { ownQuestionRoutes } from './own-questions';
 import { questionStatsRoutes } from './question-stats';
@@ -20,6 +21,7 @@ import { writtenTestRoutes } from './written-tests';
 export const laterRoutes = {
   ...signupAttributionRoutes,
   ...accessTokenRoutes,
+  ...mcpConnectRoutes,
   ...adminUsageRoutes,
   ...businessOwnerRoutes,
   ...bgJobRoutes,

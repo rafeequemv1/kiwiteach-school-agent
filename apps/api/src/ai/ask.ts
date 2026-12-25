@@ -17,6 +17,7 @@ import { pickPassages } from './grounding';
 import { istNow, skillKind, usesTools } from './intent';
 import { chatModel, costMicros, estimateTokens } from './model';
 import { modelFor } from './model-choice';
+import { outputCap } from './models';
 import { buildTurns, type Format, HISTORY_TURNS, PROMPT_VERSION, titleFrom } from './prompt';
 import { toolSpecsFor } from './tools';
 import { loadMcpOffer } from './tools/mcp-call';
@@ -176,7 +177,7 @@ export async function ask(
       ? stepEstimate(model.id, turns, mcp?.specs.length ? [...specs, ...mcp.specs] : specs)
       : costMicros(model.id, {
           inputTokens: estimateTokens(turns.map((t) => t.content).join('')),
-          outputTokens: MAX_ANSWER_TOKENS,
+          outputTokens: outputCap(model.id, MAX_ANSWER_TOKENS),
         });
     const month = await reserveSpend(c, db, estimate);
 

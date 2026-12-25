@@ -1,4 +1,5 @@
 import { parseStep, type StepResult, type ToolSpec } from './tool-calls';
+import { brokenCallAt } from './tool-text';
 
 /**
  * Streaming one step of the agent loop. The model may answer, call a tool
@@ -106,8 +107,10 @@ export async function runStreamedStep(
   gen: AsyncGenerator<string, StepResult>,
   tools: ToolSpec[],
   io: StreamIo,
+  /** Names never shown as a written call, even on a step that offers no tools. */
+  names: ReadonlySet<string> = new Set(tools.map((t) => t.name)),
 ): Promise<StreamedStep> {
-  const gate = new TextGate(new Set(tools.map((t) => t.name)));
+  const gate = new TextGate(names);
   let shown = '';
   for (;;) {
     const next = await beforeDeadline(gen.next(), io.deadline);
@@ -117,9 +120,16 @@ export async function runStreamedStep(
         if (shown) await io.reset();
         return { step, shown: '', stopped: false };
       }
-      const rest = step.text.slice(gate.shownChars);
+      // A call that could not be read is left out of the answer; the loop asks for it again.
+      const broken = brokenCallAt(step.text, names);
+      const text = broken < 0 ? step.text : step.text.slice(0, broken).trimEnd();
+      const rest = text.slice(gate.shownChars);
       if (rest) await io.text(rest);
-      return { step, shown: step.text, stopped: false };
+      return {
+        step: broken < 0 ? step : { ...step, text, brokenCall: true },
+        shown: text,
+        stopped: false,
+      };
     }
     const piece = gate.push(next.value);
     if (piece) {

@@ -3,6 +3,7 @@
  * imports, so the reply shapes are unit-tested with fixtures.
  */
 
+import type { Usage } from './models';
 import { callsInText, cleanText, type RawCall, toCall } from './tool-text';
 
 export { writtenCalls } from './tool-text';
@@ -23,7 +24,11 @@ export interface ToolCall {
 export interface StepResult {
   text: string;
   toolCalls: ToolCall[];
-  usage: { inputTokens: number; outputTokens: number } | null;
+  usage: Usage | null;
+  /** The model's own blocks for a step that calls tools, for models that need them back (Claude). */
+  raw?: unknown;
+  /** The text held a tool call that could not be read; it was left out. */
+  brokenCall?: boolean;
 }
 
 /** The turns the loop keeps, in the shape Workers AI chat models take. */
@@ -53,8 +58,8 @@ export function toWorkersTools(tools: ToolSpec[]) {
   }));
 }
 
-/** How a model takes a request: chat messages, or OpenAI Responses-style input (gpt-oss). */
-export type ModelApi = 'chat' | 'responses';
+/** How a model takes a request: chat messages, OpenAI Responses-style input (gpt-oss), or Claude's API. */
+export type ModelApi = 'chat' | 'responses' | 'claude';
 
 /**
  * Responses-style input: leading system turns become `instructions`, tool

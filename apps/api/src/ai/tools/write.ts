@@ -1,12 +1,13 @@
-import { DIFFICULTIES } from '@kiwiteach/shared';
+import type { TenantDb } from '@kiwiteach/db';
 import * as z from 'zod';
 import { ApiError } from '../../errors';
 import { createExam } from '../../exams/create-exam';
 import { now } from '../../exams/exam-info';
 import { bank, loadTest } from '../../lib/class-test';
-import { createClassTest, type TestPick } from '../../lib/create-test';
+import { createClassTest, saveBankTest, type TestPick } from '../../lib/create-test';
+import { examIn, PAPER_EXAMS, pickPaper, planPaper, splitCount } from '../../lib/exam-paper';
 import { requireMcqTest } from '../../lib/written-test';
-import { writeTool } from './types';
+import { blankCard, writeTool } from './types';
 
 /**
  * Tools that change something. The model only proposes: the teacher sees an
@@ -19,7 +20,19 @@ export const Mix = z.object({
   hard: z.coerce.number().min(0).max(100),
 });
 
-const CreateArgs = z.object({
+/** Most questions in one paper made from the chat. */
+export const MAX_PAPER_QUESTIONS = 200;
+
+const CreateFields = z.object({
+  /** A whole paper for this exam: KiwiTeach picks the subjects and chapters. */
+  exam: z
+    .string()
+    .max(40)
+    .nullish()
+    .transform((v) => (v?.trim() ? (examIn(v) ?? v) : null))
+    .pipe(z.enum(PAPER_EXAMS).nullable()),
+  questions: z.coerce.number().int().min(1).max(MAX_PAPER_QUESTIONS).nullish(),
+  subjects: z.array(z.string().max(40)).max(6).nullish(),
   name: z.string().trim().min(1).max(200).optional(),
   chapters: z
     .array(
@@ -28,10 +41,20 @@ const CreateArgs = z.object({
         count: z.coerce.number().int().min(1).max(100),
       }),
     )
-    .min(1)
-    .max(10),
+    .max(20)
+    .default([]),
   mix: Mix.nullish(),
 });
+
+/** An exam paper picks its own chapters; anything else needs at least one. */
+export const CreateArgs = CreateFields.refine((a) => a.exam || a.chapters.length > 0, {
+  path: ['chapters'],
+  message: 'give exam for a whole exam paper, or chapters from list_chapters',
+}).refine((a) => a.chapters.reduce((n, c) => n + c.count, 0) <= MAX_PAPER_QUESTIONS, {
+  path: ['chapters'],
+  message: `a paper can have at most ${MAX_PAPER_QUESTIONS} questions`,
+});
+type CreateArgs = z.infer<typeof CreateArgs>;
 
 export type Mix = z.infer<typeof Mix>;
 
@@ -40,32 +63,50 @@ export function splitByMix(
   chapters: readonly { chapterId: string; count: number }[],
   mix: Mix | null | undefined,
 ): TestPick[] {
-  const total = mix ? mix.easy + mix.medium + mix.hard : 0;
-  if (!mix || total <= 0) return chapters.map((c) => ({ ...c, difficulty: null }));
-  return chapters.flatMap(({ chapterId, count }) => {
-    const easy = Math.round((count * mix.easy) / total);
-    const hard = Math.min(count - easy, Math.round((count * mix.hard) / total));
-    const parts = [easy, count - easy - hard, hard];
-    return DIFFICULTIES.flatMap((difficulty, i) =>
-      (parts[i] ?? 0) > 0 ? [{ chapterId, count: parts[i] ?? 0, difficulty }] : [],
-    );
-  });
+  return chapters.flatMap(({ chapterId, count }) =>
+    splitCount(count, mix).map((s) => ({ chapterId, ...s })),
+  );
 }
 
-export const picksFor = (args: z.infer<typeof CreateArgs>) => splitByMix(args.chapters, args.mix);
+/** Makes the paper the arguments ask for: a whole exam paper, or so many from each chapter. */
+export async function makePaper(db: TenantDb, schoolId: string, userId: string, args: CreateArgs) {
+  const name = args.name ?? 'Class test';
+  if (args.exam) {
+    const ids = await pickPaper(db, schoolId, { ...args, exam: args.exam });
+    return { test: await saveBankTest(db, schoolId, userId, name, ids), shortfalls: [] };
+  }
+  const picks = splitByMix(args.chapters, args.mix);
+  return createClassTest(db, schoolId, userId, { name, picks });
+}
 
 export const createClassTestTool = writeTool({
   name: 'create_class_test',
   kind: 'write',
   permission: 'tests.write',
   description:
-    "Makes a class test (question paper) from the school's question bank: how many questions from each chapter, and optionally an Easy/Medium/Hard mix in per cent. Get chapter ids from list_chapters first. The teacher must approve it before it is made; never claim it is made.",
+    "Makes a class test (question paper) from the school's question bank. For a whole NEET, JEE Main, JEE Advanced or IISER paper, or a mixed set for one of them, give only exam (and questions or subjects if the teacher said so): KiwiTeach picks the questions across the syllabus, and no other tool is needed. Otherwise give how many questions from each chapter, with chapter ids from list_chapters. An Easy/Medium/Hard mix in per cent is optional. The teacher must approve it before it is made; never claim it is made.",
   parameters: {
     type: 'object',
     properties: {
-      name: { type: 'string', description: 'Test name; defaults to the chapter name' },
+      exam: {
+        type: 'string',
+        enum: [...PAPER_EXAMS],
+        description: 'Make a whole paper for this exam. Leave chapters out.',
+      },
+      questions: {
+        type: 'integer',
+        description:
+          'With exam: how many questions in all. Leave out for a full paper (NEET 180, JEE Main 75, JEE Advanced 48, IISER 60).',
+      },
+      subjects: {
+        type: 'array',
+        items: { type: 'string' },
+        description: 'With exam: only these subjects, e.g. ["Physics"]. Leave out for all.',
+      },
+      name: { type: 'string', description: 'Test name; defaults to the exam or chapter name' },
       chapters: {
         type: 'array',
+        description: 'Without exam: how many questions from each chapter',
         items: {
           type: 'object',
           properties: { chapterId: { type: 'string' }, count: { type: 'integer' } },
@@ -82,10 +123,17 @@ export const createClassTestTool = writeTool({
         },
       },
     },
-    required: ['chapters'],
   },
   args: CreateArgs,
   async propose({ db, schoolId }, args) {
+    if (args.exam) {
+      const { exam } = args;
+      const plan = await planPaper(db, schoolId, { ...args, exam });
+      const name = args.name ?? `${exam} paper`;
+      // The exam decides the chapters: any the model also sent are dropped.
+      const fixed = { ...args, name, chapters: [], mix: args.mix ?? null };
+      return { args: fixed, card: { ...blankCard(name), chapters: plan, mix: fixed.mix } };
+    }
     const ids = [...new Set(args.chapters.map((c) => c.chapterId))];
     if (ids.length !== args.chapters.length) {
       throw new ApiError(400, 'invalid_input', 'Each chapter can be picked once.');
@@ -118,10 +166,7 @@ export const createClassTestTool = writeTool({
     };
   },
   async execute({ db, schoolId, userId }, args) {
-    const { test } = await createClassTest(db, schoolId, userId, {
-      name: args.name ?? 'Class test',
-      picks: picksFor(args),
-    });
+    const { test } = await makePaper(db, schoolId, userId, args);
     return {
       kind: 'class_test',
       testId: test.id,

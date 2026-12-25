@@ -9,6 +9,8 @@ import {
 import { errorFields, log } from '../log';
 import { settleSpend } from './budget';
 import { type ChatModel, costMicros, estimateTokens, type Turn, type Usage } from './model';
+import { outputCap } from './models';
+import { nudgeFor } from './nudges';
 import { isLate, runStreamedStep } from './step-stream';
 import { fenceResult, type StepResult, type ToolSpec } from './tool-calls';
 import { type CallContext, runToolCall, TOOL_SPECS } from './tools';
@@ -40,7 +42,7 @@ export function stepEstimate(modelId: string, turns: Turn[], tools: boolean | To
   const chars = turns.reduce((n, t) => n + t.content.length, 0) + toolChars;
   return costMicros(modelId, {
     inputTokens: Math.ceil(chars / 4),
-    outputTokens: STEP_TOKENS,
+    outputTokens: outputCap(modelId, STEP_TOKENS),
   });
 }
 
@@ -93,6 +95,7 @@ export async function runAgentLoop(
   io: LoopIo,
 ): Promise<LoopResult> {
   const work = [...turns];
+  const question = turns.findLast((t) => t.role === 'user')?.content ?? '';
   const out: LoopResult = {
     text: '',
     steps: [],
@@ -107,6 +110,8 @@ export async function runAgentLoop(
   };
   const own = call.specs ?? TOOL_SPECS;
   const specs = call.mcp?.specs.length ? [...own, ...call.mcp.specs] : own;
+  /** Every tool name, also on the last step, so a call written as text is never shown. */
+  const names = new Set(specs.map((s) => s.name));
   /** Calls that failed in this answer, and failed write calls per tool. */
   const failedCalls = new Set<string>();
   const writeFailures = new Map<string, number>();
@@ -157,6 +162,7 @@ export async function runAgentLoop(
             gone: io.gone,
             deadline: io.deadline,
           },
+          names,
         );
         step = streamed.step;
         if (streamed.stopped) out.stopped = true;
@@ -185,24 +191,22 @@ export async function runAgentLoop(
     };
     const cost = costMicros(model.id, used);
     await settleSpend(budget.db, month, estimate, cost, budget.requestId);
+    // Added up for the usage page; the cost above already counts the prompt cache.
     out.usage.inputTokens += used.inputTokens;
     out.usage.outputTokens += used.outputTokens;
     out.cost += cost;
 
-    if (
-      step.toolCalls.length === 0 &&
-      tools &&
-      !nudged &&
-      !out.stopped &&
-      out.steps.length === 0 &&
-      promisesTool(step.text)
-    ) {
-      // It said it would use a tool but did not call one: ask once for the call itself.
+    const nudge =
+      step.toolCalls.length === 0 && tools && !nudged && !out.stopped
+        ? nudgeFor(question, step, out.steps, specs)
+        : null;
+    if (nudge) {
+      // It described a call, garbled one or made questions up: ask once for the call itself.
       nudged = true;
       out.streamed = '';
       await io.send({ type: 'reset' });
-      work.push({ role: 'assistant', content: step.text });
-      work.push({ role: 'user', content: CALL_NOW });
+      work.push({ role: 'assistant', content: step.text || '…' });
+      work.push({ role: 'user', content: nudge });
       continue;
     }
     if (step.toolCalls.length === 0 || out.stopped) {
@@ -215,6 +219,7 @@ export async function runAgentLoop(
         step.toolCalls.map((c) => ({ name: c.name, arguments: c.arguments })),
       ),
       toolCalls: step.toolCalls,
+      ...(step.raw !== undefined && { raw: step.raw }),
     });
     for (const c of step.toolCalls) {
       if (io.gone() || Date.now() > io.deadline || out.steps.length >= MAX_STEPS_SHOWN) {
@@ -277,18 +282,4 @@ export async function runAgentLoop(
     out.text = out.streamed;
   }
   return out;
-}
-
-const CALL_NOW =
-  'You described using a tool but did not call it, so nothing happened. Call the tool now, in this reply, with sensible defaults; do not describe it or ask again.';
-
-/** "I'll use the list_chapters tool…", "Let me create the test…", "Let's get started!" with no call. */
-export function promisesTool(text: string): boolean {
-  return (
-    /\b(list_chapters|create_class_test|publish_online_exam|list_class_tests)\b/.test(text) ||
-    /\b(I'?ll|I will|let me|I am going to|I'm going to)\s+(now\s+)?(use|call|run|create|make|build|generate|prepare|find|fetch|look up|search)\b/i.test(
-      text,
-    ) ||
-    /\blet'?s get started\b/i.test(text)
-  );
 }

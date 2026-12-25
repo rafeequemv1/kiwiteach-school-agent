@@ -3,14 +3,14 @@ import { Trash2 } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { errorMessage, t } from '../../i18n';
 import { Card, SectionHead } from './box';
-import { ClientConfigs, CopyButton } from './connect-config';
+import { ClientConfigs, CopyButton, endpointUrl } from './connect-config';
 import { useAccessTokens, useCreateAccessToken, useRevokeAccessToken } from './use-access-tokens';
 
 /**
  * Settings, Connect Claude / Cursor (the old McpConnectPanel): KiwiTeach as
- * an MCP server. A teacher makes a personal access token for one school
- * (shown once), pastes the config into Claude Desktop, Cursor or Claude
- * Code, and those apps can then use the School Agent's read-only tools.
+ * an MCP server for schools on a paid plan (decision 0033). The easy way is
+ * to add its address in Claude or ChatGPT and sign in; apps that cannot sign
+ * in use a personal access token for one school (shown once).
  * The other direction, the AI chat using outside servers, is MCP servers.
  */
 
@@ -72,8 +72,30 @@ function Tokens({ schoolId }: { schoolId: string }) {
     create.mutate({ name: name.trim(), days: d }, { onSuccess: (r) => setSecret(r.secret) });
   }
 
+  if (list.data && !list.data.paid) {
+    return (
+      <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-[13px] text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200">
+        {t('mcpConnect.paidOnly')}
+      </p>
+    );
+  }
+
   return (
     <>
+      <Card title={t('mcpConnect.easy')}>
+        <ol className="grid list-decimal gap-1.5 pl-5 text-[13px] text-kiwi-text-2">
+          <li>{t('mcpConnect.easy1')}</li>
+          <li>
+            {t('mcpConnect.easy2')}{' '}
+            <code className="break-all rounded bg-kiwi-surface-muted px-1.5 py-0.5 text-[12px]">
+              {endpointUrl()}
+            </code>{' '}
+            <CopyButton text={endpointUrl()} label={t('mcpConnect.copyUrl')} />
+          </li>
+          <li>{t('mcpConnect.easy3')}</li>
+        </ol>
+      </Card>
+
       <Card title={t('mcpConnect.create')}>
         <form onSubmit={submit} className="flex flex-wrap items-end gap-2">
           <label className="grid gap-1 text-[12px] text-kiwi-text-2">

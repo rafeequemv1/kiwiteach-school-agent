@@ -15,6 +15,7 @@ import {
 import { GLYPHS, Glyph } from './agent/glyphs';
 import { type Menu, PlusMenu } from './agent/plus-menu';
 import { useDictation } from './agent/use-dictation';
+import { useChats } from './use-chats';
 
 export interface PickedChapter {
   id: string;
@@ -149,8 +150,10 @@ export function Composer({
     }
   }
 
+  const chats = useChats(schoolId);
   const buttons = composerButtons({
     hero,
+    modelName: chats.data?.model ?? t('agent.model'),
     menu,
     onMenu: setMenu,
     focus: () => box.current?.focus(),

@@ -132,7 +132,42 @@ export function writtenCalls(text: string, known: Set<string>): ToolCall[] {
   // A JSON call (or a list of them) after some prose, on one line or many.
   for (const block of jsonBlocks(text))
     calls.push(...callsOf(parseJson(block), known, calls.length));
+  return calls.length > 0 ? calls : looseCalls(text, known);
+}
+
+/** A call as JSON whose quotes went wrong: `{"name:list_chapters,arguments:{className:Plus 1"}}`. */
+const LOOSE_CALL =
+  /\{\s*["']?name["']?\s*:\s*["']?([A-Za-z_]\w*)["']?\s*,\s*["']?(?:arguments|parameters)["']?\s*:\s*["']?\{([^{}]*)\}/g;
+const LOOSE_ARG = /["']?([A-Za-z_]\w*)["']?\s*:\s*["']?([^,"'{}[\]]*)["']?/g;
+
+/** Calls with broken quotes and only plain values, as Llama models sometimes write them. */
+export function looseCalls(text: string, known: Set<string>): ToolCall[] {
+  const calls: ToolCall[] = [];
+  for (const m of text.matchAll(LOOSE_CALL)) {
+    const name = m[1] ?? '';
+    // Lists inside: too much to guess. The loop asks for the call again (hasBrokenCall).
+    if (!known.has(name) || /[[\]]/.test(m[2] ?? '')) continue;
+    const args: Record<string, unknown> = {};
+    for (const a of (m[2] ?? '').matchAll(LOOSE_ARG)) {
+      const value = (a[2] ?? '').trim();
+      if (a[1] && value) args[a[1]] = value;
+    }
+    calls.push({ id: `call_${calls.length + 1}`, name, arguments: args });
+  }
   return calls;
+}
+
+/** Where a call written as text starts, for a call that could not be read; -1 when there is none. */
+export function brokenCallAt(text: string, known: ReadonlySet<string>): number {
+  for (const m of text.matchAll(
+    /(?:\[\s*)?\{\s*["']?(?:name|function|type)["']?\s*:[^\n]{0,80}?([A-Za-z_]\w*)["']?\s*,\s*["']?(?:arguments|parameters|function)/g,
+  )) {
+    if (known.has(m[1] ?? '')) return m.index;
+  }
+  for (const m of text.matchAll(/<(?:tool_call|function=\w+)>|<\|\w+\|?>|\[TOOL_CALLS\]/g)) {
+    return m.index;
+  }
+  return -1;
 }
 
 /**
@@ -186,5 +221,6 @@ export function callsInText(raw: string, known: Set<string>): ToolCall[] {
     .replace(/^```(?:json)?\s*|\s*```$/g, '')
     .trim();
   if (!body.startsWith('{') && !body.startsWith('[')) return writtenCalls(text, known);
-  return callsOf(parseJson(body), known);
+  const calls = callsOf(parseJson(body), known);
+  return calls.length > 0 ? calls : looseCalls(body, known);
 }

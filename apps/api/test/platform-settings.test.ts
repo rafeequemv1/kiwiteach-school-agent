@@ -83,7 +83,7 @@ describe('AI models', () => {
       'model_not_allowed',
     );
     expect((await pick('assist', 'demo')).body.error.code).toBe('model_not_allowed');
-    const qwen = '@cf/qwen/qwen3-30b-a3b-fp8';
+    const qwen = '@cf/qwen/qwen3.8-27b';
     expect((await pick('chat', qwen)).status).toBe(200);
     const after = await callAs<z.infer<typeof AiModelsResponse>>(
       operator,

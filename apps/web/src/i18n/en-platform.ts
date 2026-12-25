@@ -5,13 +5,15 @@ export const enPlatform = {
 
   'platform.ai.title': 'AI models',
   'platform.ai.hint':
-    'Choose the Workers AI model for each job. Only models with a price in the budget code are offered; the agent only lists models that call tools, and the chat only models that stream answers.',
+    'Choose the model for each job. Only models with a price in the budget code are offered; the agent only lists models that call tools, and the chat only models that stream answers. Claude models can be chosen once the secret ANTHROPIC_API_KEY is saved for the kiwiteach Worker in Cloudflare.',
   'platform.ai.slot.chat': 'Chat: streamed teaching answers',
   'platform.ai.slot.agent': 'Agent: the School Agent acting with tools',
   'platform.ai.slot.assist': 'Assist: chat summaries and content suggestions',
   'platform.ai.fallback': 'Default: {model}',
   'platform.ai.price': '{input} in · {output} out per million tokens',
   'platform.ai.running': 'Running now: {model}',
+  'error.model_needs_key': 'Add the Claude API key to the server before choosing a Claude model.',
+  'platform.ai.needsKey': 'Needs the Claude API key',
   'platform.ai.save': 'Save model',
   'platform.ai.saved': 'Saved. New answers use it within a minute.',
 

@@ -10,6 +10,7 @@ import {
   toStoreDifficulty,
 } from '../../lib/bank-store';
 import { bank } from '../../lib/class-test';
+import { examIn, PAPER_EXAMS } from '../../lib/exam-paper';
 import { classFilter, likeText as like, parseQuery, subjectFilter, wordFilter } from './bank-match';
 import { readTool, shortStem } from './types';
 
@@ -23,7 +24,7 @@ export const listChapters = readTool({
   kind: 'read',
   permission: 'questions.read',
   description:
-    "Lists chapters in the school's question bank with how many questions each has. Use it to find a chapter id before searching questions or making a test. Filter by words in the chapter name, the subject or the class; with no filters it lists every chapter. If nothing matches it returns the school's classes and subjects to choose from.",
+    "Lists chapters in the school's question bank with how many questions each has. Use it to find a chapter id before searching questions or making a test. The bank has a collection for each exam (NEET, JEE Main, JEE Advanced, IISER), so the same chapter can be in several: filter by exam when the teacher names one, and by words in the chapter name, the subject or the class. For a whole exam paper do not list chapters: call create_class_test with exam. If nothing matches it returns the school's classes and subjects to choose from.",
   parameters: {
     type: 'object',
     properties: {
@@ -32,22 +33,27 @@ export const listChapters = readTool({
         description:
           'Words in the chapter name, subject or class, e.g. "optics" or "plus 1 physics"',
       },
+      exam: { type: 'string', enum: [...PAPER_EXAMS], description: "The exam's collection" },
       subject: { type: 'string', description: 'e.g. "Physics", "Chemistry", "Botany", "Zoology"' },
       className: { type: 'string', description: 'e.g. "Plus 1" (class 11) or "Plus 2" (class 12)' },
     },
   },
   args: z.object({
     query: z.string().max(80).optional(),
+    exam: z.string().max(40).optional(),
     subject: z.string().max(60).optional(),
     className: z.string().max(40).optional(),
   }),
   async run({ db, schoolId }, args) {
-    const asked = parseQuery(args.query ?? '');
+    // "neet physics": the exam is a collection, not a word in the chapter's name.
+    const exam = examIn(`${args.exam ?? ''} ${args.query ?? ''}`);
+    const asked = parseQuery((args.query ?? '').replace(EXAM_WORDS, ' '));
     const subject = args.subject?.trim() || asked.subject?.phrase;
     const className = args.className?.trim() || asked.klass?.phrase;
     let q = bank(db, schoolId).leftJoin('questions as q', (j) =>
       j.onRef('q.chapter_id', '=', 'c.id').on('q.status', '=', LIVE_STATUS).on(currentSyllabusSql),
     );
+    if (exam) q = q.where('c.kb_name', '=', exam);
     if (subject) q = q.where(subjectFilter(subject));
     if (className) q = q.where(classFilter(className));
     for (const word of asked.words) q = q.where(wordFilter(word));
@@ -55,6 +61,7 @@ export const listChapters = readTool({
       .select((eb) => [
         'c.id',
         'c.name',
+        'c.kb_name',
         'c.class_name',
         'c.subject_name',
         eb.fn.count<number>('q.id').as('questions'),
@@ -66,6 +73,7 @@ export const listChapters = readTool({
       .limit(MAX_CHAPTERS + 1)
       .execute();
     const used = [
+      exam,
       subject && `subject ${subject}`,
       className && `class ${className}`,
       asked.words.length > 0 && `"${asked.words.join(' ')}"`,
@@ -80,11 +88,17 @@ export const listChapters = readTool({
         chapters: rows.slice(0, MAX_CHAPTERS).map((r) => ({
           chapterId: r.id,
           name: r.name,
+          exam: r.kb_name,
           className: r.class_name,
           subject: r.subject_name,
           questions: Number(r.questions),
         })),
         more: rows.length > MAX_CHAPTERS,
+        // Too many to list: what there is in all, so nobody takes the first few for everything.
+        ...(rows.length > MAX_CHAPTERS && {
+          note: 'Only the first chapters are listed. "bank" is everything the school has; list again with an exam, subject or class to see the rest.',
+          bank: await bankTotals(db, schoolId),
+        }),
         // The store starts empty (decision 0028): chapters exist before questions.
         ...(rows.every((r) => Number(r.questions) === 0) && {
           note: 'These chapters have no questions yet. Tell the teacher plainly that the question bank is still being filled; do not make up questions or ids.',
@@ -94,14 +108,35 @@ export const listChapters = readTool({
   },
 });
 
+const EXAM_WORDS = /\b(neet|jee|iit|mains?|adv\w*|iiser|iat|ug)\b/gi;
+
+/** Live questions per exam and subject in the banks the school may use. */
+async function bankTotals(db: TenantDb, schoolId: string) {
+  const rows = await bank(db, schoolId)
+    .innerJoin('questions as q', 'q.chapter_id', 'c.id')
+    .where('q.status', '=', LIVE_STATUS)
+    .where(currentSyllabusSql)
+    .select((eb) => ['c.kb_name', 'c.subject_name', eb.fn.countAll<number>().as('n')])
+    .groupBy(['c.kb_name', 'c.subject_name'])
+    .orderBy('c.kb_name')
+    .limit(60)
+    .execute();
+  return rows.map((r) => ({ exam: r.kb_name, subject: r.subject_name, questions: Number(r.n) }));
+}
+
 /**
  * No chapter matched: what the school does have, so the model can retry with
  * the bank's own names or ask the teacher, or, with no bank at all, say so.
  */
 export async function nothingFound(db: TenantDb, schoolId: string, used: unknown[]) {
   const rows = await bank(db, schoolId)
-    .select((eb) => ['c.class_name', 'c.subject_name', eb.fn.countAll<number>().as('n')])
-    .groupBy(['c.class_name', 'c.subject_name'])
+    .select((eb) => [
+      'c.kb_name',
+      'c.class_name',
+      'c.subject_name',
+      eb.fn.countAll<number>().as('n'),
+    ])
+    .groupBy(['c.kb_name', 'c.class_name', 'c.subject_name'])
     .orderBy('c.class_name')
     .orderBy('c.subject_name')
     .limit(80)
@@ -119,6 +154,7 @@ export async function nothingFound(db: TenantDb, schoolId: string, used: unknown
     chapters: [],
     note: `No chapter matched ${used.join(', ') || 'that'}. Retry list_chapters with a class and subject from "available" (their names are exactly as listed: e.g. class 11 is "Plus 1", class 12 is "Plus 2", Biology is Botany and Zoology), or ask the teacher which one they mean. Never make up chapter ids.`,
     available: {
+      exams: uniq(rows.map((r) => r.kb_name)),
       classes: uniq(rows.map((r) => r.class_name)),
       subjects: uniq(rows.map((r) => r.subject_name)),
       chapters: rows.reduce((n, r) => n + Number(r.n), 0),

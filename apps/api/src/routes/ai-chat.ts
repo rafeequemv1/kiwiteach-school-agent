@@ -10,6 +10,8 @@ import {
 import { Hono } from 'hono';
 import { ask } from '../ai/ask';
 import { CHAT_COLUMNS, loadChapter, loadChat, readMeta, toSummary } from '../ai/chat-db';
+import { modelFor } from '../ai/model-choice';
+import { MODELS } from '../ai/models';
 import { runApproval } from '../ai/tools';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
@@ -40,7 +42,8 @@ export const aiChatRoutes = new Hono<AppEnv>()
         .limit(MAX_CHATS)
         .execute(),
     );
-    return c.json({ chats: rows.map(toSummary) });
+    const model = await modelFor(c, 'agent');
+    return c.json({ chats: rows.map(toSummary), model: MODELS[model]?.name ?? model });
   })
   .get(routes.chat.path, validate('param', ChatParams), async (c) => {
     const { schoolId, chatId } = c.req.valid('param');

@@ -5,8 +5,9 @@ import type { RouteSpec } from './contract';
  * KiwiTeach as an MCP server (Settings, Connect Claude / Cursor): a teacher
  * makes a personal access token for one school and pastes it into Claude
  * Desktop, Cursor or another MCP client. The client then calls /api/mcp with
- * the token as a Bearer header and may use the School Agent's read tools that
- * the teacher's role allows. Not to be confused with Settings, MCP servers,
+ * the token as a Bearer header and may use the tools the teacher's role
+ * allows, while the school is on a paid plan (decision 0033). Apps that can
+ * sign in need no pasted token (mcp-connect.ts). Not to be confused with Settings, MCP servers,
  * which goes the other way (the AI chat calling outside servers).
  */
 
@@ -47,6 +48,8 @@ export const AccessTokensResponse = z.object({
   tokens: z.array(AccessToken),
   /** The MCP tools this person's role may use in the school (names only). */
   tools: z.array(z.string()),
+  /** On a paid plan: without one the MCP server answers with a request to upgrade. */
+  paid: z.boolean(),
 });
 
 export const accessTokenRoutes = {

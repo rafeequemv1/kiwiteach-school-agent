@@ -12,7 +12,7 @@ const SCHOOL_DATA =
 
 /** Asking for questions or a paper: the agent makes it from the school's question bank. */
 const QUESTION_SET =
-  /\b\d+\s*(questions?|qs|mcqs?)\b|\b(mcqs?|quiz\w*|worksheets?|question ?sets?)\b|\b(neet|jee)\b[^.?!]{0,40}\bquestions?\b|\bquestions?\b[^.?!]{0,40}\b(neet|jee)\b/i;
+  /\b\d+\s*(questions?|qs|mcqs?)\b|\b(mcqs?|quiz\w*|worksheets?|question ?sets?)\b|\b(neet|jee|iiser|iat)\b[^.?!]{0,40}\bquestions?\b|\bquestions?\b[^.?!]{0,40}\b(neet|jee|iiser|iat|data ?base)\b/i;
 
 /** "Show me hard questions from…", "how is Ravi doing", "do we have…": the school's own data. */
 const OWN_DATA =

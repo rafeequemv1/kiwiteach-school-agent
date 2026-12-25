@@ -4,7 +4,7 @@ import { istNow, wantsTools } from '../src/ai/intent';
 import { tokenText } from '../src/ai/model';
 import { fenceResult, parseStep, type ToolSpec } from '../src/ai/tool-calls';
 import { TOOL_SPECS } from '../src/ai/tools';
-import { parseWhen, picksFor } from '../src/ai/tools/write';
+import { parseWhen, splitByMix } from '../src/ai/tools/write';
 
 /** The agent's pure parts: reading tool calls, approvals, dates and picks. */
 
@@ -150,23 +150,17 @@ describe('tool arguments', () => {
   });
 
   it('splits each chapter by the difficulty mix', () => {
-    expect(
-      picksFor({
-        chapters: [{ chapterId: 'a', count: 10 }],
-        mix: { easy: 30, medium: 50, hard: 20 },
-      }),
-    ).toEqual([
-      { chapterId: 'a', count: 3, difficulty: 'Easy' },
-      { chapterId: 'a', count: 5, difficulty: 'Medium' },
-      { chapterId: 'a', count: 2, difficulty: 'Hard' },
-    ]);
-    expect(picksFor({ chapters: [{ chapterId: 'a', count: 4 }], mix: null })).toEqual([
+    expect(splitByMix([{ chapterId: 'a', count: 10 }], { easy: 30, medium: 50, hard: 20 })).toEqual(
+      [
+        { chapterId: 'a', count: 3, difficulty: 'Easy' },
+        { chapterId: 'a', count: 5, difficulty: 'Medium' },
+        { chapterId: 'a', count: 2, difficulty: 'Hard' },
+      ],
+    );
+    expect(splitByMix([{ chapterId: 'a', count: 4 }], null)).toEqual([
       { chapterId: 'a', count: 4, difficulty: null },
     ]);
-    const odd = picksFor({
-      chapters: [{ chapterId: 'a', count: 1 }],
-      mix: { easy: 1, medium: 1, hard: 1 },
-    });
+    const odd = splitByMix([{ chapterId: 'a', count: 1 }], { easy: 1, medium: 1, hard: 1 });
     expect(odd.reduce((n, p) => n + p.count, 0)).toBe(1);
   });
 });

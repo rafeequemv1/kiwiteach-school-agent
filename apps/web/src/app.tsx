@@ -1,8 +1,9 @@
-import { WELCOME_PATH } from '@kiwiteach/shared';
+import { MCP_CONNECT_PAGE, WELCOME_PATH } from '@kiwiteach/shared';
 import { LeaveWelcome, Onboarding } from './features/auth/onboarding';
 import { ToSignIn } from './features/auth/to-sign-in';
 import { useMe } from './features/auth/use-me';
 import { TAKE_PATH } from './features/online-tests/paths';
+import { ConnectAppPage } from './features/settings/connect-app-page';
 import { AppShell } from './features/shell/app-shell';
 import { t } from './i18n';
 import { isSignedOut } from './lib/api';
@@ -30,5 +31,6 @@ export function App() {
     return <Onboarding me={me.data} />;
   }
   if (window.location.pathname === WELCOME_PATH) return <LeaveWelcome />;
+  if (window.location.pathname === MCP_CONNECT_PAGE) return <ConnectAppPage />;
   return <AppShell me={me.data} />;
 }

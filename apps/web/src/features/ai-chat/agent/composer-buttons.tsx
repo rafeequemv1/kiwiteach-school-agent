@@ -7,6 +7,7 @@ import type { Menu } from './plus-menu';
 export function composerButtons({
   hero,
   menu,
+  modelName,
   onMenu,
   dictation,
   busy,
@@ -16,6 +17,8 @@ export function composerButtons({
 }: {
   hero: boolean;
   menu: Menu | 'model' | null;
+  /** The model that answers, chosen in Admin → AI models. */
+  modelName: string;
   onMenu: (menu: Menu | 'model' | null) => void;
   /** Unused: an open menu takes focus itself, and Escape brings it back to +. */
   focus?: () => void;
@@ -55,14 +58,14 @@ export function composerButtons({
         onClick={() => onMenu(menu === 'model' ? null : 'model')}
         className={`flex h-7 pointer-coarse:h-9 items-center gap-1 whitespace-nowrap px-1.5 font-medium text-[12px] text-kiwi-text-2 transition-colors hover:bg-kiwi-hover hover:text-kiwi-text ${round}`}
       >
-        {t('agent.modelName')}
+        {modelName}
         <span className="text-kiwi-faint">
           <Glyph size={11} strokeWidth={2.4}>
             {GLYPHS.chevron}
           </Glyph>
         </span>
       </button>
-      {menu === 'model' && <ModelMenu onClose={() => onMenu(null)} />}
+      {menu === 'model' && <ModelMenu name={modelName} onClose={() => onMenu(null)} />}
     </div>
   );
 
@@ -114,7 +117,7 @@ export function composerButtons({
 }
 
 /** The model picker: one model for now, shown checked. */
-function ModelMenu({ onClose }: { onClose: () => void }) {
+function ModelMenu({ name, onClose }: { name: string; onClose: () => void }) {
   const keys = useMenuKeys({
     onClose,
     trigger: (el) => el?.parentElement?.querySelector<HTMLElement>('[data-menu-trigger="model"]'),
@@ -138,10 +141,7 @@ function ModelMenu({ onClose }: { onClose: () => void }) {
         }}
         className="flex h-7.5 w-full items-center gap-2 rounded-[6px] bg-kiwi-hover px-2 text-left text-kiwi-text focus-visible:outline-none"
       >
-        <span className="min-w-0 flex-1 truncate font-medium text-[12.5px]">
-          {t('agent.modelName')}
-        </span>
-        <span className="shrink-0 text-[11px] text-kiwi-faint">{t('agent.modelTag')}</span>
+        <span className="min-w-0 flex-1 truncate font-medium text-[12.5px]">{name}</span>
         <Glyph size={13} strokeWidth={2.5}>
           {GLYPHS.check}
         </Glyph>

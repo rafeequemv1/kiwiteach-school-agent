@@ -60,7 +60,9 @@ import { iatTestRoutes } from './routes/iat-tests';
 import { inviteRoutes } from './routes/invites';
 import { materialRoutes } from './routes/materials';
 import { mcpRoutes } from './routes/mcp';
+import { mcpConnectApiRoutes } from './routes/mcp-connect';
 import { mcpEndpointRoutes } from './routes/mcp-endpoint';
+import { mcpOauthRoutes } from './routes/mcp-oauth';
 import { meRoutes } from './routes/me';
 import { mockTestRoutes } from './routes/mock-tests';
 import { onboardingApiRoutes } from './routes/onboarding';
@@ -90,9 +92,15 @@ import { writtenClassTestRoutes } from './routes/written-tests';
 /**
  * Routes anyone may call. Every other /api route needs a session: deny by
  * default. The MCP endpoint checks its own Bearer access token instead
- * (routes/mcp-endpoint.ts).
+ * (routes/mcp-endpoint.ts), which apps get from /api/oauth (routes/mcp-oauth.ts).
  */
-const PUBLIC_ROUTES = ['/api/health', '/api/auth/*', '/api/public/*', MCP_ENDPOINT_PATH];
+const PUBLIC_ROUTES = [
+  '/api/health',
+  '/api/auth/*',
+  '/api/public/*',
+  '/api/oauth/*',
+  MCP_ENDPOINT_PATH,
+];
 const MAX_BODY_BYTES = 64 * 1024;
 
 export const app = new Hono<AppEnv>();
@@ -166,6 +174,8 @@ app.route('/', aiFileRoutes);
 app.route('/', forgeRoutes);
 app.route('/', mcpRoutes);
 app.route('/', mcpEndpointRoutes);
+app.route('/', mcpOauthRoutes);
+app.route('/', mcpConnectApiRoutes);
 app.route('/', accessTokenRoutes);
 app.route('/', businessOwnerRoutes);
 app.route('/', questionBankRoutes);

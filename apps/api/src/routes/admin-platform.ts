@@ -1,7 +1,14 @@
 import { AI_MODEL_SLOTS, AiModelBody, routes } from '@kiwiteach/shared';
 import { Hono } from 'hono';
 import { fallbackModel } from '../ai/model';
-import { allowedFor, chosenModels, forgetModels, modelFor, modelOptions } from '../ai/model-choice';
+import {
+  allowedFor,
+  chosenModels,
+  forgetModels,
+  hasKeyFor,
+  modelFor,
+  modelOptions,
+} from '../ai/model-choice';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { now } from '../exams/exam-info';
@@ -31,7 +38,7 @@ export const adminPlatformRoutes = new Hono<AppEnv>()
     );
     return c.json(
       routes.adminAiModels.response.parse({
-        options: modelOptions(),
+        options: modelOptions(c.env),
         slots,
         fallback: fallbackModel(c.env),
       }),
@@ -49,6 +56,13 @@ export const adminPlatformRoutes = new Hono<AppEnv>()
           : slot === 'chat'
             ? 'Choose a priced model that streams answers.'
             : 'Choose a model from the priced list.',
+      );
+    }
+    if (model !== null && !hasKeyFor(c.env, model)) {
+      throw new ApiError(
+        409,
+        'model_needs_key',
+        'Add the Claude API key to the server before choosing a Claude model.',
       );
     }
     await asPlatform(c, OPERATOR, async (db) => {

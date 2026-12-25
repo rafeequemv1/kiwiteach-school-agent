@@ -44,6 +44,17 @@ export async function createClassTest(
     }
     picked.push(...ids);
   }
+  return { test: await saveBankTest(db, schoolId, userId, name, picked), shortfalls };
+}
+
+/** Saves a new class test with these bank questions, in this order. */
+export async function saveBankTest(
+  db: TenantDb,
+  schoolId: string,
+  userId: string,
+  name: string,
+  picked: readonly string[],
+) {
   if (picked.length === 0) {
     throw new ApiError(409, 'no_questions', 'No questions match those choices.');
   }
@@ -56,7 +67,7 @@ export async function createClassTest(
       name,
     }),
     ...insertTestQuestions(db, schoolId, testId, [...new Set(picked)]),
-    ...recordUsage(db, schoolId, 'class_test', testId, picked),
+    ...recordUsage(db, schoolId, 'class_test', testId, [...picked]),
   ]);
-  return { test: await loadTest(db, schoolId, testId), shortfalls };
+  return loadTest(db, schoolId, testId);
 }

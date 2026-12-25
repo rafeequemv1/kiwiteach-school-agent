@@ -8,8 +8,6 @@ export const enAgent = {
   'agent.dockPlaceholder': 'Ask anything, or type @ or /',
   'agent.add': 'Add attachments and sources',
   'agent.model': 'Choose model',
-  'agent.modelName': 'Llama 4 Scout',
-  'agent.modelTag': 'Workers AI',
   'agent.dictate': 'Start dictation',
   'agent.dictateStop': 'Stop dictation',
   'agent.dictateNone': 'Dictation not available',

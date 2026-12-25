@@ -1,4 +1,4 @@
-import { MCP_ENDPOINT_PATH } from '@kiwiteach/shared';
+import { MCP_ENDPOINT_PATH, MCP_REGISTER_PATH, MCP_TOKEN_PATH } from '@kiwiteach/shared';
 import { createMiddleware } from 'hono/factory';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
@@ -15,9 +15,11 @@ const SIGNED_WEBHOOKS = new Set(['/api/public/billing/dodo-webhook']);
 /**
  * KiwiTeach's MCP server is called by desktop apps (Claude, Cursor) with a
  * Bearer access token and never reads a cookie, so a cross-site request
- * carries no ambient credentials: the origin check does not apply.
+ * carries no ambient credentials: the origin check does not apply. The same goes for
+ * registering an app and trading its one-time code for a token
+ * (routes/mcp-oauth.ts): neither reads a cookie.
  */
-const BEARER_ONLY = new Set([MCP_ENDPOINT_PATH]);
+const BEARER_ONLY = new Set([MCP_ENDPOINT_PATH, MCP_REGISTER_PATH, MCP_TOKEN_PATH]);
 
 /**
  * Refuses state-changing requests that a browser sent from another site.

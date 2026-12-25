@@ -9,6 +9,7 @@ import {
 import { Hono } from 'hono';
 import { newAccessToken } from '../auth/access-token';
 import { nowSeconds } from '../auth/crypto';
+import { isPaid, requirePaid } from '../billing/paid';
 import type { AppEnv } from '../env';
 import { ApiError } from '../errors';
 import { inSchool } from '../lib/tenant';
@@ -19,7 +20,8 @@ import { audit } from './settings';
 /**
  * Settings, Connect Claude / Cursor: a teacher's personal access tokens for
  * KiwiTeach's MCP server, one school each. The token is shown once; only its
- * hash is stored. Anyone who may use the AI chat in the school may make one.
+ * hash is stored. Anyone who may use the AI chat in the school may make one
+ * while the school is on a paid plan (decision 0033).
  */
 
 const COLUMNS = [
@@ -68,7 +70,7 @@ export const accessTokenRoutes = new Hono<AppEnv>()
         .limit(50)
         .execute();
       const tools = (await toolsFor(c, role)).map((t) => t.name);
-      return { tokens: rows.map(toToken), tools };
+      return { tokens: rows.map(toToken), tools, paid: await isPaid(db, schoolId) };
     });
     return c.json(routes.accessTokens.response.parse(body));
   })
@@ -96,6 +98,7 @@ export const accessTokenRoutes = new Hono<AppEnv>()
         revoked_at: null,
       };
       await inSchool(c, schoolId, 'ai.use', async (db) => {
+        await requirePaid(db, schoolId);
         try {
           await db.query
             .insertInto('personal_access_tokens')

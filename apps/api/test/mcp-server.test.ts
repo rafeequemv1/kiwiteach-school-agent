@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers';
 import type { AccessToken } from '@kiwiteach/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { call, callAs, type ErrorJson, seed, sessionFor } from './support';
+import { call, callAs, type ErrorJson, onPlan, seed, sessionFor } from './support';
 
 /** KiwiTeach as an MCP server: access tokens and the /api/mcp JSON-RPC endpoint. */
 
@@ -43,6 +43,8 @@ async function rpc(secret: string, method: string, params: unknown = {}, id = 1)
 }
 
 beforeAll(async () => {
+  await onPlan(schoolA, 'pro');
+  await onPlan(schoolB, 'enterprise');
   await env.DB.batch([
     env.DB.prepare(
       `insert into school_classes (id, school_id, name, join_code) values (?, ?, 'Alpha 11', 'MCPALPHA11'), (?, ?, 'Beta 12', 'MCPBETA012')`,
@@ -69,7 +71,8 @@ describe('access tokens', () => {
     expect(JSON.stringify(list.body)).not.toContain(made.body.secret);
     expect(list.body.tools).toContain('list_classes');
     expect(list.body.tools).not.toContain('ai_usage_stats');
-    expect(list.body.tools).not.toContain('create_class_test');
+    expect(list.body.tools).toContain('create_class_test');
+    expect(list.body.tools).not.toContain('publish_online_exam');
   });
 
   it('is per person and per school (404 outside, 403 for students)', async () => {
@@ -129,9 +132,13 @@ describe('/api/mcp', () => {
     expect(names).not.toContain('make_chart');
     expect(names).not.toContain('draft_questions_from_file');
     expect(names).not.toContain('save_questions_as_test');
-    expect(names).not.toContain('create_class_test');
+    expect(names).not.toContain('publish_online_exam');
+    expect(names).not.toContain('delete_class_test');
     expect(names).not.toContain('ai_usage_stats');
-    expect(list.result?.tools?.every((t) => t.annotations.readOnlyHint)).toBe(true);
+    // Making a draft paper is the one tool that adds anything.
+    expect(
+      list.result?.tools?.filter((t) => !t.annotations.readOnlyHint).map((t) => t.name),
+    ).toEqual(['create_class_test']);
 
     const classes = await rpc(secret, 'tools/call', { name: 'list_classes', arguments: {} });
     expect(classes.result?.isError).toBeUndefined();
@@ -140,8 +147,8 @@ describe('/api/mcp', () => {
     expect(text).not.toContain('Beta 12');
 
     const write = await rpc(secret, 'tools/call', {
-      name: 'create_class_test',
-      arguments: { name: 'x' },
+      name: 'publish_online_exam',
+      arguments: { testId: crypto.randomUUID() },
     });
     expect(write.result?.isError).toBe(true);
     const forbidden = await rpc(secret, 'tools/call', { name: 'ai_usage_stats', arguments: {} });
@@ -199,6 +206,23 @@ describe('/api/mcp', () => {
     const gone = await mcp(kept.secret, { jsonrpc: '2.0', id: 1, method: 'tools/list' });
     expect(gone.status).toBe(403);
     expect(((await gone.json()) as ErrorJson).error.code).toBe('token_school_gone');
+  });
+
+  it('works only while the school is on a paid plan', async () => {
+    const { secret } = (await makeToken(users.aTeacher)).body;
+    await onPlan(schoolA, 'starter');
+    try {
+      const ended = await rpc(secret, 'tools/call', { name: 'list_classes', arguments: {} });
+      expect(ended.result?.isError).toBe(true);
+      expect(ended.result?.content?.[0]?.text).toContain('paid KiwiTeach plan');
+      const refused = await makeToken(users.aTeacher);
+      expect(refused.status).toBe(403);
+      expect(refused.body.error.code).toBe('plan_paid_only');
+    } finally {
+      await onPlan(schoolA, 'pro');
+    }
+    const back = await rpc(secret, 'tools/call', { name: 'list_classes', arguments: {} });
+    expect(back.result?.isError).toBeUndefined();
   });
 
   it('records when a token was last used', async () => {

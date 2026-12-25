@@ -30,6 +30,9 @@ export const AiModelsResponse = z.object({
   options: z.array(
     z.object({
       id: z.string(),
+      name: z.string(),
+      /** A Claude model while the server has no Claude API key: it cannot be chosen yet. */
+      needsKey: z.boolean(),
       /** Micro-dollars per million tokens. */
       inputMicros: z.number(),
       outputMicros: z.number(),
