@@ -1,4 +1,5 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { PrintQuestion } from '@kiwiteach/shared';
+import { Fragment, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { t } from '../../../i18n';
 import { type Block, type Pages, paginate } from '../../ai-chat/made/paginate';
 import { sections } from './paper-model';
@@ -48,12 +49,15 @@ export function QuestionPages({
   ctx,
   fixed,
   onPages,
+  wrap,
 }: {
   ctx: SheetContext;
   /** Pages already measured on screen: drawn as they are, nothing measured (a print copy). */
   fixed?: Pages;
   /** Told the pages whenever they change, so a print copy can draw the same ones. */
   onPages?: (pages: Pages) => void;
+  /** Puts tools around a question on screen; the measured copy goes without. */
+  wrap?: (question: PrintQuestion, number: number, paper: ReactNode) => ReactNode;
 }) {
   const { layout } = ctx;
   const columns = layout.columns;
@@ -103,9 +107,12 @@ export function QuestionPages({
     if (!fixed) onPages?.(JSON.parse(pagesKey) as Pages);
   }, [pagesKey]);
 
-  const draw = (i: number) => {
+  const draw = (i: number, edit?: typeof wrap) => {
     const it = list[i];
     if (!it) return null;
+    const question = it.kind === 'question' && (
+      <PaperQuestionView question={it.q} number={it.n} layout={layout} meta={ctx.meta[it.q.id]} />
+    );
     return (
       <div key={i} className="flow-root">
         {it.kind === 'heading' ? (
@@ -113,12 +120,7 @@ export function QuestionPages({
             {it.text}
           </h2>
         ) : (
-          <PaperQuestionView
-            question={it.q}
-            number={it.n}
-            layout={layout}
-            meta={ctx.meta[it.q.id]}
-          />
+          (edit?.(it.q, it.n, question) ?? question)
         )}
       </div>
     );
@@ -149,7 +151,7 @@ export function QuestionPages({
               {columns === 2 && <div aria-hidden="true" className="paper-page-rule" />}
               {Array.from({ length: columns }, (_, c) => (
                 <div key={c} className="relative z-10 min-w-0">
-                  {cols[c]?.map(draw)}
+                  {cols[c]?.map((i) => draw(i, wrap))}
                 </div>
               ))}
             </div>

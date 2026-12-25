@@ -1,3 +1,4 @@
+import type { ApprovalCard } from '@kiwiteach/shared';
 import { useState } from 'react';
 import { t } from '../../../i18n';
 import { CalendarPane } from '../made/calendar-pane';
@@ -5,6 +6,7 @@ import { MADE_ICON, MadeView } from '../made/made-card';
 import { MADE_KINDS, type MadeKind } from '../made/made-kinds';
 import { McqPaperView } from '../made/mcq-paper';
 import { PaneDraft } from '../made/pane-draft';
+import { PaneMaking } from '../made/pane-making';
 import { PaneTest } from '../made/pane-test';
 import { PaperPanel } from '../made/paper-panel';
 import { GLYPHS, Glyph } from './glyphs';
@@ -62,8 +64,8 @@ export function RightPane({
   schoolId,
   made,
   paperChapter,
+  making = null,
   paperTest = null,
-  onCloseTest,
   paperDraft = null,
   onCloseDraft,
   mcqPaper = null,
@@ -74,9 +76,10 @@ export function RightPane({
   /** The block of each kind to show: the one opened, else the chat's latest. */
   made: Record<MadeKind, string | null>;
   paperChapter: { id: string; name: string } | null;
+  /** A paper being made from the question bank right now. */
+  making?: ApprovalCard | null;
   /** A test the assistant made, shown in the Paper tab. */
   paperTest?: string | null;
-  onCloseTest?: () => void;
   /** Questions drafted from a file, waiting for the teacher's approval. */
   paperDraft?: string | null;
   onCloseDraft?: () => void;
@@ -85,7 +88,7 @@ export function RightPane({
 }) {
   const has = (id: PaneTab) =>
     id === 'paper'
-      ? Boolean(paperChapter || paperTest || paperDraft || mcqPaper)
+      ? Boolean(paperChapter || making || paperTest || paperDraft || mcqPaper)
       : id === 'calendar' || id === 'saved' || Boolean(made[id]);
   const shown = tab !== 'paper' && tab !== 'calendar' && tab !== 'saved' ? made[tab] : null;
   return (
@@ -151,9 +154,13 @@ export function RightPane({
         <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
           <CalendarPane schoolId={schoolId} />
         </div>
+      ) : tab === 'paper' && making ? (
+        <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
+          <PaneMaking card={making} />
+        </div>
       ) : tab === 'paper' && paperTest ? (
         <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
-          <PaneTest schoolId={schoolId} testId={paperTest} onClose={() => onCloseTest?.()} />
+          <PaneTest key={paperTest} schoolId={schoolId} testId={paperTest} />
         </div>
       ) : tab === 'paper' && paperDraft ? (
         <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">

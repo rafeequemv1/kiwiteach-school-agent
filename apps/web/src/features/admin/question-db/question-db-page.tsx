@@ -39,11 +39,22 @@ export function AdminQuestionDb() {
       </div>
     );
   }
-  const { collections, collectionId } = stats.data;
+  const { all, collections, collectionId } = stats.data;
   if (!collectionId) return <AdminLoading>{t('kb.none')}</AdminLoading>;
   const current = asked ?? collectionId;
   return (
     <div className="grid min-w-0 gap-4">
+      <p className={`${PANEL} flex flex-wrap items-baseline gap-x-3 gap-y-1 p-4`}>
+        <span className="text-kiwi-muted text-sm">{t('qdb.all')}</span>
+        <span className="font-semibold text-2xl text-kiwi-text tabular-nums">
+          {t('qdb.allReady', { count: all.live.toLocaleString() })}
+        </span>
+        {all.drafts > 0 && (
+          <span className="text-kiwi-muted text-sm tabular-nums">
+            {t('qdb.allDrafts', { count: all.drafts.toLocaleString() })}
+          </span>
+        )}
+      </p>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <fieldset className="flex flex-wrap gap-2">
           <legend className="sr-only">{t('qdb.bank')}</legend>

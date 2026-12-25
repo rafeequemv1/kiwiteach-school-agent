@@ -3,6 +3,7 @@ import { aiChatRoutes } from './ai-chat';
 import { mcpRoutes } from './ai-mcp';
 import { aiOutputRoutes } from './ai-outputs';
 import { aiSkillRoutes } from './ai-skills';
+import { bankUseRoutes } from './bank-usage';
 import { billingRoutes } from './billing';
 import { billingManageRoutes } from './billing-manage';
 import { classTestWorkflowRoutes } from './class-test-workflow';
@@ -272,6 +273,7 @@ export const routes = {
     body: AdminEditQuestionBody,
     response: AdminQuestionResponse,
   },
+  ...bankUseRoutes,
   ...questionFlagRoutes,
   ...classTestRoutes,
   ...classTestWorkflowRoutes,

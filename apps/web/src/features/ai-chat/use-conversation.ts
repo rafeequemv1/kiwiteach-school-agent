@@ -17,6 +17,7 @@ import { usePath } from '../shell/route';
 import { useSkills } from '../skills/use-skills';
 import { useAttachments } from './agent/attach-files';
 import type { AgentSkill } from './agent/composer-menu';
+import { useFreshOnly } from './agent/fresh-switch';
 import { type ShownStep, stepStatus, withStep } from './agent/tool-trace';
 import type { PickedChapter } from './composer';
 import { type LocalMsg, type Msg, nextPlace, visibleMessages } from './messages';
@@ -51,6 +52,7 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
   // undefined: keep the skill the chat already has.
   const [picked, setPicked] = useState<AgentSkill | undefined>(undefined);
   const attachments = useAttachments(schoolId);
+  const fresh = useFreshOnly();
   const abort = useRef<AbortController | null>(null);
   useEffect(() => () => abort.current?.abort(), []);
 
@@ -84,6 +86,8 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
   async function send(
     onAnswer?: (answer: string, meta: MessageMeta | null) => void,
     chip?: string,
+    /** Called with each approval card as it arrives, before the answer is finished. */
+    onCard?: (card: ApprovalCard) => void,
   ) {
     const typed = (chip ?? text).trim();
     if (!typed || busy || attachments.uploading) return;
@@ -134,6 +138,7 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
           skillId: skill.kind === 'skill' ? skill.id : null,
           ...(once && { skillOnce: once.id }),
           format,
+          freshOnly: fresh.on,
           ...(files.length > 0 && { attachmentIds: files.map((f) => f.id) }),
         },
         (e) => {
@@ -157,6 +162,7 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
           } else if (e.type === 'approval') {
             approvals = [...approvals, e.approval];
             setCards(approvals);
+            onCard?.(e.approval);
           } else if (e.type === 'chart') {
             drawn = [...drawn, e.chart];
             setCharts(drawn);
@@ -221,6 +227,7 @@ export function useConversation(schoolId: string, chatId: string, saved: boolean
     text,
     setText,
     attachments,
+    fresh,
     chapter: shownChapter,
     setChapter,
     paperChapter,

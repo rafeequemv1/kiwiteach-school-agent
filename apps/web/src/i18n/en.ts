@@ -26,6 +26,7 @@ import { enMock } from './en-mock';
 import { enOmr } from './en-omr';
 import { enOnboarding } from './en-onboarding';
 import { enPaper } from './en-paper';
+import { enPaperTools } from './en-paper-tools';
 import { enPeople } from './en-people';
 import { enPlatform } from './en-platform';
 import { enPlatformTools } from './en-platform-tools';
@@ -234,6 +235,8 @@ export const en = {
   'tests.explanations': 'Explanations',
   'error.test_not_found': 'This test no longer exists.',
   'error.no_questions': 'No questions match those choices. Try other chapters or any difficulty.',
+  'error.no_fresh_questions':
+    'Every matching question was used before. Switch off “Fresh questions only” to use questions again.',
   'error.no_replacement': 'No other question in this chapter fits. Remove it instead, or keep it.',
   'error.chapter_not_found': 'One of those chapters is no longer available to your school.',
   'error.already_reviewed': 'Someone reviewed this question a moment ago. On to the next one.',
@@ -259,6 +262,7 @@ export const en = {
   ...enSkills,
   ...enMade,
   ...enPaper,
+  ...enPaperTools,
   ...enOmr,
   ...enBilling,
   ...enContent,

@@ -12,7 +12,7 @@ import {
 } from './class-test-checks';
 import { candidates } from './class-test-pick';
 import { insertOwnTestQuestions, ownIdsIn } from './own-questions';
-import { recordUsage } from './question-usage';
+import { forgetRemoved, recordUsage } from './question-usage';
 import { requireMcqTest } from './written-test';
 
 /**
@@ -64,7 +64,7 @@ export async function replaceTestQuestion(
   schoolId: string,
   testId: string,
   questionId: string,
-  options: z.infer<typeof ReplaceQuery> = {},
+  options: z.infer<typeof ReplaceQuery> & { fresh?: boolean | undefined } = {},
 ) {
   const current = await loadTest(db, schoolId, testId);
   requireMcqTest(current, 'replacing a question');
@@ -95,6 +95,8 @@ export async function replaceTestQuestion(
     kind,
     topics: options.sameTopic && old.topicTag ? [old.topicTag] : undefined,
     excludeTest: testId,
+    // Used at any time counts.
+    ...(options.fresh && { avoidSince: 0 }),
     limit: 1,
   });
   if (!next) {
@@ -113,6 +115,7 @@ export async function replaceTestQuestion(
       position: slot.position,
     }),
     ...recordUsage(db, schoolId, 'class_test', testId, [next.id]),
+    forgetRemoved(db, schoolId, testId),
     touch(db, schoolId, testId),
   ]);
   return loadTest(db, schoolId, testId);
@@ -170,6 +173,7 @@ export async function setTestQuestions(
       testId,
       bankPlaced.map((p) => p.id),
     ),
+    forgetRemoved(db, schoolId, testId),
     touch(db, schoolId, testId),
   ]);
   return loadTest(db, schoolId, testId);

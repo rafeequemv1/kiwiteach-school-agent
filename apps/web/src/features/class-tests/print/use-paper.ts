@@ -18,6 +18,8 @@ export function useTestPaper(schoolId: string, testId: string) {
 export function useSavePaperLayout(schoolId: string, testId: string) {
   const client = useQueryClient();
   return useMutation({
+    // Quick changes are saved one after another, so the last one stays.
+    scope: { id: `paper-layout-${testId}` },
     mutationFn: (layout: PaperLayout) =>
       api(routes.setPaperLayout, { params: { schoolId, testId }, body: { layout } }),
     onSuccess: ({ layout }) =>

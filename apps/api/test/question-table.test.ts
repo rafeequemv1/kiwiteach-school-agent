@@ -126,6 +126,9 @@ describe('question table', () => {
     expect(status).toBe(200);
     expect(body.collectionId).toBe(kb);
     expect(body.collections.find((k) => k.id === kb)?.count).toBe(3);
+    const inBanks = body.collections.reduce((n, k) => n + k.count, 0);
+    expect(body.all.live).toBeGreaterThanOrEqual(3);
+    expect(body.all.live + body.all.drafts).toBeGreaterThanOrEqual(inBanks);
     const optics = body.chapters.find((c) => c.id === chapter);
     expect(optics).toMatchObject({ live: 3, review: 0, text: 3, easy: 1, unrated: 2 });
     expect(optics?.kinds).toEqual({ mcq: 3 });

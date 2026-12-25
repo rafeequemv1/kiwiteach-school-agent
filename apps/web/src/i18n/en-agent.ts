@@ -53,7 +53,7 @@ export const enAgent = {
   'agent.paneShow': 'Show paper & slides panel',
   'agent.tab.none': 'No {label} in this chat yet',
   'agent.tab.emptyLabel': '{label} (none in this chat yet)',
-  'agent.empty.paper': 'Ask for an MCQ paper or a class test — it opens here.',
+  'agent.empty.paper': 'Ask for a question paper in the chat. It opens here.',
   'agent.empty.slides': 'Ask for slides — e.g. “8-slide presentation on photosynthesis”.',
   'agent.empty.mindmap': 'Ask for a mindmap — e.g. “@mindmap Living World”.',
   'agent.madeSlides': '{count} slides',

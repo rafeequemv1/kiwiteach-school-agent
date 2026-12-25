@@ -30,9 +30,15 @@ const USE_THE_BANK =
 const writesQuestions = (text: string) =>
   (text.match(/^\s*[-*]?\s*\(?A[).]\s+\S/gm) ?? []).length >= 2;
 
-/** The teacher wants new questions, not the bank's. */
-const WANTS_NEW =
-  /\b(your ?self|your own|new questions?|original questions?|from (this|the|my) (file|text|passage|pdf|notes)|not from|without)\b/i;
+const BANK_ONLY =
+  'You wrote the questions yourself. Every question must come from the question bank, and it had none for this. Remove your questions: say in one or two sentences what the bank does not have, and offer the nearest chapters, subjects or exams it does have.';
+
+/** The teacher's own file, whose questions the assistant may copy out. */
+const OWN_FILE = /\bfrom (this|the|my) (file|text|passage|pdf|notes|photo|image)\b/i;
+
+/** Tools whose answer may show questions: they come from the bank, a test or the teacher's file. */
+const SHOWS_QUESTIONS =
+  /^(create_class_test|search_questions|get_class_test|edit_class_test|draft_.*|save_questions_as_test)$/;
 
 export function nudgeFor(
   question: string,
@@ -42,15 +48,11 @@ export function nudgeFor(
 ): string | null {
   if (step.brokenCall) return BROKEN_CALL;
   if (steps.length === 0 && promisesTool(step.text)) return CALL_NOW;
-  // The bank failed, was empty or was used already: its own questions are the right answer.
-  const bankTried = steps.some(
-    (s) => !s.ok || s.count === 0 || s.name === 'create_class_test' || s.name.startsWith('draft_'),
-  );
-  return !bankTried &&
-    asksForMcq(question) &&
-    !WANTS_NEW.test(question) &&
-    writesQuestions(step.text) &&
-    specs.some((s) => s.name === 'create_class_test')
-    ? USE_THE_BANK
-    : null;
+  // Exam questions come from the question bank only, never from the model.
+  const real = steps.some((s) => s.ok && s.count !== 0 && SHOWS_QUESTIONS.test(s.name));
+  if (real || !asksForMcq(question) || OWN_FILE.test(question) || !writesQuestions(step.text)) {
+    return null;
+  }
+  const empty = steps.some((s) => !s.ok || s.count === 0);
+  return !empty && specs.some((s) => s.name === 'create_class_test') ? USE_THE_BANK : BANK_ONLY;
 }

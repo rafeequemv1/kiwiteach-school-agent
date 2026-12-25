@@ -2,7 +2,7 @@ import type { ApprovalCard, MadeResult } from '@kiwiteach/shared';
 import { t } from '../../../i18n';
 import { EXAMS_PATH } from '../../online-tests/paths';
 import { usePath } from '../../shell/route';
-import { ChangeCard } from './change-card';
+import { ChangeCard, PaperName } from './change-card';
 import { dayLabel, describeChange, when } from './change-text';
 import { skillIcon } from './skill-icon';
 import { type CardState, useAgent } from './use-approvals';
@@ -64,19 +64,21 @@ export function ApprovalCards({ cards }: { cards: ApprovalCard[] }) {
       {cards.map((card) => {
         const state: CardState | undefined = agent.cards[card.key];
         const expired = !state && card.expiresAt * 1000 < Date.now();
+        // A paper from the bank is made without asking again (conversation.tsx).
+        const paper = card.tool === 'create_class_test';
         return (
           <div key={card.key} className="grid gap-2">
             <section
-              aria-label={t('agent.approval.title')}
+              aria-label={t(paper ? 'agent.paper.title' : 'agent.approval.title')}
               className="rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2.5 text-[12.5px] text-zinc-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-kiwi-text"
             >
               <p className="font-semibold text-zinc-900 dark:text-kiwi-text">
-                {t('agent.approval.title')}
+                {t(paper ? 'agent.paper.title' : 'agent.approval.title')}
               </p>
               <p className="mt-0.5">{describeCard(card)}</p>
               {state?.status === 'approved' ? (
-                <p className="mt-1.5 font-semibold text-emerald-700 text-xs">
-                  {t('agent.approved')}
+                <p className="mt-1.5 font-semibold text-emerald-700 text-xs dark:text-emerald-400">
+                  {t(paper ? 'agent.paper.made' : 'agent.approved')}
                 </p>
               ) : state?.status === 'cancelled' ? (
                 <p className="mt-1.5 font-semibold text-kiwi-muted text-xs">
@@ -100,7 +102,9 @@ export function ApprovalCards({ cards }: { cards: ApprovalCard[] }) {
                       onClick={() => agent.approve(card)}
                       className={DARK}
                     >
-                      {state?.status === 'working' ? t('agent.approving') : t('agent.approve')}
+                      {state?.status === 'working'
+                        ? t(paper ? 'agent.paper.making' : 'agent.approving')
+                        : t(paper ? 'agent.paper.make' : 'agent.approve')}
                     </button>
                     <button
                       type="button"
@@ -162,23 +166,39 @@ export function MadeCard({ result }: { result: MadeResult }) {
         className="size-9 shrink-0 rounded-[9px]"
       />
       <span className="grid min-w-0 flex-1">
-        <span className="truncate font-semibold text-[13px] text-kiwi-text">{result.name}</span>
+        {result.kind === 'class_test' && agent?.wide ? (
+          <PaperName name={result.name} onOpen={() => agent.openTest(result.testId)} />
+        ) : (
+          <span className="truncate font-semibold text-[13px] text-kiwi-text">{result.name}</span>
+        )}
         <span className="text-[11px] text-kiwi-muted">
           {result.kind === 'class_test'
             ? t('agent.madeTest', { count: result.questionCount })
             : result.kind === 'scheduled_test'
               ? t('skills.madeScheduled', { day: dayLabel(result.scheduledOn) })
               : t('agent.madeExam', { code: result.code })}
+          {result.kind === 'class_test' && result.fresh && ` · ${t('usage.madeFresh')}`}
         </span>
+        {result.kind === 'class_test' && Boolean(result.short) && (
+          <span className="text-[11px] text-amber-700 dark:text-amber-300">
+            {t(result.fresh ? 'usage.shortFresh' : 'usage.short', {
+              count: result.short ?? 0,
+              switch: t('usage.fresh'),
+            })}
+          </span>
+        )}
       </span>
       {result.kind === 'scheduled_test' ? (
         <button type="button" onClick={() => agent?.openCalendar()} className={DARK}>
           {t('skills.showCalendar')}
         </button>
       ) : result.kind === 'class_test' ? (
-        <button type="button" onClick={() => agent?.openTest(result.testId)} className={DARK}>
-          {agent?.wide ? t('agent.showInPaper') : t('agent.openTest')}
-        </button>
+        // On a wide screen the paper is already open beside the chat.
+        !agent?.wide && (
+          <button type="button" onClick={() => agent?.openTest(result.testId)} className={DARK}>
+            {t('agent.openTest')}
+          </button>
+        )
       ) : (
         <button type="button" onClick={() => navigate(EXAMS_PATH)} className={DARK}>
           {t('agent.openExams')}

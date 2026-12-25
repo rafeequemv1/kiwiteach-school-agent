@@ -27,6 +27,8 @@ export interface Prepared {
   agent: boolean;
   /** The teacher's enabled MCP tools, offered in the agent loop. */
   mcp?: McpOffer;
+  /** Papers made in this answer use only questions never used before. */
+  freshOnly: boolean;
   /** The tools this teacher's permissions allow (toolSpecsFor). */
   specs?: ToolSpec[];
   /** Recorded with the usage: the prompt version. */
@@ -136,6 +138,7 @@ export async function answer(
         userId: ids.userId,
         chatId: ids.chatId,
         turnId: ids.requestId,
+        freshOnly: prepared.freshOnly,
         ...(prepared.mcp && { mcp: prepared.mcp }),
         ...(prepared.specs && { specs: prepared.specs }),
       },

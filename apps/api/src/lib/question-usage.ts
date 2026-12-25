@@ -1,4 +1,5 @@
 import type { TenantDb, UsageKind } from '@kiwiteach/db';
+import { sql } from 'kysely';
 import { chunk, inChunks } from './chunks';
 
 /**
@@ -31,6 +32,33 @@ export function recordUsage(
       .values(part)
       .onConflict((oc) => oc.doNothing()),
   );
+}
+
+/** The school's uses of the question aliased `q` in the query around it, for (not) exists. */
+export const usesOf = (db: TenantDb, schoolId: string) =>
+  db.query
+    .selectFrom('question_usage as f')
+    .select('f.question_id')
+    .where('f.school_id', '=', schoolId)
+    .where('f.question_id', '=', sql.ref<string>('q.id'));
+
+/**
+ * Forgets that a class test used the questions no longer in it, so swapping a
+ * question out leaves it fresh. Printed sets and online exams keep their own uses.
+ */
+export function forgetRemoved(db: TenantDb, schoolId: string, testId: string) {
+  return db.query
+    .deleteFrom('question_usage')
+    .where('school_id', '=', schoolId)
+    .where('kind', '=', 'class_test')
+    .where('source_id', '=', testId)
+    .where('question_id', 'not in', (eb) =>
+      eb
+        .selectFrom('class_test_questions as x')
+        .select('x.question_id')
+        .where('x.school_id', '=', schoolId)
+        .where('x.test_id', '=', testId),
+    );
 }
 
 /** Seconds since the epoch, `days` ago. */

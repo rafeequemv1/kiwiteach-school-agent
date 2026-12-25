@@ -18,5 +18,5 @@ export const enMcqPaper = {
   'mcq.saveWithout': 'Save without them',
   'paper.subject': 'Subject: {value}',
   'agent.empty.paperHint':
-    'To make a class test from your question bank instead, choose a chapter for this chat first.',
+    'For example: “Make a full NEET paper” or “20 JEE Main questions on Thermodynamics”.',
 } as const;

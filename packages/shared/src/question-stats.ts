@@ -39,6 +39,8 @@ export const QuestionStatsQuery = z.object({
 
 export const QuestionStatsResponse = z.object({
   collections: z.array(z.object({ id: z.string(), name: z.string(), count: Count })),
+  /** Every bank together: questions ready to use, and private drafts no one can use yet. */
+  all: z.object({ live: Count, drafts: Count }),
   collectionId: z.string().nullable(),
   chapters: z.array(QuestionStatsChapter),
   /** Past-paper questions per year and subject. */

@@ -5,7 +5,15 @@ import { createExam } from '../../exams/create-exam';
 import { now } from '../../exams/exam-info';
 import { bank, loadTest } from '../../lib/class-test';
 import { createClassTest, saveBankTest, type TestPick } from '../../lib/create-test';
-import { examIn, PAPER_EXAMS, pickPaper, planPaper, splitCount } from '../../lib/exam-paper';
+import {
+  examIn,
+  noFresh,
+  PAPER_EXAMS,
+  partsFor,
+  pickPaper,
+  planPaper,
+  splitCount,
+} from '../../lib/exam-paper';
 import { requireMcqTest } from '../../lib/written-test';
 import { blankCard, writeTool } from './types';
 
@@ -44,6 +52,8 @@ const CreateFields = z.object({
     .max(20)
     .default([]),
   mix: Mix.nullish(),
+  /** Set by propose from the teacher's switch, never by the model. */
+  fresh: z.boolean().optional(),
 });
 
 /** An exam paper picks its own chapters; anything else needs at least one. */
@@ -72,11 +82,19 @@ export function splitByMix(
 export async function makePaper(db: TenantDb, schoolId: string, userId: string, args: CreateArgs) {
   const name = args.name ?? 'Class test';
   if (args.exam) {
-    const ids = await pickPaper(db, schoolId, { ...args, exam: args.exam });
-    return { test: await saveBankTest(db, schoolId, userId, name, ids), shortfalls: [] };
+    const ask = { ...args, exam: args.exam };
+    const ids = await pickPaper(db, schoolId, ask);
+    if (ids.length === 0 && args.fresh) throw noFresh();
+    const wanted = partsFor(ask).reduce((n, p) => n + p.count, 0);
+    const test = await saveBankTest(db, schoolId, userId, name, ids);
+    return { test, shortfalls: [], short: Math.max(0, wanted - ids.length) };
   }
   const picks = splitByMix(args.chapters, args.mix);
-  return createClassTest(db, schoolId, userId, { name, picks });
+  const fresh = args.fresh ?? false;
+  const made = await createClassTest(db, schoolId, userId, { name, picks, fresh }).catch((err) => {
+    throw fresh && err instanceof ApiError && err.code === 'no_questions' ? noFresh() : err;
+  });
+  return { ...made, short: made.shortfalls.reduce((n, s) => n + s.wanted - s.found, 0) };
 }
 
 export const createClassTestTool = writeTool({
@@ -84,7 +102,7 @@ export const createClassTestTool = writeTool({
   kind: 'write',
   permission: 'tests.write',
   description:
-    "Makes a class test (question paper) from the school's question bank. For a whole NEET, JEE Main, JEE Advanced or IISER paper, or a mixed set for one of them, give only exam (and questions or subjects if the teacher said so): KiwiTeach picks the questions across the syllabus, and no other tool is needed. Otherwise give how many questions from each chapter, with chapter ids from list_chapters. An Easy/Medium/Hard mix in per cent is optional. The teacher must approve it before it is made; never claim it is made.",
+    "Makes a class test (question paper) from the school's question bank. For a whole NEET, JEE Main, JEE Advanced or IISER paper, or a mixed set for one of them, give only exam (and questions or subjects if the teacher said so): KiwiTeach picks the questions across the syllabus, and no other tool is needed. Otherwise give how many questions from each chapter, with chapter ids from list_chapters. An Easy/Medium/Hard mix in per cent is optional. The app makes it at once and opens it in the Paper panel. Whether questions used before may be picked is the teacher's own Fresh questions only switch below the message box; you cannot change it.",
   parameters: {
     type: 'object',
     properties: {
@@ -125,7 +143,8 @@ export const createClassTestTool = writeTool({
     },
   },
   args: CreateArgs,
-  async propose({ db, schoolId }, args) {
+  async propose({ db, schoolId, freshOnly }, asked) {
+    const args = { ...asked, fresh: freshOnly ?? false };
     if (args.exam) {
       const { exam } = args;
       const plan = await planPaper(db, schoolId, { ...args, exam });
@@ -166,12 +185,14 @@ export const createClassTestTool = writeTool({
     };
   },
   async execute({ db, schoolId, userId }, args) {
-    const { test } = await makePaper(db, schoolId, userId, args);
+    const { test, short } = await makePaper(db, schoolId, userId, args);
     return {
       kind: 'class_test',
       testId: test.id,
       name: test.name,
       questionCount: test.questionCount,
+      ...(short > 0 && { short }),
+      ...(args.fresh && { fresh: true }),
     };
   },
 });

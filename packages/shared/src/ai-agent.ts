@@ -172,6 +172,10 @@ export const MadeResult = z.discriminatedUnion('kind', [
     testId: z.string(),
     name: z.string(),
     questionCount: z.number(),
+    /** How many questions fewer than asked for, when the bank ran short. */
+    short: z.number().optional(),
+    /** Only unused questions were picked. */
+    fresh: z.boolean().optional(),
   }),
   z.object({
     kind: z.literal('online_exam'),

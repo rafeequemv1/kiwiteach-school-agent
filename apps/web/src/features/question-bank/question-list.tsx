@@ -2,6 +2,7 @@ import { t } from '../../i18n';
 import { Button, QuietButton } from '../../ui';
 import { QuestionCard } from './question-card';
 import { type BankFilters, useBankQuestions } from './use-bank';
+import { UsedBadge } from './used-badge';
 
 export function QuestionList({
   schoolId,
@@ -40,9 +41,7 @@ export function QuestionList({
           number={i + 1}
           footer={
             (usedCounts[q.id] ?? 0) > 0 && (
-              <span className="justify-self-start rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] text-amber-700 dark:text-amber-300">
-                {t('usage.usedTimes', { count: usedCounts[q.id] ?? 0 })}
-              </span>
+              <UsedBadge schoolId={schoolId} questionId={q.id} count={usedCounts[q.id] ?? 0} />
             )
           }
         />

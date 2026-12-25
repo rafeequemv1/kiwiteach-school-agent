@@ -46,6 +46,8 @@ function useTestChange<V>(schoolId: string, call: (v: V) => Promise<TestResponse
     onSuccess: (data) => {
       client.setQueryData(['class-test', schoolId, data.test.id], data);
       void client.invalidateQueries({ queryKey: ['class-tests', schoolId] });
+      // The printed paper of the same test, where one is on screen.
+      void client.invalidateQueries({ queryKey: ['test-paper', schoolId, data.test.id] });
     },
   });
 }

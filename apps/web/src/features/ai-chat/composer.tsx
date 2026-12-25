@@ -12,6 +12,7 @@ import {
   skillLabel,
   useSkillOptions,
 } from './agent/composer-menu';
+import { type FreshOnly, FreshSwitch } from './agent/fresh-switch';
 import { GLYPHS, Glyph } from './agent/glyphs';
 import { type Menu, PlusMenu } from './agent/plus-menu';
 import { useDictation } from './agent/use-dictation';
@@ -50,6 +51,7 @@ export function Composer({
   onSkill,
   onOpenPaper,
   attachments,
+  fresh,
 }: {
   variant: 'hero' | 'dock';
   schoolId: string;
@@ -67,6 +69,7 @@ export function Composer({
   onOpenPaper: () => void;
   /** Files for the next question (agent/attach-files.tsx). */
   attachments: Attachments;
+  fresh: FreshOnly;
 }) {
   const hero = variant === 'hero';
   const [menu, setMenu] = useState<Menu | 'model' | null>(null);
@@ -270,6 +273,7 @@ export function Composer({
             />
             {textarea}
             {buttons.model}
+            <FreshSwitch fresh={fresh} />
             <span className="flex-1" />
             {buttons.mic}
             {buttons.send}

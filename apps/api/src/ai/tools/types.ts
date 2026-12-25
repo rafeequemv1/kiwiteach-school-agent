@@ -19,6 +19,8 @@ export interface ToolEnv {
   userId: string;
   /** Datasets the analytics tools returned in this answer, for make_chart. */
   datasets?: Map<string, Dataset>;
+  /** The teacher's switch in the chat: papers get only questions never used before. */
+  freshOnly?: boolean;
   /** The request that approved a change, for audit lines a shared function writes. */
   requestId?: string;
 }

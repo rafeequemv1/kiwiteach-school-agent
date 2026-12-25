@@ -10,6 +10,7 @@ import type { AppEnv } from '../env';
 import { loadTest } from '../lib/class-test';
 import { touch } from '../lib/class-test-checks';
 import { replaceTestQuestion, setTestQuestions } from '../lib/class-test-edit';
+import { forgetRemoved } from '../lib/question-usage';
 import { inSchool } from '../lib/tenant';
 import { validate } from '../lib/validate';
 
@@ -49,6 +50,7 @@ export const classTestQuestionRoutes = new Hono<AppEnv>()
           .where('school_id', '=', schoolId)
           .where('test_id', '=', testId)
           .where('question_id', '=', questionId),
+        forgetRemoved(db, schoolId, testId),
         touch(db, schoolId, testId),
       ]);
       return loadTest(db, schoolId, testId);

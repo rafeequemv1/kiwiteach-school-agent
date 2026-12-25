@@ -75,6 +75,14 @@
   object-fit: contain;
 }
 
+.paper-figure-small {
+  max-height: 34mm;
+}
+
+.paper-figure-large {
+  max-height: 85mm;
+}
+
 .paper-option-figure {
   max-height: 28mm;
   max-width: 100%;

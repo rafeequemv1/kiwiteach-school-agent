@@ -95,9 +95,14 @@ describe('calls and papers written as text', () => {
   it('sends a paper made up by the model back to the bank, once it was not tried', () => {
     const ask = 'can you make a full neet test paper';
     expect(nudgeFor(ask, step(PAPER), [], specs)).toContain('create_class_test');
-    expect(nudgeFor('write 5 new questions yourself for neet', step(PAPER), [], specs)).toBeNull();
+    expect(nudgeFor('write 5 new questions yourself for neet', step(PAPER), [], specs)).toContain(
+      'create_class_test',
+    );
+    expect(nudgeFor('make mcqs from this file', step(PAPER), [], specs)).toBeNull();
+    const found = { id: 's0', name: 'search_questions', ok: true, count: 5, detail: null };
+    expect(nudgeFor(ask, step(PAPER), [found as never], specs)).toBeNull();
     const failed = { id: 's1', name: 'create_class_test', ok: false, count: null, detail: null };
-    expect(nudgeFor(ask, step(PAPER), [failed as never], specs)).toBeNull();
+    expect(nudgeFor(ask, step(PAPER), [failed as never], specs)).toContain('question bank');
     expect(nudgeFor('explain osmosis', step('Water moves.'), [], specs)).toBeNull();
   });
 });

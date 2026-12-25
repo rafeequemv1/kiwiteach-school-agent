@@ -4,6 +4,7 @@ import { type SqlBool, sql } from 'kysely';
 import { ApiError } from '../errors';
 import { currentSyllabusSql, LIVE_STATUS, storeType, toStoreDifficulty } from './bank-store';
 import { bank } from './class-test';
+import { usesOf } from './question-usage';
 import { oneOptionSql } from './question-view';
 import { excludedFor } from './syllabus';
 
@@ -62,6 +63,8 @@ export interface PaperAsk {
   questions?: number | null | undefined;
   /** Only these subjects, e.g. ["Physics"]. */
   subjects?: readonly string[] | null | undefined;
+  /** Only questions the school has never used. */
+  fresh?: boolean | undefined;
 }
 
 const isBiology = (s: string) => /^bio/i.test(s.trim());
@@ -101,7 +104,7 @@ export function partsFor({ exam, questions, subjects }: PaperAsk): Part[] {
   return parts.flatMap((p, i) => (counts[i] ? [{ ...p, count: counts[i] ?? 0 }] : []));
 }
 
-function partQuery(db: TenantDb, schoolId: string, exam: PaperExam, p: Part) {
+function partQuery(db: TenantDb, schoolId: string, { exam, fresh }: PaperAsk, p: Part) {
   let q = bank(db, schoolId)
     .innerJoin('questions as q', 'q.chapter_id', 'c.id')
     .where('c.kb_name', '=', exam)
@@ -109,22 +112,32 @@ function partQuery(db: TenantDb, schoolId: string, exam: PaperExam, p: Part) {
     .where('q.status', '=', LIVE_STATUS)
     .where(currentSyllabusSql)
     .where((eb) => eb.not(eb.exists(excludedFor(db, schoolId, null))));
+  if (fresh) q = q.where((eb) => eb.not(eb.exists(usesOf(db, schoolId))));
   if (p.kinds === 'one') q = q.where(oneOptionSql);
   if (p.kinds === 'number') q = q.where('q.question_type', '=', storeType('numeric'));
   return q;
 }
 
+/** Every matching question was used before, and the teacher asked for new ones only. */
+export const noFresh = () =>
+  new ApiError(
+    409,
+    'no_fresh_questions',
+    'Every matching question was used before. Tell the teacher to switch off "Fresh questions only" below the message box to use questions again.',
+  );
+
 /** How many questions each subject would get, for the approval card; 404 when the bank has none. */
 export async function planPaper(db: TenantDb, schoolId: string, ask: PaperAsk) {
   const bySubject = new Map<string, number>();
   for (const p of partsFor(ask)) {
-    const { n } = await partQuery(db, schoolId, ask.exam, p)
+    const { n } = await partQuery(db, schoolId, ask, p)
       .select((eb) => eb.fn.countAll<number>().as('n'))
       .executeTakeFirstOrThrow();
     const got = Math.min(p.count, Number(n));
     if (got > 0) bySubject.set(p.name, (bySubject.get(p.name) ?? 0) + got);
   }
   if (bySubject.size === 0) {
+    if (ask.fresh) throw noFresh();
     throw new ApiError(
       404,
       'no_questions',
@@ -183,7 +196,7 @@ export async function pickPaper(
   const picked: string[] = [];
   for (const p of partsFor(ask)) {
     for (const { difficulty, count } of splitCount(p.count, ask.mix)) {
-      let q = partQuery(db, schoolId, ask.exam, p);
+      let q = partQuery(db, schoolId, ask, p);
       if (difficulty) q = q.where('q.difficulty', '=', toStoreDifficulty(difficulty));
       const rows = await q
         .select((eb) => [

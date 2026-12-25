@@ -16,6 +16,7 @@ import { type MessageKey, t } from '../../i18n';
 import { PAGE, PageHeader, Panel } from '../../workspace';
 import { usePath } from '../shell/route';
 import { staffSchools } from '../students/school-picker';
+import { BankUsage } from './bank-usage';
 import { CreateSchoolForm } from './create-school-form';
 import { SchoolList } from './school-list';
 import { type OverviewClass, useOverviewData } from './use-overview';
@@ -54,7 +55,8 @@ const GO_TO: { path: string; label: MessageKey; sub: MessageKey; icon: LucideIco
 /** Overview: the old teacher overview — activity counts, schools and classes, shortcuts. */
 export function Overview({ me }: { me: Me }) {
   const [, navigate] = usePath();
-  const { classes, classesBySchool, stats } = useOverviewData(staffSchools(me));
+  const schools = staffSchools(me);
+  const { classes, classesBySchool, stats } = useOverviewData(schools);
 
   const tiles: { label: MessageKey; sub: MessageKey; value: number | null; icon: LucideIcon }[] = [
     {
@@ -137,6 +139,16 @@ export function Overview({ me }: { me: Me }) {
               ))}
             </ul>
           </section>
+
+          {schools.map((s) => (
+            <BankUsage
+              key={s.id}
+              schoolId={s.id}
+              title={
+                schools.length > 1 ? t('usage.titleSchool', { school: s.name }) : t('usage.title')
+              }
+            />
+          ))}
 
           <section className="grid items-start gap-6 lg:grid-cols-2">
             <Panel title={t('ws.overview.organizations')}>

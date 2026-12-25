@@ -20,7 +20,7 @@ export async function createClassTest(
   db: TenantDb,
   schoolId: string,
   userId: string,
-  { name, picks }: { name: string; picks: readonly TestPick[] },
+  { name, picks, fresh }: { name: string; picks: readonly TestPick[]; fresh?: boolean },
 ) {
   const chapterIds = [...new Set(picks.map((p) => p.chapterId))];
   const chapters = await bank(db, schoolId)
@@ -34,7 +34,7 @@ export async function createClassTest(
   const picked: string[] = [];
   const shortfalls: { chapterName: string; wanted: number; found: number }[] = [];
   for (const pick of picks) {
-    const ids = await pickQuestions(db, schoolId, pick);
+    const ids = await pickQuestions(db, schoolId, { ...pick, ...(fresh && { fresh }) });
     if (ids.length < pick.count) {
       shortfalls.push({
         chapterName: names.get(pick.chapterId) ?? '',

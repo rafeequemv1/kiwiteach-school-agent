@@ -42,6 +42,7 @@ export async function ask(
     skillOnce,
     format,
     attachmentIds = [],
+    freshOnly = false,
   }: {
     question: string;
     attachmentIds?: string[] | undefined;
@@ -49,6 +50,7 @@ export async function ask(
     skillId?: string | null | undefined;
     skillOnce?: string | undefined;
     format?: Format | undefined;
+    freshOnly?: boolean | undefined;
   },
 ): Promise<Response> {
   const userId = c.var.user.id;
@@ -241,6 +243,7 @@ export async function ask(
       agent,
       ...(mcp?.specs.length && { mcp }),
       specs,
+      freshOnly,
       promptVersion: PROMPT_VERSION,
       summaryModel,
       event: { type: 'chat', chat: summary, chapterName: chapter?.name ?? null },

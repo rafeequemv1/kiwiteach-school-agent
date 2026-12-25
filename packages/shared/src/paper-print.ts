@@ -16,6 +16,10 @@ export const SET_CODES = ['A', 'B', 'C', 'D'] as const;
 export const SetCodeSchema = z.enum(SET_CODES);
 export type SetCode = z.infer<typeof SetCodeSchema>;
 
+export const FIGURE_SIZES = ['small', 'medium', 'large'] as const;
+export const FigureSizeSchema = z.enum(FIGURE_SIZES);
+export type FigureSize = z.infer<typeof FigureSizeSchema>;
+
 /** The old app's cover-page instructions for a multiple-choice paper. */
 export const DEFAULT_INSTRUCTIONS = [
   'Use a blue or black ballpoint pen only for filling the OMR answer sheet.',
@@ -74,6 +78,10 @@ export const PaperLayout = z.object({
   sourceFigure: z.boolean().default(false),
   /** Blank lines for the answer under questions without options. */
   answerLines: z.number().int().min(0).max(20).default(4),
+  /** The options under each question. */
+  showChoices: z.boolean().default(true),
+  /** Figures a teacher made smaller or larger, by question id; the rest are medium. */
+  figureSizes: z.record(z.string().max(64), FigureSizeSchema).default({}),
   /** Questions in a grid of boxes instead of running text. */
   gridView: z.boolean().default(false),
 });

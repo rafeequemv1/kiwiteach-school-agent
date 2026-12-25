@@ -38,6 +38,8 @@ const EditArgs = z.object({
   /** Filled in by propose from the question numbers, so a later edit cannot shift them. */
   removeIds: z.array(z.string().max(64)).max(100).optional(),
   replaceIds: z.array(z.string().max(64)).max(100).optional(),
+  /** The teacher's switch, set by propose: pick only questions never used before. */
+  fresh: z.boolean().optional(),
 });
 type EditArgs = z.infer<typeof EditArgs>;
 
@@ -51,12 +53,17 @@ function chapterCounts(questions: readonly { chapterId: string }[]) {
 async function pickAll(
   { db, schoolId }: ToolEnv,
   chapters: readonly { chapterId: string; count: number }[],
-  mix: EditArgs['mix'],
+  { mix, fresh }: Pick<EditArgs, 'mix' | 'fresh'>,
   excludeTest?: string,
 ) {
   const out: string[] = [];
   for (const pick of splitByMix(chapters, mix)) {
-    for (const id of await pickQuestions(db, schoolId, pick, excludeTest)) {
+    for (const id of await pickQuestions(
+      db,
+      schoolId,
+      { ...pick, ...(fresh && { fresh }) },
+      excludeTest,
+    )) {
       if (!out.includes(id)) out.push(id);
     }
   }
@@ -97,7 +104,7 @@ export const editClassTestTool = writeTool({
     required: ['testId'],
   },
   args: EditArgs,
-  async propose({ db, schoolId }, args) {
+  async propose({ db, schoolId, freshOnly }, args) {
     const test = await loadTest(db, schoolId, args.testId);
     if (args.remove?.length || args.replace?.length || args.add?.length || args.mix) {
       requireMcqTest(test, 'changing its questions from the bank');
@@ -147,6 +154,7 @@ export const editClassTestTool = writeTool({
       ...(replace.length && { replace, replaceIds: replace.map(idAt) }),
       ...(add.length && { add }),
       mix: args.mix ?? null,
+      fresh: freshOnly ?? false,
     };
     return {
       args: fixed,
@@ -173,17 +181,18 @@ export const editClassTestTool = writeTool({
     }
     if (args.mix) {
       // Re-pick every question: the same chapters and count, the new mix.
-      const picked = await pickAll(t, chapterCounts(test.questions), args.mix);
+      const picked = await pickAll(t, chapterCounts(test.questions), args);
       if (picked.length === 0) throw new ApiError(409, 'no_questions', 'No questions match.');
       test = await setTestQuestions(db, schoolId, testId, picked);
     } else {
       const present = new Set(test.questions.map((q) => q.id));
       for (const id of args.replaceIds ?? []) {
-        if (present.has(id)) test = await replaceTestQuestion(db, schoolId, testId, id);
+        if (present.has(id))
+          test = await replaceTestQuestion(db, schoolId, testId, id, { fresh: args.fresh });
       }
     }
     if (args.add?.length) {
-      const more = await pickAll(t, args.add, args.mix, testId);
+      const more = await pickAll(t, args.add, args, testId);
       if (more.length === 0) throw new ApiError(409, 'no_questions', 'No questions match.');
       test = await setTestQuestions(db, schoolId, testId, [
         ...test.questions.map((q) => q.id),

@@ -12,6 +12,7 @@ export async function ask(
   calls: [string, Record<string, unknown>][],
   userId: string = seed.users.aTeacher,
   schoolId: string = seed.schoolA,
+  more: { freshOnly?: boolean } = {},
 ) {
   const chatId = crypto.randomUUID();
   const script = calls.map(([name, args]) => `[[tool:${name} ${JSON.stringify(args)}]]`).join(' ');
@@ -19,7 +20,7 @@ export async function ask(
   const res = await app.fetch(
     buildRequest(`/api/schools/${schoolId}/chats/${chatId}/ask`, {
       method: 'POST',
-      body: { question: `For my school: ${script}` },
+      body: { question: `For my school: ${script}`, ...more },
       session: await sessionFor(userId),
     }),
     { ...env, AI_LIMITER: unlimited },

@@ -59,6 +59,15 @@ export function useApprovals(
   }, [saved, local]);
   const set = (key: string, state: CardState) => setLocal((l) => ({ ...l, [key]: state }));
 
+  async function madeBefore(key: string): Promise<MadeResult | null> {
+    try {
+      const chat = await api(routes.chat, { params: { schoolId, chatId } });
+      return chat.approved.find((a) => a.key === key)?.result ?? null;
+    } catch {
+      return null;
+    }
+  }
+
   async function approve(card: ApprovalCard) {
     set(card.key, { status: 'working' });
     try {
@@ -69,12 +78,18 @@ export function useApprovals(
       set(card.key, { status: 'approved', result });
       onMade?.(result);
       void client.invalidateQueries({ queryKey: ['class-tests', schoolId] });
+      // A paper on screen redraws when the chat changed it.
+      void client.invalidateQueries({ queryKey: ['test-paper', schoolId] });
+      void client.invalidateQueries({ queryKey: ['class-test', schoolId] });
       void client.invalidateQueries({ queryKey: ['online-exams', schoolId] });
       void client.invalidateQueries({ queryKey: ['classes', schoolId] });
       void client.invalidateQueries({ queryKey: ['roster', schoolId] });
     } catch (err) {
       if (err instanceof ApiCallError && err.code === 'approval_used') {
-        set(card.key, { status: 'approved', result: null });
+        // Made before, but its reply was lost (a dropped connection): find what it made.
+        const result = await madeBefore(card.key);
+        set(card.key, { status: 'approved', result });
+        if (result) onMade?.(result);
       } else {
         const message =
           err instanceof ApiCallError

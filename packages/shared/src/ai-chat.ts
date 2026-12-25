@@ -72,6 +72,8 @@ export const AskBody = z.strictObject({
    * (the agent's calendar tools). See ai-formats.ts.
    */
   format: z.enum(ANSWER_FORMATS).optional(),
+  /** Only questions the school has not used yet, for papers made in this answer. */
+  freshOnly: z.boolean().optional(),
   /** Files uploaded for this question (see ai-files.ts). */
   attachmentIds: z.array(z.uuid()).max(MAX_QUESTION_FILES).optional(),
 });

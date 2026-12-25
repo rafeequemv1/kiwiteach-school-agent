@@ -1,4 +1,4 @@
-import { ApiCallError, type MessageMeta } from '@kiwiteach/shared';
+import { ApiCallError, type ApprovalCard } from '@kiwiteach/shared';
 import { useEffect, useRef, useState } from 'react';
 import { t } from '../../i18n';
 import { Button, CenteredMessage } from '../../ui';
@@ -10,6 +10,7 @@ import { useMemories } from '../skills/use-skills';
 import { ContextMeter, estimateUsage } from './agent/context-meter';
 import { GLYPHS, Glyph } from './agent/glyphs';
 import { greeting } from './agent/greeting';
+import { changedTest, draftIn, lastMadeTest } from './agent/made-in-chat';
 import { PaneEdge, PaneToggle, RightPane, usePane } from './agent/right-pane';
 import { type AgentActions, AgentContext, useApprovals } from './agent/use-approvals';
 import { Bubble } from './bubble';
@@ -63,6 +64,8 @@ export function Conversation({
   const [opened, setOpened] = useState<Partial<Record<MadeKind, string>>>({});
   const [paperTest, setPaperTest] = useState<string | null>(null);
   const [paperDraft, setPaperDraft] = useState<string | null>(null);
+  /** The paper being made from the bank right now (its card), shown filling up in the panel. */
+  const [making, setMaking] = useState<ApprovalCard | null>(null);
   /** The MCQ paper the teacher opened from its card (else the chat's latest shows). */
   const [openedMcq, setOpenedMcq] = useState<string | null>(null);
   // A test the teacher just approved opens in the Paper panel straight away,
@@ -73,10 +76,20 @@ export function Conversation({
       send(t('agent.mcp.continue', { tool: result.tool }));
       return;
     }
-    if (!wide) return;
     if (result.kind === 'class_test') {
+      setMaking(null);
       setPaperDraft(null);
       setPaperTest(result.testId);
+    }
+    // A test the chat just changed shows with the change.
+    const changed = changedTest(result);
+    if (changed) {
+      setMaking(null);
+      setPaperDraft(null);
+      setPaperTest(changed);
+    }
+    if (!wide) return;
+    if (result.kind === 'class_test' || changed) {
       pane.show('paper');
     } else if (result.kind === 'scheduled_test') {
       pane.show('calendar');
@@ -106,7 +119,22 @@ export function Conversation({
   const answers = c.messages.filter((m) => m.role === 'assistant').map((m) => m.content);
   const latest = latestMade(answers);
   const mcqPaper = openedMcq ?? latestMcqPaper(answers);
+  // After a reload the chat still shows the paper it made last.
+  const showsOther = paperDraft !== null || openedMcq !== null;
+  const shownTest = paperTest ?? (showsOther ? null : lastMadeTest(c.messages, approvals.cards));
+  // A new paper from the question bank is made as soon as it is asked for: the
+  // panel opens on it at once. Every other change still waits for Approve.
+  const makePaper = (card: ApprovalCard) => {
+    if (card.tool !== 'create_class_test') return;
+    setPaperTest(null);
+    setPaperDraft(null);
+    setOpenedMcq(null);
+    setMaking(card);
+    if (wide) pane.show('paper');
+    approvals.approve(card);
+  };
   const openMcq = (source: string) => {
+    setMaking(null);
     setPaperTest(null);
     setPaperDraft(null);
     setOpenedMcq(source);
@@ -117,29 +145,33 @@ export function Conversation({
     pane.show(kind);
   };
   const send = (chip?: string) =>
-    void c.send((answer, meta) => {
-      if (!wide) return;
-      // What was just made opens in the panel, as the old app's previews did;
-      // an answer that read the calendar shows the calendar.
-      const kind = madeIn(answer);
-      if (findMcqPaper(answer)) {
-        // An MCQ paper the assistant wrote opens in the Paper tab.
-        setPaperTest(null);
-        setPaperDraft(null);
-        setOpenedMcq(null);
-        pane.show('paper');
-      } else if (kind) {
-        setOpened((o) => ({ ...o, [kind]: undefined }));
-        pane.show(kind);
-      } else if (draftIn(meta)) {
-        // Questions drafted from a file wait in the Paper panel for the teacher's approval.
-        setPaperTest(null);
-        setPaperDraft(draftIn(meta));
-        pane.show('paper');
-      } else if (meta?.steps.some((s) => s.ok && s.name === 'exam_calendar')) {
-        pane.show('calendar');
-      }
-    }, chip);
+    void c.send(
+      (answer, meta) => {
+        if (!wide) return;
+        // What was just made opens in the panel, as the old app's previews did;
+        // an answer that read the calendar shows the calendar.
+        const kind = madeIn(answer);
+        if (findMcqPaper(answer)) {
+          // An MCQ paper the assistant wrote opens in the Paper tab.
+          setPaperTest(null);
+          setPaperDraft(null);
+          setOpenedMcq(null);
+          pane.show('paper');
+        } else if (kind) {
+          setOpened((o) => ({ ...o, [kind]: undefined }));
+          pane.show(kind);
+        } else if (draftIn(meta)) {
+          // Questions drafted from a file wait in the Paper panel for the teacher's approval.
+          setPaperTest(null);
+          setPaperDraft(draftIn(meta));
+          pane.show('paper');
+        } else if (meta?.steps.some((s) => s.ok && s.name === 'exam_calendar')) {
+          pane.show('calendar');
+        }
+      },
+      chip,
+      makePaper,
+    );
   const agent: AgentActions = {
     ...approvals,
     schoolId,
@@ -155,12 +187,14 @@ export function Conversation({
         navigate(`${TESTS_PATH}/${schoolId}/${testId}`);
         return;
       }
+      setMaking(null);
       setPaperDraft(null);
       setPaperTest(testId);
       pane.show('paper');
     },
     openDraft: (draftId) => {
       if (!wide) return;
+      setMaking(null);
       setPaperTest(null);
       setPaperDraft(draftId);
       pane.show('paper');
@@ -187,6 +221,7 @@ export function Conversation({
       onSend={() => send()}
       onStop={c.stop}
       attachments={c.attachments}
+      fresh={c.fresh}
       chapter={c.chapter}
       onChapter={c.setChapter}
       chapterLocked={c.messages.length > 0 || c.busy}
@@ -333,8 +368,10 @@ export function Conversation({
                     ) as Record<MadeKind, string | null>
                   }
                   paperChapter={c.paperChapter}
-                  paperTest={paperTest}
-                  onCloseTest={() => setPaperTest(null)}
+                  making={
+                    making && approvals.cards[making.key]?.status !== 'approved' ? making : null
+                  }
+                  paperTest={shownTest}
                   paperDraft={paperDraft}
                   onCloseDraft={() => setPaperDraft(null)}
                   mcqPaper={mcqPaper}
@@ -351,8 +388,3 @@ export function Conversation({
 
 const SMALL =
   'rounded-md border border-kiwi-border bg-kiwi-surface px-2 py-0.5 font-medium text-[11px] text-kiwi-text-2 hover:bg-kiwi-hover';
-
-/** The draft an answer asks the teacher to save (save_questions_as_test), if any. */
-function draftIn(meta: MessageMeta | null): string | null {
-  return meta?.approvals.find((a) => a.tool === 'save_questions_as_test')?.draftId ?? null;
-}

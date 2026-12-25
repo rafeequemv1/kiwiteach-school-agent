@@ -6,7 +6,7 @@ export const enChat = {
   'chat.helloHint':
     'Ask for lesson plans, explanations, questions, worksheets or marking schemes. Pick a chapter to ground answers in its textbook text.',
   'chat.starter.plan': 'Plan a 40-minute lesson on photosynthesis for class 10',
-  'chat.starter.mcq': 'Write 10 NEET-level MCQs on laws of motion with answers',
+  'chat.starter.mcq': 'Make a 10-question NEET test on Laws of Motion',
   'chat.starter.explain': 'Explain electric current simply, with an Indian everyday example',
   'chat.starter.scheme': 'Make a marking scheme for a 5-mark answer on the French Revolution',
   'chat.placeholder': 'Ask KiwiTeach…',

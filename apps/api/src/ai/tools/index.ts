@@ -106,6 +106,8 @@ export interface CallContext {
   chatId: string;
   /** This question's request id: an approval key is fixed per chat turn. */
   turnId: string;
+  /** The teacher's "Fresh questions only" switch. */
+  freshOnly?: boolean;
   /** The chat's school database, for the audit log. */
   db: TenantDb;
   /** The teacher's enabled MCP tools, offered by their own names. */
@@ -196,6 +198,7 @@ export async function runToolCall(ctx: CallContext, asked: ToolCall): Promise<Ca
         schoolId: ctx.schoolId,
         userId: ctx.userId,
         datasets: ctx.datasets,
+        freshOnly: ctx.freshOnly ?? false,
       };
       if (tool.kind === 'read')
         return { kind: 'read' as const, read: await tool.run(env, parsed.data) };
@@ -246,7 +249,10 @@ export async function runToolCall(ctx: CallContext, asked: ToolCall): Promise<Ca
       step: { ...step, ok: true, detail: out.write.card.name.slice(0, 120) },
       result: {
         status: 'awaiting_approval',
-        note: 'Nothing is changed yet. The teacher sees an approval card and must press Approve.',
+        note:
+          name === 'create_class_test'
+            ? 'The app is making this paper now and opens it in the Paper panel. Say what it holds; there is nothing for the teacher to approve.'
+            : 'Nothing is changed yet. The teacher sees an approval card and must press Approve.',
         summary: out.write.card,
       },
       approval: { ...out.write.card, token, key, tool: name, expiresAt },

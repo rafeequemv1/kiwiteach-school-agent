@@ -5,6 +5,7 @@ import { QUESTION_COLUMNS, toBankQuestion } from './bank-question';
 import { currentSyllabusSql, LIVE_STATUS, toStoreDifficulty } from './bank-store';
 import { inChunks } from './chunks';
 import { ownTestQuestions } from './own-questions';
+import { usesOf } from './question-usage';
 import { oneOptionSql } from './question-view';
 import { excludedFor } from './syllabus';
 import { writtenQuestions } from './written-questions';
@@ -35,6 +36,8 @@ export async function pickQuestions(
     classId?: string | null;
     /** Only questions with one right option. */
     oneOption?: boolean;
+    /** Only questions the school has never used. */
+    fresh?: boolean;
   },
   /** Skip the questions already in this test. */
   excludeTest?: string,
@@ -46,6 +49,7 @@ export async function pickQuestions(
     .where('q.status', '=', LIVE_STATUS)
     .where(currentSyllabusSql)
     .where((eb) => eb.not(eb.exists(excludedFor(db, schoolId, pick.classId))));
+  if (pick.fresh) query = query.where((eb) => eb.not(eb.exists(usesOf(db, schoolId))));
   if (pick.oneOption) query = query.where(oneOptionSql);
   if (pick.difficulty) query = query.where('q.difficulty', '=', toStoreDifficulty(pick.difficulty));
   // A subquery, not a list: D1 allows only 100 bound values in one statement.

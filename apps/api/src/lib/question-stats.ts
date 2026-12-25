@@ -26,9 +26,17 @@ export async function questionStats(
       .orderBy('k.name')
       .execute()
   ).map((k) => ({ id: k.id, name: k.name, count: Number(k.n) }));
+  const statuses = await db.query
+    .selectFrom('questions as q')
+    .where('q.status', 'in', [LIVE_STATUS, 'draft'])
+    .select((eb) => ['q.status', eb.fn.countAll<number>().as('n')])
+    .groupBy('q.status')
+    .execute();
+  const withStatus = (s: string) => Number(statuses.find((r) => r.status === s)?.n ?? 0);
+  const all = { live: withStatus(LIVE_STATUS), drafts: withStatus('draft') };
   const picked = asked ? collections.find((k) => k.id === asked) : collections[0];
   if (asked && !picked) throw new ApiError(404, 'collection_not_found', 'Collection not found.');
-  if (!picked) return { collections, collectionId: null, chapters: [], years: [] };
+  if (!picked) return { collections, all, collectionId: null, chapters: [], years: [] };
 
   const [chapters, groups, years] = await Promise.all([
     db.query
@@ -110,6 +118,7 @@ export async function questionStats(
   }
   return {
     collections,
+    all,
     collectionId: picked.id,
     chapters: [...byId.values()],
     years: years.map((y) => ({

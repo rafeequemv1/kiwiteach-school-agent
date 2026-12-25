@@ -87,6 +87,25 @@ describe('paper printing', () => {
     expect(bad.status).toBe(400);
   });
 
+  it('keeps figure sizes and hidden options, and fills them in for older layouts', async () => {
+    const before = await callAs<Paper>(teacher, paper());
+    // A layout saved before these fields existed.
+    const { showChoices: _choices, figureSizes: _sizes, ...old } = before.body.layout;
+    const id = before.body.test.questions[0]?.id ?? '';
+    const patch = (layout: object) =>
+      callAs<{ layout: Paper['layout'] }>(teacher, `${paper()}/layout`, {
+        method: 'PATCH',
+        body: { layout },
+      });
+    const filled = await patch(old);
+    expect(filled.body.layout).toMatchObject({ showChoices: true, figureSizes: {} });
+    await patch({ ...old, showChoices: false, figureSizes: { [id]: 'large' } });
+    const after = await callAs<Paper>(teacher, paper());
+    expect(after.body.layout).toMatchObject({ showChoices: false, figureSizes: { [id]: 'large' } });
+    expect((await patch({ ...old, figureSizes: { [id]: 'huge' } })).status).toBe(400);
+    await patch(before.body.layout);
+  });
+
   it('lets the owner set branding and a school default; teachers only read them', async () => {
     const branding = { ...DEFAULT_PAPER_BRANDING, footerText: 'Main road, Pune', watermark: true };
     const denied = await callAs(teacher, settings, { method: 'PATCH', body: { branding } });

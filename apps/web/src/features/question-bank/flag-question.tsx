@@ -18,14 +18,8 @@ const FIELD =
 /** A small flag on a question: what is wrong with it, and a note. KiwiTeach reads them in Admin > Flags. */
 export function FlagQuestion({ questionId }: { questionId: string }) {
   const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState<FlagReason | ''>('');
-  const [note, setNote] = useState('');
+  const [sent, setSent] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  const send = useMutation({
-    mutationFn: (body: { questionId: string; reason: FlagReason; note: string }) =>
-      api(routes.flagQuestion, { body }),
-    onSuccess: () => setOpen(false),
-  });
 
   useEffect(() => {
     if (!open) return;
@@ -41,11 +35,6 @@ export function FlagQuestion({ questionId }: { questionId: string }) {
     };
   }, [open]);
 
-  function submit(e: FormEvent) {
-    e.preventDefault();
-    if (reason) send.mutate({ questionId, reason, note });
-  }
-
   return (
     <div ref={box} className="relative ml-auto print:hidden">
       <button
@@ -54,61 +43,81 @@ export function FlagQuestion({ questionId }: { questionId: string }) {
         title={t('flag.title')}
         onClick={() => setOpen((v) => !v)}
         className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] hover:bg-kiwi-hover ${
-          send.isSuccess ? 'text-rose-600 dark:text-rose-400' : 'text-kiwi-muted'
+          sent ? 'text-rose-600 dark:text-rose-400' : 'text-kiwi-muted'
         }`}
       >
-        <Flag
-          aria-hidden="true"
-          className="size-3.5"
-          fill={send.isSuccess ? 'currentColor' : 'none'}
-        />
-        {t(send.isSuccess ? 'flag.sent' : 'flag.button')}
+        <Flag aria-hidden="true" className="size-3.5" fill={sent ? 'currentColor' : 'none'} />
+        {t(sent ? 'flag.sent' : 'flag.button')}
       </button>
       {open && (
-        <form
-          onSubmit={submit}
-          aria-label={t('flag.title')}
-          className="absolute top-full right-0 z-30 mt-1 grid w-64 gap-2 rounded-xl border border-kiwi-border bg-kiwi-elevated p-3 shadow-lg"
-        >
-          <select
-            required
-            aria-label={t('flag.reason')}
-            value={reason}
-            onChange={(e) => setReason(e.target.value as FlagReason)}
-            className={FIELD}
-          >
-            <option value="" disabled>
-              {t('flag.reason')}
-            </option>
-            {FLAG_REASONS.map((r) => (
-              <option key={r} value={r}>
-                {FLAG_REASON_TEXT[r]}
-              </option>
-            ))}
-          </select>
-          <textarea
-            rows={2}
-            maxLength={FLAG_NOTE_MAX}
-            aria-label={t('flag.note')}
-            placeholder={t('flag.note')}
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            className={`${FIELD} resize-none`}
+        <div className="absolute top-full right-0 z-30 mt-1 w-64 rounded-xl border border-kiwi-border bg-kiwi-elevated p-3 shadow-lg">
+          <FlagForm
+            questionId={questionId}
+            onSent={() => {
+              setSent(true);
+              setOpen(false);
+            }}
           />
-          {send.error && (
-            <p role="alert" className="text-kiwi-danger text-xs">
-              {failureText(send.error)}
-            </p>
-          )}
-          <button
-            type="submit"
-            disabled={!reason || send.isPending}
-            className="rounded-lg bg-zinc-900 px-3 py-1.5 font-semibold text-white text-xs hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-zinc-900"
-          >
-            {t(send.isPending ? 'flag.sending' : 'flag.send')}
-          </button>
-        </form>
+        </div>
       )}
     </div>
+  );
+}
+
+/** What is wrong and a note, sent to KiwiTeach. */
+export function FlagForm({ questionId, onSent }: { questionId: string; onSent: () => void }) {
+  const [reason, setReason] = useState<FlagReason | ''>('');
+  const [note, setNote] = useState('');
+  const send = useMutation({
+    mutationFn: (body: { questionId: string; reason: FlagReason; note: string }) =>
+      api(routes.flagQuestion, { body }),
+    onSuccess: onSent,
+  });
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    if (reason) send.mutate({ questionId, reason, note });
+  }
+
+  return (
+    <form onSubmit={submit} aria-label={t('flag.title')} className="grid gap-2">
+      <select
+        required
+        aria-label={t('flag.reason')}
+        value={reason}
+        onChange={(e) => setReason(e.target.value as FlagReason)}
+        className={FIELD}
+      >
+        <option value="" disabled>
+          {t('flag.reason')}
+        </option>
+        {FLAG_REASONS.map((r) => (
+          <option key={r} value={r}>
+            {FLAG_REASON_TEXT[r]}
+          </option>
+        ))}
+      </select>
+      <textarea
+        rows={2}
+        maxLength={FLAG_NOTE_MAX}
+        aria-label={t('flag.note')}
+        placeholder={t('flag.note')}
+        value={note}
+        onChange={(e) => setNote(e.target.value)}
+        className={`${FIELD} resize-none`}
+      />
+      {send.error && (
+        <p role="alert" className="text-kiwi-danger text-xs">
+          {failureText(send.error)}
+        </p>
+      )}
+      <button
+        type="submit"
+        disabled={!reason || send.isPending}
+        className="rounded-lg bg-zinc-900 px-3 py-1.5 font-semibold text-white text-xs hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-zinc-900"
+      >
+        {t(send.isPending ? 'flag.sending' : 'flag.send')}
+      </button>
+    </form>
   );
 }

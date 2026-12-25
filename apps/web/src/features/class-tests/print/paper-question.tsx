@@ -54,6 +54,13 @@ export function optionColumns(q: PrintQuestion, columns: number): number {
   return 1;
 }
 
+/** A figure the teacher made smaller or larger (paper.css). */
+const FIGURE_SIZE = {
+  small: 'paper-figure-small',
+  medium: '',
+  large: 'paper-figure-large',
+} as const;
+
 /** A written (short or long answer) question: its own marks and ruled lines for the answer. */
 export interface WrittenMarks {
   marks: number | null;
@@ -158,13 +165,13 @@ export function PaperQuestionView({
                 key={f.index}
                 src={f.src}
                 alt={t('bank.figure', { label: f.label })}
-                className="paper-figure paper-keep"
+                className={`paper-figure paper-keep ${FIGURE_SIZE[layout.figureSizes[q.id] ?? 'medium']}`}
               />
             ))}
           </div>
         )}
         {q.kind === 'multi' && <p className="text-[0.9em] italic">{t('paper.severalHint')}</p>}
-        {q.options.length > 0 && (
+        {q.options.length > 0 && layout.showChoices && (
           <ol
             className="grid gap-x-4 gap-y-[0.2em]"
             style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}

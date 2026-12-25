@@ -10,6 +10,7 @@ export * from './ai-mcq-tests';
 export * from './ai-outputs';
 export * from './ai-skills';
 export * from './bank-map';
+export * from './bank-usage';
 export * from './bg-jobs';
 export * from './billing';
 export * from './billing-manage';
